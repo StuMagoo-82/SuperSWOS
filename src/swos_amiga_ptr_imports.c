@@ -735,7 +735,8 @@ struct __attribute__((packed)) {
 
 #undef PITCH_8
 
-void *_groupStringTable[8] = {
+/* (I to L: SuperSWOS's World Cup of 48, internationals.c) */
+void *_groupStringTable[12] = {
     _aGroupA,
     _aGroupB,
     _aGroupC,
@@ -744,6 +745,10 @@ void *_groupStringTable[8] = {
     _aGroupF,
     _aGroupG,
     _aGroupH,
+    "GROUP I",
+    "GROUP J",
+    "GROUP K",
+    "GROUP L",
 };
 /* ---- DIY Cup string tables (SWOS2.s lines 70274..70433) ----
  * All 21 of these were previously emitted as 4-byte stubs holding

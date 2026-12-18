@@ -1,3 +1,12 @@
+SuperSWOS
+
+An unofficial career mode expansion of OpenSWOS
+Made by                        Stu Magoo Games (Stuart)
+Programming help               Claude (Anthropic)
+Player ages, 2026-27           OpenSWOS Career+ by benefactorr
+Birth dates, 96/97 and 1984-85 Reep (public domain)
+Logo and menu backgrounds      Stu Magoo Games, made with ChatGPT
+
 Sensible World of Soccer
 
 Developer                      Sensible Software

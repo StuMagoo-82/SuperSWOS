@@ -212,7 +212,11 @@ const char *swos_user_dir(void)
 const char *swos_ini_path(void)
 {
     static char s_ini[1088];
+    #ifdef PROJECT_INI
+    snprintf(s_ini, sizeof s_ini, "%s/" PROJECT_INI, s_user_dir);
+#else
     snprintf(s_ini, sizeof s_ini, "%s/SWOS.ini", s_user_dir);
+#endif
     return s_ini;
 }
 
@@ -285,6 +289,58 @@ static int portable_user_dir(char *user, size_t cap)
     if (base)
         SDL_free(base);
     return found;
+}
+#endif
+
+#if defined(PROJECT_SAVE_DIR) && defined(PROJECT_SAVE_DIR_FROM) && !defined(SWOS_WASM_BUILD) && \
+    !defined(SWOS_SWITCH_BUILD)
+#include <dirent.h>
+/* One file copied; 1: whole. Half a copy is taken away again. */
+static int file_copied(const char *a, const char *b)
+{
+    static char buf[65536];
+    size_t got;
+    int ok = 1;
+    FILE *in = fopen(a, "rb"), *out = in ? fopen(b, "wb") : NULL;
+    while (out && ok && (got = fread(buf, 1, sizeof buf, in)) > 0)
+        ok = fwrite(buf, 1, got, out) == got;
+    if (in)
+        fclose(in);
+    if (!out)
+        return 0;
+    if (fclose(out) != 0 || !ok) {
+        remove(b);
+        fprintf(stderr, "[settings] %s could not be copied to %s\n", a, b);
+        return 0;
+    }
+    return 1;
+}
+
+/* The first start with a save folder of the project's own (PROJECT_SAVE_DIR): what the player saved
+ * before in the base game's -- careers, competitions, tactics, teams, options -- copied in. Not the
+ * highlights and recordings (big, and watched where they were made). Nothing there is changed. */
+static void saves_copied(const char *from, const char *to)
+{
+    static const char *const kinds[] = { ".CAR", ".SEA", ".PRE", ".DIY", ".TAC", ".EDT", ".CFG" };
+    DIR *d = opendir(from);
+    struct dirent *e;
+    int n = 0;
+    if (!d)
+        return;
+    while ((e = readdir(d)) != NULL) {
+        const char *dot = strrchr(e->d_name, '.');
+        char a[1400], b[1400];
+        size_t k = 0;
+        while (dot && k < sizeof kinds / sizeof kinds[0] && SDL_strcasecmp(dot, kinds[k]) != 0)
+            k++;
+        if (!dot || k == sizeof kinds / sizeof kinds[0])
+            continue;
+        snprintf(a, sizeof a, "%s/%s", from, e->d_name);
+        snprintf(b, sizeof b, "%s/%s", to, e->d_name);
+        n += file_copied(a, b);
+    }
+    closedir(d);
+    fprintf(stderr, "[settings] %d saves copied from %s to %s\n", n, from, to);
 }
 #endif
 
@@ -447,7 +503,13 @@ void swos_save_dir_init(void)
     }   /* (not portable) */
 
     char save[1024];
+#ifdef PROJECT_SAVE_DIR
+    snprintf(save, sizeof save, "%s/" PROJECT_SAVE_DIR, user);
+    struct stat have;
+    const int firstTime = stat(save, &have) != 0;
+#else
     snprintf(save, sizeof save, "%s/save", user);
+#endif
     /* mkdir -p the save dir also creates its parent (the user dir), so both the
      * SWOS.ini location and the save location exist afterward. */
     if (swos_make_dirs(save) != 0) {
@@ -460,6 +522,20 @@ void swos_save_dir_init(void)
     }
     snprintf(s_user_dir, sizeof s_user_dir, "%s", user);
     snprintf(s_save_dir, sizeof s_save_dir, "%s", save);
+#if defined(PROJECT_SAVE_DIR) && defined(PROJECT_SAVE_DIR_FROM)
+    if (firstTime) {
+        char from[1024];
+        snprintf(from, sizeof from, "%s/" PROJECT_SAVE_DIR_FROM, user);
+        saves_copied(from, save);
+    }
+#ifdef PROJECT_INI_FROM
+    if (stat(swos_ini_path(), &have) != 0) {
+        char from[1024];
+        snprintf(from, sizeof from, "%s/" PROJECT_INI_FROM, user);
+        file_copied(from, swos_ini_path());
+    }
+#endif
+#endif
 #endif  /* !SWOS_WASM_BUILD */
 }
 

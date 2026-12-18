@@ -1,0 +1,1026 @@
+{
+ "name": "squadList",
+ "comment": "LIVING CAREER's list of the whole squad (src/living_career.c).",
+ "menu_flags": {
+  "dos_redraw": true
+ },
+ "onInit": "livingcareer.allInit",
+ "onReturn": "livingcareer.allInit",
+ "onDraw": "livingcareer.allDraw",
+ "defaultEntry": 1,
+ "items": [
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 32,
+    "y": 0,
+    "w": 240,
+    "h": 16
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "FULL SQUAD"
+    },
+    {
+     "op": "colors",
+     "frame_color": 1,
+     "background_color": 7
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 21,
+    "w": 116,
+    "h": 9
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.allPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 32,
+    "w": 116,
+    "h": 9
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.allPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 43,
+    "w": 116,
+    "h": 9
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.allPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 54,
+    "w": 116,
+    "h": 9
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.allPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 65,
+    "w": 116,
+    "h": 9
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.allPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 76,
+    "w": 116,
+    "h": 9
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.allPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 87,
+    "w": 116,
+    "h": 9
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.allPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 98,
+    "w": 116,
+    "h": 9
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.allPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 109,
+    "w": 116,
+    "h": 9
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.allPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 120,
+    "w": 116,
+    "h": 9
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.allPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 131,
+    "w": 116,
+    "h": 9
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.allPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 142,
+    "w": 116,
+    "h": 9
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.allPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 153,
+    "w": 116,
+    "h": 9
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.allPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 164,
+    "w": 116,
+    "h": 9
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.allPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 175,
+    "w": 116,
+    "h": 9
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.allPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 155,
+    "y": 21,
+    "w": 116,
+    "h": 9
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.allPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 155,
+    "y": 32,
+    "w": 116,
+    "h": 9
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.allPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 155,
+    "y": 43,
+    "w": 116,
+    "h": 9
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.allPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 155,
+    "y": 54,
+    "w": 116,
+    "h": 9
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.allPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 155,
+    "y": 65,
+    "w": 116,
+    "h": 9
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.allPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 155,
+    "y": 76,
+    "w": 116,
+    "h": 9
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.allPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 155,
+    "y": 87,
+    "w": 116,
+    "h": 9
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.allPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 155,
+    "y": 98,
+    "w": 116,
+    "h": 9
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.allPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 155,
+    "y": 109,
+    "w": 116,
+    "h": 9
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.allPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 155,
+    "y": 120,
+    "w": 116,
+    "h": 9
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.allPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 155,
+    "y": 131,
+    "w": 116,
+    "h": 9
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.allPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 155,
+    "y": 142,
+    "w": 116,
+    "h": 9
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.allPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 155,
+    "y": 153,
+    "w": 116,
+    "h": 9
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.allPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 155,
+    "y": 164,
+    "w": 116,
+    "h": 9
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.allPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 155,
+    "y": 175,
+    "w": 116,
+    "h": 9
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.allPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 92,
+    "y": 203,
+    "w": 120,
+    "h": 15
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "EXIT"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 12
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": 15,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "SetExitMenuFlag"
+    }
+   ]
+  }
+ ]
+}

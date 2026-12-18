@@ -1,0 +1,33 @@
+{
+ "uuid": "5b0a3f0e-6d0f-4c39-9f5e-2a7c1d84b6e1",
+ "id": "livingcareer",
+ "name": "Living Career",
+ "version": "1.3",
+ "author": "Stu Magoo Games; ages from OpenSWOS Career+ (benefactorr); 1996 and 1984 birth dates from Reep (CC0)",
+ "about": "World 2026-27, CLASSIC CAREER (96/97) and Europe 1984-85: players age, youngsters grow with games, veterans fade and retire, and your club has a youth team to develop, promote or sell. Clubs buy and sell all over the world, and players can go out on loan or be borrowed from bigger clubs. Clubs live on real money: TV by country, wages that count. National managers see every player of their nation. Search the world's players and bid for them.",
+ "targets": [
+  "sdl"
+ ],
+ "changes": "career",
+ "default": true,
+ "settings": [
+  {
+   "key": "classic",
+   "label": "Living career in 96/97 and 1984-85",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "default": "on"
+  },
+  {
+   "key": "iron_curtain",
+   "label": "Iron Curtain rule (1984-85 only)",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "default": "off"
+  }
+ ]
+}

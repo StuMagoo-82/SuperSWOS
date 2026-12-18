@@ -8,6 +8,7 @@
  * Chunk 65: 7 exported + 12 static functions ported from SWOS2.s.
  */
 
+#include "internationals.h"
 #include "world_europe.h"
 #include "world_nationals.h"
 #include <stdio.h>
@@ -846,6 +847,8 @@ static void updateECSlot(uint8_t *competition, uint16_t count, uint8_t *out)
 __attribute__((used, externally_visible))
 void Career_UpdateEuropeanChampionshipCompetitions(void)
 {
+    if (Nations_On())                       /* (a living career's are decided already: internationals.c) */
+        return;
     if (!(_someTeamFlags & 0x01))
         return;
 
@@ -941,6 +944,8 @@ static void updateWCSlot(uint8_t *competition, uint16_t count, uint8_t *out)
 __attribute__((used, externally_visible))
 void Career_UpdateWorldCupCompetitions(void)
 {
+    if (Nations_On())                       /* (a living career's are decided already: internationals.c) */
+        return;
     if (_someTeamFlags & 0x80)
         _worldCupHostTeam = _primaryCompetitionBuf.tourn.header.winnerTeam;
 

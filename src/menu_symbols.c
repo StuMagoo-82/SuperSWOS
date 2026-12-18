@@ -15,6 +15,13 @@ extern void AcceptJobOffer(void);
 extern void AcceptOffer(void);
 extern void AskForMore(void);
 extern void BTeamSquadButton(void);
+extern void LivingCareerYouthButton(void);
+extern void LivingCareerWorld(void);
+extern void LivingCareerFixtures(void);
+extern void LivingCareerNews(void);
+extern void LivingCareerLoans(void);
+extern void LivingCareerBudget(void);
+extern void LivingCareerSquadButton(void);
 extern void BuyOtherDomesticPlayer(void);
 extern void BuyOtherForeignPlayer(void);
 extern void BuyOtherPlayersAfterDrawCommon(void);
@@ -960,6 +967,13 @@ const MenuSymbol _menuSymbols[] = {
     { "JobOffersNextPage", (void*)JobOffersNextPage, SYM_FUNC },
     { "JobOffers_DrawOldOfferLine", (void*)JobOffers_DrawOldOfferLine, SYM_FUNC },
     { "LaunchSetupSelected", (void*)LaunchSetupSelected, SYM_FUNC },
+    { "LivingCareerFixtures", (void*)LivingCareerFixtures, SYM_FUNC },
+    { "LivingCareerBudget", (void*)LivingCareerBudget, SYM_FUNC },
+    { "LivingCareerLoans", (void*)LivingCareerLoans, SYM_FUNC },
+    { "LivingCareerNews", (void*)LivingCareerNews, SYM_FUNC },
+    { "LivingCareerSquadButton", (void*)LivingCareerSquadButton, SYM_FUNC },
+    { "LivingCareerWorld", (void*)LivingCareerWorld, SYM_FUNC },
+    { "LivingCareerYouthButton", (void*)LivingCareerYouthButton, SYM_FUNC },
     { "LoadHighlightsMenu", (void*)LoadHighlightsMenu, SYM_FUNC },
     { "LoadLiverpool", (void*)LoadLiverpool, SYM_FUNC },
     { "LoadOldCompetitionMenu", (void*)LoadOldCompetitionMenu, SYM_FUNC },

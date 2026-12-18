@@ -123,8 +123,24 @@ void DrawReplayOrExitMenu(void)
  * Loads background image, sets up display, then runs an event loop
  * handling up/down navigation and fire to select.
  * ================================================================ */
+#ifdef SWOS_SDL_BUILD
+/* This menu is up: it runs inside the match's loop, so ModApi_InMenus says no, yet its backdrop is the menus' -- a
+ * mod's picture shows behind it too (platform_sdl.c backdrop_shown), not its plain key colour. (SuperSWOS) */
+static volatile int s_replayExitUp;
+int ReplayExitMenu_Up(void) { return s_replayExitUp; }
+#endif
+
+static void replay_exit_menu(void);
 __attribute__((used, externally_visible))
 void ReplayExitMenuAfterFriendly(void)
+{
+    replay_exit_menu();
+#ifdef SWOS_SDL_BUILD
+    s_replayExitUp = 0;
+#endif
+}
+
+static void replay_exit_menu(void)
 {
     /* Widescreen: centre the menu over the (centred) background. The match loop left
      * _menu_draw_x_offset = 0 (game_loop.c); the REPLAY/EXIT box, text and shining-frame
@@ -184,6 +200,9 @@ void ReplayExitMenuAfterFriendly(void)
     /* The boxes a mod shades (the PC menu shading: ModDef menuFill) are this screen's from here,
      * not the last menu's: a stale one would paint over the picture where its colour matches. */
     { extern void ModHooks_MenuDrawBegin(void); ModHooks_MenuDrawBegin(); }
+#endif
+#ifdef SWOS_SDL_BUILD
+    s_replayExitUp = 1;
 #endif
     /* Draw initial menu and fade in */
     DrawReplayOrExitMenu();

@@ -13,16 +13,16 @@
       "kind": "entry",
       "name": "header",
       "coords": {
-        "x": 92,
+        "x": 62,
         "y": 0,
-        "w": 120,
+        "w": 180,
         "h": 16
       },
       "commands": [
         {
           "op": "text",
           "flags": "0x0",
-          "literal": "OPENSWOS - CREDITS"
+          "literal": "SUPERSWOS BY STU MAGOO GAMES"
         },
         {
           "op": "colors",

@@ -769,7 +769,11 @@ int Platform_Init(const PlatformInitOptions *opts)
     /* The build goes in the title bar as well as on the main menu: a windowed
      * screenshot then carries it even when the shot crops to the game area. */
     static char s_title[96];
+#ifdef PROJECT_SHOWN_VERSION
+    snprintf(s_title, sizeof s_title, "%s", PROJECT_NAME " " PROJECT_SHOWN_VERSION);
+#else
     snprintf(s_title, sizeof s_title, PROJECT_NAME " %s (%s)", Build_Id(), Build_Platform());
+#endif
 
     /* [video] resolution=WxH IS THE CLIENT AREA, when one is named.
      *
@@ -1845,7 +1849,8 @@ static int backdrop_shown(void)
 {
     extern int32_t ModApi_InMenus(void);
     extern int _gArcadeMode;
-    return s_bd && !_gArcadeMode && ModApi_InMenus() && !s_cut_on;
+    extern int ReplayExitMenu_Up(void);         /* (REPLAY / EXIT after a friendly: replay_menu.c) */
+    return s_bd && !_gArcadeMode && (ModApi_InMenus() || ReplayExitMenu_Up()) && !s_cut_on;
 }
 
 /* The backdrop at w x h, covering it (cropped to its aspect, centred): ARGB, for SDL's renderer. */

@@ -11,6 +11,7 @@
 #include "comp_identity.h"
 #include "game_types.h"
 #include "mjson.h"
+#include "superswos_poland.h"
 #include "swos_io.h"
 #include "uefa_access.h"
 #include "uefa_coef.h"
@@ -61,8 +62,10 @@ static int32_t          s_euOn;
 static void load(void)
 {
     const char *tag = World_Tag();
-    if (!strcmp(s_tag, tag))
+    static int32_t polish;                  /* (with Poland's lower leagues: superswos_poland.h) */
+    if (!strcmp(s_tag, tag) && polish == SuperPoland_On())
         return;
+    polish = SuperPoland_On();
     snprintf(s_tag, sizeof s_tag, "%s", tag);
     s_n = 0;
     char rel[64], path[512];
@@ -123,6 +126,18 @@ static void load(void)
         s_n++;
     }
     free(j);
+    if (polish && s_n + 2 <= ZT_MAX) {
+        static const ZoneTable k[3] = {
+            { POLAND_LEAGUE_ID, 0, 1, 1, 1, { { 16, 18, 2 } }, { 2 }, { "DOWN" } },
+            { POLAND_LEAGUE_ID, 1, 0, 3, 3, { { 1, 2, 13 }, { 3, 6, 14 }, { 16, 18, 2 } }, { 13, 14, 2 }, { "UP", "P.OFF", "DOWN" } },
+            { POLAND_LEAGUE_ID, 2, 0, 2, 2, { { 1, 2, 13 }, { 3, 6, 14 } }, { 13, 14 }, { "UP", "P.OFF" } },
+        };
+        for (int32_t i = 0; i < s_n; i++)
+            if (s_tab[i].compId == POLAND_LEAGUE_ID)
+                s_tab[i] = k[0];
+        s_tab[s_n++] = k[1];
+        s_tab[s_n++] = k[2];
+    }
     fprintf(stderr, "[zones] %s: %d league tables\n", rel, (int)s_n);
 }
 

@@ -22,6 +22,7 @@
 #include "league_groups.h"
 #include "uefa_coef.h"
 #include "string_utils.h"
+#include "living_career.h"
 
 extern int32_t  _newBalance, _old_balance, _competitionBonuses, _weeklyPlayerWages;
 extern int32_t  _sensisoftPlcSponsorship, _startingBalance;
@@ -58,7 +59,10 @@ static uint8_t s_tvPeriodKnown;                 /* (0: the period began before a
 
 int32_t WorldFinance_On(void)
 {
-    return world() && _gameType == GAME_TYPE_CAREER;
+    /* (a club's money alone with the living career on: a national coach has no budget to be fined over) */
+    extern uint16_t _isNationalSelector;
+    return (world() || LivingCareer_Classic()) && _gameType == GAME_TYPE_CAREER &&
+           !(LivingCareer_On() && _isNationalSelector);
 }
 
 /* The career club's division as a level of its league: a level of parallel groups is one level
@@ -74,10 +78,19 @@ static int32_t tv_level(void)
     return div;
 }
 
+int32_t WorldFinance_Level(void) { return tv_level(); }
+
 void WorldFinance_Charge(void)
 {
     if (!WorldFinance_On())
         return;
+    if (LivingCareer_Econ()) {
+        const int32_t in = LivingCareer_MoneyWeek();
+        s_tvPeriod += in;
+        g_ffp.inc += in;
+        credit(in);
+        return;
+    }
     int32_t level = tv_level();
     if (level > 3)
         level = 3;
@@ -153,6 +166,7 @@ static void pay_raw(uint32_t a)                 /* (up_credit) */
     if (!a)
         return;
     _competitionBonuses += (int32_t)a;
+    LivingCareer_UefaIn((int32_t)a);
     credit((int32_t)a);
 }
 
@@ -357,7 +371,8 @@ int32_t UefaPrize_Shown(void)
 
 FfpState g_ffp;
 
-#define FFP_LIMIT 40                            /* per cent of last season's income (Davide 05/11) */
+/* per cent of last season's income (Davide 05/11); where the wages cost what they do in LIVING CAREER, UEFA's 70 */
+#define FFP_LIMIT (LivingCareer_Econ() ? 70 : 40)
 
 static int32_t s_ffpWagesEnd;                   /* (FF_WEND: between the season start's two halves) */
 static int32_t s_ffpSponsorship;                /* (the ending season's sponsorship: the call resets it) */
@@ -421,6 +436,11 @@ static void ffp_memo(int32_t fine)
     extern uintptr_t _plNameForMessage[];
     extern void ShowChairmanMessage(void);
     static char l1[] = "SORRY %a, OUR WAGES ARE OVER 40 PER CENT OF";
+    for (char *c = l1; *c; c++)
+        if (*c >= '0' && *c <= '9' && c[1] == '0') {
+            *c = LivingCareer_Econ() ? '7' : '4';
+            break;
+        }
     static char l2[] = "INCOME: WE ARE FINED %b AND CANNOT BUY PLAYERS";
     static uint8_t amount[24];
     Int2Pounds((uint32_t)fine, amount);
@@ -505,7 +525,7 @@ void Ffp_RatioText(char *out, int32_t size)
         num[0] = '-'; num[1] = '-'; num[2] = 0;
     }
     /* (no snprintf on the Amiga's -nostdlib: by hand) */
-    const char *parts[3] = { "WAGES/INCOME ", num, " (MAX 40%)" };
+    const char *parts[3] = { "WAGES/INCOME ", num, LivingCareer_Econ() ? " (MAX 70%)" : " (MAX 40%)" };
     int32_t o = 0;
     for (int32_t p = 0; p < 3; p++)
         for (const char *c = parts[p]; *c && o < size - 1; c++)

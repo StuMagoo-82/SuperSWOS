@@ -1275,6 +1275,74 @@
           "func": "BTeamSquadButton"
         }
       ]
+    },
+    {
+      "kind": "entry",
+      "coords": {
+        "x": 101,
+        "y": 201,
+        "w": 79,
+        "h": 15
+      },
+      "commands": [
+        {
+          "op": "invisible"
+        },
+        {
+          "op": "nav",
+          "left": 66,
+          "right": 9,
+          "up": 45,
+          "down": -1
+        },
+        {
+          "op": "colors",
+          "frame_color": 0,
+          "background_color": 14
+        },
+        {
+          "op": "text_no_ptr",
+          "flags": "0x0"
+        },
+        {
+          "op": "onselect_fire",
+          "func": "LivingCareerYouthButton"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "coords": {
+        "x": 0,
+        "y": 201,
+        "w": 99,
+        "h": 15
+      },
+      "commands": [
+        {
+          "op": "invisible"
+        },
+        {
+          "op": "nav",
+          "left": -1,
+          "right": 65,
+          "up": 45,
+          "down": -1
+        },
+        {
+          "op": "colors",
+          "frame_color": 0,
+          "background_color": 14
+        },
+        {
+          "op": "text_no_ptr",
+          "flags": "0x0"
+        },
+        {
+          "op": "onselect_fire",
+          "func": "LivingCareerSquadButton"
+        }
+      ]
     }
   ]
 }

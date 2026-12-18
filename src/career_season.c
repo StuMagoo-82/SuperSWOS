@@ -8,6 +8,7 @@
  * Chunks 67-68: 2 exported functions ported from SWOS2.s.
  */
 
+#include "internationals.h"
 #include "career_season.h"
 #include "uefa_coef.h"
 #include "world_conti.h"
@@ -1474,6 +1475,14 @@ void Career_SetCupPickList_ForSelectedRegion(uint16_t *teamList)
 {
     uint8_t region = (uint8_t)(_selTeamNumber >> 8);
     uint16_t **tlp = &teamList;
+
+    if (Nations_PickList()) {               /* (a living career's: internationals.c) */
+        if (!s_cupPickNoDraw) {
+            setupFriendlyCupTeams();
+            setupInvitationTournamentTeams();
+        }
+        return;
+    }
 
     switch (region) {
     case 0x50: /* Europe */

@@ -3,6 +3,7 @@
  * SWOS Amiga C/68000 Reversed by Ben Baker (https://github.com/benbaker76)
  * SWOS DOS Reversed by Zlatko Karakaš (https://github.com/zlatkok)
  */
+#include "internationals.h"
 #include "kit_variants.h"
 #include "long_bench.h"
 #include "shirt_edit.h"
@@ -26,6 +27,7 @@
 #include "career_init.h"
 #include "league_groups.h"
 #include "team_pool.h"
+#include "living_career.h"
 #include "conti_view.h"         /* VIEW WORLD: a world's cup rows */
 #include "conti_season.h"       /* Conti_ReplacesCopa */
 #include "swos_io.h"
@@ -367,6 +369,14 @@ int16_t LoadTeamFile(uint16_t extNumber)
     int16_t result;
     uint32_t fileSize;
 
+    {   /* (a living career's squads changed since, or that career was left: living_career.c) */
+        static uint32_t s_generation;
+        const uint32_t now = LivingCareer_Generation();
+        if (now != s_generation)
+            _teamsLoaded = 0;
+        s_generation = now;
+    }
+
     /* Check if already loaded with same extension */
     if (_teamsLoaded != 0) {
         if (_lastLoadedExtNumber == ext8)
@@ -453,6 +463,8 @@ int16_t LoadTeamFile(uint16_t extNumber)
         /* Shared post-load processing (binary OR json source). */
         setLoadedTeamsGlobalNumbers();
 
+        LivingCareer_TeamFile(ext8, _teamFileBuffer);   /* (a living career's squads) */
+
         /* A world's pooled file in a career: its swapped slots' identities (team_pool.c). */
         TeamPool_ApplyToFile(ext8, _teamFileBuffer);
 
@@ -533,6 +545,7 @@ static uint8_t *loadSecondFile(uint8_t file)
     }
 #endif
     SetTeamGlobalNumbers(*(uint16_t *)s_secondFile, s_secondFile + 2);
+    LivingCareer_TeamFile(file, s_secondFile);
     TeamPool_ApplyToFile(file, s_secondFile);
     if (_gameType == GAME_TYPE_CAREER && _skipLeagueNumbers == 0)
         setLeagueNumbersOf(s_secondFile);
@@ -1290,6 +1303,8 @@ int16_t IsTeamCodeOkForNationalSelector(uint16_t code)
 
     /* Test bit currentSeasonShowing in mask */
     uint16_t bit = _currentSeasonShowing;
+    if (Nations_On())                   /* (SuperSWOS's own calendar, internationals.c: no season is its last) */
+        return (uint8_t)code == 0x50 ? (int16_t)(bit & 1) : (int16_t)((bit & 3) != 2);
     return (int16_t)((mask >> bit) & 1);
 }
 
@@ -1309,6 +1324,8 @@ int16_t IsPlayerOkForNationalSelector(void)
         return 0;
 
     uint16_t bit = _currentSeasonShowing;
+    if (Nations_On())
+        return (int16_t)((bit & 3) != 2);
     /* Check mask A first */
     if ((_nationalSelectorSeasonMaskA >> bit) & 1)
         return 1;

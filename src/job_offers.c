@@ -10,6 +10,7 @@
  * Chunk 99: 8 job offer menu functions from SWOS2.s lines 82566-82903.
  */
 
+#include <string.h>
 #include <stdlib.h>
 #include "swos_fixed_team_name.h"   /* SWOS_TeamNameCopy: a 17-byte name may have no NUL */
 #include "career_params.h"   /* num_seasons: the career's last season; job_offers_capacity */
@@ -1145,7 +1146,11 @@ void Career_MaybeGenerateJobOffer(void)
      * offer the game's own (checkNational's checks below; its gates -- confidence, chance, the
      * seasons a nation hires in, IsTeamCodeOkForNationalSelector -- left out). */
     if (getenv("SWOS_TEST_NATIONAL_JOB") && _isNationalSelector == 0 && !s_testNationalOffered) {
-        const uint16_t nat = _lastNationalityCall;
+        extern int32_t LivingCareer_FindNation(int32_t file, const char *name);
+        uint16_t nat = _lastNationalityCall;
+        const char *of = strchr(getenv("SWOS_TEST_NATIONAL_JOB"), ':');     /* ("81:EGYPT": that team's instead) */
+        if (of && LivingCareer_FindNation(atoi(getenv("SWOS_TEST_NATIONAL_JOB")), of + 1) >= 0)
+            nat = (uint16_t)(atoi(getenv("SWOS_TEST_NATIONAL_JOB")) << 8 | LivingCareer_FindNation(atoi(getenv("SWOS_TEST_NATIONAL_JOB")), of + 1));
         if (nat != 0xFFFF && IsNewJobOffer(nat) != 0 && IsOldJobOffer(nat) != 0) {
             AddJobOffer(nat, (uint32_t)-1);     /* (not the seasons' gate either: from the first) */
             s_testNationalOffered = 1;          /* (once: a coach sacked later gets the game's offers) */

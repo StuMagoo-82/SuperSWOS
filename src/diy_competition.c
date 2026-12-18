@@ -8,6 +8,7 @@
  * Chunk 60: 16 functions ported from SWOS2.s.
  */
 
+#include "internationals.h"
 #include "ic2026.h"            /* the 2026 Intercontinental Cup (World 2026-27) */
 #include "long_bench.h"
 #include "world.h"
@@ -4189,8 +4190,9 @@ void DIY_BuildTeamGridAndIndexMaps(uint8_t *diy, uint8_t *slot,
     }
 
     /* Check for European championships — use comp-specific shuffle */
-    if (compNum == COMPID_europeanChampionships ||
-        compNum == COMPID_europeanChampionships2) {
+    if ((compNum == COMPID_europeanChampionships ||
+         compNum == COMPID_europeanChampionships2) &&
+        ((DIYTournamentState *)diy)->slots[0].numTeams == 16) {    /* (of more teams, as any other: internationals.c) */
         buildCompSpecificTeamShuffle(diy);
         goto copy_and_index;
     }
@@ -4333,8 +4335,9 @@ void DIY_ShuffleTeamsAndBuildCompTeamList(uint8_t *diy, uint8_t *slot,
     }
 
     /* Check for European championships — use comp-specific shuffle */
-    if (compNum == COMPID_europeanChampionships ||
-        compNum == COMPID_europeanChampionships2) {
+    if ((compNum == COMPID_europeanChampionships ||
+         compNum == COMPID_europeanChampionships2) &&
+        ((DIYTournamentState *)diy)->slots[0].numTeams == 16) {    /* (of more teams, as any other: internationals.c) */
         buildCompSpecificTeamShuffle(diy);
         goto copy_to_comp;
     }
@@ -11051,6 +11054,10 @@ setDecisive:
     }
 
 careerUpdate:
+    Nations_Result((uint8_t)_diyCompetitionStart.base.field_2E,
+                   PACK_BE_U16(team1->team.countryNumber, team1->team.teamOrdinal),
+                   PACK_BE_U16(team2->team.countryNumber, team2->team.teamOrdinal), (uint8_t)d1, (uint8_t)d2,
+                   !(d7 & 2) ? 2 : !(d7 & 1), d7 & 8 ? 2 : 1);      /* (internationals.c) */
     CupRecord_Match(team1, team2, d1, d2, d7, d5, d6, 0);  /* (a world's cups' SUMMARY: cup_record.c) */
     updateCareerAfterResult(team1, team2, d1, d2, d7);
 
@@ -12084,6 +12091,9 @@ uint16_t DIY_PlayOrSimulateLeagueFixture(int16_t allowSquadChanges, int16_t sele
     r1->goalsAgainst += d2;
     r2->goalsFor     += d2;
     r2->goalsAgainst += d1;
+    Nations_Result((uint8_t)_diyCompetitionStart.base.field_2E,
+                   PACK_BE_U16(team1->team.countryNumber, team1->team.teamOrdinal),
+                   PACK_BE_U16(team2->team.countryNumber, team2->team.teamOrdinal), d1, d2, d1 > d2 ? 1 : d1 < d2 ? 0 : 2, 0);
     LeagueSplit_AfterResult(compPtr1, compPtr2, d1, d2);   /* (a world league's split) */
     LeaguePhase_Result(compPtr1, compPtr2, d1, d2);       /* (a world's league phase) */
 

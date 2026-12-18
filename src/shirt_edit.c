@@ -22,6 +22,7 @@
  * editor's, and the menu sees none of them. Both targets.
  */
 #include "shirt_edit.h"
+#include "living_career.h"
 #include "game_types.h"
 #include "menu_system.h"
 
@@ -244,6 +245,8 @@ int32_t ShirtEdit_Frame(void)
         return 1;
     }
     if (_fire || _shortFire || key == kKeyEnter || dir == kDirLeft || dir == kDirRight) {
+        if (scr == SCREEN_SQUAD && dir == kDirLeft)
+            LivingCareer_AskCard(row);      /* (LEFT again: on to his head, his card) */
         finish(0);
         consume();
         return 1;

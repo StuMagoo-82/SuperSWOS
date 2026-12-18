@@ -511,6 +511,68 @@ static void mods_start(const PlatformInitOptions *o)
     Mods_Init(list, o->mods_disabled);
 }
 
+#if defined(PROJECT_INI_FROM) && !defined(SWOS_WASM_BUILD) && !defined(SWOS_SWITCH_BUILD)
+/* A world put in by OpenSWOS's own setup after SuperSWOS's first start is on in SWOS.ini, not in SuperSWOS.ini (a copy
+ * from before): it is turned on here too, once. save-superswos/worlds.txt has those already seen, so that one turned
+ * off here stays off. SWOS.ini is only read. */
+static void worlds_new(PlatformInitOptions *o)
+{
+    char path[1200], line[MODS_LIST_MAX + 64], seen[512] = "", slug[64];
+    int mods = 0, found = 0;
+    FILE *f;
+    if (s_rigRun || s_modsArgSet || getenv("SWOS_MODS_ENABLED"))
+        return;
+    snprintf(path, sizeof path, "%s/worlds.txt", swos_save_dir());
+    if ((f = fopen(path, "r")) != NULL) {
+        seen[fread(seen, 1, sizeof seen - 1, f)] = 0;
+        fclose(f);
+    }
+    snprintf(path, sizeof path, "%s/" PROJECT_INI_FROM, swos_user_dir());
+    if ((f = fopen(path, "r")) == NULL)
+        return;
+    while (fgets(line, sizeof line, f)) {
+        const char *p = line;
+        if (line[0] == '[')
+            mods = strncmp(line, "[mods]", 6) == 0;
+        if (!mods || strncmp(line, "enabled", 7) != 0 || (p = strchr(line, '=')) == NULL)
+            continue;
+        while (*++p) {
+            size_t n = 0;
+            while (*p && strchr(" ,\t\r\n", *p))
+                p++;
+            while (p[n] && !strchr(" ,\t\r\n", p[n]))
+                n++;
+            if (!n)
+                break;
+            snprintf(slug, sizeof slug, "%.*s\n", (int)(n < 60 ? n : 60), p);
+            p += n - 1;
+            if (strncmp(slug, "world", 5) != 0 || strstr(seen, slug) || strlen(seen) + strlen(slug) + 1 > sizeof seen)
+                continue;
+            strcat(seen, slug);
+            found = 1;
+            slug[strlen(slug) - 1] = 0;
+            if (!strstr(o->mods, slug) && strlen(o->mods) + strlen(slug) + 3 < sizeof o->mods) {
+                if (o->mods[0])
+                    strcat(o->mods, ", ");
+                strcat(o->mods, slug);
+                fprintf(stderr, "[mods] %s: new in " PROJECT_INI_FROM ", turned on here\n", slug);
+                Settings_Save(o, swos_ini_path());
+            }
+        }
+    }
+    fclose(f);
+    if (!found)
+        return;
+    snprintf(path, sizeof path, "%s/worlds.txt", swos_save_dir());
+    if ((f = fopen(path, "w")) != NULL) {
+        fputs(seen, f);
+        fclose(f);
+    }
+}
+#else
+static void worlds_new(PlatformInitOptions *o) { (void)o; }
+#endif
+
 /* The MODS screen's changes, now (2026-11-17: "changing mods no longer requires a restart"). The
  * list read again and every mod on set up afresh (ModHooks_Reload): the hooks already ask
  * Mods_IsOn, a mod's own menus load when shown, its caches are its init's. Only from the menus
@@ -609,6 +671,52 @@ int32_t Main_Relaunch(void)
         return 0;
     }
     fprintf(stderr, "[mods] started again (pid %d): this one closes\n", (int)pid);
+    Platform_RequestQuit();
+    return 1;
+}
+#elif defined(_WIN32)
+/* SuperSWOS: Windows too. The new one waits for this one to close (SWOS_RELAUNCH_WAIT, its process id): the log, the
+ * settings and the sound are free by then. */
+static void note_self(char **argv)
+{
+    const char *pid = getenv("SWOS_RELAUNCH_WAIT");
+    (void)argv;
+    if (pid && pid[0]) {
+        HANDLE old = OpenProcess(SYNCHRONIZE, FALSE, (DWORD)strtoul(pid, NULL, 10));
+        if (old) {
+            WaitForSingleObject(old, 15000);
+            CloseHandle(old);
+        }
+        SetEnvironmentVariableA("SWOS_RELAUNCH_WAIT", NULL);
+    }
+}
+
+int32_t Main_CanRelaunch(void) { return 1; }
+
+int32_t Main_Relaunch(void)
+{
+    static WCHAR path[2048], line[8192];
+    char pid[16];
+    STARTUPINFOW si;
+    PROCESS_INFORMATION pi;
+    const DWORD n = GetModuleFileNameW(NULL, path, sizeof path / sizeof path[0]);
+    const WCHAR *given = GetCommandLineW();
+    if (!n || n >= sizeof path / sizeof path[0] || wcslen(given) >= sizeof line / sizeof line[0])
+        return 0;
+    wcscpy(line, given);                /* (CreateProcess may write in it) */
+    memset(&si, 0, sizeof si);
+    si.cb = sizeof si;
+    snprintf(pid, sizeof pid, "%lu", (unsigned long)GetCurrentProcessId());
+    SetEnvironmentVariableA("SWOS_RELAUNCH_WAIT", pid);
+    SetEnvironmentVariableA("SWOS_SKIP_INTRO", "1");
+    if (!CreateProcessW(path, line, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi)) {
+        fprintf(stderr, "[restart] could not start again (error %lu)\n", (unsigned long)GetLastError());
+        return 0;
+    }
+    AllowSetForegroundWindow(pi.dwProcessId);       /* (its window comes to the front) */
+    fprintf(stderr, "[restart] started again (pid %lu): this one closes\n", (unsigned long)pi.dwProcessId);
+    CloseHandle(pi.hThread);
+    CloseHandle(pi.hProcess);
     Platform_RequestQuit();
     return 1;
 }
@@ -1674,7 +1782,7 @@ int main(int argc, char **argv)
 #else
     if (getenv("SWOS_NO_LOG") == NULL) {
         char log_path[1088];
-        snprintf(log_path, sizeof log_path, "%s/SWOS.log", swos_user_dir());
+        snprintf(log_path, sizeof log_path, "%s/" PROJECT_LOG ".log", swos_user_dir());
         FILE *log = freopen(log_path, "w", stderr);
         if (log) {
             setvbuf(log, NULL, _IONBF, 0);
@@ -1690,6 +1798,7 @@ int main(int argc, char **argv)
 
     /* The mods (include/mods.h): --mods, else SWOS_MODS_ENABLED, else SWOS.ini's [mods] enabled.
      * Before anything reads the game's data -- translations included, which a mod may carry. */
+    worlds_new(&opts);
     mods_start(&opts);
     /* The built-in mods that are on, set up (include/mod_api.h ModDef.init): their entries and
      * their menus' handlers -- before the menus are built from JSON, which name them. */

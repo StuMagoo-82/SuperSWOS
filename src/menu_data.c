@@ -49,6 +49,13 @@ extern void BuyPlayerCpuReplacements(void);
 extern void BuyOtherPlayersPage(void);
 extern void ViewSquadPage(void);
 extern void BTeamSquadButton(void);
+extern void LivingCareerYouthButton(void);
+extern void LivingCareerFixtures(void);
+extern void LivingCareerNews(void);
+extern void LivingCareerWorld(void);
+extern void LivingCareerLoans(void);
+extern void LivingCareerBudget(void);
+extern void LivingCareerSquadButton(void);
 extern void BuyPlayerInit(void);
 extern void BuyPlayerMenu(void);
 extern void BuyPlayerViewSquad(void);
@@ -5144,6 +5151,20 @@ Menu_Squad _squadMenu = {
     { MENU_CMD_TEXT_NO_PTR, 0x0 },
     { MENU_CMD_ONSELECT_FIRE, BTeamSquadButton },
     MENU_CMD_END,
+    { 101, 201, 79, 15 },
+    { MENU_CMD_INVISIBLE },
+    { MENU_CMD_NAV, 66, 9, 45, -1 },
+    { MENU_CMD_COLORS, 0xE },
+    { MENU_CMD_TEXT_NO_PTR, 0x0 },
+    { MENU_CMD_ONSELECT_FIRE, LivingCareerYouthButton },
+    MENU_CMD_END,
+    { 0, 201, 99, 15 },
+    { MENU_CMD_INVISIBLE },
+    { MENU_CMD_NAV, -1, 65, 45, -1 },
+    { MENU_CMD_COLORS, 0xE },
+    { MENU_CMD_TEXT_NO_PTR, 0x0 },
+    { MENU_CMD_ONSELECT_FIRE, LivingCareerSquadButton },
+    MENU_CMD_END,
     MENU_MARK_END_MENU
 };
 Menu_CompetitionStats _competitionStatsMenu = {
@@ -5711,6 +5732,55 @@ Menu_Contest _contestMenu = {
         { MENU_CMD_TEXT_NO_PTR, 0x1 },
         MENU_CMD_END
     },
+    { 0, 0, 100, 19 },
+    { MENU_CMD_INVISIBLE },
+    { MENU_CMD_NAV, -1, -1, -1, -1 },
+    { MENU_CMD_COLORS, 0xE },
+    { MENU_CMD_TEXT_NO_PTR, 0x0 },
+    { MENU_CMD_ONSELECT_FIRE, LivingCareerFixtures },
+    MENU_CMD_END,
+    { 0, 0, 100, 19 },
+    { MENU_CMD_INVISIBLE },
+    { MENU_CMD_NAV, -1, -1, -1, -1 },
+    { MENU_CMD_COLORS, 0xE },
+    { MENU_CMD_TEXT_NO_PTR, 0x0 },
+    { MENU_CMD_ONSELECT_FIRE, LivingCareerSquadButton },
+    MENU_CMD_END,
+    { 0, 0, 100, 19 },
+    { MENU_CMD_INVISIBLE },
+    { MENU_CMD_NAV, -1, -1, -1, -1 },
+    { MENU_CMD_COLORS, 0xE },
+    { MENU_CMD_TEXT_NO_PTR, 0x0 },
+    { MENU_CMD_ONSELECT_FIRE, LivingCareerYouthButton },
+    MENU_CMD_END,
+    { 0, 0, 100, 19 },
+    { MENU_CMD_INVISIBLE },
+    { MENU_CMD_NAV, -1, -1, -1, -1 },
+    { MENU_CMD_COLORS, 0xE },
+    { MENU_CMD_TEXT_NO_PTR, 0x0 },
+    { MENU_CMD_ONSELECT_FIRE, LivingCareerNews },
+    MENU_CMD_END,
+    { 0, 0, 100, 19 },
+    { MENU_CMD_INVISIBLE },
+    { MENU_CMD_NAV, -1, -1, -1, -1 },
+    { MENU_CMD_COLORS, 0xE },
+    { MENU_CMD_TEXT_NO_PTR, 0x0 },
+    { MENU_CMD_ONSELECT_FIRE, LivingCareerNews },
+    MENU_CMD_END,
+    { 0, 0, 100, 19 },
+    { MENU_CMD_INVISIBLE },
+    { MENU_CMD_NAV, -1, -1, -1, -1 },
+    { MENU_CMD_COLORS, 0xE },
+    { MENU_CMD_TEXT_NO_PTR, 0x0 },
+    { MENU_CMD_ONSELECT_FIRE, LivingCareerWorld },
+    MENU_CMD_END,
+    { 0, 0, 100, 19 },
+    { MENU_CMD_INVISIBLE },
+    { MENU_CMD_NAV, -1, -1, -1, -1 },
+    { MENU_CMD_COLORS, 0xE },
+    { MENU_CMD_TEXT_NO_PTR, 0x0 },
+    { MENU_CMD_ONSELECT_FIRE, LivingCareerLoans },
+    MENU_CMD_END,
     MENU_MARK_END_MENU
 };
 Menu_ManagementRecord _managementRecordMenu = {
@@ -9797,6 +9867,13 @@ Menu_ClubBusiness _clubBusinessMenu = {
     { MENU_CMD_COLORS, 0xC },
     { MENU_CMD_TEXT_NO_PTR, 0x0 },
     { MENU_CMD_ONSELECT_FIRE, ClubBusinessUefaPrizesSwitch },
+    MENU_CMD_END,
+    { 204, 143, 96, 15 },
+    { MENU_CMD_INVISIBLE },
+    { MENU_CMD_NAV, 1, -1, -1, -1 },
+    { MENU_CMD_COLORS, 0xE },
+    { MENU_CMD_TEXT_NO_PTR, 0x0 },
+    { MENU_CMD_ONSELECT_FIRE, LivingCareerBudget },
     MENU_CMD_END,
     MENU_MARK_END_MENU
 };

@@ -1484,6 +1484,19 @@ static void test_friendly(const char *ids)
     if (load_team(a, 0, TEAM_PLAYER_COACH) != 0 || load_team(b, 1, TEAM_COMPUTER) != 0)
         exit(1);
     _numSelectedTeams = 2;
+    if (getenv("SWOS_TEST_KIT_SCREEN")) {       /* (a test: "uniform" SELECT UNIFORM of the two, "edit" the team editor) */
+        static TeamFileEx two[2];
+        memcpy(two, _selectedTeams, sizeof two);
+        if (strcmp(getenv("SWOS_TEST_KIT_SCREEN"), "edit") == 0) {
+            extern void EditTeamsCallback(TeamFileEx *team);
+            EditTeamsCallback(&two[0]);
+            fprintf(stderr, "[test] edited: shirts %02x %02x\n", two[0].team.prShirtType, two[0].team.secShirtType);
+        } else {
+            extern void UniformMenu_Open(TeamFileEx *left, TeamFileEx *right, int32_t leftIsTop);
+            UniformMenu_Open(&two[0], &two[1], 1);
+        }
+        exit(0);
+    }
     _gameType = 0;
     fprintf(stderr, "[test] a friendly: %.16s v %.16s\n", (const char *)_selectedTeams[0].team.teamName,
             (const char *)_selectedTeams[1].team.teamName);

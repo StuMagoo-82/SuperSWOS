@@ -41,6 +41,10 @@
  * Chunk 89: LoadTactics
  */
 
+#ifdef SWOS_SDL_BUILD
+#include "kit_art.h"
+#include "kit_patterns.h"
+#endif
 #include "kit_variants.h"
 #include "player_face3.h"
 #include "shirt_numbers.h"
@@ -1409,6 +1413,10 @@ void InitLittlePlayerSprites(void)
     CopyWholeSprite(srcBase, 124);
     CopyWholeSprite(srcBase + 1, 125);
     CopyWholeSprite(srcBase + 2, 126);
+#ifdef SWOS_SDL_BUILD
+    for (uint16_t k = 124; k <= 126; k++)
+        KitPattern_PaintLittle(k, teamEx->team.prShirtType);     /* (a shirt of ours: kit_patterns.c) */
+#endif
 
     ConvertSpriteColors(124, _littlePlayersConvertTable);
     ConvertSpriteColors(125, _littlePlayersConvertTable);
@@ -2461,9 +2469,81 @@ static void SecondaryKitColorConversionC(void)
     _editTeamsSecondarySocks.colTable[11] = socksCol;   /* slot 11 */
 }
 
+#ifdef SWOS_SDL_BUILD
+/* Nine designs a kit (kit_patterns.h) where the original has four: its four buttons made smaller, five more added
+ * behind the menu's own entries, two columns of five. */
+enum { kEditMore = KIT_DESIGNS - 4 };
+static int32_t s_editOwn;              /* the menu's own entries: ours come after them */
+
+static int32_t design_entry(int32_t kit, int32_t design)
+{
+    return design < 4 ? 12 + kit * 4 + design : s_editOwn + kit * kEditMore + design - 4;
+}
+
+static void design_draw(MenuEntry *e)
+{
+    for (int32_t k = 0; k < 2 * KIT_DESIGNS; k++)
+        if (design_entry(k / KIT_DESIGNS, k % KIT_DESIGNS) == e->ordinal)
+            KitArt_Design(KitDesign_Type(k % KIT_DESIGNS), e->x, e->y, e->dwWidth, e->dwHeight);
+}
+
+static void shirt_draw(MenuEntry *e)    /* (a shirt of ours over the original's, which is drawn as its sleeves) */
+{
+    KitLook look;
+    KitArt_FromTeam(&_selectedTeams->team, e->ordinal == 9, &look);
+    if (KitPattern_Ext(look.type))
+        KitArt_Draw(KIT_ART_SHIRT, &look, e->x, e->y, e->dwWidth, e->dwHeight);
+}
+
+static void mark_designs(int32_t kit)
+{
+    const TeamFile *tf = &_selectedTeams->team;
+    const int32_t worn = KitDesign_Of(kit ? tf->secShirtType : tf->prShirtType);
+    for (int32_t i = 0; i < KIT_DESIGNS; i++)
+        _menuEntries[design_entry(kit, i)].bgColor = i == worn ? 10 : 9;
+}
+
+static void designs_lay_out(void)
+{
+    extern uint8_t _currentMenu[];
+    Menu *menu = (Menu *)_currentMenu;
+    if (_menuEntries[12].afterDrawCb == design_draw)
+        return;                         /* (done: the menu is as it was left) */
+    s_editOwn = menu->numEntries;
+    for (int32_t kit = 0; kit < 2; kit++) {
+        const MenuEntry first = _menuEntries[12 + kit * 4];
+        for (int32_t i = 0; i < KIT_DESIGNS; i++) {
+            const int32_t at = design_entry(kit, i), col = i / 5, row = i % 5;
+            MenuEntry *e = &_menuEntries[at];
+            *e = first;
+            e->ordinal = (uint16_t)at;
+            e->x = (uint16_t)(first.x - 1 + col * 17);
+            e->y = (uint16_t)(first.y + row * 15);
+            e->dwWidth = 16;
+            e->dwHeight = 14;
+            e->content = 0;
+            e->afterDrawCb = design_draw;
+            e->leftEntry = (int8_t)(col ? design_entry(kit, i - 5) : (kit ? 9 : 5) + (row < 2 ? 0 : row < 4 ? 1 : 2));
+            e->rightEntry = (int8_t)(col ? -1 : design_entry(kit, row < 4 ? i + 5 : 8));
+            e->upEntry = (int8_t)(row ? design_entry(kit, i - 1) : kit ? design_entry(0, col ? 8 : 4) : 0);
+            e->downEntry = (int8_t)(row < (col ? 3 : 4) ? design_entry(kit, i + 1) : kit ? 21 : design_entry(1, col ? 5 : 0));
+        }
+        _menuEntries[5 + kit * 4].afterDrawCb = shirt_draw;
+        _menuEntries[6 + kit * 4].rightEntry = (int8_t)design_entry(kit, 2);
+        _menuEntries[7 + kit * 4].rightEntry = (int8_t)design_entry(kit, 4);
+    }
+    _menuEntries[21].upEntry = (int8_t)design_entry(1, 4);
+    menu->numEntries = s_editOwn + 2 * kEditMore;
+}
+#endif
+
 /* MarkFirstKitShirt — highlight selected primary shirt type in menu */
 static void MarkFirstKitShirtC(void)
 {
+#ifdef SWOS_SDL_BUILD
+    mark_designs(0);
+    return;
+#endif
     TeamFile *tf = &_selectedTeams->team;
     MenuEntry *e = &_menuEntries[0x348 / 56]; /* menuEntries + $348 / 56 = entry 15 */
     uint8_t shirtType = KitPattern_Base(tf->prShirtType);
@@ -2479,6 +2559,10 @@ static void MarkFirstKitShirtC(void)
 /* MarkSecondKitShirt — highlight selected secondary shirt type in menu */
 static void MarkSecondKitShirtC(void)
 {
+#ifdef SWOS_SDL_BUILD
+    mark_designs(1);
+    return;
+#endif
     TeamFile *tf = &_selectedTeams->team;
     MenuEntry *e = &_menuEntries[0x428 / 56]; /* entry 19 */
     uint8_t shirtType = KitPattern_Base(tf->secShirtType);
@@ -2730,11 +2814,18 @@ __attribute__((used, externally_visible))
 void EditTeamsSelectPrimaryShirtType(MenuEntry *entry)
 {
     TeamFile *tf = &_selectedTeams->team;
+#ifdef SWOS_SDL_BUILD
+    tf->prShirtType = KitDesign_Type(entry->ordinal < s_editOwn ? entry->ordinal - 12 : entry->ordinal - s_editOwn + 4);
+#else
     tf->prShirtType = (uint8_t)(entry->ordinal - 12);
+#endif
     MarkFirstKitShirtC();
     PrimaryKitColorConversionC();
     /* nullsub_16 */
     CallDrawMultipleItems(4, &_menuEntries[0x2A0 / 56]);
+#ifdef SWOS_SDL_BUILD
+    CallDrawMultipleItems(kEditMore, &_menuEntries[s_editOwn]);
+#endif
     CallDrawMultipleItems(1, &_menuEntries[0x118 / 56]);
 }
 
@@ -2743,11 +2834,18 @@ __attribute__((used, externally_visible))
 void EditTeamsSelectSecondaryShirtType(MenuEntry *entry)
 {
     TeamFile *tf = &_selectedTeams->team;
+#ifdef SWOS_SDL_BUILD
+    tf->secShirtType = KitDesign_Type(entry->ordinal < s_editOwn ? entry->ordinal - 16 : entry->ordinal - s_editOwn - kEditMore + 4);
+#else
     tf->secShirtType = (uint8_t)(entry->ordinal - 16);
+#endif
     MarkSecondKitShirtC();
     SecondaryKitColorConversionC();
     /* nullsub_16 */
     CallDrawMultipleItems(4, &_menuEntries[0x380 / 56]);
+#ifdef SWOS_SDL_BUILD
+    CallDrawMultipleItems(kEditMore, &_menuEntries[s_editOwn + kEditMore]);
+#endif
     CallDrawMultipleItems(1, &_menuEntries[0x1F8 / 56]);
 }
 
@@ -2830,6 +2928,9 @@ void InitEditTeamsMenu(void)
     /* Coach name → entry at offset 0xA8 */
     _menuEntries[0xA8 / 56].fg = (uintptr_t)(uint8_t *)teamEx->team.coachName;
 
+#ifdef SWOS_SDL_BUILD
+    designs_lay_out();
+#endif
     PrimaryKitColorConversionC();
     SecondaryKitColorConversionC();
     MarkFirstKitShirtC();

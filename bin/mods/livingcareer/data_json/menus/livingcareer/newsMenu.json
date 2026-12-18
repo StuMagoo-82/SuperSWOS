@@ -1,0 +1,290 @@
+{
+ "name": "newsMenu",
+ "comment": "LIVING CAREER's news (src/living_career.c).",
+ "menu_flags": {
+  "dos_redraw": true
+ },
+ "onInit": "livingcareer.newsInit",
+ "onReturn": "livingcareer.newsInit",
+ "onDraw": "livingcareer.newsDraw",
+ "defaultEntry": 7,
+ "items": [
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 32,
+    "y": 0,
+    "w": 240,
+    "h": 14
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "NEWS"
+    },
+    {
+     "op": "colors",
+     "frame_color": 1,
+     "background_color": 7
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 18,
+    "w": 59,
+    "h": 14
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "LATEST"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 8
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": 2,
+     "up": -1,
+     "down": 7
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.newsTab"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 61,
+    "y": 18,
+    "w": 59,
+    "h": 14
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "TEAM NEWS"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 8
+    },
+    {
+     "op": "nav",
+     "left": 1,
+     "right": 3,
+     "up": -1,
+     "down": 7
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.newsTab"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 122,
+    "y": 18,
+    "w": 59,
+    "h": 14
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "BOARD"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 8
+    },
+    {
+     "op": "nav",
+     "left": 2,
+     "right": 4,
+     "up": -1,
+     "down": 7
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.newsTab"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 183,
+    "y": 18,
+    "w": 59,
+    "h": 14
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "SUMMER"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 8
+    },
+    {
+     "op": "nav",
+     "left": 3,
+     "right": 8,
+     "up": -1,
+     "down": 7
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.newsTab"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 206,
+    "w": 96,
+    "h": 14
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "PREVIOUS"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": 6,
+     "up": 1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.newsPrev"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 104,
+    "y": 206,
+    "w": 96,
+    "h": 14
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "NEXT"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": 5,
+     "right": 7,
+     "up": 2,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.newsNext"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 208,
+    "y": 206,
+    "w": 96,
+    "h": 14
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "EXIT"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 12
+    },
+    {
+     "op": "nav",
+     "left": 6,
+     "right": -1,
+     "up": 4,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "SetExitMenuFlag"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 244,
+    "y": 18,
+    "w": 60,
+    "h": 14
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "NATIONS"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 11
+    },
+    {
+     "op": "nav",
+     "left": 4,
+     "right": -1,
+     "up": -1,
+     "down": 7
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.nationsOpen"
+    }
+   ]
+  }
+ ]
+}

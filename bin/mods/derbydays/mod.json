@@ -1,0 +1,43 @@
+{
+ "uuid": "7c1f5a52-93d4-5e0b-8a6e-2f4b7d90c3a1",
+ "id": "derbydays",
+ "name": "Derby Days",
+ "version": "1.0",
+ "author": "Stu Magoo Games",
+ "about": "Derbies feel like derbies: flares and coloured smoke, a louder crowd, and your record against your rivals. Matches play as ever.",
+ "targets": [
+  "sdl"
+ ],
+ "changes": "cosmetic",
+ "default": true,
+ "settings": [
+  {
+   "key": "smoke",
+   "label": "Smoke",
+   "choices": [
+    "full",
+    "light",
+    "off"
+   ],
+   "default": "full"
+  },
+  {
+   "key": "pitch",
+   "label": "Flares thrown on the pitch",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "default": "on"
+  },
+  {
+   "key": "crowd",
+   "label": "Louder, livelier crowd",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "default": "on"
+  }
+ ]
+}

@@ -41,7 +41,7 @@ extern char **environ;
 
 enum { NOTICE_NONE, NOTICE_ASSETS, NOTICE_WORLD };
 static int32_t s_notice;
-static char    s_noticeTitle[48], s_noticeText[640], s_noticeSig[64];
+static char    s_noticeTitle[48], s_noticeText[720], s_noticeSig[64];
 static PlatformInitOptions *s_opts;
 static const char *s_iniPath;
 static int32_t s_quitForSetup;
@@ -211,8 +211,10 @@ void AssetsCheck_Run(PlatformInitOptions *opts, const char *iniPath)
                  haveSetup ? "Make Game Data makes it from your copy of the game and starts "
                              PROJECT_NAME " again -- or, if it cannot find your copy, opens "
                              PROJECT_SETUP_NAME " so you can choose it."
-                           : "Run " PROJECT_SETUP_NAME ", choose your copy of the game there, then start "
-                             PROJECT_NAME " again.");
+                           : PROJECT_SETUP_NAME " comes with OpenSWOS, a free download:\n"
+                             "https://baker76.itch.io/openswos\n\n"
+                             "Install OpenSWOS, run " PROJECT_SETUP_NAME " and choose your copy of the game there. "
+                             "Then start " PROJECT_NAME " again.");
         const SDL_MessageBoxButtonData buttons[] = {
             { SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 0, "Quit" },
             { SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 1, "Make Game Data" },
@@ -266,29 +268,29 @@ void AssetsCheck_World(PlatformInitOptions *opts)
     (void)opts;
 #else
     const char *driver = SDL_GetCurrentVideoDriver();
-    char text[640];
+    char text[720];
+    const char *name = strcmp(s_worldTag, "8485") == 0 ? "Europe 1984-85" : "World 2026-27";
     if (!s_worldState || getenv("SWOS_NO_ASSETS_CHECK") || opts->arcade ||
         !driver || strcmp(driver, "dummy") == 0 || strcmp(driver, "offscreen") == 0)
         return;
-    /* (World 2026-27 is the only world besides 96/97: its name, its package's) */
     if (s_worldState == 1)
         snprintf(text, sizeof text,
-                 "SWOS.ini asks for World 2026-27 (world = %s), but its data is not installed.|"
-                 "Download the World 2026-27 package, then add it in %s and click Install.|"
-                 "SWOS 96-97 is played meanwhile.", s_worldTag, PROJECT_SETUP_NAME);
+                 "The world chosen in OPTIONS is %s, but it is not installed.|"
+                 "It is a free add-on of OpenSWOS: add it in %s, then start " PROJECT_NAME " again.|"
+                 "SWOS 96-97 is played meanwhile.", name, PROJECT_SETUP_NAME);
     else
         snprintf(text, sizeof text,
-                 "Your World 2026-27 data is not the one this version was made for: it is %s, this "
-                 "version needs %s.|Download the World 2026-27 package for this version, then add it "
-                 "in %s and click Install.|Until then a World 2026-27 career may not play correctly: "
-                 "leagues and clubs can be missing or wrong.", s_worldHave, s_worldWant, PROJECT_SETUP_NAME);
+                 "Your %s files are not the ones this version was made for: they are %s, this version "
+                 "needs %s.|Look for a newer " PROJECT_NAME ", or add the matching %s in %s.|"
+                 "Until then a career there may not play correctly: leagues and clubs can be missing "
+                 "or wrong.", name, s_worldHave, s_worldWant, name, PROJECT_SETUP_NAME);
     fprintf(stderr, "[world] notice: %s\n", s_worldState == 1 ? "not installed" : "other data");
     if (s_notice == NOTICE_ASSETS)
         return;                         /* (one screen at a start: the data first) */
     s_notice = NOTICE_WORLD;
     s_opts = opts;
     snprintf(s_noticeTitle, sizeof s_noticeTitle,
-             s_worldState == 1 ? "World 2026-27 is not installed" : "Update World 2026-27");
+             s_worldState == 1 ? "%s is not installed" : "Another version of %s", name);
     snprintf(s_noticeText, sizeof s_noticeText, "%s", text);
 #endif
 }

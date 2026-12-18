@@ -190,6 +190,8 @@ void FrontEndPreLoopSetup(void)
         exit(0);
     }
 #endif
+    { extern void SuperPoland_Set(int32_t); extern int32_t SuperPoland_Wanted(void);
+      SuperPoland_Set(SuperPoland_Wanted()); }      /* (Poland's lower leagues: superswos_poland.h) */
     World_SnapshotWorld();              /* (the world's, as every install of the start left them) */
 #else
     /* Amiga: no runtime JSON parse, so install the BAKED Copa Libertadores

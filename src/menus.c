@@ -3,6 +3,7 @@
  * SWOS Amiga C/68000 Reversed by Ben Baker (https://github.com/benbaker76)
  * SWOS DOS Reversed by Zlatko Karakaš (https://github.com/zlatkok)
  */
+#include "living_career.h"
 #include "career_teams.h"   /* RetiredRows_Name */
 #include "team_colors.h"
 #include "squad_extras.h"
@@ -952,9 +953,26 @@ void ShowStadiumInit(void)
  *
  * in: team = TeamGame pointer, playerIndex = 0-based player index
  * ================================================================ */
+#ifdef SWOS_SDL_BUILD
+static uint8_t s_stadShirt;             /* the little player's shirt type byte (a shirt of ours: kit_patterns.c) */
+void Stadium_PaintShirt(const void *copyData, uint16_t sprite)
+{
+    extern void KitPattern_PaintLittle(uint16_t sprite, uint8_t shirtType);
+    if (copyData == (const void *)&_stadiumMenuLittlePlayerSpriteCopy)
+        KitPattern_PaintLittle(sprite, s_stadShirt);
+}
+#endif
+
 __attribute__((used, externally_visible))
 void StadiumPlayerSpritesBeforeDraw(TeamGame *team, uint16_t playerIndex)
 {
+#ifdef SWOS_SDL_BUILD
+    {
+        extern const uint8_t *TeamColors_Worn(const TeamGame *team);
+        const uint8_t *w = TeamColors_Worn(team);
+        s_stadShirt = playerIndex && w ? w[0] : 0;
+    }
+#endif
     if (playerIndex == 0) {
         /* Goalie */
         _stadiumMenuLittlePlayerSpriteCopy.srcSprite =SPR_LITTLE_PLAYER_GOALIE;
@@ -1649,6 +1667,7 @@ afterBankBalance:
     _menuEntries[2].fg = (uintptr_t)tf->teamName;
     _menuEntries[5].fg = (uintptr_t)tf->coachName;
     BTeam_SquadMenuInit();      /* (a world career's B TEAM button: bteam.c) */
+    LivingCareer_SquadMenuInit();   /* (YOUTH TEAM: living_career.c) */
     return;
 
 viewModeCompChecks:
@@ -2200,6 +2219,35 @@ void SquadInit(void)
 
 extern uint16_t _showPrereleaseCounter;
 
+/* SuperSWOS: the game closed and started again from the menus (src/main.c, Main_Relaunch), for what is installed once at
+ * the start -- the world, the language. A game under way is asked about first: it is lost unless saved.
+ * `why`: what to say (NULL: nothing but that). 1: it is closing. */
+int32_t Options_Restart(const char *title, const char *why)
+{
+#ifdef SWOS_SDL_BUILD
+    extern int32_t Main_CanRelaunch(void), Main_Relaunch(void);
+    static const char *const yes[] = { "RESTART NOW", "NOT YET" }, *const ok[] = { "OK" };
+    const int32_t on = _gameType != GAME_TYPE_NO_GAME, can = Main_CanRelaunch();
+    char text[400];
+    if (why || on) {
+        snprintf(text, sizeof text, "%s%s%s", why ? why : "Restart the game?", can ? "" : "|Close it and start it again.",
+                 on ? "|Anything you have not saved will be lost." : "");
+        if (MenuDialog_Show(title, text, can ? yes : ok, can ? 2 : 1, on ? 1 : 0) != 0 || !can)
+            return 0;
+    }
+    if (Main_Relaunch())
+        return 1;
+    MenuDialog_Show(title, "The game could not start itself.|Close it and start it again.", ok, 1, 0);
+#else
+    (void)title; (void)why;
+#endif
+    return 0;
+}
+
+#ifdef SWOS_SDL_BUILD
+static void restart_selected(void) { Options_Restart("Restart game", NULL); }
+#endif
+
 /* OptionsMenuBeforeDraw: clears prerelease counter on menu entry. Also the onReturn:
  * coming back from CONTROLS unpacks the menu again, rows 17/18 visible. */
 __attribute__((used, externally_visible))
@@ -2218,6 +2266,23 @@ void OptionsMenuBeforeDraw(void)
     _menuEntries[30].isInvisible = 1;
     _menuEntries[31].isInvisible = 1;
     _menuEntries[32].isInvisible = 1;
+    {   /* RESTART GAME, over EXIT (SuperSWOS): in the first of those entries, where the game can */
+        extern int32_t Main_CanRelaunch(void);
+        MenuEntry *e = &_menuEntries[29];
+        const MenuEntry *exit = &_menuEntries[19];
+        if (Main_CanRelaunch()) {
+            e->isInvisible = 0;
+            e->x = exit->x;
+            e->y = (int16_t)(exit->y - 18);
+            e->dwWidth = exit->dwWidth;
+            e->dwHeight = exit->dwHeight;
+            e->bgColor = 13;
+            e->fg = (uintptr_t)"RESTART GAME";
+            e->onSelect = (MenuEntryFn)restart_selected;
+            e->controlMask = 0x20;
+            e->leftEntry = e->rightEntry = -1;
+        }
+    }
     /* CONTROLS (15/16) opens SWOS 2020's OPTIONS screens (ShowControlsMenu): its name says so. */
     _menuEntries[15].fg = (uintptr_t)"SETTINGS";
     _menuEntries[16].fg = (uintptr_t)"CONTROLS, VIDEO...";
@@ -2244,6 +2309,13 @@ void OptionsMenuBeforeDraw(void)
             _menuEntries[28].isInvisible = 1;
             _menuEntries[24].downEntry = 19;
             _menuEntries[19].upEntry = 24;
+        }
+        if (!_menuEntries[29].isInvisible) {        /* (RESTART GAME between them and EXIT) */
+            const int16_t above = _menuEntries[28].isInvisible ? 24 : 28;
+            _menuEntries[above].downEntry = 29;
+            _menuEntries[29].upEntry = above;
+            _menuEntries[29].downEntry = 19;
+            _menuEntries[19].upEntry = 29;
         }
     }
 #else
@@ -2400,11 +2472,11 @@ void ChangeWorld(MenuEntry *entry)
     }
     CallDrawMenuItem(entry);
     if ((int32_t)World_Current() != want) {
-        static const char *const ok[] = { "OK" };
+        extern int32_t Options_Restart(const char *title, const char *why);
         char text[200];
-        snprintf(text, sizeof text, "%s is played from the next time " PROJECT_NAME " starts.|"
-                 "Close it and start it again. Saves stay in the world they were made in.", kWorldNames[want]);
-        MenuDialog_Show("World", text, ok, 1, 0);
+        snprintf(text, sizeof text, "The game has to restart to play %s.|"
+                 "Saves stay in the world they were made in.", kWorldNames[want]);
+        Options_Restart("World", text);
     }
 #else
     (void)entry;
@@ -2451,9 +2523,8 @@ void ChangeLanguage(MenuEntry *entry)
     CallDrawMenuItem(entry);
     if (!told) {
         told = 1;
-        static const char *const ok[] = { "OK" };
-        MenuDialog_Show("Language", "The new language is used from the next time " PROJECT_NAME
-                        " starts.|Close it and start it again.", ok, 1, 0);
+        extern int32_t Options_Restart(const char *title, const char *why);
+        Options_Restart("Language", "The game has to restart to change the language.");
     }
 #else
     (void)entry;
@@ -3503,10 +3574,13 @@ void RestoreContestScrollPosition(void)
         _currentGame = 0;
         ScrollUpInGameList();
     }
-    /* Scroll up 3 extra times to show context */
-    ScrollUpInGameList();
-    ScrollUpInGameList();
-    ScrollUpInGameList();
+    /* Scroll up 3 extra times to show context (the mod's main screen: the last result) */
+    if (!LivingCareer_Hub() || _savedContestListIndex < 0) {
+        ScrollUpInGameList();
+        ScrollUpInGameList();
+    }
+    if (!LivingCareer_Hub() || _savedContestListIndex >= 0)
+        ScrollUpInGameList();
 }
 
 /* SelectActiveContestAndRound — find current active contest entry (SWOS2.s line 60149) */
@@ -4021,6 +4095,7 @@ void ContestMenuOnReturn(void)
     CheckClubBusiness();
     CheckJobOffers();
     SetNationalSelectorButtons();
+    LivingCareer_HubInit();     /* (a club career's: living_career.c) */
 }
 
 /* ==========================================================================
@@ -4444,6 +4519,13 @@ void CareerMenu(void)
         return;
     }
 
+#ifdef SWOS_SDL_BUILD
+    if (_gameType == GAME_TYPE_NO_GAME) {           /* (a new career's Poland; a loaded one brings its own) */
+        extern void SuperPoland_Set(int32_t);
+        extern int32_t SuperPoland_Wanted(void);
+        SuperPoland_Set(SuperPoland_Wanted());
+    }
+#endif
     ShowMenu(_careerMenu);
     CommonMenuExit();
     if (_gameType != GAME_TYPE_NO_GAME) {
@@ -7171,6 +7253,15 @@ void Career_AddInternationalPlayerPicked(uint16_t team, uint16_t slot)
     addInternationalPlayerChosen(GetTeamPointer(team), slot);
 }
 
+/* A player of no club (living_career.c: a small nation's home-based men), as that pick is: his record in a
+ * team of its own, team number 0xFFFF (an empty place's: nobody's club marks him). */
+void Career_AddInternationalPlayerRecord(TeamFileEx *of)
+{
+    _careerAddIntlPlayerSelectedTeamNumber = 0xFFFF;
+    _careerAddIntlPlayerResult = 0xFFFF;
+    addInternationalPlayerChosen(of, 0);
+}
+
 /* AddInternationalPlayerHome — callback for home nationality team selection.
  * selectedTeam passed in a0 from menu callback (chooseTeamsFunc). */
 __attribute__((used, externally_visible))
@@ -7321,6 +7412,8 @@ static const ModPoint k_modRowPoint[4] = {
 int32_t ModRow_Show(uint16_t entry, int32_t row)
 {
     const char *label = ModEntries_RowLabel(k_modRowPoint[row]);
+    if (label && row == MODROW_TRANSFER_MARKET && !LivingCareer_SearchOn() && strcmp(label, "PLAYER SEARCH") == 0)
+        label = NULL;                   /* (LIVING CAREER's, where it has no part) */
     if (label) {
         _menuEntries[entry].fg = (uintptr_t)label;
         _menuEntries[entry].isInvisible = 0;
@@ -7678,6 +7771,7 @@ static void ShowSquadMenuForTeam(uint8_t *teamPtr, uint16_t rowMode)
 
     ShowMenu(_squadMenu);
 }
+void ShowSquadMenuOf(uint8_t *teamPtr) { ShowSquadMenuForTeam(teamPtr, 0); }     /* (a test's: career_autopilot.c) */
 
 /* ================================================================
  * SelectAndShowSquadToView  (SWOS2.s line 47290)
@@ -7867,6 +7961,14 @@ void CareerGameListCommon(MenuEntry *item)
     if (a6 == 0)
         goto hideAll;
     uint8_t *a4 = (uint8_t *)_gameListArray[d0 * 2 + 1]; /* round/game ptr */
+#ifdef SWOS_SDL_BUILD
+    if (d0 > 0 && a4 == a6 && _gameListArray[d0 * 2 - 2]) {     /* (SuperSWOS: the transfer window, between two days) */
+        extern int32_t LivingCareer_FixtureMarks(int32_t before, int32_t day, int32_t y, int32_t bottom);
+        d2 = (uint16_t)(d2 + LivingCareer_FixtureMarks(((TeamSelectionKeyCacheEntry *)_gameListArray[d0 * 2 - 2])->sortKey,
+                                                       ((TeamSelectionKeyCacheEntry *)a6)->sortKey, d2, _gameListY + _contestEntryHeight));
+        _columnMarker = d2;             /* (the rows below go on from here) */
+    }
+#endif
 
     /* a5 = entry 33 (menuEntries + 0x738) */
     a5 = &_menuEntries[33];
@@ -8403,6 +8505,12 @@ afterHeader:
     else
         a5->fg = (uintptr_t)_careerGameTopTeamName;
     a5->isInvisible = 0;
+#ifdef SWOS_SDL_BUILD
+    {   /* (SuperSWOS: a derby is marked, src/mod_derby.c) */
+        extern void DerbyDays_FixtureMark(const TeamFileEx *a, const TeamFileEx *b, int32_t nameX, int32_t y);
+        DerbyDays_FixtureMark(VerifyTeamLoaded(BE_READ_U16(a4 + 0x0C)), VerifyTeamLoaded(BE_READ_U16(a4 + 0x0E)), a5->x, d2);
+    }
+#endif
     a5++; /* next entry */
 
     /* Result string entry */

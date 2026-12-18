@@ -17,6 +17,7 @@
  * UpdatePlayerPositionAndReturnRole remains in assembly with C-callable bridge.
  */
 
+#include "living_career.h"
 #include "match_sim.h"
 #include "test_rules.h"
 #ifdef SWOS_SDL_BUILD
@@ -2270,7 +2271,7 @@ uint32_t UpdatePlayerPositionAndReturnRole(TeamFileEx *team, uint16_t playerIdx)
     /* Computer-controlled teams skip injury/sold checks */
     if (team->team.teamControls != TEAM_COMPUTER) {
         /* Check if player is "sold" (bit 1 of positionAndFace) */
-        if (pf->positionAndFace & PF_LOAN) {
+        if ((pf->positionAndFace & PF_LOAN) && !LivingCareer_Borrowed(pf)) {     /* (a borrowed man plays as he is) */
             d7val = 1;  /* sold player = minimum price */
         }
 

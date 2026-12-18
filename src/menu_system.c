@@ -4,6 +4,7 @@
  * SWOS DOS Reversed by Zlatko Karakaš (https://github.com/zlatkok)
  */
 #ifdef SWOS_SDL_BUILD
+#include "living_career.h"
 #include <stdio.h>   /* SWOS_MENU_NAV_LOG */
 #include <stdlib.h>
 #endif
@@ -1119,6 +1120,9 @@ void DrawMenuItem(MenuEntry *entry)
         uint16_t dstIdx = *(uint16_t *)(copyData + 2);
 
         CopySprite(srcIdx, dstIdx, 0, 0);
+#ifdef SWOS_SDL_BUILD
+        { extern void Stadium_PaintShirt(const void *copyData, uint16_t sprite); Stadium_PaintShirt(copyData, dstIdx); }
+#endif
         ConvertSpriteColors(dstIdx, (uint16_t *)(copyData + 4));
 
         sprIdx = dstIdx;
@@ -2058,6 +2062,8 @@ void MenuProc(void)
         if (ShirtEdit_Frame())
             return;
     }
+    if (LivingCareer_MenuFrame())   /* a player's card was shown (living_career.c) */
+        return;
 
     menu = (Menu *)_currentMenu;
     selectedEntry = menu->selectedEntry;

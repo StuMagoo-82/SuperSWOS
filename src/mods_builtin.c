@@ -11,6 +11,7 @@
 
 #include <stddef.h>
 
+extern const ModDef ModDef_derbydays;   /* src/mod_derby.c (SuperSWOS: rivals' matches) */
 extern const ModDef ModDef_weather;     /* src/mod_weather.c */
 extern const ModDef ModDef_hair;        /* src/mod_hair.c */
 extern const ModDef ModDef_practice;    /* src/mod_practice.c */
@@ -76,6 +77,7 @@ const ModDef *const g_builtinMods[] = {
     MOD_SDL(ModDef_arcade)
     MOD_SDL(ModDef_dosvideos)
     MOD_SDL(ModDef_moon)
+    MOD_SDL(ModDef_derbydays)
 #ifdef FORK_MODS
     FORK_MOD_LIST                       /* "&ModDef_<slug>," a fork's mods */
 #endif

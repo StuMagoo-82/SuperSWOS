@@ -1,0 +1,162 @@
+{
+ "name": "worldMenu",
+ "comment": "LIVING CAREER's WORLD TRANSFERS (src/living_career.c).",
+ "menu_flags": {
+  "dos_redraw": true
+ },
+ "onInit": "livingcareer.worldInit",
+ "onReturn": null,
+ "onDraw": "livingcareer.worldDraw",
+ "defaultEntry": 4,
+ "items": [
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 32,
+    "y": 0,
+    "w": 240,
+    "h": 16
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "WORLD TRANSFERS"
+    },
+    {
+     "op": "colors",
+     "frame_color": 1,
+     "background_color": 7
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 77,
+    "y": 177,
+    "w": 150,
+    "h": 15
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": 2,
+     "right": 3,
+     "up": -1,
+     "down": 4
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.worldView"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 177,
+    "w": 74,
+    "h": 15
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "PREVIOUS"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": 1,
+     "up": -1,
+     "down": 4
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.worldPrev"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 230,
+    "y": 177,
+    "w": 74,
+    "h": 15
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "NEXT"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": 1,
+     "right": -1,
+     "up": -1,
+     "down": 4
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.worldNext"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 92,
+    "y": 196,
+    "w": 120,
+    "h": 15
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "EXIT"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 12
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": 1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "SetExitMenuFlag"
+    }
+   ]
+  }
+ ]
+}

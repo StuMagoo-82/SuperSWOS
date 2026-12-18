@@ -10,6 +10,8 @@
 
 #include "ic2026.h"
 #include "season_extra.h"
+#include "living_career.h"
+#include "internationals.h"
 #include "career_teams.h"   /* RetiredRows_Reset */
 #include "swos_fixed_team_name.h"   /* SWOS_TeamNameCopy: a 17-byte name may have no NUL */
 #include "game_types.h"
@@ -336,6 +338,7 @@ void ChooseTeamAndStartCareer(void)
     Conti_Reset();
     WorldRules_NewCareer();     /* (a world's keeper injuries: a new generator) */
     States_Reset();
+    LivingCareer_Reset();
     _teamsLoaded = 0;
     SelectTeamToManage();
     if (_selectedTeamPtr == 0) {
@@ -787,6 +790,10 @@ void InitCareer(uint16_t teamNo)
     InitCareerVariables(4);
 
     uint32_t balance = CalculateStartingBalance(teamNo);
+#ifdef SWOS_SDL_BUILD
+    { extern void Uniform_OwnForget(void); Uniform_OwnForget(); }
+#endif
+    LivingCareer_ClassicStart();        /* (before the club: its youngsters join it) */
     Career_InitializeSelectedTeamAndStartingBalance(teamNo, (int32_t)balance);
 
     _careerFileBuffer = 0;
@@ -867,6 +874,7 @@ void ContinueCareerNextSeason(void)
         }
         SWOS_AUTOSKIP_LOG("[bug1] ContinueCareerNextSeason: offer-accepted branch");
         BTeam_ReturnAll();      /* (a world's B-team call-ups go back before the old club's record is written) */
+        LivingCareer_SeasonOver();      /* (everyone a year older) */
         Career_AdvanceToNextSeason_UpdateCompetitions();
         Career_ContinueToNextSeasonInitTeamAndFunds(_teamNoOfferAccepted, _teamFundsAccepted);
         InitializeNewSeason();
@@ -875,6 +883,7 @@ void ContinueCareerNextSeason(void)
         ShowChairmanOpinionAboutTheSeason();
         SWOS_AUTOSKIP_LOG("[bug1] back from ShowChairmanOpinion: youreSacked=%u", (unsigned)_youreSacked);
         BTeam_ReturnAll();      /* (a world's B-team call-ups: back at the season's end) */
+        LivingCareer_SeasonOver();      /* (everyone a year older) */
         Career_AdvanceToNextSeason_UpdateCompetitions();
         SWOS_AUTOSKIP_LOG("[bug1] back from AdvanceToNextSeason: youreSacked=%u", (unsigned)_youreSacked);
         InitializeStartingBalanceForNewSeason();
@@ -1296,6 +1305,7 @@ void InitializeNewSeason(void)
      * sentinel comparison use the full pointer width via `(uintptr_t)-1`. */
     void **compTablePtr;
 
+    Nations_SeasonStart(countryCode >= 80 && countryCode <= 85 ? _selTeamNumber : 0xFFFF);  /* (internationals.c) */
     if (countryCode >= 80 && countryCode <= 85) {
         /* National team selector */
         _isNationalSelector = 1;

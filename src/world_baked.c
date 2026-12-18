@@ -7,6 +7,7 @@
  * function answers then is here (a mod's European league phases while 96/97 is the world, its
  * file numbers its own). A new world: its tag in src/world.c, a line in WORLDS below.
  */
+#include "superswos_poland.h"
 #include "game_types.h"
 #include "competition_data.h"
 #include "world.h"
@@ -130,14 +131,22 @@ const WorldNationals *World_Nationals(void)
     WORLD_CALL(Nationals(), return 0)
 }
 
-const LeagueGroups *World_CupClubs(uint16_t country)
+static const LeagueGroups *world_cup_clubs(uint16_t country)
 {
     WORLD_CALL(CupClubs(country), return 0)
 }
 
-const LeaguePlayoffs *World_LeaguePlayoffs(int32_t *count)
+const LeagueGroups *World_CupClubs(uint16_t country) { return SuperPoland_CupClubs(country, world_cup_clubs(country)); }
+
+static const LeaguePlayoffs *world_league_playoffs(int32_t *count)
 {
     WORLD_CALL(LeaguePlayoffs(count), *count = 0; return 0)
+}
+
+const LeaguePlayoffs *World_LeaguePlayoffs(int32_t *count)      /* (Poland's lower leagues: superswos_poland.h) */
+{
+    const LeaguePlayoffs *all = world_league_playoffs(count);
+    return SuperPoland_Playoffs(all, count);
 }
 
 const TeamPool *World_TeamPools(int32_t *count)
@@ -145,9 +154,15 @@ const TeamPool *World_TeamPools(int32_t *count)
     WORLD_CALL(TeamPools(count), *count = 0; return 0)
 }
 
-const WorldCup *World_Cups(int32_t *count)
+static const WorldCup *world_cups(int32_t *count)
 {
     WORLD_CALL(Cups(count), *count = 0; return 0)
+}
+
+const WorldCup *World_Cups(int32_t *count)
+{
+    const WorldCup *all = world_cups(count);
+    return SuperPoland_Cups(all, *count);
 }
 
 CompetitionLeaguePhase *World_LeaguePhaseCups(const uint8_t (**places)[4], int32_t *count)

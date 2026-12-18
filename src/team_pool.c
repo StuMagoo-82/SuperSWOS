@@ -12,6 +12,7 @@
  * country, ordinal, global number, controls (0..4), its flags (23) and its division (25).
  */
 #include "team_pool.h"
+#include "living_career.h"
 #include "league_groups.h"
 #include "game_types.h"
 #include "play_match_menu.h"
@@ -108,6 +109,11 @@ static int32_t load_numbered(uint8_t file, uint8_t *dst)
 static int32_t load_records(const TeamPool *tp)
 {
     const uint8_t second = World_SecondFile(tp->country);
+    static uint32_t s_generation;
+    const uint32_t now = LivingCareer_Generation();
+    if (now != s_generation)            /* (a living career's squads changed: read again) */
+        s_recordsOf = 0xFF;
+    s_generation = now;
     if (s_recordsOf == tp->country)
         return 1;
     if (!s_orig)
@@ -128,6 +134,13 @@ static int32_t load_records(const TeamPool *tp)
         (second && !load_numbered(second, s_orig2)))
         return 0;
 #endif
+    {
+        int32_t pools = 0;
+        LivingCareer_TeamFile(tp->country, s_orig);
+        LivingCareer_TeamFile(LC_POOL_FILE + (int32_t)(tp - World_TeamPools(&pools)), s_pool);
+        if (second)
+            LivingCareer_TeamFile(second, s_orig2);
+    }
     s_has2 = second != 0;
     s_recordsOf = tp->country;
     return 1;

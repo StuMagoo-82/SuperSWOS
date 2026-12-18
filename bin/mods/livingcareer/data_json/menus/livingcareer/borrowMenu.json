@@ -1,0 +1,546 @@
+{
+ "name": "borrowMenu",
+ "comment": "LIVING CAREER's players to borrow (src/living_career.c).",
+ "menu_flags": {
+  "dos_redraw": true
+ },
+ "onInit": "livingcareer.borrowInit",
+ "onReturn": "livingcareer.borrowInit",
+ "onDraw": "livingcareer.borrowDraw",
+ "defaultEntry": 1,
+ "items": [
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 32,
+    "y": 0,
+    "w": 240,
+    "h": 16
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "PLAYERS YOU CAN BORROW"
+    },
+    {
+     "op": "colors",
+     "frame_color": 1,
+     "background_color": 7
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 32,
+    "w": 124,
+    "h": 10
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.borrowPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 43,
+    "w": 124,
+    "h": 10
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.borrowPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 54,
+    "w": 124,
+    "h": 10
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.borrowPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 65,
+    "w": 124,
+    "h": 10
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.borrowPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 76,
+    "w": 124,
+    "h": 10
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.borrowPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 87,
+    "w": 124,
+    "h": 10
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.borrowPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 98,
+    "w": 124,
+    "h": 10
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.borrowPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 109,
+    "w": 124,
+    "h": 10
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.borrowPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 120,
+    "w": 124,
+    "h": 10
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.borrowPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 131,
+    "w": 124,
+    "h": 10
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.borrowPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 142,
+    "w": 124,
+    "h": 10
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.borrowPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 153,
+    "w": 124,
+    "h": 10
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.borrowPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 164,
+    "w": 124,
+    "h": 10
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.borrowPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 175,
+    "w": 124,
+    "h": 10
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.borrowPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 72,
+    "y": 190,
+    "w": 160,
+    "h": 14
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "SHOWING"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": 14,
+     "down": 16
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.borrowShow"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 92,
+    "y": 208,
+    "w": 120,
+    "h": 14
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "EXIT"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 12
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": 15,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "SetExitMenuFlag"
+    }
+   ]
+  }
+ ]
+}

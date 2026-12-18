@@ -608,7 +608,8 @@ ConvertTeamKitColors(
         const int32_t k = team == &_bottomTeamInGame;
         s_kitMarks[k] = (uint8_t)(kit_mark(stripesColor) | (st != SHIRT_ORDINARY ? kit_mark(basicColor) : 0) |
                                   kit_mark(shortsColor) | kit_mark(socksColor));
-        s_kitWorn[k][0] = (uint8_t)st; s_kitWorn[k][1] = stripesColor; s_kitWorn[k][2] = basicColor;
+        s_kitWorn[k][0] = (uint8_t)(st | KitPattern_Ext((uint8_t)shirtType) << 4); s_kitWorn[k][1] = stripesColor;   /* (a shirt of ours stays) */
+        s_kitWorn[k][2] = basicColor;
         s_kitWorn[k][3] = shortsColor; s_kitWorn[k][4] = socksColor;
     }
 

@@ -95,7 +95,7 @@
         },
         {
           "op": "nav",
-          "left": -1,
+          "left": 39,
           "right": 7,
           "up": -1,
           "down": 4
@@ -123,7 +123,7 @@
         },
         {
           "op": "nav",
-          "left": -1,
+          "left": 40,
           "right": 8,
           "up": 3,
           "down": 5
@@ -151,7 +151,7 @@
         },
         {
           "op": "nav",
-          "left": -1,
+          "left": 41,
           "right": 9,
           "up": 4,
           "down": 6
@@ -179,7 +179,7 @@
         },
         {
           "op": "nav",
-          "left": -1,
+          "left": 42,
           "right": 10,
           "up": 5,
           "down": 37
@@ -625,7 +625,7 @@
         {
           "op": "nav",
           "left": 28,
-          "right": -1,
+          "right": 44,
           "up": -1,
           "down": 21
         },
@@ -653,7 +653,7 @@
         {
           "op": "nav",
           "left": 29,
-          "right": -1,
+          "right": 45,
           "up": 20,
           "down": 22
         },
@@ -681,7 +681,7 @@
         {
           "op": "nav",
           "left": 30,
-          "right": -1,
+          "right": 46,
           "up": 21,
           "down": 23
         },
@@ -709,7 +709,7 @@
         {
           "op": "nav",
           "left": 31,
-          "right": -1,
+          "right": 47,
           "up": 22,
           "down": 37
         },
@@ -1182,6 +1182,286 @@
         {
           "op": "text_no_ptr",
           "flags": "0x0"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "LeftShirtType4",
+      "coords": {
+        "x": 3,
+        "y": 56,
+        "w": 24,
+        "h": 18
+      },
+      "commands": [
+        {
+          "op": "text",
+          "flags": "0x0",
+          "literal": ""
+        },
+        {
+          "op": "nav",
+          "left": -1,
+          "right": 3,
+          "up": -1,
+          "down": 40
+        },
+        {
+          "op": "onselect_fire",
+          "func": "LeftShirtType4_onSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "LeftShirtType5",
+      "coords": {
+        "x": 3,
+        "y": 75,
+        "w": 24,
+        "h": 18
+      },
+      "commands": [
+        {
+          "op": "text",
+          "flags": "0x0",
+          "literal": ""
+        },
+        {
+          "op": "nav",
+          "left": -1,
+          "right": 4,
+          "up": 39,
+          "down": 41
+        },
+        {
+          "op": "onselect_fire",
+          "func": "LeftShirtType5_onSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "LeftShirtType6",
+      "coords": {
+        "x": 3,
+        "y": 94,
+        "w": 24,
+        "h": 18
+      },
+      "commands": [
+        {
+          "op": "text",
+          "flags": "0x0",
+          "literal": ""
+        },
+        {
+          "op": "nav",
+          "left": -1,
+          "right": 5,
+          "up": 40,
+          "down": 42
+        },
+        {
+          "op": "onselect_fire",
+          "func": "LeftShirtType6_onSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "LeftShirtType7",
+      "coords": {
+        "x": 3,
+        "y": 113,
+        "w": 24,
+        "h": 18
+      },
+      "commands": [
+        {
+          "op": "text",
+          "flags": "0x0",
+          "literal": ""
+        },
+        {
+          "op": "nav",
+          "left": -1,
+          "right": 6,
+          "up": 41,
+          "down": 43
+        },
+        {
+          "op": "onselect_fire",
+          "func": "LeftShirtType7_onSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "LeftShirtType8",
+      "coords": {
+        "x": 3,
+        "y": 132,
+        "w": 24,
+        "h": 18
+      },
+      "commands": [
+        {
+          "op": "text",
+          "flags": "0x0",
+          "literal": ""
+        },
+        {
+          "op": "nav",
+          "left": -1,
+          "right": 6,
+          "up": 42,
+          "down": 37
+        },
+        {
+          "op": "onselect_fire",
+          "func": "LeftShirtType8_onSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "RightShirtType4",
+      "coords": {
+        "x": 279,
+        "y": 56,
+        "w": 24,
+        "h": 18
+      },
+      "commands": [
+        {
+          "op": "text",
+          "flags": "0x0",
+          "literal": ""
+        },
+        {
+          "op": "nav",
+          "left": 20,
+          "right": -1,
+          "up": -1,
+          "down": 45
+        },
+        {
+          "op": "onselect_fire",
+          "func": "RightShirtType4_onSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "RightShirtType5",
+      "coords": {
+        "x": 279,
+        "y": 75,
+        "w": 24,
+        "h": 18
+      },
+      "commands": [
+        {
+          "op": "text",
+          "flags": "0x0",
+          "literal": ""
+        },
+        {
+          "op": "nav",
+          "left": 21,
+          "right": -1,
+          "up": 44,
+          "down": 46
+        },
+        {
+          "op": "onselect_fire",
+          "func": "RightShirtType5_onSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "RightShirtType6",
+      "coords": {
+        "x": 279,
+        "y": 94,
+        "w": 24,
+        "h": 18
+      },
+      "commands": [
+        {
+          "op": "text",
+          "flags": "0x0",
+          "literal": ""
+        },
+        {
+          "op": "nav",
+          "left": 22,
+          "right": -1,
+          "up": 45,
+          "down": 47
+        },
+        {
+          "op": "onselect_fire",
+          "func": "RightShirtType6_onSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "RightShirtType7",
+      "coords": {
+        "x": 279,
+        "y": 113,
+        "w": 24,
+        "h": 18
+      },
+      "commands": [
+        {
+          "op": "text",
+          "flags": "0x0",
+          "literal": ""
+        },
+        {
+          "op": "nav",
+          "left": 23,
+          "right": -1,
+          "up": 46,
+          "down": 48
+        },
+        {
+          "op": "onselect_fire",
+          "func": "RightShirtType7_onSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "RightShirtType8",
+      "coords": {
+        "x": 279,
+        "y": 132,
+        "w": 24,
+        "h": 18
+      },
+      "commands": [
+        {
+          "op": "text",
+          "flags": "0x0",
+          "literal": ""
+        },
+        {
+          "op": "nav",
+          "left": 23,
+          "right": -1,
+          "up": 47,
+          "down": 37
+        },
+        {
+          "op": "onselect_fire",
+          "func": "RightShirtType8_onSelect"
         }
       ]
     }

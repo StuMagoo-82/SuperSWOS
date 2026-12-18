@@ -356,6 +356,18 @@ void WorldCups_Install(void)
     World_SyncSecondFiles();            /* (a second team file's clubs: their country's tables) */
 }
 
+void WorldCups_Relist(void)
+{
+    int32_t count = 0;
+    const WorldCup *cups = World_Cups(&count);
+    for (int32_t i = 0; i < count && i < WORLD_CUPS_MAX; i++)
+        if (cups[i].country == 28) {
+            const TeamId *list = comp_team_seed_list((Competition *)cups[i].record);
+            for (int32_t k = 0; k < cups[i].n && k < WORLD_CUP_CLUBS; k++)
+                s_real[i][k] = list[k];
+        }
+}
+
 uint16_t WorldCups_Entrants(const uint8_t *record, uint16_t count)
 {
     const WorldCup *c = cup_of(record);

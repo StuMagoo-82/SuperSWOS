@@ -6,6 +6,7 @@
  * slot 4 -- a Playoffs record, its clubs from the final table (DIY_Rebuild...'s steps) --
  * but when the league ends, since which one the club plays (if any) is known only then.
  */
+#include "internationals.h"
 #include "ic2026.h"
 #include "season_extra.h"      /* a season's competition rows past the record's four */
 #include "world_playoff.h"
@@ -34,6 +35,7 @@ extern uint16_t _internationalAutoAdvanceFlag;
 extern uint8_t *_currentCompetitionPtr;
 extern uint16_t _numSelectedTeams;
 extern Playoffs _div1Playoffs;
+extern uint16_t _selTeamNumber;
 extern void Career_RetireSlotCalendarEntries(uint8_t slot);
 extern void Career_SetCurrentCompetitionSlot(uint8_t *comp, uint16_t slot, uint16_t divisionIndex,
                                              uint16_t hasSelectedTeams);
@@ -127,6 +129,11 @@ static void make_record(void)
     } else if (g_worldPlayoff.kind == WORLD_PLAYOFF_PLACEMENT) {
         s_rec.roundRuleFlags[0] = (int8_t)g_worldPlayoff.rules;
         s_rec.roundRuleFlags[1] = (int8_t)g_worldPlayoff.rules2;
+        if (g_worldPlayoff.week) {              /* (a national coach's: the weeks after his group) */
+            s_rec.header.comp.beginMonth = (int8_t)g_worldPlayoff.week;
+            s_rec.header.comp.endMonth = (int8_t)(g_worldPlayoff.week + 1);
+            s_rec.header.comp.teamNumber = -1;
+        }
         s_rec.name[0] = s_pName;
         s_rec.name[1] = s_pShort;
     } else if (g_worldPlayoff.kind == WORLD_PLAYOFF_SPEC) {
@@ -1625,6 +1632,8 @@ int32_t WorldPlayoff_CareerLeagueEnded(void)
     static WorldPlayoffState keep;
     const int32_t stage = g_worldPlayoff.kind == WORLD_PLAYOFF_SPEC && g_worldPlayoff.winner &&
                           g_worldPlayoff.stage <= 2;
+    if (_selTeamNumber >> 8 >= 80 && _selTeamNumber >> 8 <= 85)
+        return Nations_LeagueEnded();           /* (a national coach's group: internationals.c) */
     if (stage)
         keep = g_worldPlayoff;
     if (league_ended())
@@ -1773,6 +1782,32 @@ static void put_in_slot4(void)
         _diyCompetitionContextBuf.tourn.header.slotStateB = _primaryCompetitionBuf.tourn.header.slotStateB;
         _diyCompetitionContextBuf.tourn.header.slotStateC = _primaryCompetitionBuf.tourn.header.slotStateC;
     }
+}
+
+/* A national coach's play-off (internationals.c): two semi-finals and a final, single matches with extra time and
+ * penalties, the better ranked -- first of its pair, then the earlier in the list -- at home. */
+void WorldPlayoff_BuildNations(const uint16_t team[4])
+{
+    extern uint8_t _teamSelectionKeyCache[];
+    extern uint16_t _teamSelectionKeyCacheOffset;
+    WorldPlayoff_Reset();
+    g_worldPlayoff.kind = WORLD_PLAYOFF_PLACEMENT;
+    g_worldPlayoff.n = 4;
+    g_worldPlayoff.rules = g_worldPlayoff.rules2 = 0x14;
+    g_worldPlayoff.etp = 1;
+    for (uint8_t i = 0; i < 4; i++) {
+        g_worldPlayoff.team[i] = team[i];
+        g_worldPlayoff.prio[i] = i;
+    }
+    g_worldPlayoff.week = (uint8_t)(((const TeamSelectionKeyCacheEntry *)(_teamSelectionKeyCache +
+                                     _teamSelectionKeyCacheOffset))->sortKey + 1);
+    put_in_slot4();
+}
+
+uint16_t WorldPlayoff_NationsWinner(void)
+{
+    return g_worldPlayoff.kind == WORLD_PLAYOFF_PLACEMENT && g_worldPlayoff.n && g_worldPlayoff.team[0] >> 8 >= 80 &&
+           g_worldPlayoff.team[0] >> 8 <= 85 ? g_worldPlayoff.winner : 0;
 }
 
 static void k_slot4(void)

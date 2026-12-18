@@ -25,6 +25,13 @@ void Uniform_Choose(const TeamFile *team, const KitLook *look);
  * lobby, which sends its side's choice to the other player inside the team. */
 int32_t Uniform_Take(const TeamFile *team, KitLook *out);
 
+/* SuperSWOS: the career club's own kits, changed on the screen and kept (uniform_menu.c). */
+enum { UNIFORM_OWN_BYTES = 22 };
+void    Uniform_OwnForget(void);                                    /* a new career */
+void    Uniform_OwnApply(void);                                     /* the club's record wears them */
+int32_t Uniform_OwnGet(uint8_t out[UNIFORM_OWN_BYTES]);             /* for the save: 0 none */
+void    Uniform_OwnSet(const uint8_t in[UNIFORM_OWN_BYTES]);
+
 /* The UNIFORM screen for the two teams of the PLAY MATCH screen: `left` is the team
  * that screen is showing, `leftIsTop` says whether it is the match's first team (the
  * one SWOS's kit rule favours). */

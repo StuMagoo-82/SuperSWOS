@@ -18,6 +18,7 @@
  * charges, + 1.1 x the wage bill of the charge. */
 int32_t WorldFinance_On(void);                  /* a world's career: the income and the gate cap */
 void    WorldFinance_Charge(void);              /* one weekly charge */
+int32_t WorldFinance_Level(void);               /* the career club's level of its league, 0 the top */
 void    WorldFinance_PeriodStart(void);         /* old balance = new: a statement period begins */
 void    WorldFinance_Loaded(void);              /* a career loaded: the period's share unknown */
 /* The in-season statement's SPONSORS + TV RIGHTS row: this period's share (or, for a period that

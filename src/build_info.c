@@ -91,7 +91,7 @@ const char *Build_Platform(void)
 
 const char *Build_Version(void)
 {
-    return PROJECT_NAME " " SWOS_BUILD_ID " (" SWOS_BUILD_DATE ", " SWOS_PLATFORM SWOS_BUILD_RULES ")";
+    return PROJECT_NAME " " PROJECT_SHOWN_VERSION " " SWOS_BUILD_ID " (" SWOS_BUILD_DATE ", " SWOS_PLATFORM SWOS_BUILD_RULES ")";
 }
 
 /* ---- the on-screen form ---------------------------------------------------
@@ -117,12 +117,16 @@ const char *Build_ScreenText(void)
     if (s_screenText[0] == '\0') {
         char *p = s_screenText;
         char *end = s_screenText + sizeof s_screenText - 1;
+#ifdef PROJECT_SHOWN_VERSION       /* (the build itself: SuperSWOS.log and --version) */
+        p = appendUpper(p, end, PROJECT_NAME " " PROJECT_SHOWN_VERSION);
+#else
         p = appendUpper(p, end, "BUILD ");
         p = appendUpper(p, end, SWOS_BUILD_ID_UC);
         p = appendUpper(p, end, "  ");
         p = appendUpper(p, end, SWOS_BUILD_DATE);
         p = appendUpper(p, end, "  ");
         p = appendUpper(p, end, SWOS_PLATFORM);
+#endif
         *p = '\0';
     }
     return s_screenText;

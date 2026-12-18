@@ -1,0 +1,42 @@
+# Who wears the new shirts. One line a kit:
+#   country number | TEAM NAME | 1 first kit, 2 second kit | design | colour one | colour two | shorts | socks
+# Designs: band (colour two is the band), centre (colour one is the stripe), sash (colour two is the sash),
+#          halves (colour one is the half on the player's right, on your left when he faces you), checks.
+# The old ones too: plain, sleeves (colour two), stripes, hoops.
+# Colours: grey white black orange red blue burgundy light-blue green yellow, and their shades (silver, dark-red,
+#          navy, royal-blue, sky-blue, dark-green, emerald, gold, purple, pink ...). - leaves the shorts or socks alone.
+25|AJAX|1|centre|red|white|white|white
+25|FEYENOORD|1|halves|red|white|black|black
+43|BOCA JUNIORS|1|band|blue|yellow|blue|blue
+43|RIVER PLATE|1|sash|white|red|black|white
+43|GIMNASIA-ESGRIMA|1|band|white|navy|white|white
+43|NEWELLS OLD BOYS|1|halves|red|black|black|black
+43|COLON SANTA FE|1|halves|red|black|black|black
+43|PLATENSE|1|band|white|brown|brown|white
+8|BLACKBURN ROVERS|1|halves|blue|white|white|blue
+33|MOTHERWELL|1|halves|burgundy|orange|-|-
+13|PARIS ST-GERMAIN|1|centre|red|blue|blue|blue
+13|MONACO|1|halves|red|white|red|red
+14|VFB STUTTGART|1|band|white|red|white|white
+14|VFB STUTTGART|2|band|red|white|red|red
+20|GENOA|1|halves|red|navy|navy|navy
+20|CAGLIARI|1|halves|red|navy|navy|navy
+20|SAMPDORIA|1|band|blue|white|white|blue
+6|SLAVIA PRAGUE|1|halves|red|white|white|red
+29|BOAVISTA|1|checks|black|white|black|white
+31|SPARTAK MOSCOW|1|band|red|white|white|red
+31|SPARTAK MOSCOW|2|band|white|red|red|white
+38|GALATASARAY|1|halves|red|yellow|-|-
+37|GRASSHOPPERS|1|halves|blue|white|white|white
+35|RAYO VALLECANO|1|sash|white|red|white|white
+46|VASCO DA GAMA|1|sash|white|black|black|black
+46|VASCO DA GAMA|2|sash|black|white|white|white
+46|SAO PAULO|1|band|white|red|white|white
+48|UNIV. CATOLICA|1|band|white|blue|blue|white
+60|CLUB ATLAS|1|halves|red|black|black|black
+60|CLUB PUEBLA|1|sash|white|blue|white|white
+64|OLIMPIA|1|band|white|black|black|white
+71|DANUBIO|1|sash|white|black|black|black
+80|CROATIA|1|checks|red|white|white|blue
+82|PERU|1|sash|white|red|white|white
+82|PERU|2|sash|red|white|red|red

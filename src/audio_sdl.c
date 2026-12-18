@@ -498,11 +498,13 @@ static int audio_pump_thread(void *unused)
  * free or move them while a song is active. */
 /* The players' channels at the volumes chosen: a song all at the music's; the match's sounds the
  * crowd's at the crowd's, the others at the effects'. With s_mtx held. */
+static int s_crowdBoost = 256;          /* a derby's crowd is louder (src/mod_derby.c): over the player's own volume */
 static void apply_player_gains_locked(void)
 {
+    const int crowd = s_vol_chants * s_crowdBoost / 256;
     for (int c = 0; c < RJP1_NUM_CHANNELS; c++) {
-        s_player.channel_gain[c] = s_player_song ? s_vol_music : s_crowdCh[c] ? s_vol_chants : s_vol_fx;
-        s_sfx_player.channel_gain[c] = s_crowdCh[c] ? s_vol_chants : s_vol_fx;
+        s_player.channel_gain[c] = s_player_song ? s_vol_music : s_crowdCh[c] ? crowd : s_vol_fx;
+        s_sfx_player.channel_gain[c] = s_crowdCh[c] ? crowd : s_vol_fx;
     }
     s_player.channel_gain_set = s_sfx_player.channel_gain_set = 1;     /* (0 now silence) */
 }
@@ -514,6 +516,17 @@ static void channels_crowd_locked(unsigned channels, int crowd)
         if (channels & (1u << c))
             s_crowdCh[c] = crowd != 0;
     apply_player_gains_locked();
+}
+
+void AudioSDL_CrowdBoost(int32_t percent)
+{
+    const int to = percent < 100 ? 256 : percent > 200 ? 512 : percent * 256 / 100;
+    if (to == s_crowdBoost || !s_mtx)
+        return;
+    SDL_LockMutex(s_mtx);
+    s_crowdBoost = to;
+    apply_player_gains_locked();
+    SDL_UnlockMutex(s_mtx);
 }
 
 /* The player's volumes, each 0..100 (SWOS.ini [audio] *_volume). */

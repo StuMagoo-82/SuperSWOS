@@ -29,6 +29,8 @@
  */
 
 #include <stdlib.h>
+#include "living_career.h"
+#include "internationals.h"
 #include "long_bench.h"
 #include "squad_extras.h"
 #include "bteam.h"
@@ -60,6 +62,13 @@ extern uint16_t CalcGateReceiptsBaseFromTeamValue(uint16_t avgPrice);
 extern uint16_t GetTeamValueBase(uint16_t avgPrice);
 
 /* Replaces _CGetTeamValueForGateReceipts asm bridge */
+/* (the original's: the 32-bit value, where getTeamValueForGateReceipts below keeps 16 bits of it and the other club
+ * adds next to nothing to a gate. LIVING CAREER's money uses it; without it the game's sums stay as they are.) */
+static uint32_t gateValue(TeamFileEx *team)
+{
+    VerifyTeamLoaded(BE_READ_U16(team));
+    return (uint32_t)GetTeamValueBase(GetAveragePlayerPrice(team)) * 1000u / 768u * 1536u;
+}
 static uint16_t getTeamValueForGateReceipts(TeamFileEx *team) {
     uint16_t teamNum = BE_READ_U16(team);  /* original: move.w (a0),d0 — reads first 2 bytes */
     VerifyTeamLoaded(teamNum);
@@ -1084,7 +1093,7 @@ static uint16_t calcLeagueMatchGateReceiptsFactor(TeamFileEx *team1, TeamFileEx 
     if (team1 == &_careerTeam) {
         d0 = (uint32_t)_totalTeamValue;
     } else {
-        d0 = getTeamValueForGateReceipts(team1);
+        d0 = LivingCareer_Econ() ? gateValue(team1) : getTeamValueForGateReceipts(team1);
     }
     d0 = (uint16_t)(d0 / _careerParams.gate_value_divisor);
     d0 = (uint32_t)(uint16_t)d0 * _careerParams.gate_league_mult_home;
@@ -1094,7 +1103,7 @@ static uint16_t calcLeagueMatchGateReceiptsFactor(TeamFileEx *team1, TeamFileEx 
     if (team2 == &_careerTeam) {
         d0 = (uint32_t)_totalTeamValue;
     } else {
-        d0 = getTeamValueForGateReceipts(team2);
+        d0 = LivingCareer_Econ() ? gateValue(team2) : getTeamValueForGateReceipts(team2);
     }
     d0 = (uint16_t)(d0 / _careerParams.gate_value_divisor);
     d0 = (uint32_t)(uint16_t)d0 * _careerParams.gate_league_mult_away;
@@ -1129,7 +1138,7 @@ static uint16_t calcCupMatchGateReceiptsFactor(TeamFileEx *team1, TeamFileEx *te
     if (team1 == &_careerTeam) {
         d0 = (uint32_t)_totalTeamValue;
     } else {
-        d0 = getTeamValueForGateReceipts(team1);
+        d0 = LivingCareer_Econ() ? gateValue(team1) : getTeamValueForGateReceipts(team1);
     }
     d0 = (uint16_t)(d0 / _careerParams.gate_value_divisor);
     d0 = (uint32_t)(uint16_t)d0 * _careerParams.gate_cup_mult;
@@ -1138,7 +1147,7 @@ static uint16_t calcCupMatchGateReceiptsFactor(TeamFileEx *team1, TeamFileEx *te
     if (team2 == &_careerTeam) {
         d0 = (uint32_t)_totalTeamValue;
     } else {
-        d0 = getTeamValueForGateReceipts(team2);
+        d0 = LivingCareer_Econ() ? gateValue(team2) : getTeamValueForGateReceipts(team2);
     }
     d0 = (uint16_t)(d0 / _careerParams.gate_value_divisor);
     d0 = (uint32_t)(uint16_t)d0 * _careerParams.gate_cup_mult;
@@ -1369,6 +1378,7 @@ final_update:
         d7 = 0xFFFF;                    /* (a world's gate saturates, not wraps: the Mod's finance.py) */
     d7 &= 0xFFFF;
     d7 <<= 4;
+    d7 = d7 / 100u * (uint32_t)LivingCareer_EconGatePct() + d7 % 100u * (uint32_t)LivingCareer_EconGatePct() / 100u;
     if (leagueGate && _careerParams.league_gate_mult > 1 && team == &_careerTeam) {
         /* (career_params: the career club's league home gate, times league_gate_mult; saturating) */
         const int64_t credit = (int64_t)d7 * _careerParams.league_gate_mult;
@@ -1574,6 +1584,15 @@ skip_performance_warning:
 done_performance:
     /* Overdraft warning section */
     ClearOverdraftStateIfRecovered();
+
+    if (LivingCareer_Econ()) {          /* (its board has its own steps: living_career.c) */
+        if (!_competitionSlotUpdatedFlag && LivingCareer_SackedForMoney()) {
+            _currentMessage = CHAIRMAN_YOURE_SACKED;
+            ShowChairmanMessage();
+            _youreSacked = 1;
+        }
+        return;
+    }
 
     if (_newBalance >= 0) {
         setOverdraftWarningCooldown();
@@ -1874,6 +1893,8 @@ void InitializeCareerSeasonFinancials(void) {
         _competitionBonuses = 0;
     }
 
+    LivingCareer_SeasonMoney();
+
     /* Reset warning states */
     _overdraftStreak = 0;
     _overdraftWarningState = 0;
@@ -1960,6 +1981,9 @@ void UpdateBoardConfidenceModifiers(void) {
     _qualifyingStage2PendingFlag1 = 0;
 
     if (_isNationalSelector == 0)
+        goto check_winners;
+    if (Nations_Outcome(&_qualifyingStage1PendingFlag0, &_qualifyingStage2PendingFlag0, &_qualifyingStage1PendingFlag1,
+                        &_qualifyingStage2PendingFlag1))    /* (a living career's: internationals.c) */
         goto check_winners;
 
     /* National selector: check World Cup qualifying */
@@ -2243,10 +2267,11 @@ void UpdateCareerReputationBonuses(void) {
 }
 
 /* InitializeStartingBalanceForNewSeason */
-__attribute__((used, externally_visible))
-void InitializeStartingBalanceForNewSeason(void) {
+static int32_t s_boardBase;             /* (without the trophies) */
+static void initializeStartingBalance(void) {
     /* Get team value base from avg player price */
-    uint16_t avgPrice = getTeamValueForGateReceipts(&_careerTeam);
+    /* (the original looks the average price up once; the value looked up again left nearly nothing) */
+    uint16_t avgPrice = LivingCareer_Econ() ? GetAveragePlayerPrice(&_careerTeam) : getTeamValueForGateReceipts(&_careerTeam);
     uint16_t teamBase = GetTeamValueBase(avgPrice);
     uint16_t d2 = teamBase;
 
@@ -2262,7 +2287,7 @@ void InitializeStartingBalanceForNewSeason(void) {
     uint16_t r = Rand2();
     uint16_t randPct = (uint16_t)((r * 20) >> 8) + 90;  /* 90 to ~110 */
     uint16_t finalBase = (uint16_t)(((uint32_t)randPct * (uint32_t)adjustedBase) / 100);
-    _startingBalance = (int32_t)((uint32_t)finalBase * 1000);
+    s_boardBase = _startingBalance = (int32_t)((uint32_t)finalBase * 1000);
 
     /* Cup win bonuses by division */
     if (_playWinCupAnimation != 0) {
@@ -2340,6 +2365,13 @@ void InitializeStartingBalanceForNewSeason(void) {
             multiplier = 0x30D4;
         _startingBalance += (int32_t)((uint32_t)(uint16_t)bonusVal * multiplier);
     }
+}
+
+__attribute__((used, externally_visible))
+void InitializeStartingBalanceForNewSeason(void)
+{
+    initializeStartingBalance();
+    _startingBalance = LivingCareer_BoardMoney(s_boardBase, _startingBalance);
 }
 
 /* ================================================================
@@ -2421,6 +2453,7 @@ void Career_UpdatePlayerWeeklyWageCache(uint16_t playerIndex)
     wage &= 0xFFFF;  /* keep 16-bit quotient (68k divu behavior) */
     if (_careerParams.wage_pct != 100)  /* (career_params: Career+'s 40%) */
         wage = wage * _careerParams.wage_pct / 100u;
+    wage = wage * (uint32_t)LivingCareer_EconWagePct() / 100u;
 
     if (BTeam_CalledKind(pf) == 1)      /* (a world's B-team call-up for one match: no wages, bteam.c) */
         wage = 0;
@@ -3214,6 +3247,7 @@ static void clubBusinessWorldRows(void)
         clubBusinessSwitch(sw, !g_uefaPrize.off, s_upOn, s_upOff);
         _menuEntries[1].leftEntry = 24;
     }
+    LivingCareer_BusinessInit();
 }
 
 /* Fire on the switches: the rule / the prizes on or off for this career (saved with it). Redrawn
@@ -3311,6 +3345,8 @@ void Career_InitializeNewSeasonFinances(void)
             }
 
             d0 = d0 * 1000;
+            if ((int32_t)d0 > LivingCareer_SponsorCap())
+                d0 = (uint32_t)LivingCareer_SponsorCap() / 1000u * 1000u;
             _sensisoftPlcSponsorship = (int32_t)d0;
             _newBalance += (int32_t)d0;
         }
@@ -3358,6 +3394,7 @@ skipSponsorship:
         }
 
         d0 = (d0 / 1000) * 1000;
+        d0 = (uint32_t)LivingCareer_LeagueMoney((int32_t)d0);
         _competitionBonuses += (int32_t)d0;
     }
 
@@ -3850,6 +3887,7 @@ void UpdateCareerPlayersFormAfterMatch(DIYCompetitionEx *comp, TeamFileEx *team1
     for (uint16_t d3 = 0; d3 < _careerNumPlayers; d3++) {
         int16_t slot = (int8_t)_currentMatchPlayers[d3];
         uint8_t *goalCounterForPlayer = _goalCounter + slot;
+        LivingCareer_Appearance((uint16_t)slot, d3 < 11 ? 2 : d3 < d7 ? 1 : 0);
 
         PlayerFile *pl = &_careerTeam.players[slot];
         uint8_t plSomeFlag = (uint8_t)pl->form;
@@ -4134,6 +4172,15 @@ void Career_UpdateStatsAfterMatch(TeamFileEx *team1, TeamFileEx *team2, uint16_t
         /* Neither team is career team — skip stats */
         goto skipStats;
     }
+#ifdef SWOS_SDL_BUILD
+    {   /* (SuperSWOS: a derby's result, src/mod_derby.c) */
+        extern void DerbyDays_Result(const TeamFileEx *them, int32_t ours, int32_t theirs, int32_t won);
+        if (team1 == &_careerTeam)
+            DerbyDays_Result(team2, team1Goals, team2Goals, result);
+        else
+            DerbyDays_Result(team1, team2Goals, team1Goals, result);
+    }
+#endif
 
     /* Apply result to confidence modifiers and stat counters */
     if (result > 0) {

@@ -17,6 +17,7 @@
  * See SAVE_FORMAT_JSON.md for the migration history.
  */
 
+#include "superswos_poland.h"
 #include "kit_variants.h"
 #include "player_looks.h"
 #include "save_format_json.h"
@@ -3723,6 +3724,9 @@ int DataJson_LoadTeamArray(const char *json, int len, struct TeamFileEx *out, in
         }
         i++;
     }
+#ifdef SWOS_SDL_BUILD
+    { extern void NewKits_Dress(struct TeamFileEx *teams, int32_t n); NewKits_Dress(out, i); }   /* (the mod newkits) */
+#endif
     return i;
 }
 
@@ -4164,7 +4168,7 @@ static int dj_find_comp_record(const char *path, const char *arrkey, const char 
    is needed afterwards — fields are parsed as logical host-native ints. */
 /* The teams file of a country, read whole (caller frees), with its name under
    data_json/ in `team_file`. NULL if the country is not in the JSON corpus. */
-static char *dj_slurp_country_teams(int countryNum, char *team_file, int team_file_size, int *out_len)
+static char *dj_slurp_country_teams_file(int countryNum, char *team_file, int team_file_size, int *out_len)
 {
     int clen = 0;
     char *cj = dj_slurp("data_json/competitions/countries.json", &clen);
@@ -4223,6 +4227,15 @@ static char *dj_slurp_country_teams(int countryNum, char *team_file, int team_fi
             return w;
     }
     return dj_slurp(path, out_len);
+}
+
+static char *dj_slurp_country_teams(int countryNum, char *team_file, int team_file_size, int *out_len)
+{
+    char *text = dj_slurp_country_teams_file(countryNum, team_file, team_file_size, out_len);
+    int32_t n = *out_len;
+    text = SuperPoland_Teams(countryNum, text, &n);
+    *out_len = (int)n;
+    return text;
 }
 
 /* A world's own team file by name (teams/<name> of the world: an off-file pool,
@@ -4337,6 +4350,47 @@ int DataJson_LoadTeamFileForCountry(int countryNum, unsigned char *teamFileBuf, 
         }
     }
     return n;
+}
+
+/* Every club's "extra_players" of a file at once (living_career.c): `pool` a world pool's team
+ * file name, or NULL for country `file`'s. out[ordinal * perClub + i], counts[ordinal]. */
+int32_t DataJson_LoadFileExtras(int32_t file, const char *pool, PlayerFile *out, uint8_t *counts,
+                                int32_t maxTeams, int32_t perClub)
+{
+    char name[256], path[256];
+    int jlen = 0;
+    char *jj = NULL;
+    if (pool) {
+        snprintf(path, sizeof path, "data_json/teams/%s", pool);
+        if (dj_world_path(path, name, sizeof name))
+            jj = dj_slurp(name, &jlen);
+    } else {
+        jj = dj_slurp_country_teams((int)file, name, 128, &jlen);
+    }
+    if (!jj)
+        return -1;
+    const char *arr, *xa;
+    int alen, xl, team = 0;
+    memset(counts, 0, (size_t)maxTeams);
+    if (mjson_find(jj, jlen, "$.teams", &arr, &alen) == MJSON_TOK_ARRAY) {
+        int pos = 0, voff, vlen, vt;
+        while (team < maxTeams && (pos = fast_array_next(arr, alen, pos, &voff, &vlen, &vt)) != 0) {
+            int32_t n = 0;
+            if (vt == MJSON_TOK_OBJECT &&
+                mjson_find(arr + voff, vlen, "$.extra_players", &xa, &xl) == MJSON_TOK_ARRAY) {
+                int p2 = 0, vo2, vl2, vt2;
+                while (n < perClub && (p2 = fast_array_next(xa, xl, p2, &vo2, &vl2, &vt2)) != 0)
+                    if (vt2 == MJSON_TOK_OBJECT) {
+                        PlayerFile *p = &out[team * perClub + n++];
+                        memset(p, 0, sizeof *p);
+                        load_player_file_body(xa + vo2, vl2, (uint8_t *)p);
+                    }
+            }
+            counts[team++] = (uint8_t)n;
+        }
+    }
+    free(jj);
+    return team;
 }
 
 /* A world club's squad players from place 17 on (scripts/world_import.py: "extra_players" beside
@@ -7195,7 +7249,20 @@ int16_t SaveJson_WriteCareer(uint8_t *filename)
         national_file_sizes(nf);
         mjson_printf(json_out_emit, &out, "%Q: [%d,%d,%d,%d,%d,%d],\n  ", "national_files",
                      (int)nf[0], (int)nf[1], (int)nf[2], (int)nf[3], (int)nf[4], (int)nf[5]);
+        if (SuperPoland_On())
+            mjson_printf(json_out_emit, &out, "%Q: %d,\n  ", "poland_clubs", 54);
     }
+#ifdef SWOS_SDL_BUILD
+    {   /* the manager's own kits (uniform_menu.c): only once he changed one */
+        extern int32_t Uniform_OwnGet(uint8_t out[22]);
+        uint8_t own[22];
+        const int32_t n = Uniform_OwnGet(own);
+        for (int32_t i = 0; i < n; i++)
+            mjson_printf(json_out_emit, &out, i ? ",%d" : "\"own_kits\": [%d", (int)own[i]);
+        if (n)
+            mjson_printf(json_out_emit, &out, "],\n  ");
+    }
+#endif
 
     emit_season_informations(json_out_emit, &out);
     SAVE_LAP("season_info");
@@ -8735,6 +8802,37 @@ static void apply_semantic_load(const char *src, int src_size)
     /* A world's UEFA prize money (world_finance.c); a save without it: an older one, what its
      * club has reached counted as paid. */
     WorldFinance_Loaded();
+#ifdef SWOS_SDL_BUILD
+    {   /* (a career from before the mod newkits: its teams in their new shirts) */
+        extern void NewKits_Dress(struct TeamFileEx *teams, int32_t n);
+        extern TeamFileEx *Career_ParkedTeams(uint16_t *count);
+        uint16_t parked = 0;
+        TeamFileEx *p = Career_ParkedTeams(&parked);
+        NewKits_Dress((TeamFileEx *)&_careerTeam, 1);
+        NewKits_Dress((TeamFileEx *)_selectedTeams, *(const uint16_t *)&_numSelectedTeams);
+        NewKits_Dress((TeamFileEx *)_tmdFileBuffer, *(const uint16_t *)&_careerFileBuffer);
+        if (p)
+            NewKits_Dress(p, parked);
+        {   /* (the manager's own kits over them) */
+            extern void Uniform_OwnForget(void), Uniform_OwnApply(void), Uniform_OwnSet(const uint8_t in[22]);
+            uint8_t own[22];
+            int32_t got = 0;
+            for (; got < 22; got++) {
+                char path[24];
+                long v = 0;
+                snprintf(path, sizeof path, "$.own_kits[%d]", (int)got);
+                if (mjson_get_long(src, (int)src_size, path, &v) <= 0)
+                    break;
+                own[got] = (uint8_t)v;
+            }
+            Uniform_OwnForget();
+            if (got == 22) {
+                Uniform_OwnSet(own);
+                Uniform_OwnApply();
+            }
+        }
+    }
+#endif
     UefaPrize_LoadedWithout();
     {
         const char *up = NULL;
@@ -9315,6 +9413,10 @@ int16_t SaveJson_LoadCareer(uint8_t *filename, const uint8_t *src_unused,
     if (!save_world_ok(src, src_size) || !save_national_ok(src, src_size)) {
         swos_io_free(src);
         return 1;
+    }
+    {   /* Poland's clubs as the career began with them (include/superswos_poland.h) */
+        long clubs = 0;
+        SuperPoland_Set(mjson_get_long((const char *)src, (int)src_size, "$.poland_clubs", &clubs) > 0 && clubs == 54);
     }
 
     /* Career loading queries many optional sections, often absent in 96/97.

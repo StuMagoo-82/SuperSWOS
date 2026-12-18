@@ -1,0 +1,13 @@
+{
+ "uuid": "5b0b1a0e-2d3b-5c1e-9d0a-5a1f0c5c8e21",
+ "id": "superswos",
+ "name": "SuperSWOS",
+ "version": "1.0",
+ "author": "Stu Magoo Games",
+ "about": "SuperSWOS's logo on the main menu.",
+ "targets": [
+  "sdl"
+ ],
+ "changes": "cosmetic",
+ "default": true
+}

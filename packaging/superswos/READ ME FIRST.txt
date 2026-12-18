@@ -1,0 +1,64 @@
+SuperSWOS 1.0 beta 11 for Windows
+An unofficial career mode expansion of OpenSWOS, by Stu Magoo Games
+
+WHAT YOU NEED (Windows 10 or 11)
+1. Your own copy of Sensible World of Soccer 96/97. The GOG version is the easiest.
+2. OpenSWOS, a free download: https://baker76.itch.io/openswos
+   Install it and run OpenSWOS Setup. SuperSWOS uses the game files that setup makes in
+   Documents\SWOS. Add World 2026-27 and Europe 1984-85 in the setup too, if you want them.
+
+INSTALLING
+1. Right-click the SuperSWOS zip and choose Extract All.
+2. Open the new folder and double-click "Install SuperSWOS".
+   If Windows says it protected your PC, click More info, then Run anyway.
+3. Start the game from the new "SuperSWOS Open" shortcut on your desktop.
+To update, run the installer in the newer zip. Your saves stay.
+
+WHAT IT ADDS TO CAREER MODE (in SWOS 96/97, World 2026-27 and Europe 1984-85)
+- Players age, improve, decline and retire. Young ones have to play to get better.
+- Every club has a youth team. Promote your youngsters, loan them out or sell them.
+- Computer clubs buy and sell sensibly, strengthening their weakest positions, at home and abroad.
+- Loans both ways, a world transfer list, and a player search with filters.
+- Club money that makes sense for big and small clubs, with warnings before any trouble.
+- News: results, transfers, injuries, bans and what the chairman thinks.
+- World 2026-27 only: transfer windows, a world ranking of 211 national teams, qualifying for
+  every confederation, and Poland's second and third divisions.
+- Europe 1984-85 only: an optional Iron Curtain transfer rule.
+  It is off at first: OPTIONS, MODS, Living Career.
+
+AND FOR EVERY MATCH
+- Five new shirt designs. In a career, the kit you design for your club stays.
+- Derby Days: over 300 real rivalries with flares, coloured smoke and a louder crowd. It is only
+  for show, and matches play as before. In a career it keeps your record against each rival.
+
+To turn any of this off, or change it: OPTIONS, then MODS.
+To choose another world: OPTIONS, then WORLD. RESTART GAME is there too.
+
+GOOD TO KNOW
+- This is a beta. Expect a few bugs, and save often.
+- Found one? Tell Stu Magoo Games on the SuperSWOS page, not the OpenSWOS team. Say what you did
+  and what happened, and attach SuperSWOS.log from Documents\SWOS.
+- It has its own saves and settings. The first time it starts, it copies in what you have in
+  OpenSWOS. The originals are never changed.
+- There is no online play. Use OpenSWOS for that.
+- If OpenSWOS updates its extra worlds, SuperSWOS may need an update to match. It will tell you.
+- Your own rivalries can go in mods\derbydays\rivals.txt, in the folder below.
+
+REMOVING IT
+Delete the shortcut and this folder (paste the line into File Explorer's address bar):
+   %LocalAppData%\Programs\SuperSWOS Open
+To delete its saves and settings too, open Documents\SWOS and delete "save-superswos" and the
+files starting with "SuperSWOS".
+
+CREDITS
+SuperSWOS: Stu Magoo Games, with programming help from Claude (Anthropic).
+Logo and menu backgrounds: Stu Magoo Games, made with ChatGPT.
+Built on OpenSWOS by benbaker76 and its team: see CREDITS in the game.
+2026-27 player ages: OpenSWOS Career+ by benefactorr. 96/97 and 1984-85 birth dates: Reep.
+Starting world ranking: FIFA, 25 November 2026.
+Polish squads: names from sport.tvp.pl and flashscore.pl, December 2026. Skills are our estimates.
+Not connected to Sensible Software, the owners of SWOS, or the OpenSWOS team.
+
+LICENCE
+GNU General Public License, version 3 or later (see LICENSE.txt in "SuperSWOS files").
+"Source changes" holds every change made to OpenSWOS.

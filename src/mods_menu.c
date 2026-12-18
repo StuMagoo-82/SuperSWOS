@@ -251,9 +251,11 @@ static void modsMenu_row7_OnSelect(void) { toggle(7); }
 
 static void modsMenu_exit_OnSelect(void)
 {
-    if (s_restartPending && Main_CanRelaunch() && Main_Relaunch()) {
+    if (s_restartPending && Main_CanRelaunch()) {
+        extern int32_t Options_Restart(const char *title, const char *why);
         s_restartPending = 0;
-        return;                         /* (the game closes; the new one is starting) */
+        if (Options_Restart("Mods", NULL))          /* (a game under way: asked about first) */
+            return;                     /* (the game closes; the new one is starting) */
     }
     SetExitMenuFlag();
 }

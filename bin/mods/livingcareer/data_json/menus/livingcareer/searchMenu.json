@@ -1,0 +1,802 @@
+{
+ "name": "searchMenu",
+ "comment": "LIVING CAREER's player search (src/living_career.c).",
+ "menu_flags": {
+  "dos_redraw": true
+ },
+ "onInit": "livingcareer.searchInit",
+ "onReturn": "livingcareer.searchInit",
+ "onDraw": "livingcareer.searchDraw",
+ "defaultEntry": 11,
+ "items": [
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 32,
+    "y": 0,
+    "w": 240,
+    "h": 14
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "PLAYER SEARCH"
+    },
+    {
+     "op": "colors",
+     "frame_color": 1,
+     "background_color": 7
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 93,
+    "w": 112,
+    "h": 10
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.searchPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 104,
+    "w": 112,
+    "h": 10
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.searchPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 115,
+    "w": 112,
+    "h": 10
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.searchPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 126,
+    "w": 112,
+    "h": 10
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.searchPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 137,
+    "w": 112,
+    "h": 10
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.searchPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 148,
+    "w": 112,
+    "h": 10
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.searchPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 159,
+    "w": 112,
+    "h": 10
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.searchPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 170,
+    "w": 112,
+    "h": 10
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.searchPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 181,
+    "w": 112,
+    "h": 10
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.searchPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 192,
+    "w": 112,
+    "h": 10
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x8000",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.searchPick"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 17,
+    "w": 150,
+    "h": 12
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 8
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": 12,
+     "up": -1,
+     "down": 13
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.searchFilter"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 154,
+    "y": 17,
+    "w": 150,
+    "h": 12
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 8
+    },
+    {
+     "op": "nav",
+     "left": 11,
+     "right": -1,
+     "up": -1,
+     "down": 14
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.searchFilter"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 30,
+    "w": 150,
+    "h": 12
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 8
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": 14,
+     "up": 11,
+     "down": 15
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.searchFilter"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 154,
+    "y": 30,
+    "w": 150,
+    "h": 12
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 8
+    },
+    {
+     "op": "nav",
+     "left": 13,
+     "right": -1,
+     "up": 12,
+     "down": 16
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.searchFilter"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 43,
+    "w": 150,
+    "h": 12
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 8
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": 16,
+     "up": 13,
+     "down": 17
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.searchFilter"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 154,
+    "y": 43,
+    "w": 150,
+    "h": 12
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 8
+    },
+    {
+     "op": "nav",
+     "left": 15,
+     "right": -1,
+     "up": 14,
+     "down": 18
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.searchFilter"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 56,
+    "w": 150,
+    "h": 12
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 8
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": 18,
+     "up": 15,
+     "down": 19
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.searchFilter"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 154,
+    "y": 56,
+    "w": 150,
+    "h": 12
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 8
+    },
+    {
+     "op": "nav",
+     "left": 17,
+     "right": -1,
+     "up": 16,
+     "down": 20
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.searchFilter"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 69,
+    "w": 150,
+    "h": 12
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 8
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": 20,
+     "up": 17,
+     "down": 21
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.searchFilter"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 154,
+    "y": 69,
+    "w": 150,
+    "h": 12
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "-"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 8
+    },
+    {
+     "op": "nav",
+     "left": 19,
+     "right": -1,
+     "up": 18,
+     "down": 22
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.searchFilter"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 206,
+    "w": 72,
+    "h": 14
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "PREVIOUS"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": 22,
+     "up": 10,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.searchPrev"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 77,
+    "y": 206,
+    "w": 72,
+    "h": 14
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "NEXT"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": 21,
+     "right": 24,
+     "up": 10,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.searchNext"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 231,
+    "y": 206,
+    "w": 73,
+    "h": 14
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "EXIT"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 12
+    },
+    {
+     "op": "nav",
+     "left": 24,
+     "right": -1,
+     "up": 10,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "SetExitMenuFlag"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 154,
+    "y": 206,
+    "w": 72,
+    "h": 14
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "CLEAR ALL"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 10
+    },
+    {
+     "op": "nav",
+     "left": 22,
+     "right": 23,
+     "up": 10,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.searchClear"
+    }
+   ]
+  }
+ ]
+}

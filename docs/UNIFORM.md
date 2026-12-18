@@ -45,6 +45,10 @@ wrote is put back), so opening the screen and leaving changes nothing. `SWOS.log
 screen showed (`[uniform] …`) and what the match kicked off in (`[match] kits: …`); they are
 the same lines.
 
+**SuperSWOS: the career club keeps its kits.** A change to the manager's own club goes into its
+first or second kit for the rest of the career there (`s_own`, `src/uniform_menu.c`; the save's
+`own_kits`; the mod New Kits' setting `keep`). RESET gives the original kits back.
+
 ## Online
 
 In the lobby's team screen only this player's side can be changed; the other's is shown once

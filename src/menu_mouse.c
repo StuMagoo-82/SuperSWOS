@@ -13,6 +13,7 @@
  * Phones and handhelds: their touches make no mouse events (mobile.c), and a mouse that never
  * moves never selects anything.
  */
+#include "living_career.h"
 #include <SDL.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -295,6 +296,8 @@ void MenuMouse_Frame(void)
         if (i >= 0)
             select_entry(i);
     }
+    if (left && onPicture && LivingCareer_Click(x - _menu_draw_x_offset, y))
+        return;                     /* (a player's head on a squad screen: his card) */
     if (left && onPicture) {
         const int32_t i = entry_at(x, y);
         if (i >= 0) {

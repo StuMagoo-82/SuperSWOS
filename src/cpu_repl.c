@@ -13,6 +13,7 @@
  *   the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
  */
 #include "cpu_repl.h"
+#include "living_career.h"
 #include "world.h"
 #include "game_types.h"
 #include "menu_system.h"
@@ -54,7 +55,7 @@ extern int32_t  DataJson_LoadTeamExtras(int32_t file, int32_t ordinal, PlayerFil
 
 int32_t CpuRepl_Shown(void)
 {
-    return World_Current() != WORLD_9697 && _gameType == GAME_TYPE_CAREER;
+    return (World_Current() != WORLD_9697 || LivingCareer_Classic()) && _gameType == GAME_TYPE_CAREER;
 }
 
 /* The role group (cpurefill.py: positionAndFace >> 5 = 0 / 1-3 / 4-6 / 7). */
@@ -130,7 +131,8 @@ int32_t CpuRepl_AfterSale(uint16_t team, uint16_t slot)
     if (!g_cpuRepl.fromSquad || !CpuRepl_Shown() || slot >= 16)
         return 0;
     PlayerFile extras[EXTRAS_MAX];
-    const int32_t n = DataJson_LoadTeamExtras(team >> 8, team & 0xFF, extras, EXTRAS_MAX);
+    int32_t n = DataJson_LoadTeamExtras(team >> 8, team & 0xFF, extras, EXTRAS_MAX);
+    n = LivingCareer_Extras(team, extras, NULL, n);
     if (n <= 0)
         return 0;
     const PlayerFile *hole = (const PlayerFile *)(GetPlayer(team, slot) + PF_OFF);

@@ -20,6 +20,8 @@
 #include "world.h"
 #include "career_params.h"   /* the list capacities (include/career_capacity.h), trialist_count_mode */
 #include "mod_hooks.h"       /* playerMoved / playerCreated (docs/MODS.md §27): SDL builds */
+#include "living_career.h"
+#include "career_market.h"
 #include "mod_api.h"         /* (ModPlayerKind: SDL builds) */
 #include "tweaks.h"          /* [tweaks] unlimited_transfers */
 #ifdef SWOS_SDL_BUILD
@@ -144,6 +146,8 @@ uint16_t _cGetPlayerAtIndexFileIdx __attribute__((used, externally_visible));
 __attribute__((used, externally_visible))
 uint16_t GetRemainingTransferPoolSlots(void)
 {
+    if (CareerMarket_Free())                /* (career_market.c: the pool's room alone) */
+        return CareerMarket_Room();
     if (_careerParams.transfer_quota_mode == 1) {   /* (career_params: buys limited by the pool's room) */
         const uint32_t used = _numForeignMarketPlayers2, cap = _careerParams.foreign_pool_capacity;
         const uint32_t room = used >= cap ? 0 : cap - used;
@@ -169,6 +173,8 @@ uint16_t GetRemainingTransferPoolSlots(void)
 __attribute__((used, externally_visible))
 uint16_t GetRemainingOfferSwapSlots(void)
 {
+    if (CareerMarket_Free())
+        return CareerMarket_Room();
     /* The original's subtraction (SWOS2.s `sub.w`), which its quota never lets underflow. A
      * bigger list (a capacity param above the original's) can use more slots than the season's
      * limit: then none are left, not 65535. */
@@ -273,6 +279,16 @@ restart_phase1:
 
     /* Phase 2: If career roster full (>= 32 players), remove buy-only offers */
 phase2:
+    if (CareerMarket_Free()) {              /* (none that leaves the squad short) */
+    restart_min:
+        offer = (TransferOfferEntry *)_transferOfferTable;
+        for (idx = 0; idx < _numOffers; idx++, offer++)
+            if (!CareerMarket_SquadLeft(offer->primaryPlayerOrdinal, offer->secondPlayerOrdinal, offer->teamOffering,
+                                        offer->swapPlayerOrdinal, offer->extraPlayerOrdinal)) {
+                RemoveTransferOfferAtIndex(idx);
+                goto restart_min;
+            }
+    }
     if (_careerNumPlayers < 0x20)
         return;
 
@@ -628,6 +644,11 @@ void FillForeignMarketPlayersData(void)
 __attribute__((used, externally_visible))
 void LoadPoolplyrDat(void)
 {
+    static uint32_t s_living;
+    if (s_living != LivingCareer_Generation()) {    /* (a living career's players changed) */
+        s_living = LivingCareer_Generation();
+        _poolplyrLoaded = 0;
+    }
     if (_poolplyrLoaded == 0) {
         uint32_t fileSize;
         uint8_t *name = (uint8_t *)_aDataPoolplyrDa;
@@ -648,6 +669,7 @@ void LoadPoolplyrDat(void)
         }
 #endif
         LoadFileEx(name, (uint8_t *)_poolplyrDatBuffer, &fileSize);
+        LivingCareer_MarketPool(_poolplyrDatBuffer, POOLPLAYER_COUNT);
     }
     FillForeignMarketPlayersData();
 }
@@ -785,6 +807,9 @@ retry:
     if (IsPlayerInCareerContest(teamNum, playerOrd) >= 0)
         goto retry;                                         /* beq retry (Z set = found) */
 
+    if (attemptsLeft != 0 && LivingCareer_NotForSale(teamNum, playerOrd, rand >> 4))
+        goto retry;                                         /* (just signed, or a regular) */
+
     AddPlayerToCareerContest(teamNum, playerOrd);
 }
 
@@ -893,6 +918,9 @@ retry:
     /* Check if already in foreign market */
     if (FindForeignMarketPlayer(teamId, playerOrd) >= 0)
         goto retry;                                         /* beq retry */
+
+    if (attemptsLeft != 0 && LivingCareer_NotForSale(teamId, playerOrd, (uint16_t)(rand >> 3)))
+        goto retry;
 
     AddForeignMarketPlayer(teamId, playerOrd);
 }
@@ -2125,6 +2153,8 @@ void PlayerOffersInit(void)
 __attribute__((used, externally_visible))
 void GenerateRandomTransferOffers(void)
 {
+    if (LivingCareer_Bids())                /* (a living career's: from the whole world) */
+        return;
     uint16_t startIdx = Rand2();
     startIdx = (uint16_t)((uint32_t)startIdx * _careerNumPlayers >> 8);
     uint16_t idx = startIdx;
@@ -2205,6 +2235,11 @@ void GenerateRandomTransferOffers(void)
 __attribute__((used, externally_visible))
 void UpdateAndExpireTransferOffers(void)
 {
+    if (!TransferWindow_Open()) {           /* (no bids for his players out of a window) */
+        _numOffers = 0;
+        return;
+    }
+    LivingCareer_Week();
     if (GetRemainingOfferSwapSlots() == 0)
         return;
 
@@ -2497,8 +2532,8 @@ void TransferMarketInit(void)
  * chairman message. Otherwise shows buy player menu. If transfer
  * completed, exits menu.
  * ================================================================ */
-__attribute__((used, externally_visible))
-void BuyPlayerMenu(void)
+/* May the club buy now? Said when not; 1: yes, and a new deal begins. (BUY PLAYER; LIVING CAREER's PLAYER SEARCH) */
+int32_t Career_MayBuy(void)
 {
     /* SWOS 2020's UNLIMITED TRANSFERS (g_UnlimitedBuyingPlayers, its swos.asm BuyPlayerMenu):
      * the [tweaks] unlimited_transfers key, off by default (include/tweaks.h). It skips the
@@ -2506,18 +2541,36 @@ void BuyPlayerMenu(void)
      * club that sells gets a replacement there, and AddCareerPoolPlayer has no bound of
      * its own). SWOS 2020 skips the test altogether. */
     uint16_t slots;
+    if (!TransferWindow_Open()) {           /* (he buys in a transfer window alone) */
+        TransferWindow_ClosedMemo();
+        return 0;
+    }
     if (Tweaks_On(TWEAK_UNLIMITED_TRANSFERS)) {
         const uint32_t used = _numForeignMarketPlayers2, cap = _careerParams.foreign_pool_capacity;
         const uint32_t room = used >= cap ? 0 : cap - used;
         slots = (uint16_t)(room > 32767u ? 32767u : room);
     } else
         slots = GetRemainingTransferPoolSlots();
-    if (slots < 2 || Ffp_PurchasesBlocked()) {     /* (a world's financial fair play: world_finance.c) */
+    if (CareerMarket_Free() && _careerNumPlayers >= 30) {   /* (a full squad) */
+        extern uint8_t _chairmanMemosMenu[];
+        _currentMessage = 2;
+        ShowMenu(_chairmanMemosMenu);
+        return 0;
+    }
+    if (slots < 2 || Ffp_PurchasesBlocked() || LivingCareer_SigningBan()) {     /* (a world's financial fair play: world_finance.c) */
         _currentMessage = CLUB_UNWILLING_TO_PURCHASE_PLAYERS;
         ShowChairmanMessage();
-        return;
+        return 0;
     }
     _transferCompleted = 0;
+    return 1;
+}
+
+__attribute__((used, externally_visible))
+void BuyPlayerMenu(void)
+{
+    if (!Career_MayBuy())
+        return;
     ShowMenu(_buyPlayerMenu);
     if (_transferCompleted == 1) {
         SetExitMenuFlag();
@@ -2535,6 +2588,11 @@ void GiveFreeTransfer(void)
 {
     uint16_t idx = _playerSelected;
     uint16_t playerOrd = _playersOnTransferMarket[idx];
+    if (!CareerMarket_SquadLeft(playerOrd, -1, 0, -1, -1)) {
+        CareerMarket_SquadMemo();
+        DrawMenu();
+        return;
+    }
     RemovePlayerFromTeam(playerOrd);
     _playerSelected = 0xFFFF;
     checkNumPlayersOnTransferMarket();
@@ -2897,6 +2955,10 @@ extern uint8_t *GetPlayerInfoBreakPosition(uint8_t *teamPtr, uint16_t requestedS
 __attribute__((used, externally_visible))
 void ShowPlayerOfferMenuForPlayer(uint16_t teamNumber, uint16_t playerOrdinal)
 {
+    if (LivingCareer_MovedAlready(teamNumber, playerOrdinal))      /* (a classic living career: one move a season) */
+        return;
+    if (LivingCareer_Barred(teamNumber, playerOrdinal, 0))
+        return;
     TeamFileEx *teamPtr = GetTeamPointer(teamNumber);
     _offerOrdinals.teamOffering = PACK_BE_U16(teamPtr->team.countryNumber, teamPtr->team.teamOrdinal);
     _offerOrdinals.offerPrimaryPlayerOrdinal = playerOrdinal;
@@ -3484,7 +3546,7 @@ void PlayerOffersOnSelect8(void)
         /* Show squad to pick a player */
         int16_t result = ShowSquad((TeamFile *)teamPtr, title, maskLo, maskHi,
                                      0, 0xFFFF);
-        if (result >= 0) {
+        if (result >= 0 && !LivingCareer_Barred(_offerOrdinals.teamOffering, (uint16_t)result, 0)) {
             _offerOrdinals.numExtraPlayersWanted = result;
         }
     }
@@ -3533,7 +3595,7 @@ void PlayerOffersOnSelect10(void)
         TeamFileEx *teamPtr = GetTeamPointer(_selTeamNumber);
         int16_t result = ShowSquad((TeamFile *)teamPtr, _aSelectPlayerTo_0,
                                      d7mask, 0, 0, 0xFFFF);
-        if (result >= 0) {
+        if (result >= 0 && !LivingCareer_Barred(_offerOrdinals.teamOffering, (uint16_t)result, 1)) {
             _offerOrdinals.offerSwapPlayerOrdinal = result;
         }
     }
@@ -3584,7 +3646,7 @@ void PlayerOffersOnSelect11(void)
         TeamFileEx *teamPtr = GetTeamPointer(_selTeamNumber);
         int16_t result = ShowSquad((TeamFile *)teamPtr, _aSelectPlayerTo_0,
                                      d7mask, 0, 0, 0xFFFF);
-        if (result >= 0) {
+        if (result >= 0 && !LivingCareer_Barred(_offerOrdinals.teamOffering, (uint16_t)result, 1)) {
             _offerOrdinals.offerExtraPlayerOrdinal = result;
         }
     }
@@ -5193,7 +5255,8 @@ void TrainingMatch_AdjustSelectedTeamRosterForTrialists(uint16_t excludeFlags, u
                 if (pos == 0) {
                     /* GK — check if trialist (bit 1 of positionAndFace); a world's B-team
                      * call-up is no filler to drop (bteam.c: the Mod's bt_gen) */
-                    if ((pf->positionAndFace & PF_LOAN) && !BTeam_CalledKind(pf))
+                    if ((pf->positionAndFace & PF_LOAN) && !BTeam_CalledKind(pf) &&
+                        !LivingCareer_Borrowed(pf))
                         goto removeAndRecheck1;
                 }
                 d2--;
@@ -5219,7 +5282,8 @@ void TrainingMatch_AdjustSelectedTeamRosterForTrialists(uint16_t excludeFlags, u
                     d2--;
                     continue;
                 }
-                if ((pf->positionAndFace & PF_LOAN) && !BTeam_CalledKind(pf))
+                if ((pf->positionAndFace & PF_LOAN) && !BTeam_CalledKind(pf) &&
+                        !LivingCareer_Borrowed(pf))
                     goto removeAndRecheck2;
                 d2--;
                 continue;
@@ -5324,6 +5388,8 @@ void PutPlayerOnMarketMenu(void)
             RemovePlayerFromTransferMarket(playerIdx);
         } else {
             /* Not on market — add */
+            if (LivingCareer_MovedAlready(_selTeamNumber, playerIdx))
+                continue;
             AddPlayerToTransferMarket(playerIdx);
             if (_numPlayersOnTransferMarket >= _careerParams.transfer_list_capacity)
                 break;
@@ -5900,6 +5966,10 @@ void CreateRandomTransferOfferForPlayer(uint16_t playerOrdinal)
             rosterDelta++;  /* gaining extra swap player */
     }
     int16_t newTotal = rosterDelta + (int16_t)_careerNumPlayers;
+    if (!CareerMarket_SquadLeft(_offerOrdinals.offerPrimaryPlayerOrdinal, _offerOrdinals.numExtraPlayersWanted,
+                                _offerOrdinals.teamOffering, _offerOrdinals.offerSwapPlayerOrdinal,
+                                _offerOrdinals.offerExtraPlayerOrdinal))
+        return;
     if (newTotal > 30) {
         SWOS_AUTOSKIP_LOG("[bug2]   CreateOffer playerOrd=%u: BAILED — roster overflow "
                           "(newTotal=%d careerNumPlayers=%u)",
@@ -5961,6 +6031,12 @@ int16_t EvaluateTransferOfferNegotiation(void)
     if ((uint16_t)newTotal > 30) {
         _currentMessage = 2;
         ShowChairmanMessage();
+        return 0;
+    }
+    if (!CareerMarket_SquadLeft(_offerOrdinals.offerSwapPlayerOrdinal, _offerOrdinals.offerExtraPlayerOrdinal,
+                                _offerOrdinals.teamOffering, _offerOrdinals.offerPrimaryPlayerOrdinal,
+                                _offerOrdinals.numExtraPlayersWanted)) {
+        CareerMarket_SquadMemo();
         return 0;
     }
 

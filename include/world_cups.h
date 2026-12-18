@@ -111,4 +111,7 @@ int32_t WorldCups_RoundStringIndex(uint8_t compId, uint16_t round, uint16_t roun
 /* The season end has cached the league cup's winner for Europe: 0 if it takes no place. */
 int32_t WorldCups_LeagueCupEurope(const uint8_t *record);
 
+/* Poland's cup record changed (superswos_poland.c): its real list again */
+void WorldCups_Relist(void);
+
 #endif

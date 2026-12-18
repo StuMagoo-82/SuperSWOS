@@ -1,0 +1,258 @@
+{
+ "name": "nationsMenu",
+ "comment": "LIVING CAREER's international football (src/internationals.c).",
+ "menu_flags": {
+  "dos_redraw": true
+ },
+ "onInit": "livingcareer.nationsInit",
+ "onReturn": "livingcareer.nationsInit",
+ "onDraw": "livingcareer.nationsDraw",
+ "defaultEntry": 7,
+ "items": [
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 32,
+    "y": 0,
+    "w": 240,
+    "h": 14
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "INTERNATIONAL FOOTBALL"
+    },
+    {
+     "op": "colors",
+     "frame_color": 1,
+     "background_color": 7
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 18,
+    "w": 73,
+    "h": 14
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "RANKING"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 8
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": 2,
+     "up": -1,
+     "down": 7
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.nationsTab"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 77,
+    "y": 18,
+    "w": 73,
+    "h": 14
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "QUALIFYING"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 8
+    },
+    {
+     "op": "nav",
+     "left": 1,
+     "right": 3,
+     "up": -1,
+     "down": 7
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.nationsTab"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 154,
+    "y": 18,
+    "w": 73,
+    "h": 14
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "THE FINALS"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 8
+    },
+    {
+     "op": "nav",
+     "left": 2,
+     "right": 4,
+     "up": -1,
+     "down": 7
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.nationsTab"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 231,
+    "y": 18,
+    "w": 73,
+    "h": 14
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "WINNERS"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 8
+    },
+    {
+     "op": "nav",
+     "left": 3,
+     "right": -1,
+     "up": -1,
+     "down": 7
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.nationsTab"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 206,
+    "w": 96,
+    "h": 14
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "PREVIOUS"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": 6,
+     "up": 1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.nationsPrev"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 104,
+    "y": 206,
+    "w": 96,
+    "h": 14
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "NEXT"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": 5,
+     "right": 7,
+     "up": 2,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.nationsNext"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 208,
+    "y": 206,
+    "w": 96,
+    "h": 14
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "EXIT"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 12
+    },
+    {
+     "op": "nav",
+     "left": 6,
+     "right": -1,
+     "up": 4,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "SetExitMenuFlag"
+    }
+   ]
+  }
+ ]
+}

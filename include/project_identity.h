@@ -16,28 +16,38 @@
 #define PROJECT_IDENTITY_H
 
 /* The name, as the player reads it (window title, build line, messages). */
-#define PROJECT_NAME            "OpenSWOS"
-#define PROJECT_NAME_UPPER      "OPENSWOS"          /* (the game's menus: capitals) */
+/* (SuperSWOS: a career mode expansion of OpenSWOS, by Stu Magoo Games. Unofficial.) */
+#define PROJECT_NAME            "SuperSWOS"
+#define PROJECT_NAME_UPPER      "SUPERSWOS"         /* (the game's menus: capitals) */
+#define PROJECT_SHOWN_VERSION   "1.0 BETA 11"        /* (under the main menu; before the build) */
 /* Where it lives (the setup's About window). */
 #define PROJECT_URL             "github.com/benbaker76/OpenSWOS"
 /* Its data setup (tools/swosdata): the window, and what messages tell the player to run. */
-#define PROJECT_SETUP_NAME      PROJECT_NAME " Setup"
+#define PROJECT_SETUP_NAME      "OpenSWOS Setup"    /* (SuperSWOS goes over an OpenSWOS: its setup) */
 #define PROJECT_SETUP_PROGRAM   "openswos-setup"    /* (its executable, its temp folder) */
 
 /* Online. The matchmaking server lists a game only to players with the same tag
  * (VERSION:<tag>/<NETPLAY_COMPAT>, mm_client.c; the server's Connections.cpp), the web
  * build's with -WEB after it; GGPO-X's session name; a custom team file's format. */
-#define PROJECT_NETPLAY_TAG     "OPENSWOS"
-#define PROJECT_GGPO_GAME       "openswos"
+/* (SuperSWOS is built without online play; its tags are its own, never OpenSWOS's) */
+#define PROJECT_NETPLAY_TAG     "SUPERSWOS"
+#define PROJECT_GGPO_GAME       "superswos"
 #define PROJECT_TEAM_FORMAT     "openswos-team"
 /* The public matchmaking server (and recorder, reports, team check): its host. */
-#define PROJECT_MM_HOST         "online.openswos.net"
+#define PROJECT_MM_HOST         ""
 
 /* The player's folder: saves, SWOS.ini, SWOS.log, the assets the setup makes (swos_io.c,
  * tools/swosdata SwosData_DefaultAssetsDir) -- Documents/<it> on Windows, the app-data
  * folder <it> on macOS and the Switch, ~/<dot dir> elsewhere. */
 #define PROJECT_USER_DIR        "SWOS"
 #define PROJECT_USER_DOT_DIR    ".swos"
+/* SuperSWOS shares OpenSWOS's folder (the data its setup made) but not its saves: a career here keeps more than
+ * OpenSWOS knows of. The first time, OpenSWOS's own saves and settings are copied in; they are never changed. */
+#define PROJECT_SAVE_DIR        "save-superswos"
+#define PROJECT_SAVE_DIR_FROM   "save"
+#define PROJECT_INI             "SuperSWOS.ini"
+#define PROJECT_INI_FROM        "SWOS.ini"
+#define PROJECT_LOG             "SuperSWOS"
 
 /* The phone apps (packaging/android, packaging/mobile/CMakeLists.txt; docs/MOBILE.md): the Android
  * application id and the iOS bundle id -- an app's identity in its store and on the phone, so a
@@ -98,13 +108,13 @@
  * listed, neither on OPTIONS -> MODS (nor in its "N ON") nor on the setup's Mods screen. Slugs,
  * separated by commas or spaces. OpenSWOS: none -- every one of its mods can be turned off. A
  * fork lists the mods its game is built on. A downloaded (DLC) mod is never static. */
-#define PROJECT_STATIC_MODS     ""
+#define PROJECT_STATIC_MODS     "superswos"
 
 /* DEFAULT MODS: canonical mods this game turns ON by default whatever their manifest's "default"
  * says -- still listed, and a player may turn them off ([mods] disabled), unlike a static one.
  * Slugs, separated by commas or spaces. OpenSWOS: none (each mod.json's "default" decides). A
  * fork lists the ones its look is built on (e.g. dosmenus). */
-#define PROJECT_DEFAULT_MODS    ""
+#define PROJECT_DEFAULT_MODS    "backgrounds"
 
 /* OFF MODS: canonical mods this game turns OFF by default whatever their manifest's "default"
  * says -- still listed, and a player may turn them on ([mods] enabled). Slugs, separated by commas

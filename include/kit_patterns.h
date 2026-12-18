@@ -1,0 +1,21 @@
+/* kit_patterns.h -- the shirts beyond the original's four (src/kit_patterns.c). SDL only. */
+#ifndef KIT_PATTERNS_H
+#define KIT_PATTERNS_H
+
+#include <stdint.h>
+
+#include "game_types.h"
+
+enum { KIT_BAND = 1, KIT_CENTRE = 2, KIT_SASH = 4, KIT_HALVES = 5, KIT_CHECKS = 6 };   /* (kit_variants.json's numbers) */
+#define KIT_DESIGNS 9                   /* the original's 4, then these 5 */
+
+uint8_t KitDesign_Type(int32_t i);      /* a design's shirt type byte */
+int32_t KitDesign_Of(uint8_t type);     /* and the other way */
+
+void    KitPattern_PaintSets(uint16_t first, uint8_t shirtType);
+void    KitPattern_PaintLittle(uint16_t sprite, uint8_t shirtType);
+int32_t KitDesign_Second(uint8_t type, int32_t x, int32_t y, int32_t w, int32_t h, int32_t sleeve);
+void    KitDesign_Icon(uint8_t type, int32_t x, int32_t y, uint8_t one, uint8_t two, void (*plot)(int32_t, int32_t, uint8_t));
+void    NewKits_Dress(TeamFileEx *teams, int32_t n);     /* teams as read from their file: the mod newkits */
+
+#endif

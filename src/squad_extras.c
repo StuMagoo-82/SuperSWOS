@@ -24,6 +24,7 @@
 #include "squad_extras.h"
 #include "bteam.h"
 #include "cpu_repl.h"
+#include "living_career.h"
 #include "world.h"
 
 #include <string.h>
@@ -48,7 +49,7 @@ static uint8_t s_added;                 /* the club just loaded got its extras (
 int32_t SquadExtras_On(void)
 {
 #if defined(SWOS_SDL_BUILD) && SWOS_WORLDS
-    return World_Current() != WORLD_9697 && _gameType == GAME_TYPE_CAREER && !_isNationalSelector;
+    return (World_Current() != WORLD_9697 || LivingCareer_Classic()) && _gameType == GAME_TYPE_CAREER && !_isNationalSelector;
 #else
     return 0;
 #endif
@@ -87,6 +88,7 @@ typedef struct {
     uint16_t   gone;                    /* bit i: the block's player i is no longer there */
     int8_t     world;
     PlayerFile p[SQX_MAX];
+    int8_t     wage[SQX_MAX];           /* (a living career: -2 not one of the club's own squad players) */
 } Block;
 static Block    s_cache[NCACHE];
 static uint8_t  s_rr;
@@ -139,6 +141,11 @@ static void work_out_gone(Block *b)
 static Block *block(uint16_t team)
 {
     const int8_t w = (int8_t)World_Current();
+    static uint32_t s_living;
+    const uint32_t living = LivingCareer_Generation();
+    if (living != s_living)             /* (a living career's squads changed: read again) */
+        memset(s_cache, 0, sizeof s_cache);
+    s_living = living;
     for (int32_t i = 0; i < NCACHE; i++) {
         Block *b = &s_cache[i];
         if (b->valid && b->team == team && b->world == w) {
@@ -155,6 +162,8 @@ static Block *block(uint16_t team)
     b->valid = 1;
     const int32_t n = DataJson_LoadTeamExtras(team >> 8, team & 0xFF, b->p, SQX_MAX);
     b->n = (uint8_t)(n > 0 ? n : 0);
+    memset(b->wage, -1, sizeof b->wage);
+    b->n = (uint8_t)LivingCareer_Extras(team, b->p, b->wage, b->n);
     work_out_gone(b);
     return b;
 }
@@ -196,7 +205,7 @@ int32_t SquadExtras_IsOwnExtra(const PlayerFile *p)
     const Block *b = block(_selTeamNumber);
     for (int32_t i = 0; i < b->n; i++)
         if (same_name(b->p[i].playerName, p->playerName))
-            return 1;
+            return b->wage[i] != -2;    /* (-2: a living career's signing, on full wages) */
     return 0;
 }
 
@@ -229,7 +238,7 @@ uint8_t *SquadExtras_GetPlayer(uint16_t team, uint16_t index)
 
 PlayerFile *SquadExtras_BenchPlayer(uint16_t team, int32_t n, uint16_t *index)
 {
-    if (World_Current() == WORLD_9697 || n < 0)
+    if ((World_Current() == WORLD_9697 && !LivingCareer_Classic()) || n < 0)
         return NULL;
     Block *b = block(team);
     const int32_t career = SquadExtras_On();
@@ -265,7 +274,7 @@ int32_t SquadExtras_Checksum(uint16_t team, uint8_t out[8])
 
 PlayerFile *SquadExtras_BenchRecord(uint16_t team, uint16_t index)
 {
-    if (World_Current() == WORLD_9697 || index < 16 || index >= 16 + SQX_MAX)
+    if ((World_Current() == WORLD_9697 && !LivingCareer_Classic()) || index < 16 || index >= 16 + SQX_MAX)
         return NULL;
     Block *b = block(team);
     const int32_t i = index - 16;

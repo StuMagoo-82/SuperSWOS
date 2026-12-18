@@ -1,0 +1,25 @@
+# Who wears the new shirts. One line a kit:
+#   country number | TEAM NAME | 1 first kit, 2 second kit | design | colour one | colour two | shorts | socks
+# Designs: band (colour two is the band), centre (colour one is the stripe), sash (colour two is the sash),
+#          halves (colour one is the half on the player's right, on your left when he faces you), checks.
+# The old ones too: plain, sleeves (colour two), stripes, hoops.
+# Colours: grey white black orange red blue burgundy light-blue green yellow, and their shades (silver, dark-red,
+#          navy, royal-blue, sky-blue, dark-green, emerald, gold, purple, pink ...). - leaves the shorts or socks alone.
+25|AJAX|1|centre|red|white|white|white
+25|FEYENOORD|1|halves|red|white|black|black
+8|BLACKBURN ROVERS|1|halves|blue|white|white|blue
+33|MOTHERWELL|1|band|yellow|burgundy|burgundy|yellow
+13|MONACO|1|halves|red|white|red|red
+14|VFB STUTTGART|1|band|white|red|white|white
+14|VFB STUTTGART|2|band|red|white|red|red
+20|GENOA|1|halves|red|navy|navy|navy
+20|CAGLIARI|1|halves|red|navy|navy|navy
+20|SAMPDORIA|1|band|blue|white|white|blue
+6|SLAVIA PRAHA|1|halves|red|white|white|red
+29|BOAVISTA|1|checks|black|white|black|white
+31|SPARTAK MOSCOW|1|band|red|white|white|red
+31|SPARTAK MOSCOW|2|band|white|red|red|white
+38|GALATASARAY|1|halves|red|yellow|-|-
+37|GRASSHOPPERS|1|halves|blue|white|white|white
+82|PERU|1|sash|white|red|white|white
+82|PERU|2|sash|red|white|red|red

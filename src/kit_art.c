@@ -21,6 +21,7 @@
 
 #include "kit_variants.h"
 #include "kit_art.h"
+#include "kit_patterns.h"
 #include "display.h"
 #include "jag_graphics.h"
 #include "swos_io.h"
@@ -36,6 +37,7 @@ extern volatile uintptr_t _frontbufferBasePtr;
 extern void      FillSkinColorConversionTable(uint16_t skinColor, uint16_t *convertTable);
 
 enum {
+    kIconGrey = 1,
     kSprShirt = 190, kSprShorts = 191, kSprSocks = 192, kSprIcon0 = 199,
     kShadow = 8,                    /* SWOS's shadow colour, in both sets of art */
     kTeamColours = KIT_COLOURS,
@@ -280,6 +282,21 @@ void KitArt_Draw(int32_t part, const KitLook *look, int32_t x, int32_t y, int32_
         for (i = 0; i < 8; i++)
             table[_shirtsIndexTable[i] / 2] =
                 _shirtTypesTable[KitPattern_Base(look->type) * 8 + i] == 2 ? basic : stripes;
+        if (KitPattern_Ext(look->type)) {       /* (a shirt of ours: pixel by pixel, the torso 20 x 28 from 11, 0) */
+            const SpriteGraphics *spr = sprite(kSprShirt);
+            uint16_t first = 0;
+            for (i = 0; i < 8; i++)
+                first |= (uint16_t)(1u << (_shirtsIndexTable[i] / 2));
+            for (int32_t row = 0; row < spr->nlines; row++)
+                for (int32_t col = 0; col < spr->pixWidth; col++) {
+                    const uint8_t c = spr->sprData[row * spr->wquads * 16 + col];
+                    const int32_t in = col >= 11 && col < 31 && c != 7 && c != 12 && c != 13 && c != 15;
+                    if (c)
+                        plot(x + col, y + row, (uint8_t)(c >= 16 || !((first >> c) & 1) ? c
+                             : KitDesign_Second(look->type, col - 11, row, 20, 28, !in) ? basic : stripes));
+                }
+            break;
+        }
         draw_sprite(kSprShirt, table, x, y);
         break;
     case KIT_ART_SHORTS:
@@ -310,8 +327,28 @@ void KitArt_Draw(int32_t part, const KitLook *look, int32_t x, int32_t y, int32_
         table[14] = TeamColors_MenuEntry(look->shorts);
         table[15] = TeamColors_MenuEntry(look->socks);
         FillSkinColorConversionTable(0, table);
+        if (KitPattern_Ext(look->type)) {
+            static uint8_t px[64 * 64];         /* (the sleeves' player copied, and painted) */
+            SpriteGraphics **all = (SpriteGraphics **)_spriteGraphicsPtr, *was = all[player_sprite(look)], own = *was;
+            const size_t size = (size_t)was->wquads * 16 * (size_t)was->nlines;
+            if (size <= sizeof px) {
+                memcpy(px, was->sprData, size);
+                own.sprData = px;
+                all[player_sprite(look)] = &own;
+                KitPattern_PaintLittle((uint16_t)player_sprite(look), look->type);
+                draw_sprite(player_sprite(look), table, x, y);
+                all[player_sprite(look)] = was;
+                break;
+            }
+        }
         draw_sprite(player_sprite(look), table, x, y);
         break;
     }
     }
+}
+
+/* The small picture of a design, in the middle of a box. */
+void KitArt_Design(uint8_t type, int32_t x, int32_t y, int32_t w, int32_t h)
+{
+    KitDesign_Icon(type, x + (w - 15) / 2, y + (h - 11) / 2, kIconGrey, 2, plot);
 }

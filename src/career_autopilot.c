@@ -476,6 +476,10 @@ static void menu_path_step(const Menu *menu)
 
 static void start(void)
 {
+    extern uint16_t _careerYearsDefault;
+    if (getenv("SWOS_GOLDEN_YEARS"))    /* (a new career's CAREER YEARS) */
+        _careerYearsDefault = (uint16_t)atoi(getenv("SWOS_GOLDEN_YEARS"));
+
     /* The original takes randomness from the game tick too -- the chairman's 50% (career
      * status) and a new career's default manager name -- and the SDL timer thread ticks
      * it by the wall clock. With that thread quiet the tick advances once per frame from
@@ -650,6 +654,122 @@ static int32_t numbers_test(const Menu *menu)
     return 1;
 }
 
+/* Test (SWOS_GOLDEN_SHOT_CARD=<n>): at the first in-season hub after the n-th season, the squad
+ * screen and its player cards (living_career.c): LEFT LEFT on a row, NEXT PLAYER a few times, EXIT, a
+ * click on a head. 1: this tick was the test's. */
+static int32_t card_test(const Menu *menu)
+{
+    extern void SquadInit(void), SquadMenu(void), SetExitMenuFlag(void), Platform_RequestScreenshot(void);
+    extern void Platform_TestKey(int32_t key, int32_t down);
+    extern int32_t LivingCareer_Click(int32_t x, int32_t y);
+    extern uint16_t _currentSeasonShowing;
+    extern MenuEntry _menuEntries[];
+    static int32_t from = -2, stage, held;
+    if (from == -2)
+        from = getenv("SWOS_GOLDEN_SHOT_CARD") ? atoi(getenv("SWOS_GOLDEN_SHOT_CARD")) : -1;
+    if (from < 0 || stage < 0)
+        return 0;
+    if (stage == 0) {
+        if (menu->onInit != ContestMenuInit || _currentSeasonShowing < from)
+            return 0;
+        static int32_t pass;            /* (SWOS_GOLDEN_SHOT_PASS: at this pass of the hub) */
+        if (getenv("SWOS_GOLDEN_SHOT_PASS") && ++pass < atoi(getenv("SWOS_GOLDEN_SHOT_PASS")))
+            return 0;
+        stage = 1;
+        _careerTeam.team.teamControls = 2;
+        if (getenv("SWOS_GOLDEN_SHOT_HUB")) {              /* (the main screen itself, again) */
+            extern uint8_t _contestMenu[];
+            extern void LivingCareerFixtures(void);
+            extern void ShowPlayerOfferMenuForPlayer(uint16_t teamNumber, uint16_t playerOrdinal);
+            if (getenv("SWOS_GOLDEN_SHOT_HUB")[0] == 'o')       /* (o<team>:<slot>: an offer for him) */
+                ShowPlayerOfferMenuForPlayer((uint16_t)strtol(getenv("SWOS_GOLDEN_SHOT_HUB") + 1, NULL, 0),
+                                             (uint16_t)atoi(strchr(getenv("SWOS_GOLDEN_SHOT_HUB"), ':') + 1));
+            else
+            if (getenv("SWOS_GOLDEN_SHOT_HUB")[0] == 'k') {     /* (k<n>: the UNIFORM screen, against the n-th team) */
+                extern TeamFileEx _selectedTeams[];
+                extern void UniformMenu_Open(TeamFileEx *left, TeamFileEx *right, int32_t leftIsTop);
+                UniformMenu_Open(&_careerTeam, &_selectedTeams[atoi(getenv("SWOS_GOLDEN_SHOT_HUB") + 1)], 1);
+            } else
+            if (getenv("SWOS_GOLDEN_SHOT_HUB")[0] == 'f')       /* (its FIXTURES) */
+                LivingCareerFixtures();
+            else
+                ShowMenu(_contestMenu);
+        } else if (getenv("SWOS_GOLDEN_SHOT_CARD_OF")) {       /* (another club of the division: its place) */
+            const uint16_t of = (uint16_t)strtol(getenv("SWOS_GOLDEN_SHOT_CARD_OF"), NULL, 0);
+            extern TeamFileEx _selectedTeams[];
+            extern void ShowSquadMenuOf(uint8_t *team);
+            ShowSquadMenuOf((uint8_t *)&_selectedTeams[of]);
+        } else {
+            SquadMenu();
+            if (getenv("SWOS_GOLDEN_SHOT_TWICE")) {     /* (the squad again, from the hub) */
+                extern void PlayMatchMenu(void);
+                if (getenv("SWOS_GOLDEN_SHOT_TWICE")[0] == '2')
+                    PlayMatchMenu();
+                SquadMenu();
+            }
+        }
+        _careerTeam.team.teamControls = 1;
+        stage = -1;
+        return 1;
+    }
+    const int32_t h = held++;
+    if (getenv("SWOS_GOLDEN_SHOT_YOUTH")) {     /* ("65,1,5,1,0,...": the entry fired, 20 passes each; -1 EXIT) */
+        static const char *p;
+        if (!p)
+            p = getenv("SWOS_GOLDEN_SHOT_YOUTH");
+        if (h % 20 == 12)
+            Platform_RequestScreenshot();
+        if (h % 20 == 16) {
+            if (!*p) {
+                SetExitMenuFlag();
+                return 1;
+            }
+            const int32_t e = (int32_t)strtol(p, (char **)&p, 10);
+            if (*p == ',')
+                p++;
+            if (e < 0) {
+                SetExitMenuFlag();
+                return 1;
+            }
+            static int32_t key;
+            if (key)                    /* (1000 + a key: pressed, not an entry fired) */
+                Platform_TestKey(key, 0);
+            key = e >= 1000 ? e - 1000 : 0;
+            if (key) {
+                Platform_TestKey(key, 1);
+                return 1;
+            }
+            ((Menu *)menu)->selectedEntry = &_menuEntries[e];
+            Platform_TestKey(13, 1);
+        }
+        if (h % 20 == 18)
+            Platform_TestKey(13, 0);
+        return 1;
+    }
+    if (h == 4)
+        ((Menu *)menu)->selectedEntry = &_menuEntries[36];
+    if (h == 10 || h == 22)
+        Platform_TestKey(0x40000050, 1);        /* LEFT, LEFT */
+    if (h == 12 || h == 24)
+        Platform_TestKey(0x40000050, 0);
+    if (h >= 40 && h < 240 && h % 8 == 0)
+        Platform_TestKey(13, 1);                /* (NEXT PLAYER) */
+    if (h >= 40 && h < 240 && h % 8 == 2)
+        Platform_TestKey(13, 0);
+    if (h == 250)
+        SetExitMenuFlag();
+    if (h == 260)
+        say("[golden] card: a click beside a head %d, on one %d\n", (int)LivingCareer_Click(40, _menuEntries[28].y + 2),
+            (int)LivingCareer_Click(5, _menuEntries[28].y + 2));
+    if (h == 280)
+        SetExitMenuFlag();
+    if (h == 290)
+        SetExitMenuFlag();
+    if (h == 6 || h == 18 || h == 32 || (h >= 40 && h < 240 && h % 8 == 5) || h == 256 || h == 270)
+        Platform_RequestScreenshot();
+    return 1;
+}
+
 /* Test (SWOS_GOLDEN_SHOT_BTEAM=1): a world career's B-team screens, a screenshot each, at the first
  * in-season hub (bteam.c): SQUAD with its B TEAM button, the B squad, its page 2 (the players 17..),
  * a call-up's page and its answer (NEXT MATCH ONLY on page 2's first player), the B squad again (him
@@ -759,7 +879,7 @@ static int32_t national_callups(void)
     extern void     SetNationalSelectorButtons(void);
     extern void     ContestMenuOnReturn(void);
     enum { kMax = 400 };
-    static struct { uint16_t team, slot, price; uint8_t gk; } cand[kMax];
+    static struct { uint16_t team, slot, price; uint8_t gk, pos; } cand[kMax];
     static TeamFileEx t;
     int32_t n = 0, added = 0;
     if (_isNationalSelector == 0 || _careerNumPlayers >= 20)
@@ -780,6 +900,7 @@ static int32_t national_callups(void)
                         cand[n].slot = (uint16_t)p;
                         cand[n].price = (uint8_t)t.players[p].price;
                         cand[n].gk = ((t.players[p].positionAndFace & PF_POSITION_MASK) >> 5) == 0;
+                        cand[n].pos = (uint8_t)((t.players[p].positionAndFace & PF_POSITION_MASK) >> 5);
                         n++;
                     }
             }
@@ -794,6 +915,18 @@ static int32_t national_callups(void)
                 cand[j] = cand[j - 1];
                 cand[j - 1] = x;
             }
+        /* (SWOS_GOLDEN_SQUAD_BY_POSITION=1: an eleven in its places first, as a person would) */
+        if (getenv("SWOS_GOLDEN_SQUAD_BY_POSITION") && _careerNumPlayers == 0) {
+            static const uint8_t kEleven[11] = { 0, 1, 3, 3, 2, 4, 6, 6, 5, 7, 7 };
+            for (int32_t k = 0; k < 11; k++)
+                for (int32_t i = k; i < n; i++)
+                    if (cand[i].pos == kEleven[k]) {
+                        const __typeof__(cand[0]) x = cand[i];
+                        memmove(cand + k + 1, cand + k, (size_t)(i - k) * sizeof cand[0]);
+                        cand[k] = x;
+                        break;
+                    }
+        }
         for (int32_t i = 0; i < n && _careerNumPlayers < 20; i++) {
             const uint16_t before = _careerNumPlayers;
             if (ModApi_CallUpPlayer(cand[i].team, cand[i].slot) != 0)
@@ -883,9 +1016,21 @@ void CareerAutopilot_Tick(void)
         return;
     if (hub_path(menu))                 /* (test: SWOS_GOLDEN_HUB_PATH) */
         return;
+    if (card_test(menu))                /* (test: SWOS_GOLDEN_SHOT_CARD) */
+        return;
     if (numbers_test(menu))             /* (test: SWOS_GOLDEN_SHOT_NUMBERS) */
         return;
     _careerTeam.team.teamControls = 1;  /* the career club's matches are simulated */
+    static int32_t summer;
+    summer = menu->onInit == CareerOverInit || (summer && menu->onInit != ContestMenuInit);
+    if (getenv("SWOS_GOLDEN_HUMAN_SUMMER") && summer) {
+        _careerTeam.team.teamControls = 2;  /* (the season's change as a player's: his fixtures are listed) */
+        extern TeamFileEx _selectedTeams[];
+        extern uint16_t _numSelectedTeams, _selTeamNumber;
+        for (uint16_t i = 0; i < _numSelectedTeams; i++)
+            if (PACK_BE_U16(_selectedTeams[i].team.countryNumber, _selectedTeams[i].team.teamOrdinal) == _selTeamNumber)
+                _selectedTeams[i].team.teamControls = 2;
+    }
     MenuSystem_LatchSeasonSkip();
     if (menu->onInit == ContestMenuInit) {
         extern void BTeam_TestRequests(void), SquadExtras_TestRequests(void);

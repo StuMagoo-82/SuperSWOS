@@ -1,0 +1,24 @@
+{
+ "uuid": "c1d4f7a2-3b58-4e0e-8a64-7f2b90d1e6a5",
+ "id": "newkits",
+ "name": "New Kits",
+ "version": "1.0",
+ "author": "Stu Magoo Games",
+ "about": "Five more shirt designs - chest band, centre stripe, sash, halves and checks - worn by the clubs and countries they belong to, in 96/97, Europe 1984-85 and World 2026-27. Change who wears what in kits9697.txt, kits8485.txt and kits2627.txt. In a career, the kit you give your own club on the UNIFORM screen stays.",
+ "targets": [
+  "sdl"
+ ],
+ "changes": "cosmetic",
+ "default": true,
+ "settings": [
+  {
+   "key": "keep",
+   "label": "Your career club keeps its new kit",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "default": "on"
+  }
+ ]
+}

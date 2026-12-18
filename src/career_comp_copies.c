@@ -81,7 +81,7 @@ uint8_t _africanNationsCupCopy                [112 + CC64] __attribute__((aligne
 uint8_t _northAmericanCupCopy                 [112 + CC64] __attribute__((aligned(4)));
 uint8_t _asianCupCopy                         [112 + CC64] __attribute__((aligned(4)));
 uint8_t _oceaniaCupCopy                       [92 + CC64] __attribute__((aligned(4)));
-uint8_t _worldCup2Copy                        [112 + CC64] __attribute__((aligned(4)));
+uint8_t _worldCup2Copy                        [160 + CC64] __attribute__((aligned(4)));
 uint8_t _worldCupQualifyingGroup1Copy         [92 + CC64] __attribute__((aligned(4)));
 uint8_t _worldCupQualifyingGroup2Copy         [92 + CC64] __attribute__((aligned(4)));
 uint8_t _worldCupQualifyingGroup3Copy         [92 + CC64] __attribute__((aligned(4)));

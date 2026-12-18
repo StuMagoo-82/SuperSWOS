@@ -15,6 +15,7 @@
 #include "game_types.h"
 #include "dos_mode.h"
 #ifdef SWOS_SDL_BUILD
+#include "kit_patterns.h"
 #include "dos_graphics.h"   /* DosGfx_DecodePlanarSprite, DOS_TO_AMIGA_OFFSET */
 #include "display.h"         /* GRAFS */
 #include "swos_io.h"        /* swos_data_path: is a pattern's sprite set there */
@@ -432,6 +433,11 @@ void ConvertColorsAndTextSprites(TeamGame *team1, TeamGame *team2)
      * of its look (docs/JAGUAR.md, "With the DOS graphics"). */
     if (_gDosGraphics && !JagGfx_Enabled())
         dos_prepare_sprites((int)kitType1, (int)kitType2);   /* (a pattern of ours: its own set, if there) */
+#endif
+
+#ifdef SWOS_SDL_BUILD
+    KitPattern_PaintSets(227, kitType1);        /* (a shirt of ours: painted on the sleeves' sprites, kit_patterns.c) */
+    KitPattern_PaintSets(530, kitType2);
 #endif
 
     /* Copy advertisement sprite data pointers */
