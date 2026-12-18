@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<!--
+  openswos.net: the landing page. Served by nginx on the OpenSWOS server from
+  /var/www/openswos.net (this folder, copied there). Releases are on itch.io.
+  background.png (the itch page's: the pitch and Jaguar players, darkened) is drawn from
+  the game's own art, so it is NOT in git -- it is copied to the server beside this file.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenSWOS</title>
+<meta name="description" content="OpenSWOS: Sensible World of Soccer, rebuilt in C from the original Amiga game, with online multiplayer.">
+<link rel="icon" type="image/png" href="openswos-logo.png">
+<style>
+  :root {
+    --bg-edge: #09140b;       /* what background.png fades into at its edges */
+    --text: #e8f0e6;
+    --muted: #9fb59c;
+    --button: #fa5c5c;
+    --button-hover: #ff7373;
+    --button-text: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  html { height: 100%; }
+  body { min-height: 100%; margin: 0; }
+  body {
+    background: var(--bg-edge) url(background.png) center top no-repeat;
+    color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    text-align: center;
+  }
+  img {
+    width: min(440px, 86vw);
+    height: auto;
+    filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.45));
+  }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 36px;
+  }
+  a.button {
+    display: inline-block;
+    padding: 14px 32px;
+    border-radius: 8px;
+    background: var(--button);
+    color: var(--button-text);
+    font-weight: 700;
+    font-size: 1.15rem;
+    text-decoration: none;
+    letter-spacing: 0.02em;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  }
+  a.button:hover, a.button:focus-visible { background: var(--button-hover); }
+  a.button.github {
+    background: #000000;
+    border: 1px solid #3a3a3a;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  a.button.github:hover, a.button.github:focus-visible { background: #1c1c1c; }
+  a.button.github svg { width: 22px; height: 22px; fill: currentColor; }
+  a.button:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+  a.guide {
+    margin-top: 14px;
+    color: var(--text);
+    font-weight: 600;
+    text-underline-offset: 3px;
+  }
+  a.guide:hover, a.guide:focus-visible { color: #ffffff; }
+  p {
+    margin: 18px 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  /* What's new: changelog.html (every drop, newest first) in a frame that scrolls on its own. */
+  section.news {
+    width: min(720px, 100%);
+    margin-top: 40px;
+    text-align: left;
+  }
+  section.news h2 { margin: 0 0 4px; font-size: 1.3rem; }
+  section.news h2, section.news p { text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+  section.news p { margin: 0 0 12px; }
+  iframe.changelog {
+    display: block;
+    width: 100%;
+    height: 24rem;
+    border: 1px solid #2f3a27;
+    border-radius: 8px;
+    background: #12160f;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  }
+  section.news a { color: var(--text); text-underline-offset: 3px; }
+</style>
+</head>
+<body>
+  <img src="openswos-logo.png" alt="OpenSWOS" width="927" height="783">
+  <div class="buttons">
+    <a class="button" href="https://baker76.itch.io/openswos">Download on itch.io</a>
+    <a class="button github" href="https://github.com/benbaker76/OpenSWOS"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Source on GitHub</a>
+  </div>
+  <a class="guide" href="/game/">Play in your browser</a>
+  <a class="guide" href="/install/">How to install</a>
+  <a class="guide" href="https://github.com/benbaker76/OpenSWOS/issues">Found a bug? Report it</a>
+  <p>Sensible World of Soccer, rebuilt from the original Amiga game.</p>
+  <section class="news">
+    <h2>What's new</h2>
+    <p>Every build fixes and adds something, and online you can only play someone on a
+      compatible build &mdash; so keep yours up to date.</p>
+    <iframe class="changelog" src="/changelog.html" title="OpenSWOS changelog" loading="lazy"></iframe>
+    <p style="margin-top: 8px"><a href="/changelog.html">Open the changelog on its own</a></p>
+  </section>
+</body>
+</html>

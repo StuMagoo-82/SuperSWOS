@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<!--
+  The changelog: the record of every drop. Releases are on itch.io
+  (https://baker76.itch.io/openswos); each drop's entry also goes in its devlog post there.
+  Published at openswos.net/changelog.html and shown on the front page (packaging/web/site/
+  index.html) in a frame: after a drop, copy it to /var/www/openswos.net/ on the server.
+  Always dark, like the page it sits in. (Until 2026-10-20 it was on baker76.com.)
+
+  ADDING A RELEASE: copy the first <article>, put the new build (the short hash the main
+  menu shows) and its build time in it -- the commit and the "done" time in
+  dist/.build-status. Several drops can land on one day, so the time is what tells them
+  apart. Then add a few short lines a player understands -- what changed for them, not
+  how. Newest at the top.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenSWOS changelog</title>
+<meta name="color-scheme" content="dark">
+<base target="_top">
+<style>
+  :root {
+    --bg: #12160f;
+    --panel: #1b2117;
+    --line: #2f3a27;
+    --text: #e8ece3;
+    --muted: #9aa78e;
+    --accent: #7fd34e;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body {
+    padding: .25rem .9rem .75rem;
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  article { padding: .7rem 0 .6rem; border-bottom: 1px solid var(--line); }
+  article:last-child { border-bottom: 0; }
+  header { display: flex; gap: .75rem; align-items: baseline; flex-wrap: wrap; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--accent); font-weight: 600; font-size: .95rem;
+  }
+  time { color: var(--muted); font-size: .88rem; }
+  ul { margin: .35rem 0 0; padding-left: 1.2rem; }
+  li { margin: .12rem 0; }
+  li code { font-weight: 400; color: var(--text); background: var(--panel);
+            border: 1px solid var(--line); border-radius: 4px; padding: 0 .25rem; font-size: .85em; }
+</style>
+</head>
+<body>
+
+<article>
+  <header><code>07453bbe</code><time datetime="2026-12-17T12:54Z">2026-12-17 12:54 UTC</time></header>
+  <ul>
+    <li>Online: a host can no longer give the other player a bigger input delay than the one agreed in the lobby, and each player's extra FRAME DELAY frames are now their own instead of both players getting them (thanks Redhair).</li>
+    <li>Online: pressing a pad's X, Y, BACK or START just as the game rolled back could end the match with THE TWO GAMES WENT OUT OF STEP -- fixed (thanks Redhair).</li>
+    <li>Moon Soccer: Amiga Action's 1994 cover-disk demo, Sensible World of Moon Soccer, as a mod. OpenSWOS Setup makes it from your own copy of the demo disk: MOON, MERCURY and VENUS with the demo's clubs, the moon's low gravity, its crater pitch and its menu music.</li>
+    <li>Careers: a job offer from a club relegated the season before could stop the game -- fixed (thanks Playaveli).</li>
+    <li>World 2026-27: the play-offs' replays no longer show as rows in the career list, the line under a level score says who goes through, a play-off's next round is never a NEXT ROUND DRAW, and your club never sits out the last day of a title poule's group of three (thanks Playaveli). A one-round cup built mid-season no longer lands in a week already played (thanks Redhair).</li>
+    <li>Highlights: LOAD lists only highlights, and a second leg's scoreboard starts at 0-0 with the aggregate beside it (thanks starwindz).</li>
+    <li>Match: closing the window while a match is paused quits the game instead of leaving it running hidden; practice and training show goal replays as your AUTO REPLAYS says (thanks Redhair).</li>
+    <li>Sound: the crowd volume setting covers all of the crowd, and the Amiga's sound stays clear at low volumes (thanks Redhair).</li>
+    <li>Video: SCANLINES draws one line to each row of the game's pixels, as dark as CRT mask strength says, and VSYNC off on Direct3D 11 no longer holds a window to the monitor (thanks Redhair).</li>
+    <li>Menus: up and down scroll a list at its edge and then move on; closing the window from a text field quits (thanks Redhair).</li>
+    <li>Portable: a <code>userdata</code> folder beside the game is used as your player folder (saves, settings), for running it from a USB stick (thanks Redhair).</li>
+    <li>Mods: a mod can add entries to a game menu without copying the whole menu, and a team database mod's empty bottom divisions are no longer played (thanks Redhair).</li>
+    <li>Lobby: SHORT PRESSES, KICK-OFF SYNC and CARDS/INJURIES are always on now -- what they were there to test is fixed -- and CHAT takes the place of the switches (thanks Redhair).</li>
+    <li>Web: the browser game scales the picture itself, sharp at any window size, and starts without the 10-second black page (thanks Redhair and Playaveli).</li>
+    <li>Online: this build plays online with the previous one.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>bb780606</code><time datetime="2026-12-11T17:06Z">2026-12-11 17:06 UTC</time></header>
+  <ul>
+    <li>Saving: the ENTER that finishes a save's name no longer presses SAVE again, and the Amiga's "insert disk" screen no longer appears on PC (thanks Playaveli).</li>
+    <li>SWOS.ini: settings past its 400th line are no longer lost at every save, and a setting changed and changed back is saved properly -- this is why MOON came back (thanks Redhair).</li>
+    <li>Careers: a player you buy is no longer back at his old club the next season (thanks Philipp and Playaveli).</li>
+    <li>World 2026-27: the CONCACAF Champions Cup's first round is seeded and keeps one country's clubs apart, and your club's results in a continental cup's knockout rounds now count -- it can no longer be won by someone else. Austria's European play-off is played as it really is, San Marino's reaches its 10th and 11th places, and a career saved after its Coppa Italia Serie D tie loads again (thanks Playaveli).</li>
+    <li>League tables: the zones' legend shows whole labels, and a split league shows each group under its own heading (thanks Playaveli).</li>
+    <li>Match: the HUD stays put against the camera; pitch maps' goal celebrations play in the scorers' stand; on the training ground the grass behind the goals no longer flickers and no advert strips are drawn; the scoreboard mod's name sits under the box in the DOS view (thanks Redhair).</li>
+    <li>Menus: held BACKSPACE/DELETE keeps deleting in text fields, turning the backgrounds mod on or off changes the backdrop at once, closing the window on REPLAY / EXIT quits, and a click returns from the squad's GOALS/CLUBS view (thanks Redhair and Playaveli).</li>
+    <li>Window: leaving fullscreen gives a window that fits the screen, in its middle (thanks Redhair).</li>
+    <li>Android: quitting closes the app properly, so the next start no longer crashes (thanks Playaveli).</li>
+    <li>Online: this build does not play online with the previous one -- both players need this version.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>e97cce29</code><time datetime="2026-12-05T03:57Z">2026-12-05 03:57 UTC</time></header>
+  <ul>
+    <li>Goals: a ball that hits the underside of the crossbar from inside the goal now behaves as in the original game (thanks Redhair).</li>
+    <li>Crowd: after a goal, the scoring team's fans cheer, not the other stand (thanks Redhair).</li>
+    <li>A missing game file now stops the game with its name and a message to run OpenSWOS Setup, instead of hanging at start-up.</li>
+    <li>Online: this build does not play online with the previous one -- both players need this version.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>1b8ebcf4</code><time datetime="2026-12-02T01:56Z">2026-12-02 01:56 UTC</time></header>
+  <ul>
+    <li>AUDIO OPTIONS: a volume of 0% is now silence (it played at full volume), and changed volumes and a few other settings are saved again (thanks Playaveli).</li>
+    <li>SETTINGS and other screens no longer stop responding to the mouse and fire after CHALLENGES has been opened.</li>
+    <li>Career (thanks Playaveli): opening STATS on a national team's group no longer crashes, and a national coach's squad and tactics screens show his own squad. A career's own club is no longer shown as "(CUSTOM)" on the play match screen.</li>
+    <li>World 2026-27: the real 2026 FIFA Intercontinental Cup, with its play-off, the Derby of the Americas, the Challenger Cup and the final; each cup's real round names; the season's list keeps a contest's name on its played rows; MANAGEMENT RECORD shows every competition; a UECL qualifier no longer reads ERROR after elimination, and seeded Champions League clubs are no longer "knocked out in round 1".</li>
+    <li>Replays: the match's clock is shown over the score, and a substitute keeper has his own face.</li>
+    <li>The mouse works on REPLAY / EXIT after a match and on QUIT THE MATCH?.</li>
+    <li>Challenges, speedrun and practice (thanks Starwindz): a shoot-out's score no longer carries into the next match, a second leg keeps the first leg's goals, and room for 1024 challenges.</li>
+    <li>OpenSWOS Setup no longer hangs at the start when the Downloads folder holds many zips (thanks Redhair).</li>
+    <li>Online: a fix in the matchmaking client (thanks Starwindz). This build plays online with the previous one.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>3a0e0c03</code><time datetime="2026-11-25T07:59Z">2026-11-25 07:59 UTC</time></header>
+  <ul>
+    <li>World 2026-27 (thanks Playaveli): club and national team kits from each country's Wikipedia in the 50 kit colours, real shirt numbers (number 1 only ever a goalkeeper), and Ukraine's squad brought up to date. <b>Open OpenSWOS Setup to update the World 2026-27 package.</b></li>
+    <li>World 2026-27 on the Amiga: today's 211 national teams, as on the PC.</li>
+    <li>Flags: Serbian clubs now show Serbia's flag (they showed a flag that looked like Croatia's), and 96/97's Yugoslavia has the flag of its day.</li>
+    <li>Career (thanks Playaveli): a national coach's World Cup group results are no longer shown the wrong way round, and loading a national coach's save no longer draws the qualifying groups again (teams ended up in two groups).</li>
+    <li>GK/REF CLASH KITS: the keepers skip a colour too close to the pitch's grass, keep their dark green only when it stands well apart from both shirts, and are dressed again for the new pitch when a friendly is played again.</li>
+    <li>TEAM TRAINING: every kick-off is yours -- after a goal the other side's keeper no longer walks up to take it.</li>
+    <li>OpenSWOS Setup: the window fits a laptop screen, the installer opens in front, and a PC game folder that is missing files says so when you pick it instead of stopping halfway through.</li>
+    <li>EDITED CUSTOM TEAMS: shirt numbers spaced from the names.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>46499e6b</code><time datetime="2026-11-23T18:09Z">2026-11-23 18:09 UTC</time></header>
+  <ul>
+    <li>Kit colours (thanks Redhair): 50 colours to choose for every part of a kit in the KIT COLOURS menus, worn on the pitch, by the crowd, on the scoreboard, the result and the line-up, and kept in recordings. Which kits are too alike is now judged by how alike the colours look. <code>[graphics] kit_colours = original</code> plays the old colours. Online, the new colours are used only when both players have them on.</li>
+    <li>GK/REF CLASH KITS as SWOS 2020 does them (on by default, a switch in DISPLAY OPTIONS): a keeper or referee whose kit is too like a team's changes, in a fixed order of colours that stand out.</li>
+    <li>CALL BENCH for each player, in every match he plays, offline and online, Amiga or PC style. The second fire button calls the bench whenever the ball is out of play, and on a real Amiga too.</li>
+    <li>Controls: player 1's and player 2's rows told apart (P1 / P2), CONTROLLER SETUP waits for a button to be let go, a plain joystick gets SWOS 2020's buttons (FIRE 0, BENCH 1), and STICK (flip left/right, up/down, swap) with gamecontrollerdb.txt read from the game folder. MOUSE POINTER moved to DISPLAY OPTIONS.</li>
+    <li>Online: PRACTICE's shoot-out in an online cup match with the takers' names, the lobby chat in the game's font, the chat box hides when idle, the jitter strip off by default. Online always plays SWOS 96/97, whatever world you play offline -- no restart. This build only plays the same version online (NETPLAY_COMPAT 22).</li>
+    <li>SPEEDRUN and TEAM TRAINING as SWOS 2020 has them: its teams, screens, leaderboard, drill keys and opponents.</li>
+    <li>Amiga: starting from a Workbench on a graphics card (RTG: Picasso96, CyberGraphX) now shows the game instead of a frozen Workbench.</li>
+    <li>Amiga: the setup and ReadMes now say the game needs at least 8 MB of fast RAM (with less it doesn't start), and that on the Amiga a world brings its clubs and players while the national teams are still 96/97's -- today's 211 national teams play on the PC, Mac and phones.</li>
+    <li>OpenSWOS Setup opens at once (the Downloads folder is searched in the background), and every language is fully translated.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>3503ba7a</code><time datetime="2026-11-21T20:47Z">2026-11-21 20:47 UTC</time></header>
+  <ul>
+    <li>Worlds: a career saved after a Coppa Italia Serie D match loads again -- it crashed to the desktop (GitHub issue 30).</li>
+    <li>Handhelds (PortMaster) and Raspberry Pi: the game starts again on devices with OpenGL ES only -- since 094ff79f it went back to the menu at start-up. On ARM Linux it now draws with OpenGL ES 3, and when the GPU path can't start, the older drawing takes over properly (thanks Dennis).</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>92a364eb</code><time datetime="2026-11-21T12:00Z">2026-11-21 12:00 UTC</time></header>
+  <ul>
+    <li>Worlds: the transfer list's foreign players in World 2026-27 and Europe 1984-85 are now that world's own -- it showed 96/97's, and a bid could open a different player (GitHub issue 25). Get the new World downloads in OpenSWOS Setup: this version doesn't use the earlier ones.</li>
+    <li>iPhone and iPad: the app starts on iOS 27 again -- it showed a black screen and closed (GitHub issue 27).</li>
+    <li>Browser: settings you change in the game are kept when you come back to the page.</li>
+    <li>Browser: the WORLD button says the browser version plays 96/97 only; the worlds come with the downloaded game (GitHub issue 20).</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>094ff79f</code><time datetime="2026-11-19T20:10Z">2026-11-19 20:10 UTC</time></header>
+  <ul>
+    <li>Mac: one signed app in a DMG, checked by Apple -- drag SWOS.app to Applications and open it, no right-click needed. OpenSWOS Setup is inside it.</li>
+    <li>SWOS 2020's options are in: OPTIONS has its CONTROLS, VIDEO, AUDIO and GAMEPLAY screens -- controller setup, volumes, F6 quick save, mouse pointers, FPS counter, auto centering, menu opacity, Scale2x/Scale3x, the improved pitch palette, clash kits, unlimited transfers and more. Its AMIGA (60 FPS) and MOON SOCCER gameplay styles and its stronger goalkeepers too.</li>
+    <li>SWOS 2020's practice: TEAM TRAINING (with the radar), DEMO GAME and PENALTY SHOOTOUT; its challenge editor; QUICK ACCESS after a match; the replay viewer's pause, speed, rewind and jumps; SORT on the LOAD and SAVE screens.</li>
+    <li>The mouse works in the menus: point, click, right-click to go back, the wheel to step.</li>
+    <li>Chat in a match: TAB to type, F3 to hide, 1-0 for quick messages. LANGUAGE is at the top of OPTIONS.</li>
+    <li>Shaders: RetroArch slang presets, and the Retro TV and Retro Palettes mods. The picture is drawn on the GPU everywhere (Direct3D 11 on Windows, Metal on Macs and iPhones).</li>
+    <li>Mods: switch them on and off on the MODS screen without restarting -- the few that need a restart say so and the game starts again by itself. New mods: the PC game's cutscenes (dressing room and chairmen, fading in and out as the PC game did), arcade modes, autoplay, ball trails, the new scoreboard, select pitch, backgrounds, the PC menu shading (F5) and more.</li>
+    <li>Save names can be up to 38 characters long (not on the Amiga).</li>
+    <li>Worlds: World 2026-27 from the SWOS 96/97 Mod 4.1.1, and a second world, Europe 1984-85 (DaniSwos's database) -- choose with the WORLD button or OPTIONS &rarr; WORLD; OpenSWOS Setup installs them. The Mod 4.1's career: Super Cups, long benches, stoppage time, money in euros, financial fair play, B-team call-ups, squads of 30, shirt numbers on the squad screen, the continental cups' screens, ten player looks (hair).</li>
+    <li>World 2026-27 overhauled by Playaveli: all 211 FIFA national teams with their real call-ups, line-ups, coaches and kits; every club and nation rebalanced to 96/97's standards (no more 95-speed superteams), positions fixed, the strongest players on the bench. The friendly team list scrolls when a continent has more than 48. <strong>World 2026-27 careers saved with an earlier version can't be loaded</strong> (the team numbering changed) -- 96/97 careers are not affected. OpenSWOS Setup downloads the new World.</li>
+    <li>Career fixes (thanks Playaveli): red cards no longer carry between league and European games, a decided Super Cup stays decided after a load, CAREER YEARS 20/30/40, trophies for World 2026-27's titles, crashes in VIEW WORLD and MANAGEMENT RECORD, league tables in their zones' colours.</li>
+    <li>96/97: Ravanelli is blond again.</li>
+    <li>OpenSWOS Setup: SWOS 2020 on its own is now enough to play; it finds the PC game's CD and floppy releases and searches your drives (SCAN MY DRIVES). On Windows the installer makes the game data by itself. A world you install stays switched on (installing both worlds left World 2026-27 off -- thanks Playaveli).</li>
+    <li>P1 AND P2 ON KEYBOARD: player 2 on W/S/A/D and Left Shift.</li>
+    <li>Online: both players need this version to play each other.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>c07f39fc</code><time datetime="2026-11-04T19:14Z">2026-11-04 19:14 UTC</time></header>
+  <ul>
+    <li>Handhelds: the PortMaster download (swos.zip) and the copy of it inside OpenSWOS Setup were the wrong file -- PortMaster's autoinstall failed, and the setup's Handheld screen found no port to put on the card. Both are the real port now: download again, then autoinstall swos.zip or run the setup's Handheld screen.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>f1b83478</code><time datetime="2026-11-04T18:02Z">2026-11-04 18:02 UTC</time></header>
+  <ul>
+    <li>World 2026-27: Serbia is Serbia -- its league, clubs and players were named Yugoslavia (YUGOSLAVIAN LEAGUE, players YUG). 96/97 is unchanged. The World 2026-27 download stays the same.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>db78488c</code><time datetime="2026-11-04T05:55Z">2026-11-04 05:55 UTC</time></header>
+  <ul>
+    <li>OpenSWOS Setup: the step-by-step guide is now the whole setup -- Advanced mode is gone. What it had moved in: Details (what will be made, and the log) on the install screen, and Stop and Start over on the screens where you get the game.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>be4cd8ca</code><time datetime="2026-11-04T05:06Z">2026-11-04 05:06 UTC</time></header>
+  <ul>
+    <li>OpenSWOS Setup is now a step-by-step guide: tick where you will play (this computer, a phone or tablet, a handheld, an Amiga), and it shows one screen at a time for only what that needs -- getting the game, the game's options before you first start it, installing, and copying it over. In English, Deutsch, Français, Español, Italiano and Nederlands (the flag at the top). Advanced mode keeps the old single screen. The install guide (INSTALL.md, openswos.net/install) is rewritten around it.</li>
+    <li>Phones and tablets: the game's data is copied over Wi-Fi -- scan the QR code on the setup's phone screen, or on Android tap Copy from my computer. No cable needed.</li>
+    <li>Handhelds: OpenSWOS for PortMaster (R36S, Anbernic, TrimUI and more), with online play -- thanks to John Hobson (jhob101). The setup puts it on the handheld's SD card with the game's data and your options.</li>
+    <li>A third gameplay style, XBOX: SWOS 2020's -- 60 fps, the Amiga's ball, the PC game's goalkeepers. OPTIONS &rarr; GAMEPLAY.</li>
+    <li>ESC in a match now asks QUIT THE MATCH? first -- RESUME or QUIT -- so a stray key or trigger no longer ends it (not online).</li>
+    <li>A frame less input lag: the controls are read again just before each frame.</li>
+    <li>The benches no longer swap sides when a substitute comes on.</li>
+    <li>Career: the Copa Libertadores now comes round in the season -- it never did.</li>
+    <li>Career: (H)/(A) is shown on two-legged cup ties and on a world's league phase.</li>
+    <li>World 2026-27: VIEW WORLD lists the world's European cups; viewing one after the first season stopped the game.</li>
+    <li>Online: both players need this version to play each other.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>4708b6ab</code><time datetime="2026-11-03T05:16Z">2026-11-03 05:16 UTC</time></header>
+  <ul>
+    <li>World 2026-27: VIEW WORLD's Europe no longer runs its cups over the screen's title and its last countries under EXIT -- a list too long for the screen is drawn a little tighter.</li>
+    <li>World 2026-27: long competition names in a career's fixture list no longer run into the (H)/(A) beside them. They are shortened as the SWOS 96/97 Mod shortens them (GHANA PREM., SERIE D GIR. A).</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>f00c9b54</code><time datetime="2026-11-02T23:31Z">2026-11-02 23:31 UTC</time></header>
+  <ul>
+    <li>CREDITS: a big thanks to Aminta, for World 2026-27 and its competition rules.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>42700097</code><time datetime="2026-11-02T21:33Z">2026-11-02 21:33 UTC</time></header>
+  <ul>
+    <li>OpenSWOS on Android and iPhone/iPad: the same game, with on-screen controls (a stick and FIRE) or a Bluetooth controller. Run OpenSWOS Setup on a PC or Mac and copy its assets folder to the phone (INSTALL: Android, iPhone/iPad). The iPhone version is for sideloading (AltStore, Sideloadly).</li>
+    <li>OPTIONS &rarr; WORLD chooses 96/97 or World 2026-27, played from the next time the game starts. A save is always played in the world it was made in.</li>
+    <li>World 2026-27 is now the SWOS 96/97 Mod 4.0.5's: its clubs, players, play-offs, cups and parallel groups, by the Mod's own rules. Get it from the link on the World 2026-27 row of OpenSWOS Setup, then Install.</li>
+    <li>macOS: going fullscreen on a second screen no longer leaves the picture the wrong size (GitHub issue #5).</li>
+    <li>Players walking off at half time and full time now disappear where they gather at the exit, instead of at the touchline.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>bc48180a</code><time datetime="2026-11-01T22:47Z">2026-11-01 22:47 UTC</time></header>
+  <ul>
+    <li>Online: two players with different pitch graphics (the SWOS 2020 pitches against the Amiga's, or game data from a different release) went out of step at kick-off -- THE TWO GAMES WENT OUT OF STEP. They now play the host's crowd, each seeing its own.</li>
+    <li>Online: both players need this version to play each other.</li>
+    <li>On a wide screen the players no longer vanish in mid-picture as they walk off at half time and full time: they go as they cross the touchline.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>78b6ea51</code><time datetime="2026-11-01T16:44Z">2026-11-01 16:44 UTC</time></header>
+  <ul>
+    <li>OPTIONS are kept between runs: game length, pitch type, auto replays, all player teams equal, auto save highlights and menu music now stay as you left them (SWOS.ini, [options]). A loaded career still plays its own.</li>
+    <li>Online: SWOS 2020's menu entries for things OpenSWOS does not have are gone -- NEWS on the log-in, and the chat, commentary, Discord and help rows of MULTIPLAYER SETTINGS. Its MY CUSTOM TEAM now opens your custom teams.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>cf52ebca</code><time datetime="2026-11-01T08:31Z">2026-11-01 08:31 UTC</time></header>
+  <ul>
+    <li>Career: a career loaded at the end of the league season played its division's play-offs with the player's own club in every place ("me v me"), then froze on VIEW RESULT or stopped at the season end. A loaded career now finds its play-offs, and its promoted and relegated clubs, as one played straight through does.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>ac11f9f9</code><time datetime="2026-11-01T03:51Z">2026-11-01 03:51 UTC</time></header>
+  <ul>
+    <li>Online: a chat in the lobby -- type to the other player while you pick teams and tactics; the bot says when they connect and gives the score at full time.</li>
+    <li>Online: FRAME DELAY in the lobby adds up to 4 frames to the automatic input delay, for a link that stutters. The match plays the larger of the two players' choices.</li>
+    <li>Online: both players need this version to play each other.</li>
+    <li>Two screens: moving the window to a screen of another shape (a laptop to an ultrawide) now fills that screen, fullscreen or not -- the picture used to keep the shape of the screen the game opened on.</li>
+    <li>Highlights: SAVE HIGHLIGHTS after loading a whole-match replay (LATEST or a dated one) now keeps a copy of that replay; it used to save an empty highlights file that went straight back to the menu.</li>
+    <li>The browser version: a new Export button (under Import) downloads your saves, settings and the game's log as one zip -- a backup, and what we need with a bug report.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>3881f54b</code><time datetime="2026-10-31T05:25Z">2026-10-31 05:25 UTC</time></header>
+  <ul>
+    <li>Online: the input delay now follows the ping in a fixed table (DOS: 1 frame up to 35 ms, 2 to 70, 3 to 140, 4 to 210, then 5; Amiga: 1 up to 50 ms, 2 to 99, 3 to 175, then 4), and is never 0.</li>
+    <li>Online: the host's CATCH UP and BALANCE switches are gone; testing found them causing problems. Both players need this version to play each other.</li>
+    <li>The browser version on a phone or tablet: typing a name (a save file, a team, your online name) brings up the on-screen keyboard.</li>
+    <li>The menus have the original Amiga game's colours again: TRANSFERS and CLUB BUSINESS in the career are dark blue, not grey.</li>
+    <li>On a wide screen the players walk off the pitch at half time and full time, instead of standing in a row at the edge of the screen.</li>
+    <li>OPTIONS &rarr; CONTROLS shows the keys each control really uses (CURSOR UP &hellip; CTRL, or yours and it) instead of NOT SET; its button is DEFAULT KEYS.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>824aff0f</code><time datetime="2026-10-25T19:17Z">2026-10-25 19:17 UTC</time></header>
+  <ul>
+    <li>OpenSWOS Setup has an About window: the info button at its top right.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>1b9f6517</code><time datetime="2026-10-25T13:21Z">2026-10-25 13:21 UTC</time></header>
+  <ul>
+    <li>Online: you no longer need exactly the same build as the other player. Builds that play a match the same way can play each other, and the game list only shows games you can join. This build cannot play older ones, so both players need to update once.</li>
+    <li>The setup on macOS carries its own files, so it no longer fails with "cannot open setup/glyphs.txt" when macOS runs it from a hidden copy. When that happens it says how to fix it.</li>
+    <li>Coming back from REDEFINE KEYS, the OPTIONS menu no longer shows PITCHES / DOS in place of CONTROLS.</li>
+    <li>A name can have a "-" in it: the key no longer shrinks the window while you type.</li>
+    <li>Turning MENU MUSIC off no longer freezes the menu while the music fades out.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>0b040d9a</code><time datetime="2026-10-24T22:59Z">2026-10-24 22:59 UTC</time></header>
+  <ul>
+    <li>Career: league home games pay their gate receipts again. Only cup games used to, so clubs lost money all season and managers were sacked for it.</li>
+    <li>When the game is paused, the clock and the team names stay on screen instead of disappearing after a moment.</li>
+    <li>OpenSWOS Setup starts on PCs without working OpenGL, where it used to close straight away. It now keeps a setup.log beside the game's assets folder.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>df950cec</code><time datetime="2026-10-23T02:39Z">2026-10-23 02:39 UTC</time></header>
+  <ul>
+    <li>OpenSWOS Setup's Amiga tab shows a Workbench drawer for the SWOS drawer: open when it is the one you have chosen.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>e17604f7</code><time datetime="2026-10-23T01:39Z">2026-10-23 01:39 UTC</time></header>
+  <ul>
+    <li>A new OpenSWOS Setup: a tab for the PC, Mac and Linux game and one for the Amiga. Each row says what you need and links to where to get it, and what you download is found by itself (it watches your Downloads folder, and finds the GOG game once it is installed).</li>
+    <li>The Amiga version of the game can now come from a hard disk image (.hdf, such as ASWOS's), a WHDLoad install (.lha) or a .zip, as well as the two floppies. sensiblesoccer.de's 24/25 season works too. A damaged download, or the original 1994 release, is named and left out.</li>
+    <li>Amiga: the setup makes the WHDLoad package, OpenSWOSAGA-WHDL.lha, with OpenSWOS's own WHDLoad slave. It no longer needs a Kickstart image. Del quits.</li>
+    <li>Amiga players only need OpenSWOS-Setup.zip now: it has the Amiga program in it.</li>
+    <li>The install guide (openswos.net/install) is rewritten for the new setup.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>25690c92</code><time datetime="2026-10-21T22:18Z">2026-10-21 22:18 UTC</time></header>
+  <ul>
+    <li>SWOS 2020's highlights (.HIL) files load and play: they used to stop the game when loaded, and each goal now plays to the end at the speed it was recorded at.</li>
+    <li>The Windows installer says that OpenSWOS needs Windows 10 or later, instead of installing on Windows 7 or 8, where the setup could not start.</li>
+    <li>The credits list every beta tester.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>54f82ac1</code><time datetime="2026-10-21T05:06Z">2026-10-21 05:06 UTC</time></header>
+  <ul>
+    <li>The first release build: injuries and cards are always on (the testers' option to switch them off is gone).</li>
+    <li>A step-by-step install guide with pictures of OpenSWOS Setup.</li>
+    <li>Arcade mode: the pitch selector offers the game's own pitch types (frozen to hard, or random), and the logo and backgrounds come from your own copy of the game. OpenSWOS Setup now copies two more pictures from the PC game for this.</li>
+    <li>The Windows, Mac and Linux versions show the game's 96-97 ball on the title screen and menus again; only the Amiga version says AGA.</li>
+    <li><b>Installed the game data before this build? Open OpenSWOS Setup and click Update</b> to get both of the above. The game reminds you when it starts.</li>
+    <li>OpenSWOS Setup remembers where your copy of the game is, and marks any part a newer version makes differently as "update needed". The game tells you once when that happens.</li>
+    <li>Online: a release build will not start a match with a host who has CARDS/INJURIES switched off, which it cannot play, and says so in the lobby.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>ad475349</code><time datetime="2026-10-20T20:54Z">2026-10-20 20:54 UTC</time></header>
+  <ul>
+    <li>Online play now goes through OpenSWOS's own server, online.openswos.net. Both players need this build or newer to meet there; older builds still use the previous server.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>d2f521f1</code><time datetime="2026-10-20T17:41Z">2026-10-20 17:41 UTC</time></header>
+  <ul>
+    <li>Online: the lobby has five ON/OFF switches on the left (SHORT PRESSES, CATCH UP, KICK-OFF SYNC, BALANCE, CARDS/INJURIES), one for each netplay change since build 7d9d6d9, so they can be tried one at a time. The host sets them and both players play by them; the other player sees them greyed out.</li>
+    <li>Downloads are now on itch.io: https://baker76.itch.io/openswos</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>351ec998</code><time datetime="2026-10-19T22:52Z">2026-10-19 22:52 UTC</time></header>
+  <ul>
+    <li>macOS: OpenSWOS Setup now runs on Intel Macs as well as Apple silicon, like the game.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>953c87e2</code><time datetime="2026-10-19T22:08Z">2026-10-19 22:08 UTC</time></header>
+  <ul>
+    <li>New download, OpenSWOS-Setup.zip: OpenSWOS Setup on its own, for Windows, macOS and Linux. Amiga players need it: the setup runs on a PC or Mac and fills the SWOS drawer, which you then copy to the Amiga. Linux gets the setup window too.</li>
+    <li>OpenSWOS Setup: choose one folder and it finds everything in it and in the folders inside it. Or type, paste or browse a location for each part of your copy.</li>
+    <li>OpenSWOS Setup shows what is already installed when it starts.</li>
+    <li>Amiga (AGA): the ball on the title screen and on the menus' logo says AGA.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>c6ac5b82</code><time datetime="2026-10-19T08:24Z">2026-10-19 08:24 UTC</time></header>
+  <ul>
+    <li>The downloads no longer include Sensible World of Soccer's own graphics, sound and team data. You need your own copy of the game: the PC version (from GOG) or the Amiga disks.</li>
+    <li>OpenSWOS Setup makes the game's data from your copy: point it at the PC game's folder or your Amiga disk images (and the Jaguar cartridge if you have it). The Windows installer runs it when it finishes; it is in the macOS zip, and the command-line <code>swosdata</code> is in the portable zip (it was SWOS-full.zip).</li>
+    <li>With only the PC version you get the PC game's sound, music and commentary, and the Amiga loading screens are skipped. With both you get everything.</li>
+    <li>Amiga: the zip is the SWOS drawer without the game's data; OpenSWOS Setup adds it (Amiga version &rarr; Add the game data).</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>73f3928</code><time datetime="2026-10-18T20:33Z">2026-10-18 20:33 UTC</time></header>
+  <ul>
+    <li>CREDITS: a new screen, on Windows, macOS, Linux and the web and on the Amiga (AGA): how the game came about, the beta testers and the donators.</li>
+    <li>Online: both players need this build to play each other.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>5068d72</code><time datetime="2026-10-16T16:47Z">2026-10-16 16:47 UTC</time></header>
+  <ul>
+    <li>Amiga (AGA): matches now run at a steady 50 frames a second on a standard A1200, where busy moments used to drop to 25-30. The match screen is 320 pixels wide, like the PC version, which is what lets the A1200's chip RAM keep up. The menus are unchanged.</li>
+    <li>Amiga (AGA): needs about 167 KB less chip RAM.</li>
+    <li>Main menu: the buttons sit a little lower, no longer touching the logo.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>fd91161</code><time datetime="2026-10-14T17:59Z">2026-10-14 17:59 UTC</time></header>
+  <ul>
+    <li>Online: if one player's game freezes for a moment (a hiccup on their computer), it now catches up afterwards, instead of the other player being slowed down until the two are level again. The player whose game froze takes the cost, not the other one. Suggested by thd79.</li>
+    <li>Online: both players need this build to play each other.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>4e7553f</code><time datetime="2026-10-14T16:19Z">2026-10-14 16:19 UTC</time></header>
+  <ul>
+    <li>Online, fixed: lag at kick-off. The game that was ready first started guessing the other player's moves several frames ahead while the other was still connecting, and the two took a while to fall back into step. Now both start together. Fix by thd79.</li>
+    <li>Online: both players need this build to play each other.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>2f03a97</code><time datetime="2026-10-14T05:19Z">2026-10-14 05:19 UTC</time></header>
+  <ul>
+    <li>Amiga: SWOS 2020's pitches. OPTIONS, PITCHES: choose DOS or 2020. The 2020 pitches are much more detailed, and the game now uses its memory more carefully to fit them: the title tune shares its memory with the player graphics once the intro is over, as the original game did.</li>
+    <li>Amiga, fixed: on a machine whose fast RAM sits above 16 MB (most accelerator cards, including the Vampire), the music played a drum or two and then stopped.</li>
+    <li>Online: both players need the same build to play each other.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>09f3d38</code><time datetime="2026-10-14T03:32Z">2026-10-14 03:32 UTC</time></header>
+  <ul>
+    <li>Amiga: the download is now a SWOS drawer with its icon. Unpack it onto your hard drive as it is, open the drawer and double-click SWOS to play from Workbench. It comes with a ReadMe. To boot an emulator straight into the game, use the drawer itself as the boot drive.</li>
+    <li>No change to the game since the last build, but online both players still need the same build to play each other.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>6976fea</code><time datetime="2026-10-13T16:56Z">2026-10-13 16:56 UTC</time></header>
+  <ul>
+    <li>New: choose your own keys. OPTIONS, CONTROLS, REDEFINE KEYS: press fire on a row, then the key you want for up, down, left, right and fire. They work beside the cursor keys, CTRL and ENTER, which always work. A key you choose is a control and nothing else, so W can steer without calling the bench. No external key remapper is needed any more. Windows, macOS, Linux and web.</li>
+    <li>New: a very short tap of fire is no longer lost. The game looks at the fire button once a frame, and a press that was down and up again between two looks could be missed. It now counts. It never makes a press you did not make. SHORT PRESSES on the same screen turns it off.</li>
+    <li>Online: a match's recording now says when a fire press reached the game, so "I pressed and nothing happened" can be checked frame by frame on the recordings page.</li>
+    <li>Online: both players need this build to play each other.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>bafad3c</code><time datetime="2026-10-12T23:12Z">2026-10-12 23:12 UTC</time></header>
+  <ul>
+    <li>Fixed: swapping two players' positions from the bench left their cards, injury and sent-off status behind. Swapping a player into a sent-off man's place brought the sent-off man back onto the pitch and left the other standing frozen; a yellow card or an injury could change owner the same way. Windows, macOS, Linux and web; the Amiga version was not affected.</li>
+    <li>Online: both players need this build to play each other.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>6636413</code><time datetime="2026-10-12T20:07Z">2026-10-12 20:07 UTC</time></header>
+  <ul>
+    <li>Online, fixed: closing the game's window during a match lost the match. Nothing was saved, and the recording on the server could not be played again. Closing the window now ends the match properly, as ESC does: it is saved, and the other player is told you left.</li>
+    <li>Online: your game now also saves the match so far at half time and at the final whistle, so a crash or a power cut after either still leaves it in LATEST.SRP.</li>
+    <li>Online: a recorded match now ends exactly on its last frame. A player whose game was slightly ahead at the end could save a few frames more than the other.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>4e92cca</code><time datetime="2026-10-11T20:24Z">2026-10-11 20:24 UTC</time></header>
+  <ul>
+    <li>Injuries and cards are back in every build, and online matches always play with them.</li>
+    <li>Testers: to run through a career without injuries, bookings and suspensions, set <code>no_injuries_cards=true</code> under <code>[testing]</code> in SWOS.ini. It is off by default and only affects offline play.</li>
+    <li>SWOS.ini: every on/off setting is now written as true or false. Your existing file is still read as it is and updated the next time the game saves it.</li>
+    <li>Online: both players need this build to play each other.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>10ba02d</code><time datetime="2026-10-11T17:37Z">2026-10-11 17:37 UTC</time></header>
+  <ul>
+    <li>Amiga (A1200, AGA): the CREDITS button is back on the main menu, with its own screen showing the team's pictures.</li>
+    <li>Nothing changes in the Windows, macOS, Linux or web versions.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>2f04064</code><time datetime="2026-10-11T06:23Z">2026-10-11 06:23 UTC</time></header>
+  <ul>
+    <li>Amiga (A1200, AGA): a whole match now plays in 256 colours. Fixed: corrupted pitch tiles and slow spots while scrolling, striped crowd blocks, blocks and trails left beside players, missing lines of the match statistics, a stray line after an instant replay, and the missing shadow under the last letter of a player's name.</li>
+    <li>Amiga menus: the end of the ABORT and EXIT buttons is no longer wiped by the text beside them, and the MULTIPLAYER and CREDITS buttons, which the Amiga version cannot use, stay hidden.</li>
+    <li>Nothing changes in the Windows, macOS, Linux or web versions.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>a0fe1df</code><time datetime="2026-10-10T06:27Z">2026-10-10 06:27 UTC</time></header>
+  <ul>
+    <li>Career and cups, fixed: after a cup round with drawn ties, the wrong ties could be sent to a replay. A team that had won its tie was made to replay it, and a tie that really was drawn was not replayed. It affected the cups that replay a draw (Northern Irish, Irish, Welsh, English, Scottish). A career saved after this happened keeps the wrong replay for that round.</li>
+    <li>MATCH MAKING: the buttons at the bottom are centred, and the player count at the top right no longer loses its last letter ("1 ONLIN").</li>
+    <li>MY CUSTOM TEAMS: an empty slot now reads EMPTY SLOT, which fits its button.</li>
+    <li>Online: both players need this build to play each other.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>1d2eb8a</code><time datetime="2026-10-10T06:13Z">2026-10-10 06:13 UTC</time></header>
+  <ul>
+    <li>Online recordings now also keep, for every frame and each player, what that player's game read from the controls and when, beside the input the match was played with. It is how we check that the input delay stays constant through a match. Nothing is written or logged while you play.</li>
+    <li>The recordings page shows the match's input delay and whether <code>balance</code> was on, and marks on its timeline the frames where a player's game was being slowed: cyan for a balance wait, blue for a time sync wait. (This appears once the server has been updated; older recordings say "not recorded".)</li>
+    <li>Online: both players need this build to play each other.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>b5783fa</code><time datetime="2026-10-09T21:40Z">2026-10-09 21:40 UTC</time></header>
+  <ul>
+    <li>PC sounds, fixed: the full-time (and half-time) whistle and the foul whistle were played at twice their speed, so they sounded too high and too short. They now play at the right speed. The kick-off whistle was already right.</li>
+    <li>Online: both players need this build to play each other.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>66e805a</code><time datetime="2026-10-08T03:27Z">2026-10-08 03:27 UTC</time></header>
+  <ul>
+    <li>Analog sticks: the stick no longer favours diagonals. Each of the eight directions now gets an equal share of the circle, so a quick left-then-up goes up, not up-left. The D-pad and keyboard are unchanged.</li>
+    <li>New: <code>stick_deadzone</code> under <code>[input]</code> in <code>SWOS.ini</code> (5 to 90, default 25) sets how far the stick must be pushed before it counts. Raise it if your stick drifts, lower it for a lighter touch.</li>
+    <li>Online: both players need this build to play each other.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>8fe953e</code><time datetime="2026-10-07T20:27Z">2026-10-07 20:27 UTC</time></header>
+  <ul>
+    <li>PC sounds, fixed: in a match the Amiga's crowd was playing underneath the PC sounds the whole time, so the background was as loud as the commentary. With <code>style = pc</code> you now hear the PC crowd alone, and the commentary, kicks and whistles stand out as in the PC game.</li>
+    <li>Kits: a kit chosen on the UNIFORM screen is now worn as chosen. The game no longer changes it for being too alike the other side's. Online, no kit is ever changed: each side wears what it settled on in the lobby, so two players can end up in similar kits. Offline, a match where nobody chose a kit is dressed by the game as before.</li>
+    <li>Controllers: the shoulder buttons no longer do anything. They acted as up and down, which moved menus and players by accident. The substitutes' bench is still called the game's own way.</li>
+    <li>Fixed: with two computer teams, the UNIFORM button sat on top of VIEW OTHER TEAM on the team screen.</li>
+    <li>Online: both players need this build to play each other.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>08ffe53</code><time datetime="2026-10-07T03:00Z">2026-10-07 03:00 UTC</time></header>
+  <ul>
+    <li>Fixed: with <code>widescreen = stretch</code> in a window, a match in the DOS view was drawn in the top-left corner with the last menu still showing around it. To play in a 4:3 window, set <code>resolution = 640x480</code>, <code>widescreen = stretch</code> and <code>fullscreen = off</code> under <code>[video]</code> in <code>SWOS.ini</code>.</li>
+    <li>Fixed: MULTIPLAYER forgot your name at every start. REMEMBER LOGIN INFO now works: the name is kept while the switch is on.</li>
+    <li>Fixed: the goalkeeper's row blinked on the line-up screen in the online lobby and in MY CUSTOM TEAM.</li>
+    <li>PC sounds: crowd chants now have the PC game's own level and length. They were twice as loud and half as long as in the original; they are now quieter under the crowd and last 7 to 14 seconds.</li>
+    <li>Online: both players need this build to play each other.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>29009db</code><time datetime="2026-10-06T07:42Z">2026-10-06 07:42 UTC</time></header>
+  <ul>
+    <li>Online, fixed: a fault in how the two games keep in step. Each game tells the other how far ahead it is, and that number was being sent wrong, so the games sometimes corrected in the wrong direction and one player ended up playing several frames ahead on guesses (seen as rollbacks and players jumping). It affected every online match so far.</li>
+    <li>Online: the "balance" of the previous build is replaced and is now <b>off</b> unless you turn it on. The old one evened the two players out even when there was nothing to gain, which made good connections worse. The new one only steps in when one player is two or more frames deeper in guesses than the other.</li>
+    <li>To try it, both players set <code>balance = yes</code> under <code>[netplay]</code> in <code>SWOS.ini</code>; with <code>balance = no</code> (the default) on either side it is off for both. If you saved settings in the previous build, your file may still say <code>balance = true</code>, which means on. At the end of a match <code>SWOS.log</code> has a <code>[balance]</code> line.</li>
+    <li>Both players need this build to play each other.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>1340705</code><time datetime="2026-10-05T17:38Z">2026-10-05 17:38 UTC</time></header>
+  <ul>
+    <li>Fixed: the game crashed on macOS as soon as an option was changed (for example the gameplay style). The same fault could quietly damage settings on other systems. If you have the previous build, update before changing options.</li>
+    <li>New: your own commentary. Put <code>.wav</code>, <code>.mp3</code> or <code>.raw</code> files, of any length, into a folder per category under <code>sound_dos/commentary</code> (goal, corner, throw_in and so on; the <code>README.txt</code> there lists them). Commentary packs made for SWOS 2020 can be copied in. A category you leave empty keeps the PC game's own lines.</li>
+    <li>Online: the two players now share the frames each plays on a guess of the other's input, instead of one player carrying most of it. It changes timing only, not the match. <code>balance = false</code> under <code>[netplay]</code> in <code>SWOS.ini</code> turns it off.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>00c1a0b</code><time datetime="2026-10-05T05:40Z">2026-10-05 05:40 UTC</time></header>
+  <ul>
+    <li>New: the PC game's sounds as an option. In <code>SWOS.ini</code> under <code>[audio]</code>, <code>style = pc</code> plays matches with the PC version's sampled effects, crowd, chants and commentary. The default is still the Amiga's sounds.</li>
+    <li>New: <code>commentary = true</code> plays the PC commentary over the Amiga's sounds too. <code>auto</code> (the default) plays it with the PC sounds only; <code>false</code> turns it off.</li>
+    <li>New: <code>music = pc</code> plays the PC version's music: the CD title song in the intro and the PC menu music in the menus. <code>menu_music = mp3</code> plays a recording of the menu music instead of the live version.</li>
+    <li>Online, each player hears their own choice; it changes nothing in the match. Recordings play back in either style.</li>
+    <li>Amiga sounds: a kick or bounce no longer cuts off an effect that is still playing, as on the Amiga.</li>
+    <li>Arcade mode shows the "Winners Don't Use Drugs" screen when it starts.</li>
+    <li>The web version plays the Amiga's sounds and music only.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>1851a9f</code><time datetime="2026-10-05T01:09Z">2026-10-05 01:09 UTC</time></header>
+  <ul>
+    <li>Fixed: after an online match, a controller stopped working on the team screen in the lobby and in MY CUSTOM TEAM (only the keyboard worked).</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>af34d2b</code><time datetime="2026-10-04T22:30Z">2026-10-04 22:30 UTC</time></header>
+  <ul>
+    <li>MY CUSTOM TEAM files changed: a custom team now only stores what you changed (names, faces, kits, line-up) and a link to the database team it was made from. Its skills always come from the database. Teams saved with the two earlier builds need making again; SWOS 2020 and editor <code>.TEAM</code> files still convert.</li>
+    <li>Online: the server now checks both teams against the database before a match starts. A team it does not know cannot be played.</li>
+    <li>The team screen shows <b>(CUSTOM)</b> under a custom team's name instead of the country of the team it was made from.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>e7310c4</code><time datetime="2026-10-02T23:46Z">2026-10-02 23:46 UTC</time></header>
+  <ul>
+    <li>Online: a team whose line-up you changed (a substitute swapped in) is no longer refused by your opponent. This broke online matches in the previous build.</li>
+    <li>MY CUSTOM TEAM: players' nationalities and shirt numbers can now differ from the database too. Positions, skills and values still cannot.</li>
+    <li>.TEAM files from SWOS 2020 and the team editors work: save one in the save folder as <code>CUSTOM1.TEAM</code>, <code>CUSTOM2.TEAM</code> or <code>CUSTOM3.TEAM</code> and it is converted the first time it is opened.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>5b0be25</code><time datetime="2026-10-02T22:33Z">2026-10-02 22:33 UTC</time></header>
+  <ul>
+    <li>New <b>UNIFORM</b> button on the team screen before a match: pick each side's shirt type and colours for that match. Works in friendlies, cups, leagues, career and online (your own side).</li>
+    <li>New setting <code>kit_art = amiga | jaguar</code> under <code>[graphics]</code>: the kit drawings on the UNIFORM screen.</li>
+    <li><b>MY CUSTOM TEAM</b> on the multiplayer menu: three teams of your own for online play. Start from any team of the database, then change names, faces, kits and line-up. Skills cannot be changed.</li>
+    <li>Online: a team is only accepted if its players match the database.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>047c2eb</code><time datetime="2026-10-02T20:37Z">2026-10-02 20:37 UTC</time></header>
+  <ul>
+    <li>Online: when both players pick the same team, each now keeps their own line-up. Before, player 2 got player 1's.</li>
+    <li>The log lists each side's starting eleven at every kick-off.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>23ddf08</code><time datetime="2026-10-02T19:55Z">2026-10-02 19:55 UTC</time></header>
+  <ul>
+    <li>PC gameplay in widescreen: players above and below the original 200-line view no longer freeze in a pose (lying down, mid-tackle).</li>
+    <li>New setting <code>pitch_maps = true | false</code> under <code>[graphics]</code> (off): with <code>style = dos</code>, the pitch is drawn from an editable Tile Agent map. It looks the same as before.</li>
+    <li>New setting <code>contest_own_ratings = true | false</code> under <code>[gameplay]</code> (off): when two players contest the ball, each is rated by his own tackling and ball control. The original rates one of them by a team-mate. Offline matches only.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>7258fcc</code><time datetime="2026-10-02T01:16Z">2026-10-02 01:16 UTC</time></header>
+  <ul>
+    <li>New setting <code>hair_shading = true | false</code> under <code>[graphics]</code> for the Jaguar sprites; hair shading now follows <code>shade_step</code>, like the kit.</li>
+    <li>The web version starts with the Amiga sprites; <code>sprites = jaguar</code> in its SWOS.ini brings the Jaguar ones back.</li>
+    <li>Playback page: a <b>screen</b> button (S) shows the match as played, or what either player's screen showed.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>f734dd5</code><time datetime="2026-09-30T22:39Z">2026-09-30 22:39 UTC</time></header>
+  <ul>
+    <li>PC gameplay with <code>widescreen = true</code> now shows the full widescreen picture, as tall as the Amiga's &mdash; no more zoomed-in 320x200. The game itself still plays exactly like the PC release.</li>
+    <li>Replays name their players from kick-off.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>e316f70</code><time datetime="2026-09-30T17:25Z">2026-09-30 17:25 UTC</time></header>
+  <ul>
+    <li>The build to test with: online matches recorded by default, both players named on us.swos.eu/playback.</li>
+    <li>Playback page: the guessing timeline lines up with the slider, with a playhead; recordings can be deleted one at a time.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>1cf21f3</code><time datetime="2026-09-30T16:53Z">2026-09-30 16:53 UTC</time></header>
+  <ul>
+    <li>Online matches are recorded by default (MULTIPLAYER SETTINGS &rarr; RECORD MATCHES to turn it off), so the server can catch a desync and keep the match for us.swos.eu/playback.</li>
+    <li>The playback page names both players, even when only one of them recorded.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>8470faa</code><time datetime="2026-09-30T08:16Z">2026-09-30 08:16 UTC</time></header>
+  <ul>
+    <li>Replays play in the view the match was played in (PC 320x200 or Amiga): no more picture past the stadium.</li>
+    <li>Online matches now record what each player saw &mdash; the guesses and rollbacks &mdash; for us.swos.eu/playback to show.</li>
+    <li>The playback page names who played whom.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>27c56b2</code><time datetime="2026-09-30T03:55Z">2026-09-30 03:55 UTC</time></header>
+  <ul>
+    <li>One gameplay setting: <code>style = amiga | dos</code> now sets the view too.</li>
+    <li>New <code>widescreen = stretch</code>: the original picture stretched to fill the screen.</li>
+    <li>OPEN asks AMIGA or PC. Whoever joins plays the host's style &mdash; no more disconnects over it.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>4d81756</code><time datetime="2026-09-30T02:00Z">2026-09-30 02:00 UTC</time></header>
+  <ul>
+    <li>Online matches run at the right speed: the game clock ran double, which changed ball control.</li>
+    <li>Keyboard: the arrow pressed last wins, as in DOS SWOS.</li>
+    <li>A keyboard and one joystick are two players on one PC.</li>
+    <li>Replays on wide screens: players line up with the pitch, real pitch colours, animated ad boards.</li>
+    <li>New: watch recorded online matches at us.swos.eu/playback.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>c389ae6</code><time datetime="2026-09-29T18:41Z">2026-09-29 18:41 UTC</time></header>
+  <ul>
+    <li>After picking a team the line-up screen opens; CONFIRM makes you ready.</li>
+    <li>Lobby CUP option: 1 or 2 legs, settled by extra time and penalties or penalties only.</li>
+    <li>More controllers than players? Press fire on yours during the intro.</li>
+    <li>Fixed: away goals in two-leg DIY cups.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>ccc79c6</code><time datetime="2026-09-28T22:56Z">2026-09-28 22:56 UTC</time></header>
+  <ul>
+    <li>Fixed: connecting to a player on an unstable line.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>8532f8c</code><time datetime="2026-09-28T18:59Z">2026-09-28 18:59 UTC</time></header>
+  <ul>
+    <li>TACTICS in the online lobby opens the team screen: arrange your line-up before kick-off.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>4c8472a</code><time datetime="2026-09-28T16:38Z">2026-09-28 16:38 UTC</time></header>
+  <ul>
+    <li>Online matches log "ghosting" (players running through each other) for the report.</li>
+  </ul>
+</article>
+
+<article>
+  <header><code>0451bfd</code><time datetime="2026-09-27T20:50Z">2026-09-27 20:50 UTC</time></header>
+  <ul>
+    <li>Match reports: after an online match both players' logs and ratings go to the server.</li>
+  </ul>
+</article>
+
+</body>
+</html>

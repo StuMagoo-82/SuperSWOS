@@ -1,0 +1,4583 @@
+{
+"LAST 16": {
+"de": "ACHTELF.",
+"es": "OCTAVOS",
+"fr": "8ES",
+"it": "OTTAVI",
+"nl": "8STE FIN."
+},
+"LAST 32": {
+"de": "1/16-FIN.",
+"es": "1/16",
+"fr": "1/16",
+"it": "1/16",
+"nl": "1/16"
+},
+"LAST 64": {
+"de": "1/32-FIN.",
+"es": "1/32",
+"fr": "1/32",
+"it": "1/32",
+"nl": "1/32"
+},
+"PRELIM.": {
+"de": "VORR.",
+"es": "PRELIM.",
+"fr": "T. PREL.",
+"it": "T. PRELIM.",
+"nl": "VOORR."
+},
+"PRELIMINARY ROUND": {
+"de": "VORRUNDE",
+"es": "RONDA PRELIMINAR",
+"fr": "TOUR PRÉLIMINAIRE",
+"it": "TURNO PRELIMINARE",
+"nl": "VOORRONDE"
+},
+"ROUND OF 16": {
+"de": "ACHTELFINALE",
+"es": "OCTAVOS DE FINAL",
+"fr": "HUITIÈMES DE FINALE",
+"it": "OTTAVI DI FINALE",
+"nl": "ACHTSTE FINALES"
+},
+"ROUND OF 32": {
+"de": "1/16-FINALE",
+"es": "DIECISEISAVOS",
+"fr": "SEIZIÈMES DE FINALE",
+"it": "SEDICESIMI DI FINALE",
+"nl": "1/16 FINALES"
+},
+"ROUND OF 64": {
+"de": "1/32-FINALE",
+"es": "TREINTAIDOSAVOS",
+"fr": "TRENTE-DEUXIÈMES",
+"it": "TRENTADUESIMI DI FINALE",
+"nl": "1/32 FINALES"
+},
+"\u0000WE HERE AT %a WOULD LIKE TO OFFER YOU THE": {
+"de": "\u0000WIR HIER BEI %a MÖCHTEN IHNEN DEN",
+"es": "\u0000AQUÍ EN %a NOS GUSTARÍA OFRECERLE EL",
+"fr": "\u0000NOUS, AU %a, SOUHAITERIONS VOUS PROPOSER LE",
+"it": "\u0000NOI DI %a VORREMMO OFFRIRTI IL",
+"nl": "\u0000WIJ VAN %a BIEDEN U GRAAG DE"
+},
+"\u0000WE LOOK FORWARD TO SEEING YOU SOON": {
+"de": "\u0000WIR FREUEN UNS, SIE BALD ZU SEHEN",
+"es": "\u0000ESPERAMOS VERLE PRONTO",
+"fr": "\u0000AU PLAISIR DE VOUS REVOIR BIENTÔT",
+"it": "\u0000NON VEDIAMO L'ORA DI RIVEDERTI PRESTO",
+"nl": "\u0000WIJ KIJKEN ERNAAR UIT U SNEL TE ZIEN"
+},
+"\u0001COACH:": {
+"de": "\u0001TRAINER:",
+"es": "\u0001ENTRENADOR:",
+"fr": "\u0001ENTRAÎNEUR:",
+"it": "\u0001ALLENATORE:"
+},
+"\u0001CUSTOM TEAMS HAVE BEEN CHANGED": {
+"de": "\u0001EIGENE TEAMS WURDEN GEÄNDERT",
+"es": "\u0001LOS EQUIPOS PERSONALIZADOS HAN CAMBIADO",
+"fr": "\u0001LES ÉQUIPES PERSO ONT ÉTÉ MODIFIÉES",
+"it": "\u0001LE SQUADRE PERSONALIZZATE SONO STATE MODIFICATE",
+"nl": "\u0001EIGEN TEAMS ZIJN GEWIJZIGD"
+},
+"\u0001EDITED TACTICS WILL BE LOST": {
+"de": "\u0001BEARBEITETE TAKTIKEN GEHEN VERLOREN",
+"es": "\u0001SE PERDERÁN LAS TÁCTICAS EDITADAS",
+"fr": "\u0001LES TACTIQUES MODIFIÉES SERONT PERDUES",
+"it": "\u0001LE TATTICHE MODIFICATE ANDRANNO PERSE",
+"nl": "\u0001BEWERKTE TACTIEKEN GAAN VERLOREN"
+},
+"\u0001INSERT BLANK DISK IN DF0:": {
+"de": "\u0001LEERE DISKETTE IN DF0: EINLEGEN",
+"es": "\u0001INSERTE UN DISCO VACÍO EN DF0:",
+"fr": "\u0001INSÉREZ UNE DISQUETTE VIERGE DANS DF0:",
+"it": "\u0001INSERIRE DISCO VUOTO IN DF0:",
+"nl": "\u0001PLAATS LEGE SCHIJF IN DF0:"
+},
+"\u0001INSERT GAME SAVE DISK IN DF0:": {
+"de": "\u0001SPEICHERDISKETTE IN DF0: EINLEGEN",
+"es": "\u0001INSERTE EL DISCO DE PARTIDAS EN DF0:",
+"fr": "\u0001INSÉREZ LA DISQUETTE DE SAUVEGARDE DANS DF0:",
+"it": "\u0001INSERIRE DISCO DI SALVATAGGIO IN DF0:",
+"nl": "\u0001PLAATS OPSLAGSCHIJF IN DF0:"
+},
+"\u0001INSERT SWOS DISK 2 IN ANY DRIVE": {
+"de": "\u0001SWOS-DISK 2 IN EIN LAUFWERK EINLEGEN",
+"es": "\u0001INSERTE EL DISCO 2 DE SWOS EN CUALQUIER UNIDAD",
+"fr": "\u0001INSÉREZ LA DISQUETTE SWOS 2 DANS UN LECTEUR",
+"it": "\u0001INSERIRE DISCO SWOS 2 IN UN DRIVE",
+"nl": "\u0001PLAATS SWOS SCHIJF 2 IN EEN STATION"
+},
+"\u0001TACTICS HAVE BEEN CHANGED": {
+"de": "\u0001TAKTIKEN WURDEN GEÄNDERT",
+"es": "\u0001LAS TÁCTICAS HAN CAMBIADO",
+"fr": "\u0001LES TACTIQUES ONT ÉTÉ MODIFIÉES",
+"it": "\u0001LE TATTICHE SONO STATE MODIFICATE",
+"nl": "\u0001TACTIEKEN ZIJN GEWIJZIGD"
+},
+"               A.E.T.               ": {
+"de": "               N.V.               ",
+"es": "             PRÓRROGA             ",
+"fr": "                A.P.               ",
+"it": "T. SUPPL.              ",
+"nl": "               N.V.            "
+},
+"              (REPLAY)              ": {
+"de": "          (WIEDERHOLUNG)          ",
+"es": "            (REPETICIÓN)            ",
+"fr": "              (REJOUÉ)             ",
+"it": "(RIPETIZIONE)          "
+},
+"             CAREER              ": {
+"de": "             KARRIERE              ",
+"es": "             CARRERA             ",
+"fr": "            CARRIÈRE            ",
+"it": "CARRIERA            ",
+"nl": "             CARRIÈRE           "
+},
+"             SEASON              ": {
+"de": "              SAISON              ",
+"es": "           TEMPORADA           ",
+"fr": "             SAISON             ",
+"it": "STAGIONE           ",
+"nl": "             SEIZOEN            "
+},
+"           %2-%3 ON AGG.            ": {
+"de": "          %2-%3 GESAMT            ",
+"es": "           %2-%3 GLOBAL            ",
+"fr": "          %2-%3 AU CUMUL           ",
+"it": "%2-%3 TOTALE            ",
+"nl": "           %2-%3 TOTAAL           "
+},
+"          A.E.T.          ": {
+"de": "          N.V.          ",
+"es": "         PRÓRROGA         ",
+"fr": "           A.P.           ",
+"it": "T. SUPPL.         ",
+"nl": "          N.V.            "
+},
+"          A.E.T. (REPLAY)           ": {
+"de": "       N.V. (WIEDERHOLUNG)         ",
+"es": "        PRÓRROGA (REPETICIÓN)        ",
+"fr": "          A.P. (REJOUÉ)            ",
+"it": "T. SUPPL. (RIPETIZIONE)        ",
+"nl": "          N.V. (REPLAY)             "
+},
+"         (REPLAY)         ": {
+"de": "      (WIEDERHOLUNG)      ",
+"es": "       (REPETICIÓN)       ",
+"fr": "        (REJOUÉ)         ",
+"it": "(RIPETIZIONE)      "
+},
+"         DIY COMPETITION         ": {
+"de": "      EIGENER WETTBEWERB         ",
+"es": "      COMPETICIÓN PERSONAL      ",
+"fr": "     COMPÉTITION PERSO          ",
+"it": "COMPETIZIONE FAI-DA-TE    ",
+"nl": "         DIY COMPETITIE          "
+},
+"        %a WIN %0-%1 ON PENS        ": {
+"de": "      %a GEWINNT %0-%1 N.E.        ",
+"es": "      %a GANA %0-%1 EN PENALTIS      ",
+"fr": "    %a GAGNE %0-%1 AUX T.A.B.       ",
+"it": "%a VINCE %0-%1 AI RIGORI      ",
+"nl": "        %a WINT %0-%1 NA PEN'S      "
+},
+"        %a WIN %2-%3 ON AGG.        ": {
+"de": "      %a GEWINNT %2-%3 GESAMT      ",
+"es": "       %a GANA %2-%3 GLOBAL        ",
+"fr": "      %a GAGNE %2-%3 AU CUMUL       ",
+"it": "%a VINCE %2-%3 TOTALE        ",
+"nl": "        %a WINT %2-%3 TOTAAL        "
+},
+"        A.E.T. 90 MINS %2-%3        ": {
+"de": "        N.V. 90 MIN %2-%3        ",
+"es": "      PRÓRROGA 90 MIN %2-%3       ",
+"fr": "        A.P. 90 MIN %2-%3          ",
+"it": "T. SUPPL. 90 MIN %2-%3        ",
+"nl": "        N.V. 90 MIN %2-%3          "
+},
+"       PRESET COMPETITION        ": {
+"de": "      VOREINGESTELLTER WETTBEWERB  ",
+"es": "    COMPETICIÓN PREDEFINIDA     ",
+"fr": "    COMPÉTITION PRÉDÉFINIE       ",
+"it": "TORNEI UFFICIALI",
+"nl": "       VASTE COMPETITIE          "
+},
+"      %2-%3 ON AGG.       ": {
+"de": "      %2-%3 GESAMT       ",
+"es": "      %2-%3 GLOBAL       ",
+"fr": "     %2-%3 AU CUMUL      ",
+"it": "%2-%3 TOTALE        ",
+"nl": "      %2-%3 TOTAAL       "
+},
+"      1ST LEG %0-%1       ": {
+"de": "    HINSPIEL %0-%1       ",
+"es": "      IDA %0-%1          ",
+"fr": "    1ER MATCH %0-%1       ",
+"it": "ANDATA %0-%1       ",
+"nl": "      HEENWEDSTRIJD %0-%1 "
+},
+"     A.E.T. (REPLAY)      ": {
+"de": "   N.V. (WIEDERHOLUNG)    ",
+"es": "   PRÓRROGA (REPETICIÓN)  ",
+"fr": "     A.P. (REJOUÉ)       ",
+"it": "T. SUPPL. (RIPET.)    ",
+"nl": "     N.V. (REPLAY)        "
+},
+"    %a WIN %0-%1 ON PENS A.E.T.     ": {
+"de": "  %a GEWINNT %0-%1 N.E. N.V.       ",
+"es": "  %a GANA %0-%1 PENALTIS PRÓRROGA  ",
+"fr": "  %a GAGNE %0-%1 AUX T.A.B. A.P.    ",
+"it": "%a VINCE %0-%1 AI RIGORI T. SUPPL.",
+"nl": "    %a WINT %0-%1 NA PEN'S N.V.    "
+},
+"    %a WIN %2-%3 ON AGG. A.E.T.     ": {
+"de": "  %a GEWINNT %2-%3 GESAMT N.V.     ",
+"es": "  %a GANA %2-%3 GLOBAL PRÓRROGA   ",
+"fr": "  %a GAGNE %2-%3 AU CUMUL A.P.      ",
+"it": "%a VINCE %2-%3 TOTALE T. SUPPL.   ",
+"nl": "    %a WINT %2-%3 TOTAAL N.V.      "
+},
+"   %a WIN %0-%1 ON PENS   ": {
+"de": "  %a GEWINNT %0-%1 N.E.   ",
+"es": "  %a GANA %0-%1 PENALTIS ",
+"fr": " %a GAGNE %0-%1 AUX T.A.B.",
+"it": "%a VINCE %0-%1 AI RIGORI",
+"nl": "   %a WINT %0-%1 NA PEN'S "
+},
+"   %a WIN %0-%1 ON PENS (REPLAY)    ": {
+"de": " %a GEWINNT %0-%1 N.E. (WIEDERH.)  ",
+"es": " %a GANA %0-%1 PENALTIS (REPETICIÓN) ",
+"fr": " %a GAGNE %0-%1 T.A.B. (REJOUÉ)    ",
+"it": "%a VINCE %0-%1 AI RIGORI (RIPET.) ",
+"nl": "   %a WINT %0-%1 NA PEN'S (REPLAY)  "
+},
+"   %a WIN %2-%3 ON AGG.   ": {
+"de": " %a GEWINNT %2-%3 GESAMT  ",
+"es": "  %a GANA %2-%3 GLOBAL  ",
+"fr": "  %a GAGNE %2-%3 AU CUMUL ",
+"it": "%a VINCE %2-%3 TOTALE   ",
+"nl": "   %a WINT %2-%3 TOTAAL   "
+},
+"   %a WIN ON AWAY GOALS   ": {
+"de": " %a GEWINNT DURCH AUSW.-TORE ",
+"es": " %a GANA POR GOLES FUERA ",
+"fr": "%a GAGNE AUX BUTS EXTÉRIEURS",
+"it": "%a VINCE GOL IN TRASFERTA",
+"nl": "   %a WINT OP UITDOELPUNTEN "
+},
+"   A.E.T. 90 MINS %2-%3   ": {
+"de": "  N.V. 90 MIN %2-%3       ",
+"es": "  PRÓRROGA 90 MIN %2-%3 ",
+"fr": "   A.P. 90 MIN %2-%3     ",
+"it": "T. SUPPL. 90 MIN %2-%3 ",
+"nl": "   N.V. 90 MIN %2-%3     "
+},
+"   A.E.T. 90 MINS %2-%3 (REPLAY)    ": {
+"de": " N.V. 90 MIN %2-%3 (WIEDERHOLUNG)  ",
+"es": " PRÓRROGA 90 MIN %2-%3 (REPETICIÓN) ",
+"fr": "  A.P. 90 MIN %2-%3 (REJOUÉ)       ",
+"it": "T. SUPPL. 90 MIN %2-%3 (RIPET.)   ",
+"nl": "   N.V. 90 MIN %2-%3 (REPLAY)      "
+},
+" %2-%3 ON AGG. %a WIN %0-%1 ON PENS ": {
+"de": " %2-%3 GESAMT %a GEWINNT %0-%1 N.E.",
+"es": " %2-%3 GLOBAL %a GANA %0-%1 PENALTIS ",
+"fr": " %2-%3 CUMUL %a GAGNE %0-%1 T.A.B. ",
+"it": "%2-%3 TOTALE %a VINCE %0-%1 RIGORI ",
+"nl": " %2-%3 TOTAAL %a WINT %0-%1 NA PEN'S "
+},
+" %2-%3 ON AGG. %a WIN ON AWAY GOALS ": {
+"de": " %2-%3 GESAMT %a SIEGT D. AUSW.TORE",
+"es": " %2-%3 GLOBAL %a GANA POR GOLES FUERA ",
+"fr": " %2-%3 CUMUL %a GAGNE BUTS EXTÉR. ",
+"it": "%2-%3 TOTALE %a VINCE GOL TRASFERTA",
+"nl": " %2-%3 TOTAAL %a WINT OP UITDOELPUNTEN "
+},
+"%0 END SEASON": {
+"de": "%0 SAISONENDE",
+"es": "%0 FIN DE TEMPORADA",
+"fr": "%0 FIN DE SAISON",
+"it": "%0 FINE STAGIONE",
+"nl": "%0 EINDE SEIZOEN"
+},
+"%0 GROUPS OF %1": {
+"de": "%0 GRUPPEN ZU %1",
+"es": "%0 GRUPOS DE %1",
+"fr": "%0 GROUPES DE %1",
+"it": "%0 GIRONI DA %1",
+"nl": "%0 GROEPEN VAN %1"
+},
+"%0/%1 SEASON": {
+"de": "SAISON %0/%1",
+"es": "TEMPORADA %0/%1",
+"fr": "SAISON %0/%1",
+"it": "STAGIONE %0/%1",
+"nl": "SEIZOEN %0/%1"
+},
+"%0/0%1 SEASON": {
+"de": "SAISON %0/0%1",
+"es": "TEMPORADA %0/0%1",
+"fr": "SAISON %0/0%1",
+"it": "STAGIONE %0/0%1",
+"nl": "SEIZOEN %0/0%1"
+},
+"%1/%2 SEASON": {
+"de": "SAISON %1/%2",
+"es": "TEMPORADA %1/%2",
+"fr": "SAISON %1/%2",
+"it": "STAGIONE %1/%2",
+"nl": "SEIZOEN %1/%2"
+},
+"%1/0%2 SEASON": {
+"de": "SAISON %1/0%2",
+"es": "TEMPORADA %1/0%2",
+"fr": "SAISON %1/0%2",
+"it": "STAGIONE %1/0%2",
+"nl": "SEIZOEN %1/0%2"
+},
+"%2-%3 ON AGG. %a WIN %0-%1 ON PENS A.E.T.": {
+"de": "%2-%3 GESAMT %a GEWINNT %0-%1 N.E. N.V.",
+"es": "%2-%3 GLOBAL %a GANA %0-%1 PENALTIS PRÓRROGA",
+"fr": "%2-%3 CUMUL %a GAGNE %0-%1 T.A.B. A.P.",
+"it": "%2-%3 TOTALE %a VINCE %0-%1 RIGORI T. SUPPL.",
+"nl": "%2-%3 TOTAAL %a WINT %0-%1 NA PEN'S N.V."
+},
+"%2-%3 ON AGG. %a WIN ON AWAY GOALS A.E.T.": {
+"de": "%2-%3 GESAMT %a SIEGT DURCH AUSW.-TORE N.V.",
+"es": "%2-%3 GLOBAL %a GANA POR GOLES FUERA PRÓRROGA",
+"fr": "%2-%3 CUMUL %a GAGNE BUTS EXTÉRIEURS A.P.",
+"it": "%2-%3 TOTALE %a VINCE GOL TRASFERTA T. SUPPL.",
+"nl": "%2-%3 TOTAAL %a WINT OP UITDOELPUNTEN N.V."
+},
+"%a EXCHANGE OFFER FOR": {
+"de": "%a TAUSCHANGEBOT FÜR",
+"es": "OFERTA DE INTERCAMBIO DE %a POR",
+"fr": "OFFRE D'ÉCHANGE DE %a POUR",
+"it": "%a OFFERTA DI SCAMBIO PER",
+"nl": "%a RUILBOD VOOR"
+},
+"%a EXCHANGE OFFER FOR %b": {
+"de": "%a TAUSCHANGEBOT FÜR %b",
+"es": "OFERTA DE INTERCAMBIO DE %a POR %b",
+"fr": "OFFRE D'ÉCHANGE DE %a POUR %b",
+"it": "%a OFFERTA DI SCAMBIO PER %b",
+"nl": "%a RUILBOD VOOR %b"
+},
+"%a EXCHANGE OFFER FOR %b AND %c": {
+"de": "%a TAUSCHANGEBOT FÜR %b UND %c",
+"es": "OFERTA DE INTERCAMBIO DE %a POR %b Y %c",
+"fr": "OFFRE D'ÉCHANGE DE %a POUR %b ET %c",
+"it": "%a OFFERTA DI SCAMBIO PER %b E %c",
+"nl": "%a RUILBOD VOOR %b EN %c"
+},
+"%a FURTHER IMPROVED EXCHANGE": {
+"de": "%a WEITER VERBESSERTER TAUSCH",
+"es": "%a MEJORA MÁS EL INTERCAMBIO",
+"fr": "ÉCHANGE ENCORE AMÉLIORÉ DE %a",
+"it": "%a SCAMBIO ULTERIORMENTE MIGLIORATO",
+"nl": "%a OPNIEUW VERBETERD RUILBOD"
+},
+"%a FURTHER IMPROVED EXCHANGE OFFER FOR %b": {
+"de": "%a WEITER VERBESSERTES TAUSCHANGEBOT FÜR %b",
+"es": "%a MEJORA MÁS LA OFERTA DE INTERCAMBIO POR %b",
+"fr": "OFFRE D'ÉCHANGE ENCORE AMÉLIORÉE DE %a POUR %b",
+"it": "%a OFFERTA DI SCAMBIO ULTERIORMENTE MIGLIORATA PER %b",
+"nl": "%a OPNIEUW VERBETERD RUILBOD VOOR %b"
+},
+"%a FURTHER IMPROVED EXCHANGE OFFER FOR %b AND %c": {
+"de": "%a WEITER VERBESSERTES TAUSCHANGEBOT FÜR %b UND %c",
+"es": "%a MEJORA MÁS LA OFERTA DE INTERCAMBIO POR %b Y %c",
+"fr": "OFFRE D'ÉCHANGE ENCORE AMÉLIORÉE DE %a POUR %b ET %c",
+"it": "%a OFFERTA DI SCAMBIO ULTERIORMENTE MIGLIORATA PER %b E %c",
+"nl": "%a OPNIEUW VERBETERD RUILBOD VOOR %b EN %c"
+},
+"%a FURTHER IMPROVED OFFER FOR": {
+"de": "%a WEITER VERBESSERTES ANGEBOT FÜR",
+"es": "%a MEJORA MÁS LA OFERTA POR",
+"fr": "OFFRE ENCORE AMÉLIORÉE DE %a POUR",
+"it": "%a OFFERTA ULTERIORMENTE MIGLIORATA PER",
+"nl": "%a OPNIEUW VERBETERD BOD VOOR"
+},
+"%a FURTHER IMPROVED OFFER FOR %b": {
+"de": "%a WEITER VERBESSERTES ANGEBOT FÜR %b",
+"es": "%a MEJORA MÁS LA OFERTA POR %b",
+"fr": "OFFRE ENCORE AMÉLIORÉE DE %a POUR %b",
+"it": "%a OFFERTA ULTERIORMENTE MIGLIORATA PER %b",
+"nl": "%a OPNIEUW VERBETERD BOD VOOR %b"
+},
+"%a FURTHER IMPROVED OFFER FOR %b AND %c": {
+"de": "%a WEITER VERBESSERTES ANGEBOT FÜR %b UND %c",
+"es": "%a MEJORA MÁS LA OFERTA POR %b Y %c",
+"fr": "OFFRE ENCORE AMÉLIORÉE DE %a POUR %b ET %c",
+"it": "%a OFFERTA ULTERIORMENTE MIGLIORATA PER %b E %c",
+"nl": "%a OPNIEUW VERBETERD BOD VOOR %b EN %c"
+},
+"%a IMPROVED EXCHANGE OFFER FOR": {
+"de": "%a VERBESSERTES TAUSCHANGEBOT FÜR",
+"es": "%a MEJORA LA OFERTA DE INTERCAMBIO POR",
+"fr": "OFFRE D'ÉCHANGE AMÉLIORÉE DE %a POUR",
+"it": "%a OFFERTA DI SCAMBIO MIGLIORATA PER",
+"nl": "%a VERBETERD RUILBOD VOOR"
+},
+"%a IMPROVED EXCHANGE OFFER FOR %b": {
+"de": "%a VERBESSERTES TAUSCHANGEBOT FÜR %b",
+"es": "%a MEJORA LA OFERTA DE INTERCAMBIO POR %b",
+"fr": "OFFRE D'ÉCHANGE AMÉLIORÉE DE %a POUR %b",
+"it": "%a OFFERTA DI SCAMBIO MIGLIORATA PER %b",
+"nl": "%a VERBETERD RUILBOD VOOR %b"
+},
+"%a IMPROVED EXCHANGE OFFER FOR %b AND %c": {
+"de": "%a VERBESSERTES TAUSCHANGEBOT FÜR %b UND %c",
+"es": "%a MEJORA LA OFERTA DE INTERCAMBIO POR %b Y %c",
+"fr": "OFFRE D'ÉCHANGE AMÉLIORÉE DE %a POUR %b ET %c",
+"it": "%a OFFERTA DI SCAMBIO MIGLIORATA PER %b E %c",
+"nl": "%a VERBETERD RUILBOD VOOR %b EN %c"
+},
+"%a IMPROVED OFFER FOR": {
+"de": "%a VERBESSERTES ANGEBOT FÜR",
+"es": "%a MEJORA LA OFERTA POR",
+"fr": "OFFRE AMÉLIORÉE DE %a POUR",
+"it": "%a OFFERTA MIGLIORATA PER",
+"nl": "%a VERBETERD BOD VOOR"
+},
+"%a IMPROVED OFFER FOR %b": {
+"de": "%a VERBESSERTES ANGEBOT FÜR %b",
+"es": "%a MEJORA LA OFERTA POR %b",
+"fr": "OFFRE AMÉLIORÉE DE %a POUR %b",
+"it": "%a OFFERTA MIGLIORATA PER %b",
+"nl": "%a VERBETERD BOD VOOR %b"
+},
+"%a IMPROVED OFFER FOR %b AND %c": {
+"de": "%a VERBESSERTES ANGEBOT FÜR %b UND %c",
+"es": "%a MEJORA LA OFERTA POR %b Y %c",
+"fr": "OFFRE AMÉLIORÉE DE %a POUR %b ET %c",
+"it": "%a OFFERTA MIGLIORATA PER %b E %c",
+"nl": "%a VERBETERD BOD VOOR %b EN %c"
+},
+"%a OFFER FOR": {
+"de": "%a ANGEBOT FÜR",
+"es": "OFERTA DE %a POR",
+"fr": "OFFRE DE %a POUR",
+"it": "%a OFFERTA PER",
+"nl": "%a BOD VOOR"
+},
+"%a OFFER FOR %b": {
+"de": "%a ANGEBOT FÜR %b",
+"es": "OFERTA DE %a POR %b",
+"fr": "OFFRE DE %a POUR %b",
+"it": "%a OFFERTA PER %b",
+"nl": "%a BOD VOOR %b"
+},
+"%a OFFER FOR %b AND %c": {
+"de": "%a ANGEBOT FÜR %b UND %c",
+"es": "OFERTA DE %a POR %b Y %c",
+"fr": "OFFRE DE %a POUR %b ET %c",
+"it": "%a OFFERTA PER %b E %c",
+"nl": "%a BOD VOOR %b EN %c"
+},
+"%a SQUAD": {
+"de": "%a KADER",
+"es": "PLANTILLA DE %a",
+"fr": "EFFECTIF DE %a",
+"it": "ROSA %a",
+"nl": "%a SELECTIE"
+},
+"%a WIN %0-%1 ON PENS A.E.T.": {
+"de": "%a GEWINNT %0-%1 N.E. N.V.",
+"es": "%a GANA %0-%1 EN PENALTIS PRÓRROGA",
+"fr": "%a GAGNE %0-%1 AUX T.A.B. A.P.",
+"it": "%a VINCE %0-%1 AI RIGORI T. SUPPL.",
+"nl": "%a WINT %0-%1 NA PEN'S N.V."
+},
+"%a WIN %0-%1 ON PENS A.E.T. (REPLAY)": {
+"de": "%a GEWINNT %0-%1 N.E. N.V. (WIEDERHOLUNG)",
+"es": "%a GANA %0-%1 EN PENALTIS PRÓRROGA (REPETICIÓN)",
+"fr": "%a GAGNE %0-%1 AUX T.A.B. A.P. (REJOUÉ)",
+"it": "%a VINCE %0-%1 AI RIGORI T. SUPPL. (RIPET.)",
+"nl": "%a WINT %0-%1 NA PEN'S N.V. (REPLAY)"
+},
+"%a WIN %0-%1 ON PENS A.E.T. 90 MINS %2-%3": {
+"de": "%a GEWINNT %0-%1 N.E. N.V. 90 MIN %2-%3",
+"es": "%a GANA %0-%1 EN PENALTIS PRÓRROGA 90 MIN %2-%3",
+"fr": "%a GAGNE %0-%1 AUX T.A.B. A.P. 90 MIN %2-%3",
+"it": "%a VINCE %0-%1 AI RIGORI T. SUPPL. 90 MIN %2-%3",
+"nl": "%a WINT %0-%1 NA PEN'S N.V. 90 MIN %2-%3"
+},
+"%a WIN %2-%3 ON AGG. A.E.T.": {
+"de": "%a GEWINNT %2-%3 GESAMT N.V.",
+"es": "%a GANA %2-%3 GLOBAL PRÓRROGA",
+"fr": "%a GAGNE %2-%3 AU CUMUL A.P.",
+"it": "%a VINCE %2-%3 TOTALE T. SUPPL.",
+"nl": "%a WINT %2-%3 TOTAAL N.V."
+},
+"%a WIN ON AWAY GOALS A.E.T.": {
+"de": "%a SIEGT DURCH AUSW.-TORE N.V.",
+"es": "%a GANA POR GOLES FUERA PRÓRROGA",
+"fr": "%a GAGNE AUX BUTS EXTÉRIEURS A.P.",
+"it": "%a VINCE GOL IN TRASFERTA T. SUPPL.",
+"nl": "%a WINT OP UITDOELPUNTEN N.V."
+},
+"%b AND %c": {
+"de": "%b UND %c",
+"es": "%b Y %c",
+"fr": "%b ET %c",
+"it": "%b E %c",
+"nl": "%b EN %c"
+},
+"%b HAS LEFT THE CLUB": {
+"de": "%b HAT DEN VEREIN VERLASSEN",
+"es": "%b HA DEJADO EL CLUB",
+"fr": "%b A QUITTÉ LE CLUB",
+"it": "%b HA LASCIATO IL CLUB",
+"nl": "%b HEEFT DE CLUB VERLATEN"
+},
+"(A)": {
+"es": "(F)",
+"nl": "(U)"
+},
+"(GROUP WINNER WINS TOURNAMENT)": {
+"de": "(GRUPPENSIEGER GEWINNT TURNIER)",
+"es": "(EL GANADOR DEL GRUPO GANA EL TORNEO)",
+"fr": "(LE VAINQUEUR DU GROUPE REMPORTE LE TOURNOI)",
+"it": "(IL VINCITORE DEL GIRONE VINCE IL TORNEO)",
+"nl": "(GROEPSWINNAAR WINT TOERNOOI)"
+},
+"(H)": {
+"es": "(L)",
+"nl": "(T)"
+},
+"(MATCH WINNER ON AGGREGATE WINS TOURNAMENT)": {
+"de": "(GESAMTSIEGER GEWINNT TURNIER)",
+"es": "(EL GANADOR EN EL GLOBAL GANA EL TORNEO)",
+"fr": "(LE VAINQUEUR AU CUMUL REMPORTE LE TOURNOI)",
+"it": "(IL VINCITORE TOTALE VINCE IL TORNEO)",
+"nl": "(WINNAAR OP TOTAAL WINT TOERNOOI)"
+},
+"(MATCH WINNER WINS TOURNAMENT)": {
+"de": "(SPIELSIEGER GEWINNT TURNIER)",
+"es": "(EL GANADOR DEL PARTIDO GANA EL TORNEO)",
+"fr": "(LE VAINQUEUR DU MATCH REMPORTE LE TOURNOI)",
+"it": "(IL VINCITORE DELLA PARTITA VINCE IL TORNEO)",
+"nl": "(WEDSTRIJDWINNAAR WINT TOERNOOI)"
+},
+"(MATCH WINNERS ON AGGREGATE QUALIFY)": {
+"de": "(GESAMTSIEGER QUALIFIZIEREN SICH)",
+"es": "(SE CLASIFICAN LOS GANADORES EN EL GLOBAL)",
+"fr": "(LES VAINQUEURS AU CUMUL SE QUALIFIENT)",
+"it": "(SI QUALIFICANO I VINCITORI TOTALI)",
+"nl": "(WINNAARS OP TOTAAL PLAATSEN ZICH)"
+},
+"(MATCH WINNERS QUALIFY)": {
+"de": "(SPIELSIEGER QUALIFIZIEREN SICH)",
+"es": "(SE CLASIFICAN LOS GANADORES)",
+"fr": "(LES VAINQUEURS DU MATCH SE QUALIFIENT)",
+"it": "(SI QUALIFICANO I VINCITORI)",
+"nl": "(WEDSTRIJDWINNAARS PLAATSEN ZICH)"
+},
+"(NOT QUALIFIED)": {
+"de": "(NICHT QUALIFIZIERT)",
+"es": "(NO CLASIFICADO)",
+"fr": "(NON QUALIFIÉ)",
+"it": "(NON QUALIFICATA)",
+"nl": "(NIET GEPLAATST)"
+},
+"(PROMOTED)": {
+"de": "(AUFGESTIEGEN)",
+"es": "(ASCENDIDO)",
+"fr": "(PROMU)",
+"it": "(PROMOSSA)",
+"nl": "(GEPROMOVEERD)"
+},
+"(QUALIFIED)": {
+"de": "(QUALIFIZIERT)",
+"es": "(CLASIFICADO)",
+"fr": "(QUALIFIÉ)",
+"it": "(QUALIFICATA)",
+"nl": "(GEPLAATST)"
+},
+"(RELEGATED)": {
+"de": "(ABGESTIEGEN)",
+"es": "(DESCENDIDO)",
+"fr": "(RELÉGUÉ)",
+"it": "(RETROCESSA)",
+"nl": "(GEDEGRADEERD)"
+},
+"(TOP %0 IN EACH GROUP AND BEST %1 RUNNERS-UP QUALIFY)": {
+"de": "(BESTE %0 JEDER GRUPPE UND DIE %1 BESTEN ZWEITEN QUALIFIZIEREN SICH)",
+"es": "(SE CLASIFICAN LOS %0 PRIMEROS DE CADA GRUPO Y LOS %1 MEJORES SEGUNDOS)",
+"fr": "(LES %0 PREMIERS DE CHAQUE GROUPE ET LES %1 MEILLEURS 2ES QUALIFIÉS)",
+"it": "(SI QUALIFICANO LE PRIME %0 DI OGNI GIRONE E LE MIGLIORI %1 SECONDE)",
+"nl": "(TOP %0 PER GROEP EN BESTE %1 NUMMERS TWEE PLAATSEN ZICH)"
+},
+"(TOP %0 IN EACH GROUP AND BEST RUNNER-UP QUALIFY)": {
+"de": "(BESTE %0 JEDER GRUPPE UND DER BESTE ZWEITE QUALIFIZIEREN SICH)",
+"es": "(SE CLASIFICAN LOS %0 PRIMEROS DE CADA GRUPO Y EL MEJOR SEGUNDO)",
+"fr": "(LES %0 PREMIERS DE CHAQUE GROUPE ET LE MEILLEUR 2E QUALIFIÉS)",
+"it": "(SI QUALIFICANO LE PRIME %0 DI OGNI GIRONE E LA MIGLIORE SECONDA)",
+"nl": "(TOP %0 PER GROEP EN BESTE NUMMER TWEE PLAATSEN ZICH)"
+},
+"(TOP %0 IN EACH GROUP QUALIFY)": {
+"de": "(BESTE %0 JEDER GRUPPE QUALIFIZIEREN SICH)",
+"es": "(SE CLASIFICAN LOS %0 PRIMEROS DE CADA GRUPO)",
+"fr": "(LES %0 PREMIERS DE CHAQUE GROUPE QUALIFIÉS)",
+"it": "(SI QUALIFICANO LE PRIME %0 DI OGNI GIRONE)",
+"nl": "(TOP %0 PER GROEP PLAATST ZICH)"
+},
+"(TOP %0 IN GROUP QUALIFY)": {
+"de": "(BESTE %0 DER GRUPPE QUALIFIZIEREN SICH)",
+"es": "(SE CLASIFICAN LOS %0 PRIMEROS DEL GRUPO)",
+"fr": "(LES %0 PREMIERS DU GROUPE QUALIFIÉS)",
+"it": "(SI QUALIFICANO LE PRIME %0 DEL GIRONE)",
+"nl": "(TOP %0 IN GROEP PLAATST ZICH)"
+},
+"(WINNERS OF EACH GROUP AND BEST %1 RUNNERS-UP QUALIFY)": {
+"de": "(SIEGER JEDER GRUPPE UND DIE %1 BESTEN ZWEITEN QUALIFIZIEREN SICH)",
+"es": "(SE CLASIFICAN LOS GANADORES DE CADA GRUPO Y LOS %1 MEJORES SEGUNDOS)",
+"fr": "(LES VAINQUEURS DE CHAQUE GROUPE ET LES %1 MEILLEURS 2ES QUALIFIÉS)",
+"it": "(SI QUALIFICANO I VINCITORI DI OGNI GIRONE E LE MIGLIORI %1 SECONDE)",
+"nl": "(WINNAARS PER GROEP EN BESTE %1 NUMMERS TWEE PLAATSEN ZICH)"
+},
+"(WINNERS OF EACH GROUP AND BEST RUNNER-UP QUALIFIES)": {
+"de": "(SIEGER JEDER GRUPPE UND DER BESTE ZWEITE QUALIFIZIEREN SICH)",
+"es": "(SE CLASIFICAN LOS GANADORES DE CADA GRUPO Y EL MEJOR SEGUNDO)",
+"fr": "(LES VAINQUEURS DE CHAQUE GROUPE ET LE MEILLEUR 2E QUALIFIÉS)",
+"it": "(SI QUALIFICANO I VINCITORI DI OGNI GIRONE E LA MIGLIORE SECONDA)",
+"nl": "(WINNAARS PER GROEP EN BESTE NUMMER TWEE PLAATSEN ZICH)"
+},
+"(WINNERS OF EACH GROUP QUALIFY)": {
+"de": "(SIEGER JEDER GRUPPE QUALIFIZIEREN SICH)",
+"es": "(SE CLASIFICAN LOS GANADORES DE CADA GRUPO)",
+"fr": "(LES VAINQUEURS DE CHAQUE GROUPE QUALIFIÉS)",
+"it": "(SI QUALIFICANO I VINCITORI DI OGNI GIRONE)",
+"nl": "(WINNAARS PER GROEP PLAATSEN ZICH)"
+},
+"****(OG)": {
+"de": "****(ET)",
+"es": "****(PP)",
+"fr": "****(CSC)",
+"it": "****(AUT)",
+"nl": "****(EG)"
+},
+"****(PEN)": {
+"de": "****(ELF)",
+"it": "****(RIG)"
+},
+"****(PEN),": {
+"de": "****(ELF),",
+"it": "****(RIG),"
+},
+"- MATCH -": {
+"de": "- SPIEL -",
+"es": "- PARTIDO -",
+"it": "- PARTITA -",
+"nl": "- WEDSTRIJD -"
+},
+"- RESIGNED -": {
+"de": "- ZURÜCKGETRETEN -",
+"es": "- DIMITIÓ -",
+"fr": "- DÉMISSIONNÉ -",
+"it": "- DIMESSO -",
+"nl": "- OPGESTAPT -"
+},
+"- RESULT -": {
+"de": "- ERGEBNIS -",
+"es": "- RESULTADO -",
+"fr": "- RÉSULTAT -",
+"it": "- RISULTATO -",
+"nl": "- UITSLAG -"
+},
+"- RETIRED -": {
+"de": "- IM RUHESTAND -",
+"es": "- RETIRADO -",
+"fr": "- RETRAITÉ -",
+"it": "- RITIRATO -",
+"nl": "- GESTOPT -"
+},
+"- SACKED -": {
+"de": "- ENTLASSEN -",
+"es": "- DESPEDIDO -",
+"fr": "- LIMOGÉ -",
+"it": "- LICENZIATO -",
+"nl": "- ONTSLAGEN -"
+},
+"-COACH:": {
+"de": "-TRAINER:",
+"es": "-ENTRENADOR:",
+"fr": "-ENTRAÎNEUR:",
+"it": "-ALLENATORE:"
+},
+"1 GROUP OF %1": {
+"de": "1 GRUPPE ZU %1",
+"es": "1 GRUPO DE %1",
+"fr": "1 GROUPE DE %1",
+"it": "1 GIRONE DA %1",
+"nl": "1 GROEP VAN %1"
+},
+"1 LEG": {
+"de": "1 SPIEL",
+"es": "IDA",
+"fr": "ALLER",
+"it": "1 GARA",
+"nl": "ENKEL"
+},
+"1.5M": {
+"fr": "1,5M"
+},
+"10 MINS": {
+"de": "10 MIN",
+"es": "10 MIN",
+"fr": "10 MIN",
+"it": "10 MIN",
+"nl": "10 MIN"
+},
+"1ST DIVISION": {
+"de": "1. LIGA",
+"es": "1A DIVISIÓN",
+"fr": "1RE DIVISION",
+"it": "1A DIVISIONE",
+"nl": "1E DIVISIE"
+},
+"2 + GK": {
+"de": "2 + TW",
+"es": "2 + PT",
+"fr": "2 + GB",
+"it": "2 + POR",
+"nl": "2 + KP"
+},
+"2 LEGS": {
+"de": "2 SP.",
+"es": "I/V",
+"fr": "A/R",
+"it": "2 GARE",
+"nl": "U/T"
+},
+"2 PTS FOR A WIN": {
+"de": "2 PKT PRO SIEG",
+"es": "2 PTS/VICT.",
+"fr": "2 PTS/VICT.",
+"it": "2 PTI A VITT.",
+"nl": "2 PNT/ZEGE"
+},
+"2ND LEG ROUND": {
+"de": "RÜCKSPIEL-RUNDE",
+"es": "VUELTA",
+"fr": "TOUR MATCH RETOUR",
+"it": "TURNO DI RITORNO",
+"nl": "TERUGWEDSTRIJD RONDE"
+},
+"2ND REPLAY": {
+"de": "2. WIEDERHOLUNG",
+"es": "2A REPETICIÓN",
+"fr": "2E MATCH REJOUÉ",
+"it": "2A RIPETIZIONE",
+"nl": "2E REPLAY"
+},
+"2ND REPLAYS": {
+"de": "2. WIEDERHOLUNGEN",
+"es": "2AS REPETICIONES",
+"fr": "2ES MATCHS REJOUÉS",
+"it": "2E RIPETIZIONI",
+"nl": "2E REPLAYS"
+},
+"3 + GK": {
+"de": "3 + TW",
+"es": "3 + PT",
+"fr": "3 + GB",
+"it": "3 + POR",
+"nl": "3 + KP"
+},
+"3 MATCHES TO TURN THIS CLUB AROUND OR YOU WILL BE SACKED": {
+"de": "3 SPIELE, UM DIESEN VEREIN ZU RETTEN, SONST WERDEN SIE ENTLASSEN",
+"es": "3 PARTIDOS PARA ENDEREZAR ESTE CLUB O SERÁ DESPEDIDO",
+"fr": "3 MATCHS POUR REDRESSER CE CLUB OU VOUS SEREZ LIMOGÉ",
+"it": "3 PARTITE PER RISOLLEVARE IL CLUB O SARAI LICENZIATO",
+"nl": "3 WEDSTRIJDEN OM DEZE CLUB TE REDDEN OF U WORDT ONTSLAGEN"
+},
+"3 MINS": {
+"de": "3 MIN",
+"es": "3 MIN",
+"fr": "3 MIN",
+"it": "3 MIN",
+"nl": "3 MIN"
+},
+"3 PTS FOR A WIN": {
+"de": "3 PKT PRO SIEG",
+"es": "3 PTS/VICT.",
+"fr": "3 PTS/VICT.",
+"it": "3 PTI A VITT.",
+"nl": "3 PNT/ZEGE"
+},
+"3RD": {
+"de": "3.",
+"es": "3O",
+"fr": "3E",
+"it": "3O",
+"nl": "3E"
+},
+"3RD PLAY-OFF": {
+"de": "SPIEL UM PLATZ 3",
+"es": "PROMOCIÓN POR EL 3ER PUESTO",
+"fr": "BARRAGE 3E PLACE",
+"it": "PLAY-OFF 3O POSTO",
+"nl": "STRIJD OM 3E PLAATS"
+},
+"3RD REPLAY": {
+"de": "3. WIEDERHOLUNG",
+"es": "3A REPETICIÓN",
+"fr": "3E MATCH REJOUÉ",
+"it": "3A RIPETIZIONE",
+"nl": "3E REPLAY"
+},
+"3RD REPLAYS": {
+"de": "3. WIEDERHOLUNGEN",
+"es": "3AS REPETICIONES",
+"fr": "3ES MATCHS REJOUÉS",
+"it": "3E RIPETIZIONI",
+"nl": "3E REPLAYS"
+},
+"4 + GK": {
+"de": "4 + TW",
+"es": "4 + PT",
+"fr": "4 + GB",
+"it": "4 + POR",
+"nl": "4 + KP"
+},
+"5 MINS": {
+"de": "5 MIN",
+"es": "5 MIN",
+"fr": "5 MIN",
+"it": "5 MIN",
+"nl": "5 MIN"
+},
+"7 MINS": {
+"de": "7 MIN",
+"es": "7 MIN",
+"fr": "7 MIN",
+"it": "7 MIN",
+"nl": "7 MIN"
+},
+"A GOOD SEASON %a, WE ARE ALL VERY": {
+"de": "EINE GUTE SAISON %a, WIR SIND ALLE SEHR",
+"es": "UNA BUENA TEMPORADA %a, ESTAMOS TODOS MUY",
+"fr": "UNE BONNE SAISON %a, NOUS SOMMES TOUS TRÈS",
+"it": "UNA BUONA STAGIONE %a, SIAMO TUTTI MOLTO",
+"nl": "EEN GOED SEIZOEN %a, WE ZIJN ALLEMAAL ZEER"
+},
+"A VERY DISAPPOINTING SEASON %a, THE CLUB": {
+"de": "EINE SEHR ENTTÄUSCHENDE SAISON %a, DER VEREIN",
+"es": "UNA TEMPORADA MUY DECEPCIONANTE %a, EL CLUB",
+"fr": "UNE SAISON TRÈS DÉCEVANTE %a, LE CLUB",
+"it": "UNA STAGIONE MOLTO DELUDENTE %a, IL CLUB",
+"nl": "EEN ZEER TELEURSTELLEND SEIZOEN %a, DE CLUB"
+},
+"A VERY DISAPPOINTING SEASON %a, WE DEMAND": {
+"de": "EINE SEHR ENTTÄUSCHENDE SAISON %a, WIR FORDERN",
+"es": "UNA TEMPORADA MUY DECEPCIONANTE %a, EXIGIMOS",
+"fr": "UNE SAISON TRÈS DÉCEVANTE %a, NOUS EXIGEONS",
+"it": "UNA STAGIONE MOLTO DELUDENTE %a, ESIGIAMO",
+"nl": "EEN ZEER TELEURSTELLEND SEIZOEN %a, WE EISEN"
+},
+"A.E.T. 90 MINS %2-%3 (REPLAY)": {
+"de": "N.V. 90 MIN %2-%3 (WIEDERHOLUNG)",
+"es": "PRÓRROGA 90 MIN %2-%3 (REPETICIÓN)",
+"fr": "A.P. 90 MIN %2-%3 (REJOUÉ)",
+"it": "T. SUPPL. 90 MIN %2-%3 (RIPET.)",
+"nl": "N.V. 90 MIN %2-%3 (REPLAY)"
+},
+"ABORT": {
+"de": "ABBRUCH",
+"es": "CANCELAR",
+"fr": "ANNULER",
+"it": "ANNULLA",
+"nl": "AFBREKEN"
+},
+"ACCEPT": {
+"de": "ANNEHMEN",
+"es": "ACEPTAR",
+"fr": "ACCEPTER",
+"it": "ACCETTA",
+"nl": "AKKOORD"
+},
+"ACCEPT OFFER": {
+"de": "ANGEBOT ANNEHMEN",
+"es": "ACEPTAR OFERTA",
+"fr": "ACCEPTER L'OFFRE",
+"it": "ACCETTA OFFERTA",
+"nl": "BOD ACCEPTEREN"
+},
+"ACCEPTED THE POSITION AS COACH OF THE NATIONAL TEAM": {
+"de": "DEN POSTEN ALS TRAINER DER NATIONALMANNSCHAFT ANGENOMMEN",
+"es": "ACEPTÓ EL PUESTO DE ENTRENADOR DE LA SELECCIÓN NACIONAL",
+"fr": "ACCEPTÉ LE POSTE D'ENTRAÎNEUR DE L'ÉQUIPE NATIONALE",
+"it": "HA ACCETTATO L'INCARICO DI ALLENATORE DELLA NAZIONALE",
+"nl": "DE FUNCTIE VAN BONDSCOACH AANVAARD"
+},
+"ADD INTERNATIONAL PLAYER (ABROAD)": {
+"de": "SPIELER HINZUFÜGEN (AUSLAND)",
+"es": "AÑADIR JUGADOR (EXTRANJERO)",
+"fr": "AJOUTER JOUEUR (ÉTRANGER)",
+"it": "AGGIUNGI GIOCATORE (ESTERO)",
+"nl": "INTERNAT. TOEVOEGEN (BUITENL.)"
+},
+"ADD INTERNATIONAL PLAYER (HOME)": {
+"de": "SPIELER HINZUFÜGEN (INLAND)",
+"es": "AÑADIR JUGADOR (NACIONAL)",
+"fr": "AJOUTER JOUEUR (NATIONAL)",
+"it": "AGGIUNGI GIOCATORE NAZIONALE (CASA)",
+"nl": "INTERNATIONAL TOEVOEGEN (THUIS)"
+},
+"ADD PLAYER": {
+"de": "SPIELER HINZUFÜGEN",
+"es": "AÑADIR JUGADOR",
+"fr": "AJOUTER JOUEUR",
+"it": "AGGIUNGI GIOCATORE",
+"nl": "SPELER TOEVOEGEN"
+},
+"ADDITIONAL INVESTMENT FROM THE CHAIRMAN:": {
+"de": "ZUSÄTZLICHE INVESTITION DES PRÄSIDENTEN:",
+"es": "INVERSIÓN ADICIONAL DEL PRESIDENTE:",
+"fr": "INVESTISSEMENT SUPPLÉMENTAIRE DU PRÉSIDENT:",
+"it": "INVESTIMENTO AGGIUNTIVO DEL PRESIDENTE:",
+"nl": "EXTRA INVESTERING VAN DE VOORZITTER:"
+},
+"ADDITIONAL INVESTMENT FROM THE NEW CHAIRMAN:": {
+"de": "ZUSÄTZLICHE INVESTITION DES NEUEN PRÄSIDENTEN:",
+"es": "INVERSIÓN ADICIONAL DEL NUEVO PRESIDENTE:",
+"fr": "INVESTISSEMENT SUPPLÉMENTAIRE DU NOUVEAU PRÉSIDENT:",
+"it": "INVESTIMENTO AGGIUNTIVO DEL NUOVO PRESIDENTE:",
+"nl": "EXTRA INVESTERING VAN DE NIEUWE VOORZITTER:"
+},
+"AFRICAN": {
+"de": "AFRIKANISCH",
+"es": "AFRICANA",
+"fr": "AFRICAIN",
+"it": "AFRICANA",
+"nl": "AFRIKAANS"
+},
+"AFRICAN CUP": {
+"de": "AFRIKA-CUP",
+"es": "COPA AFRICANA",
+"fr": "COUPE D'AFRIQUE",
+"it": "COPPA AFRICA",
+"nl": "AFRIKA CUP"
+},
+"AFRICAN NATIONS CUP": {
+"de": "AFRIKA-NATIONEN-CUP",
+"es": "COPA AFRICANA DE NACIONES",
+"fr": "COUPE D'AFRIQUE DES NATIONS",
+"it": "COPPA D'AFRICA",
+"nl": "AFRICA CUP"
+},
+"AFRICAN TOUR": {
+"de": "AFRIKA-TOUR",
+"es": "GIRA AFRICANA",
+"fr": "TOURNÉE AFRICAINE",
+"it": "TOUR AFRICANO",
+"nl": "AFRIKAANSE TOUR"
+},
+"AFTER 90 MINS": {
+"de": "NACH 90 MIN",
+"es": "TRAS 90 MIN",
+"fr": "APRÈS 90 MIN",
+"it": "DOPO 90 MIN",
+"nl": "NA 90 MIN"
+},
+"AFTER EXTRA TIME": {
+"de": "NACH VERL.",
+"es": "TRAS LA PRÓRROGA",
+"fr": "APRÈS PROL.",
+"it": "DOPO I SUPPL.",
+"nl": "NA VERLENGING"
+},
+"ALL MATCHES": {
+"de": "ALLE SPIELE",
+"es": "TODOS LOS PARTIDOS",
+"fr": "TOUS LES MATCHS",
+"it": "TUTTE LE PARTITE",
+"nl": "ALLE WEDSTRIJDEN"
+},
+"ALL PLAYER TEAMS EQUAL": {
+"de": "ALLE SPIELER-TEAMS GLEICH",
+"es": "EQUIPOS JUGADOR IGUALES",
+"fr": "ÉQUIPES JOUEURS ÉGALES",
+"it": "SQUADRE UMANE ALLA PARI",
+"nl": "ALLE SPELERSTEAMS GELIJK"
+},
+"ALL SELECTED TEAMS FOR ": {
+"de": "ALLE GEWÄHLTEN TEAMS FÜR ",
+"es": "TODOS LOS EQUIPOS SELECCIONADOS PARA ",
+"fr": "TOUTES LES ÉQUIPES SÉLECTIONNÉES POUR ",
+"it": "TUTTE LE SQUADRE SELEZIONATE PER ",
+"nl": "ALLE GEKOZEN TEAMS VOOR "
+},
+"AN ANNUALLY REVIEWABLE CONTRACT": {
+"de": "EINEN JÄHRLICH PRÜFBAREN VERTRAG",
+"es": "UN CONTRATO REVISABLE ANUALMENTE",
+"fr": "UN CONTRAT RÉVISABLE CHAQUE ANNÉE",
+"it": "UN CONTRATTO RINNOVABILE ANNUALMENTE",
+"nl": "EEN JAARLIJKS HERZIENBAAR CONTRACT"
+},
+"AN UP AND DOWN SEASON %a, WE ALL HOPE YOU": {
+"de": "EINE WECHSELHAFTE SAISON %a, WIR HOFFEN ALLE, DASS SIE",
+"es": "UNA TEMPORADA IRREGULAR %a, ESPERAMOS QUE",
+"fr": "UNE SAISON EN DENTS DE SCIE %a, NOUS ESPÉRONS TOUS QUE VOUS",
+"it": "UNA STAGIONE ALTALENANTE %a, SPERIAMO TUTTI CHE",
+"nl": "EEN WISSELVALLIG SEIZOEN %a, WE HOPEN ALLEN DAT U"
+},
+"AND WE LOOK FORWARD TO SEEING YOU SOON": {
+"de": "UND WIR FREUEN UNS, SIE BALD ZU SEHEN",
+"es": "Y ESPERAMOS VERLE PRONTO",
+"fr": "ET AU PLAISIR DE VOUS REVOIR BIENTÔT",
+"it": "E NON VEDIAMO L'ORA DI RIVEDERTI PRESTO",
+"nl": "EN WE KIJKEN ERNAAR UIT U SNEL TE ZIEN"
+},
+"AND WE WILL ACCEPT NO MORE OFFERS ON": {
+"de": "UND WIR NEHMEN KEINE WEITEREN ANGEBOTE AN FÜR",
+"es": "Y NO ACEPTAREMOS MÁS OFERTAS POR",
+"fr": "ET NOUS N'ACCEPTERONS PLUS D'OFFRES POUR",
+"it": "E NON ACCETTEREMO ALTRE OFFERTE PER",
+"nl": "EN WE ACCEPTEREN GEEN BIEDINGEN MEER OP"
+},
+"ANY FURTHER PLAYER PURCHASES THIS SEASON": {
+"de": "WEITERE SPIELERKÄUFE IN DIESER SAISON",
+"es": "MÁS COMPRAS DE JUGADORES ESTA TEMPORADA",
+"fr": "TOUT NOUVEL ACHAT DE JOUEUR CETTE SAISON",
+"it": "ALTRI ACQUISTI DI GIOCATORI QUESTA STAGIONE",
+"nl": "VERDERE SPELERSAANKOPEN DIT SEIZOEN"
+},
+"ANY FURTHER PLAYER SALES THIS SEASON": {
+"de": "WEITERE SPIELERVERKÄUFE IN DIESER SAISON",
+"es": "MÁS VENTAS DE JUGADORES ESTA TEMPORADA",
+"fr": "TOUTE NOUVELLE VENTE DE JOUEUR CETTE SAISON",
+"it": "ALTRE VENDITE DI GIOCATORI QUESTA STAGIONE",
+"nl": "VERDERE SPELERSVERKOPEN DIT SEIZOEN"
+},
+"APPROX VALUE": {
+"de": "UNGEFÄHRER WERT",
+"es": "VALOR APROX",
+"fr": "VALEUR APPROX",
+"it": "VALORE APPROSS.",
+"nl": "GESCHATTE WAARDE"
+},
+"AS COACH OF THE NATIONAL TEAM": {
+"de": "ALS TRAINER DER NATIONALMANNSCHAFT",
+"es": "COMO ENTRENADOR DE LA SELECCIÓN NACIONAL",
+"fr": "COMME ENTRAÎNEUR DE L'ÉQUIPE NATIONALE",
+"it": "COME ALLENATORE DELLA NAZIONALE",
+"nl": "ALS BONDSCOACH"
+},
+"AS THIS PLAYER IS NOT FOR SALE": {
+"de": "DA DIESER SPIELER NICHT VERKÄUFLICH IST",
+"es": "YA QUE ESTE JUGADOR NO ESTÁ EN VENTA",
+"fr": "CAR CE JOUEUR N'EST PAS À VENDRE",
+"it": "POICHE QUESTO GIOCATORE NON E IN VENDITA",
+"nl": "AANGEZIEN DEZE SPELER NIET TE KOOP IS"
+},
+"ASIAN": {
+"de": "ASIATISCH",
+"es": "ASIÁTICA",
+"fr": "ASIATIQUE",
+"it": "ASIATICA",
+"nl": "AZIATISCH"
+},
+"ASIAN CUP": {
+"de": "ASIEN-CUP",
+"es": "COPA ASIÁTICA",
+"fr": "COUPE D'ASIE",
+"it": "COPPA D'ASIA",
+"nl": "AZIË CUP"
+},
+"ASIAN TOUR": {
+"de": "ASIEN-TOUR",
+"es": "GIRA ASIÁTICA",
+"fr": "TOURNÉE ASIATIQUE",
+"it": "TOUR ASIATICO",
+"nl": "AZIATISCHE TOUR"
+},
+"ASK FOR MORE": {
+"de": "MEHR FORDERN",
+"es": "PEDIR MÁS",
+"fr": "DEMANDER PLUS",
+"it": "CHIEDI DI PIU",
+"nl": "VRAAG MEER"
+},
+"ATTACK": {
+"de": "ANGRIFF",
+"es": "ATAQUE",
+"fr": "ATTAQ.",
+"it": "ATTAC.",
+"nl": "AANVAL"
+},
+"ATTACKER": {
+"de": "STÜRMER",
+"es": "DELANTERO",
+"fr": "ATTAQUANT",
+"it": "ATTACCANTE",
+"nl": "AANVALLER"
+},
+"AUTO REPLAYS": {
+"de": "AUTO-WIEDERHOLUNGEN",
+"es": "REPETICIONES AUTO",
+"fr": "MATCHS REJOUÉS AUTO",
+"it": "RIPETIZIONI AUTO"
+},
+"AUTO SAVE HIGHLIGHTS": {
+"de": "HIGHLIGHTS AUTO-SPEICHERN",
+"es": "GUARDAR REPETICIONES AUTO",
+"fr": "SAUV. AUTO TEMPS FORTS",
+"it": "SALVA AUTO HIGHLIGHTS",
+"nl": "AUTO SAMENV. OPSLAAN"
+},
+"AWAY GOALS": {
+"de": "AUSW.TORE",
+"es": "GOL FUERA",
+"fr": "BUTS EXT.",
+"it": "GOL FUORI",
+"nl": "UITGOALS"
+},
+"BALANCE AT END OF LAST SEASON:": {
+"de": "KONTOSTAND AM ENDE DER LETZTEN SAISON:",
+"es": "SALDO AL FINAL DE LA TEMPORADA PASADA:",
+"fr": "SOLDE EN FIN DE SAISON DERNIÈRE:",
+"it": "SALDO A FINE STAGIONE SCORSA:",
+"nl": "SALDO EINDE VORIG SEIZOEN:"
+},
+"BALANCE AT START OF SEASON:": {
+"de": "KONTOSTAND ZU SAISONBEGINN:",
+"es": "SALDO AL INICIO DE LA TEMPORADA:",
+"fr": "SOLDE EN DÉBUT DE SAISON:",
+"it": "SALDO A INIZIO STAGIONE:",
+"nl": "SALDO BEGIN SEIZOEN:"
+},
+"BALL CONTROL": {
+"de": "BALLKONTR.",
+"es": "CONTROL",
+"fr": "CONTRÔLE",
+"it": "CONTROLLO",
+"nl": "BALCONTROLE"
+},
+"BALL IN PLAY": {
+"de": "BALL IM SPIEL",
+"es": "BALÓN EN JUEGO",
+"fr": "BALLON EN JEU",
+"it": "PALLA IN GIOCO",
+"nl": "BAL IN SPEL"
+},
+"BALL OUT OF PLAY": {
+"de": "BALL AUS DEM SPIEL",
+"es": "BALÓN FUERA DE JUEGO",
+"fr": "BALLON HORS JEU",
+"it": "PALLA FUORI GIOCO",
+"nl": "BAL UIT SPEL"
+},
+"BANK STATEMENT": {
+"de": "KONTOAUSZUG",
+"es": "EXTRACTO BANCARIO",
+"fr": "RELEVÉ BANCAIRE",
+"it": "ESTRATTO CONTO",
+"nl": "BANKAFSCHRIFT"
+},
+"BEFORE HANDING THE REINS OVER TO A YOUNGER MAN": {
+"de": "BEVOR SIE DAS RUDER AN EINEN JÜNGEREN MANN ÜBERGEBEN",
+"es": "ANTES DE CEDER LAS RIENDAS A ALGUIEN MÁS JOVEN",
+"fr": "AVANT DE PASSER LES RÊNES À UN PLUS JEUNE",
+"it": "PRIMA DI PASSARE LE REDINI A UNO PIU GIOVANE",
+"nl": "VOORDAT U HET STOKJE OVERDRAAGT AAN EEN JONGERE MAN"
+},
+"BEST REGARDS": {
+"de": "MIT FREUNDLICHEN GRÜSSEN",
+"es": "UN CORDIAL SALUDO",
+"fr": "CORDIALEMENT",
+"it": "CORDIALI SALUTI",
+"nl": "MET VRIENDELIJKE GROET"
+},
+"BOOKINGS": {
+"de": "VERWARNUNGEN",
+"es": "TARJETAS",
+"fr": "AVERTISSEMENTS",
+"it": "AMMONIZIONI",
+"nl": "GELE KAARTEN"
+},
+"BUT WE WOULD BE HAPPY TO LOOK AT A MORE": {
+"de": "ABER WIR WÜRDEN GERNE EIN VERNÜNFTIGERES",
+"es": "PERO ESTARÍAMOS ENCANTADOS DE CONSIDERAR UNA MÁS",
+"fr": "MAIS NOUS SERIONS RAVIS D'ÉTUDIER UNE",
+"it": "MA SAREMMO LIETI DI VALUTARE UNA PIU",
+"nl": "MAAR WE KIJKEN GRAAG NAAR EEN"
+},
+"BUY OTHER DOMESTIC PLAYER": {
+"de": "ANDEREN INL. SPIELER KAUFEN",
+"es": "COMPRAR OTRO JUGADOR NACIONAL",
+"fr": "ACHETER AUTRE JOUEUR NATIONAL",
+"it": "COMPRA ALTRO GIOCATORE NAZIONALE",
+"nl": "ANDERE BINNENLANDSE SPELER KOPEN"
+},
+"BUY OTHER FOREIGN PLAYER": {
+"de": "ANDEREN AUSL. SPIELER KAUFEN",
+"es": "COMPRAR OTRO JUGADOR EXTRANJERO",
+"fr": "ACHETER AUTRE JOUEUR ÉTRANGER",
+"it": "COMPRA ALTRO GIOCATORE STRANIERO",
+"nl": "ANDERE BUITENLANDSE SPELER KOPEN"
+},
+"BUY PLAYER": {
+"de": "SPIELER KAUFEN",
+"es": "COMPRAR JUGADOR",
+"fr": "ACHETER JOUEUR",
+"it": "COMPRA GIOCATORE",
+"nl": "SPELER KOPEN"
+},
+"CAN IMPROVE ON THIS IN THE NEAR FUTURE": {
+"de": "DIES IN NAHER ZUKUNFT VERBESSERN KÖNNEN",
+"es": "PUEDA MEJORAR ESTO EN UN FUTURO PRÓXIMO",
+"fr": "POUVEZ FAIRE MIEUX DANS UN PROCHE AVENIR",
+"it": "POSSA MIGLIORARE NEL PROSSIMO FUTURO",
+"nl": "DIT IN DE NABIJE TOEKOMST KUNT VERBETEREN"
+},
+"CAN ONLY SAVE MAXIMUM 45 FILES ON DISK": {
+"de": "KANN MAXIMAL 45 DATEIEN AUF DISK SPEICHERN",
+"es": "SOLO SE PUEDEN GUARDAR 45 ARCHIVOS EN EL DISCO",
+"fr": "ON NE PEUT SAUVEGARDER QUE 45 FICHIERS MAX SUR LA DISQUETTE",
+"it": "PUOI SALVARE AL MASSIMO 45 FILE SU DISCO",
+"nl": "KAN MAXIMAAL 45 BESTANDEN OP SCHIJF OPSLAAN"
+},
+"CANCEL": {
+"de": "ABBRUCH",
+"es": "CANCELAR",
+"fr": "ANNULER",
+"it": "ANNULLA",
+"nl": "ANNULEREN"
+},
+"CANNOT FORMAT GAME DISK": {
+"de": "SPIELDISKETTE KANN NICHT FORMATIERT WERDEN",
+"es": "NO SE PUEDE FORMATEAR EL DISCO DEL JUEGO",
+"fr": "IMPOSSIBLE DE FORMATER LA DISQUETTE DE JEU",
+"it": "IMPOSSIBILE FORMATTARE DISCO DI GIOCO",
+"nl": "KAN SPELSCHIJF NIET FORMATTEREN"
+},
+"CANNOT PLAY OLD VERSION OF HIGHLIGHTS FILE": {
+"de": "ALTE VERSION DER HIGHLIGHTS-DATEI KANN NICHT ABGESPIELT WERDEN",
+"es": "NO SE PUEDE REPRODUCIR UNA VERSIÓN ANTIGUA DEL ARCHIVO DE REPETICIONES",
+"fr": "IMPOSSIBLE DE LIRE L'ANCIENNE VERSION DU FICHIER DE TEMPS FORTS",
+"it": "IMPOSSIBILE LEGGERE VECCHIA VERSIONE FILE HIGHLIGHTS",
+"nl": "KAN OUDE VERSIE SAMENVATTINGSBESTAND NIET AFSPELEN"
+},
+"CAREER": {
+"de": "KARRIERE",
+"es": "CARRERA",
+"fr": "CARRIÈRE",
+"it": "CARRIERA",
+"nl": "CARRIÈRE"
+},
+"CAREER TOTAL": {
+"de": "KARRIERE GESAMT",
+"es": "TOTAL DE CARRERA",
+"fr": "TOTAL CARRIÈRE",
+"it": "TOTALE CARRIERA",
+"nl": "CARRIÈRETOTAAL"
+},
+"CENTRAL": {
+"de": "ZENTRAL",
+"fr": "CENTRE",
+"it": "CENTRALE",
+"nl": "CENTRAAL"
+},
+"CENTRAL REGION": {
+"de": "ZENTRALREGION",
+"es": "REGIÓN CENTRAL",
+"fr": "RÉGION CENTRE",
+"it": "REGIONE CENTRALE",
+"nl": "CENTRALE REGIO"
+},
+"CHANGE SQUAD": {
+"de": "KADER ÄNDERN",
+"es": "CAMBIAR PLANTILLA",
+"fr": "CHANGER L'EFFECTIF",
+"it": "CAMBIA ROSA",
+"nl": "SELECTIE WIJZIGEN"
+},
+"CHANGE TEAMS": {
+"de": "TEAMS ÄNDERN",
+"es": "CAMBIAR EQUIPOS",
+"fr": "CHANGER LES ÉQUIPES",
+"it": "CAMBIA SQUADRE",
+"nl": "TEAMS WIJZIGEN"
+},
+"CHANGE TEAMS FOR ": {
+"de": "TEAMS ÄNDERN FÜR ",
+"es": "CAMBIAR EQUIPOS PARA ",
+"fr": "CHANGER LES ÉQUIPES POUR ",
+"it": "CAMBIA SQUADRE PER ",
+"nl": "TEAMS WIJZIGEN VOOR "
+},
+"CHOOSE COMPETITION": {
+"de": "WETTBEWERB WÄHLEN",
+"es": "ELEGIR COMPETICIÓN",
+"fr": "CHOISIR LA COMPÉTITION",
+"it": "SCEGLI COMPETIZIONE",
+"nl": "KIES COMPETITIE"
+},
+"CHOOSE PRESET COMPETITION": {
+"de": "VOREINGESTELLTEN WETTBEWERB WÄHLEN",
+"es": "ELEGIR COMPETICIÓN PREDEFINIDA",
+"fr": "CHOISIR COMPÉTITION PRÉDÉFINIE",
+"it": "SCEGLI COMPETIZIONE PRESELEZIONATA",
+"nl": "KIES VASTE COMPETITIE"
+},
+"CHOOSE SEASON": {
+"de": "SAISON WÄHLEN",
+"es": "ELEGIR TEMPORADA",
+"fr": "CHOISIR LA SAISON",
+"it": "SCEGLI STAGIONE",
+"nl": "KIES SEIZOEN"
+},
+"CHOOSE TEAM": {
+"de": "TEAM WÄHLEN",
+"es": "ELEGIR EQUIPO",
+"fr": "CHOISIR L'ÉQUIPE",
+"it": "SCEGLI SQUADRA",
+"nl": "KIES TEAM"
+},
+"CHOOSE TEAMS": {
+"de": "TEAMS WÄHLEN",
+"es": "ELEGIR EQUIPOS",
+"fr": "CHOISIR LES ÉQUIPES",
+"it": "SCEGLI SQUADRE",
+"nl": "KIES TEAMS"
+},
+"CHOOSE TEAMS FOR ": {
+"de": "TEAMS WÄHLEN FÜR ",
+"es": "ELEGIR EQUIPOS PARA ",
+"fr": "CHOISIR LES ÉQUIPES POUR ",
+"it": "SCEGLI SQUADRE PER ",
+"nl": "KIES TEAMS VOOR "
+},
+"CJC HELP": {
+"de": "CJC HILFE",
+"fr": "AIDE CJC",
+"nl": "CJC HULP"
+},
+"CLEAR THE OVERDRAFT IMMEDIATELY OR YOU'RE SACKED": {
+"de": "GLEICHEN SIE DEN ÜBERZIEHUNGSKREDIT SOFORT AUS, SONST SIND SIE ENTLASSEN",
+"es": "LIQUIDE EL DESCUBIERTO DE INMEDIATO O SERÁ DESPEDIDO",
+"fr": "COMBLEZ LE DÉCOUVERT IMMÉDIATEMENT OU VOUS ÊTES LIMOGÉ",
+"it": "AZZERA LO SCOPERTO SUBITO O SARAI LICENZIATO",
+"nl": "WERK HET TEKORT METEEN WEG OF U WORDT ONTSLAGEN"
+},
+"CLUB BUSINESS": {
+"de": "VEREINSGESCHÄFTE",
+"es": "ASUNTOS DEL CLUB",
+"fr": "AFFAIRES DU CLUB",
+"it": "AFFARI DEL CLUB",
+"nl": "CLUBZAKEN"
+},
+"CLUB TEAMS": {
+"de": "VEREINSMANNSCHAFTEN",
+"es": "EQUIPOS DE CLUB",
+"fr": "ÉQUIPES DE CLUB",
+"it": "SQUADRE DI CLUB",
+"nl": "CLUBTEAMS"
+},
+"CLUBS": {
+"de": "VEREINE",
+"es": "CLUBES",
+"it": "CLUB"
+},
+"COACH": {
+"de": "TRAINER",
+"es": "TÉCNICO",
+"fr": "COACH",
+"it": "MISTER"
+},
+"COACH MATCH": {
+"de": "SPIEL COACHEN",
+"es": "DIRIGIR PARTIDO",
+"fr": "DIRIGER LE MATCH",
+"it": "ALLENA PARTITA",
+"nl": "WEDSTRIJD COACHEN"
+},
+"COACH:": {
+"de": "TRAINER:",
+"es": "TÉCNICO:",
+"fr": "COACH:",
+"it": "MISTER:"
+},
+"COACHING JOB AT OUR CLUB FOR NEXT SEASON": {
+"de": "TRAINERPOSTEN BEI UNSEREM VEREIN FÜR DIE NÄCHSTE SAISON",
+"es": "PUESTO DE ENTRENADOR EN NUESTRO CLUB PARA LA PRÓXIMA TEMPORADA",
+"fr": "POSTE D'ENTRAÎNEUR DANS NOTRE CLUB POUR LA SAISON PROCHAINE",
+"it": "INCARICO DI ALLENATORE NEL NOSTRO CLUB LA PROSSIMA STAGIONE",
+"nl": "TRAINERSFUNCTIE BIJ ONZE CLUB VOOR VOLGEND SEIZOEN"
+},
+"COME ON %a WE CANNOT KEEP TOO LARGE A SQUAD": {
+"de": "KOMMEN SIE %a, WIR KÖNNEN KEINEN ZU GROSSEN KADER HALTEN",
+"es": "VAMOS %a NO PODEMOS MANTENER UNA PLANTILLA TAN GRANDE",
+"fr": "ALLONS %a NOUS NE POUVONS GARDER UN EFFECTIF TROP IMPORTANT",
+"it": "FORZA %a NON POSSIAMO TENERE UNA ROSA TROPPO AMPIA",
+"nl": "KOM OP %a WE KUNNEN GEEN TE GROTE SELECTIE HOUDEN"
+},
+"COMPETITION BONUSES + TV RIGHTS:": {
+"de": "WETTBEWERBSPRÄMIEN + TV-RECHTE:",
+"es": "PRIMAS DE COMPETICIÓN + DERECHOS DE TV:",
+"fr": "PRIMES DE COMPÉTITION + DROITS TV:",
+"it": "BONUS COMPETIZIONE + DIRITTI TV:",
+"nl": "COMPETITIEBONUSSEN + TV-RECHTEN:"
+},
+"COMPETITION FILE EXPECTS AGA AMIGA": {
+"de": "WETTBEWERBSDATEI ERWARTET AGA-AMIGA",
+"es": "EL ARCHIVO DE COMPETICIÓN REQUIERE AGA AMIGA",
+"fr": "LE FICHIER DE COMPÉTITION EXIGE UN AMIGA AGA",
+"it": "IL FILE COMPETIZIONE RICHIEDE AMIGA AGA",
+"nl": "COMPETITIEBESTAND VERWACHT AGA AMIGA"
+},
+"COMPETITION FILE EXPECTS NON-AGA AMIGA": {
+"de": "WETTBEWERBSDATEI ERWARTET NON-AGA-AMIGA",
+"es": "EL ARCHIVO DE COMPETICIÓN REQUIERE AMIGA NO-AGA",
+"fr": "LE FICHIER DE COMPÉTITION EXIGE UN AMIGA NON-AGA",
+"it": "IL FILE COMPETIZIONE RICHIEDE AMIGA NON-AGA",
+"nl": "COMPETITIEBESTAND VERWACHT NON-AGA AMIGA"
+},
+"COMPETITION INFO": {
+"de": "WETTBEWERBSINFO",
+"es": "INFO DE COMPETICIÓN",
+"fr": "INFOS COMPÉTITION",
+"it": "INFO COMPETIZIONE",
+"nl": "COMPETITIE-INFO"
+},
+"COMPUTER": {
+"es": "ORDENADOR",
+"fr": "ORDINATEUR"
+},
+"CONFIRM OFFER": {
+"de": "BESTÄTIGEN",
+"es": "CONFIRMAR OFERTA",
+"fr": "CONFIRMER L'OFFRE",
+"it": "CONFERMA OFFERTA",
+"nl": "BOD BEVESTIGEN"
+},
+"CONSIDER": {
+"de": "ERWÄGEN",
+"es": "PENSAR",
+"fr": "ÉTUDIER",
+"it": "CONSIDERA",
+"nl": "OVERWEGEN"
+},
+"CONTINUE": {
+"de": "WEITER",
+"es": "CONTINUAR",
+"fr": "CONTINUER",
+"it": "CONTINUA",
+"nl": "DOORGAAN"
+},
+"CONTINUE %a": {
+"de": "WEITER %a",
+"es": "CONTINUAR %a",
+"fr": "CONTINUER %a",
+"it": "CONTINUA %a",
+"nl": "DOORGAAN %a"
+},
+"CONTINUE CAREER": {
+"de": "KARRIERE FORTSETZEN",
+"es": "CONTINUAR CARRERA",
+"fr": "CONTINUER LA CARRIÈRE",
+"it": "CONTINUA CARRIERA",
+"nl": "CARRIÈRE VERVOLGEN"
+},
+"COPA AMERICA": {
+"es": "COPA AMÉRICA"
+},
+"CORNERS WON": {
+"de": "ECKEN GEWONNEN",
+"es": "CÓRNERS A FAVOR",
+"fr": "CORNERS OBTENUS",
+"it": "CALCI D'ANGOLO",
+"nl": "CORNERS BENUT"
+},
+"CRITERIA": {
+"de": "KRITERIEN",
+"es": "CRITERIOS",
+"fr": "CRITÈRES",
+"it": "CRITERI"
+},
+"DEAR %a %b": {
+"de": "SEHR GEEHRTER %a %b",
+"es": "ESTIMADO %a %b",
+"fr": "CHER %a %b",
+"it": "GENTILE %a %b",
+"nl": "BESTE %a %b"
+},
+"DEAR SIR/MADAM": {
+"de": "SEHR GEEHRTE DAMEN UND HERREN",
+"es": "ESTIMADO SEÑOR/SEÑORA",
+"fr": "MADAME, MONSIEUR",
+"it": "GENTILE SIGNORE/SIGNORA",
+"nl": "GEACHTE HEER/MEVROUW"
+},
+"DECIDED TO RELIEVE YOU OF YOUR DUTIES - YOU'RE SACKED": {
+"de": "BESCHLOSSEN, SIE IHRER PFLICHTEN ZU ENTBINDEN - SIE SIND ENTLASSEN",
+"es": "DECIDIDO RELEVARLE DE SUS FUNCIONES - ESTÁ DESPEDIDO",
+"fr": "DÉCIDÉ DE VOUS RELEVER DE VOS FONCTIONS - VOUS ÊTES LIMOGÉ",
+"it": "DECISO DI SOLLEVARTI DALL'INCARICO - SEI LICENZIATO",
+"nl": "BESLOTEN U VAN UW TAKEN TE ONTHEFFEN - U BENT ONTSLAGEN"
+},
+"DEFEND": {
+"de": "ABWEHR",
+"es": "DEF.",
+"fr": "REPLI",
+"it": "DIFESA",
+"nl": "VERDED."
+},
+"DEFENDER": {
+"de": "ABWEHRSPIELER",
+"es": "DEF.",
+"fr": "DÉFENSEUR",
+"it": "DIFENSORE",
+"nl": "VERDEDIGER"
+},
+"DELETE FILE": {
+"de": "DATEI LÖSCHEN",
+"es": "BORRAR ARCHIVO",
+"fr": "SUPPRIMER LE FICHIER",
+"it": "ELIMINA FILE",
+"nl": "BESTAND VERWIJDEREN"
+},
+"DEMANDS MUCH BETTER FROM YOU NEXT SEASON": {
+"de": "FORDERT NÄCHSTE SAISON DEUTLICH MEHR VON IHNEN",
+"es": "EXIGE MUCHO MÁS DE USTED LA PRÓXIMA TEMPORADA",
+"fr": "EXIGE BIEN MIEUX DE VOUS LA SAISON PROCHAINE",
+"it": "ESIGE MOLTO DI PIU DA TE LA PROSSIMA STAGIONE",
+"nl": "EIST VEEL BETER VAN U VOLGEND SEIZOEN"
+},
+"DESCRIPTION": {
+"de": "BESCHREIBUNG",
+"es": "DESCRIPCIÓN",
+"it": "DESCRIZIONE",
+"nl": "OMSCHRIJVING"
+},
+"DESIGN DIY CUP": {
+"de": "POKAL ENTWERFEN",
+"es": "DISEÑAR COPA PERSONAL",
+"fr": "CRÉER COUPE PERSO",
+"it": "CREA COPPA FAI-DA-TE",
+"nl": "DIY BEKER ONTWERPEN"
+},
+"DESIGN DIY LEAGUE": {
+"de": "EIGENE LIGA ENTWERFEN",
+"es": "DISEÑAR LIGA PERSONAL",
+"fr": "CRÉER CHAMPIONNAT",
+"it": "CREA CAMPIONATO",
+"nl": "DIY COMPETITIE MAKEN"
+},
+"DESIGN DIY TOURNAMENT": {
+"de": "TURNIER ENTWERFEN",
+"es": "DISEÑAR TORNEO",
+"fr": "CRÉER TOURNOI PERSO",
+"it": "CREA TORNEO FAI-DA-TE",
+"nl": "DIY TOERNOOI MAKEN"
+},
+"DEUXIEME": {
+"fr": "DEUXIÈME"
+},
+"DEUXIEME DIVISION": {
+"fr": "DEUXIÈME DIVISION"
+},
+"DISCARD OFFER": {
+"de": "ANGEBOT VERWERFEN",
+"es": "DESCARTAR OFERTA",
+"fr": "REJETER L'OFFRE",
+"it": "SCARTA OFFERTA",
+"nl": "BOD VERWERPEN"
+},
+"DISK ERROR": {
+"de": "DISK-FEHLER",
+"es": "ERROR DE DISCO",
+"fr": "ERREUR DE DISQUETTE",
+"it": "ERRORE DISCO",
+"nl": "SCHIJFFOUT"
+},
+"DISK FULL": {
+"de": "DISK VOLL",
+"es": "DISCO LLENO",
+"fr": "DISQUETTE PLEINE",
+"it": "DISCO PIENO",
+"nl": "SCHIJF VOL"
+},
+"DISK WRITE PROTECTED": {
+"de": "DISK SCHREIBGESCHÜTZT",
+"es": "DISCO PROTEGIDO CONTRA ESCRITURA",
+"fr": "DISQUETTE PROTÉGÉE EN ÉCRITURE",
+"it": "DISCO PROTETTO DA SCRITTURA",
+"nl": "SCHIJF SCHRIJFBEVEILIGD"
+},
+"DISTINGUISHED CAREER - ENJOY YOUR RETIREMENT": {
+"de": "EHRENVOLLE KARRIERE - GENIESSEN SIE IHREN RUHESTAND",
+"es": "CARRERA DISTINGUIDA - DISFRUTE DE SU RETIRO",
+"fr": "CARRIÈRE REMARQUABLE - PROFITEZ DE VOTRE RETRAITE",
+"it": "CARRIERA ILLUSTRE - GODITI LA PENSIONE",
+"nl": "VOORTREFFELIJKE CARRIÈRE - GENIET VAN UW PENSIOEN"
+},
+"DIV 1": {
+"de": "LIGA 1"
+},
+"DIV 1 PLAYOFFS": {
+"de": "LIGA 1 PLAYOFFS",
+"es": "PROMOCIÓN DIV 1",
+"fr": "BARRAGES DIV 1",
+"it": "PLAY-OFF DIV 1",
+"nl": "DIV 1 PLAY-OFFS"
+},
+"DIV 2": {
+"de": "LIGA 2"
+},
+"DIV 2 PLAYOFFS": {
+"de": "LIGA 2 PLAYOFFS",
+"es": "PROMOCIÓN DIV 2",
+"fr": "BARRAGES DIV 2",
+"it": "PLAY-OFF DIV 2",
+"nl": "DIV 2 PLAY-OFFS"
+},
+"DIV 3": {
+"de": "LIGA 3"
+},
+"DIV 3 PLAYOFFS": {
+"de": "LIGA 3 PLAYOFFS",
+"es": "PROMOCIÓN DIV 3",
+"fr": "BARRAGES DIV 3",
+"it": "PLAY-OFF DIV 3",
+"nl": "DIV 3 PLAY-OFFS"
+},
+"DIVISION 1": {
+"de": "LIGA 1",
+"es": "DIVISIÓN 1",
+"it": "DIVISIONE 1",
+"nl": "DIVISIE 1"
+},
+"DIVISION 2": {
+"de": "LIGA 2",
+"es": "DIVISIÓN 2",
+"it": "DIVISIONE 2",
+"nl": "DIVISIE 2"
+},
+"DIVISION 3": {
+"de": "LIGA 3",
+"es": "DIVISIÓN 3",
+"it": "DIVISIONE 3",
+"nl": "DIVISIE 3"
+},
+"DIVISION ONE": {
+"de": "ERSTE LIGA",
+"es": "DIVISIÓN UNO",
+"fr": "DIVISION UN",
+"it": "DIVISIONE UNO",
+"nl": "EERSTE DIVISIE"
+},
+"DIVISION THREE": {
+"de": "DRITTE LIGA",
+"es": "DIVISIÓN TRES",
+"fr": "DIVISION TROIS",
+"it": "DIVISIONE TRE",
+"nl": "DERDE DIVISIE"
+},
+"DIVISION TWO": {
+"de": "ZWEITE LIGA",
+"es": "DIVISIÓN DOS",
+"fr": "DIVISION DEUX",
+"it": "DIVISIONE DUE",
+"nl": "TWEEDE DIVISIE"
+},
+"DIY COMPETITION": {
+"de": "EIGENER WETTBEWERB",
+"es": "COMPETICIÓN PROPIA",
+"fr": "COMPÉTITION PERSO",
+"it": "COMPETIZIONE LIBERA",
+"nl": "DIY COMPETITIE"
+},
+"DIY CUP": {
+"de": "EIGENER POKAL",
+"es": "COPA PERSONAL",
+"fr": "COUPE PERSO",
+"it": "COPPA FAI-DA-TE",
+"nl": "DIY BEKER"
+},
+"DIY LEAGUE": {
+"de": "EIGENE LIGA",
+"es": "LIGA PERSONAL",
+"fr": "CHAMPIONNAT PERSO",
+"it": "CAMPIONATO FAI-DA-TE",
+"nl": "DIY COMPETITIE"
+},
+"DIY TOURNAMENT": {
+"de": "EIGENES TURNIER",
+"es": "TORNEO PERSONAL",
+"fr": "TOURNOI PERSO",
+"it": "TORNEO FAI-DA-TE",
+"nl": "DIY TOERNOOI"
+},
+"E.C. FINALS": {
+"de": "E.M.-ENDRUNDE",
+"es": "FASE FINAL E.C.",
+"fr": "PHASE FINALE C.E.",
+"it": "FASE FINALE E.C.",
+"nl": "E.C. FINALES"
+},
+"E.C. QUALIFIER": {
+"de": "E.M.-QUALIFIKATION",
+"es": "CLASIFICACIÓN E.C.",
+"fr": "QUALIF. C.E.",
+"it": "QUALIFICAZIONE E.C.",
+"nl": "E.C. KWALIFICATIE"
+},
+"E.C. QUALIFYING GROUP 1": {
+"de": "E.M.-QUALI-GRUPPE 1",
+"es": "GRUPO CLASIF. E.C. 1",
+"fr": "GROUPE QUALIF. C.E. 1",
+"it": "GIRONE 1 QUALIF. E.C.",
+"nl": "E.C. KWALIFICATIEGROEP 1"
+},
+"E.C. QUALIFYING GROUP 2": {
+"de": "E.M.-QUALI-GRUPPE 2",
+"es": "GRUPO CLASIF. E.C. 2",
+"fr": "GROUPE QUALIF. C.E. 2",
+"it": "GIRONE 2 QUALIF. E.C.",
+"nl": "E.C. KWALIFICATIEGROEP 2"
+},
+"E.C. QUALIFYING GROUP 3": {
+"de": "E.M.-QUALI-GRUPPE 3",
+"es": "GRUPO CLASIF. E.C. 3",
+"fr": "GROUPE QUALIF. C.E. 3",
+"it": "GIRONE 3 QUALIF. E.C.",
+"nl": "E.C. KWALIFICATIEGROEP 3"
+},
+"E.C. QUALIFYING GROUP 4": {
+"de": "E.M.-QUALI-GRUPPE 4",
+"es": "GRUPO CLASIF. E.C. 4",
+"fr": "GROUPE QUALIF. C.E. 4",
+"it": "GIRONE 4 QUALIF. E.C.",
+"nl": "E.C. KWALIFICATIEGROEP 4"
+},
+"E.C. QUALIFYING GROUP 5": {
+"de": "E.M.-QUALI-GRUPPE 5",
+"es": "GRUPO CLASIF. E.C. 5",
+"fr": "GROUPE QUALIF. C.E. 5",
+"it": "GIRONE 5 QUALIF. E.C.",
+"nl": "E.C. KWALIFICATIEGROEP 5"
+},
+"E.C. QUALIFYING GROUP 6": {
+"de": "E.M.-QUALI-GRUPPE 6",
+"es": "GRUPO CLASIF. E.C. 6",
+"fr": "GROUPE QUALIF. C.E. 6",
+"it": "GIRONE 6 QUALIF. E.C.",
+"nl": "E.C. KWALIFICATIEGROEP 6"
+},
+"E.C. QUALIFYING GROUP 7": {
+"de": "E.M.-QUALI-GRUPPE 7",
+"es": "GRUPO CLASIF. E.C. 7",
+"fr": "GROUPE QUALIF. C.E. 7",
+"it": "GIRONE 7 QUALIF. E.C.",
+"nl": "E.C. KWALIFICATIEGROEP 7"
+},
+"E.C. QUALIFYING GROUP 8": {
+"de": "E.M.-QUALI-GRUPPE 8",
+"es": "GRUPO CLASIF. E.C. 8",
+"fr": "GROUPE QUALIF. C.E. 8",
+"it": "GIRONE 8 QUALIF. E.C.",
+"nl": "E.C. KWALIFICATIEGROEP 8"
+},
+"E.T. IF REPLAY": {
+"de": "WDH.: VERL.",
+"es": "REP.: PRÓRR.",
+"fr": "REJ.: PROL.",
+"it": "RIP.: SUPPL.",
+"nl": "REPLAY: VERL."
+},
+"EDIT CUSTOM TEAMS": {
+"de": "EIGENE TEAMS BEARB.",
+"es": "EDITAR MIS EQUIPOS",
+"fr": "MODIF. ÉQUIPES PERSO",
+"it": "MODIFICA SQUADRE",
+"nl": "EIGEN TEAMS BEWERKEN"
+},
+"EDIT TACTICS": {
+"de": "TAKTIKEN",
+"es": "TÁCTICAS",
+"fr": "TACTIQUES",
+"it": "TATTICHE",
+"nl": "TACTIEKEN"
+},
+"EDIT TACTICS - SELECT TEAM": {
+"de": "TAKTIKEN BEARBEITEN - TEAM WÄHLEN",
+"es": "EDITAR TÁCTICAS - ELEGIR EQUIPO",
+"fr": "MODIFIER TACTIQUES - CHOISIR ÉQUIPE",
+"it": "MODIFICA TATTICHE - SCEGLI SQUADRA",
+"nl": "TACTIEKEN BEWERKEN - KIES TEAM"
+},
+"EDITED CUSTOM TEAMS": {
+"de": "BEARB. EIGENE TEAMS",
+"es": "EQUIPOS PROPIOS EDIT.",
+"fr": "ÉQUIPES PERSO MODIF.",
+"it": "SQUADRE MODIFICATE",
+"nl": "BEWERKTE EIGEN TEAMS"
+},
+"EDITED CUSTOM TEAMS FILE NOT FOUND": {
+"de": "DATEI BEARBEITETER EIGENER TEAMS NICHT GEFUNDEN",
+"es": "ARCHIVO DE EQUIPOS PERSONALIZADOS NO ENCONTRADO",
+"fr": "FICHIER ÉQUIPES PERSO MODIFIÉES INTROUVABLE",
+"it": "FILE SQUADRE PERSONALIZZATE NON TROVATO",
+"nl": "BEWERKT EIGEN-TEAMSBESTAND NIET GEVONDEN"
+},
+"EMP. CUP": {
+"de": "KAISER-CUP",
+"es": "COPA EMP.",
+"fr": "COUPE EMP.",
+"nl": "KEIZERSBEKER"
+},
+"EMPEROR'S CUP": {
+"de": "KAISERPOKAL",
+"es": "COPA DEL EMPERADOR",
+"fr": "COUPE DE L'EMPEREUR",
+"it": "COPPA DELL'IMPERATORE",
+"nl": "KEIZERSBEKER"
+},
+"ENGLISH": {
+"de": "ENGLISCH",
+"es": "INGLESA",
+"fr": "ANGLAIS",
+"it": "INGLESE",
+"nl": "ENGELS"
+},
+"ENSURE THAT IT IS IMPROVED UPON AS SOON AS POSSIBLE": {
+"de": "DAFÜR SORGEN, DASS ES SO BALD WIE MÖGLICH BESSER WIRD",
+"es": "ASEGÚRESE DE QUE MEJORE LO ANTES POSIBLE",
+"fr": "VEILLEZ À CE QUE CELA S'AMÉLIORE DÈS QUE POSSIBLE",
+"it": "ASSICURATI DI MIGLIORARLO IL PRIMA POSSIBILE",
+"nl": "ZORG DAT HET ZO SNEL MOGELIJK VERBETERT"
+},
+"ENSURE THAT WE CLEAR OUR OVERDRAFT AS SOON AS POSSIBLE": {
+"de": "DAFÜR SORGEN, DASS WIR UNSEREN KREDIT SO BALD WIE MÖGLICH AUSGLEICHEN",
+"es": "ASEGÚRESE DE LIQUIDAR NUESTRO DESCUBIERTO LO ANTES POSIBLE",
+"fr": "VEILLEZ À COMBLER NOTRE DÉCOUVERT DÈS QUE POSSIBLE",
+"it": "ASSICURATI DI AZZERARE LO SCOPERTO IL PRIMA POSSIBILE",
+"nl": "ZORG DAT WE ONS TEKORT ZO SNEL MOGELIJK WEGWERKEN"
+},
+"ERROR": {
+"de": "FEHLER",
+"fr": "ERREUR",
+"it": "ERRORE",
+"nl": "FOUT"
+},
+"UEFA CUP": {
+"de": "UEFA-CUP",
+"es": "COPA UEFA",
+"fr": "COUPE UEFA",
+"it": "COPPA UEFA",
+"nl": "UEFA CUP"
+},
+"EURO CW CUP": {
+"de": "EURO-POKALSIEGER-CUP",
+"es": "RECOPA EUROPA",
+"fr": "COUPE C2 EURO",
+"it": "COPPA EURO CW",
+"nl": "EURO BW BEKER"
+},
+"EUROPEAN": {
+"de": "EUROPÄISCH",
+"es": "EUROPEA",
+"fr": "EUROPÉEN",
+"it": "EUROPEA",
+"nl": "EUROPEES"
+},
+"EUROPEAN CHAMPIONS CUP": {
+"de": "EUROPAPOKAL DER LANDESMEISTER",
+"es": "COPA DE CAMPEONES DE EUROPA",
+"fr": "COUPE DES CHAMPIONS EUROPÉENS",
+"it": "COPPA DEI CAMPIONI",
+"nl": "EUROPACUP I"
+},
+"EUROPEAN CHAMPIONSHIPS": {
+"de": "EUROPAMEISTERSCHAFT",
+"es": "CAMPEONATO DE EUROPA",
+"fr": "CHAMPIONNAT D'EUROPE",
+"it": "CAMPIONATI EUROPEI",
+"nl": "EUROPEES KAMPIOENSCHAP"
+},
+"EUROPEAN CUP": {
+"de": "EUROPAPOKAL",
+"es": "COPA DE EUROPA",
+"fr": "COUPE D'EUROPE",
+"it": "COPPA EUROPA",
+"nl": "EUROPACUP"
+},
+"EUROPEAN CUP-WINNERS CUP": {
+"de": "EUROPAPOKAL DER POKALSIEGER",
+"es": "RECOPA DE EUROPA",
+"fr": "COUPE DES VAINQUEURS DE COUPE",
+"it": "COPPA DELLE COPPE",
+"nl": "EUROPACUP II"
+},
+"EUROPEAN TOUR": {
+"de": "EUROPA-TOUR",
+"es": "GIRA EUROPEA",
+"fr": "TOURNÉE EUROPÉENNE",
+"it": "TOUR EUROPEO",
+"nl": "EUROPESE TOUR"
+},
+"EX. PLAYER GOALS": {
+"de": "EHEM. SPIELERTORE",
+"es": "GOLES JUG. EXTRANJ.",
+"fr": "BUTS JOUEUR EX.",
+"it": "GOL GIOCATORE ESPULSO",
+"nl": "EX-SPELER DOELPUNTEN"
+},
+"EXTRA TIME": {
+"de": "VERLÄNG.",
+"es": "PRÓRROGA",
+"fr": "PROLONGATION",
+"it": "SUPPL.",
+"nl": "VERLENGING"
+},
+"FAVOURABLE OFFER": {
+"de": "GÜNSTIGES ANGEBOT",
+"es": "OFERTA FAVORABLE",
+"fr": "OFFRE FAVORABLE",
+"it": "OFFERTA FAVOREVOLE",
+"nl": "GUNSTIG BOD"
+},
+"FIFTH ROUND": {
+"de": "FÜNFTE RUNDE",
+"es": "QUINTA RONDA",
+"fr": "CINQUIÈME TOUR",
+"it": "QUINTO TURNO",
+"nl": "VIJFDE RONDE"
+},
+"FILE NOT FOUND": {
+"de": "DATEI NICHT GEFUNDEN",
+"es": "ARCHIVO NO ENCONTRADO",
+"fr": "FICHIER INTROUVABLE",
+"it": "FILE NON TROVATO",
+"nl": "BESTAND NIET GEVONDEN"
+},
+"FILE SAVED BY DIFFERENT S.W.O.S. VERSION": {
+"de": "DATEI VON ANDERER S.W.O.S.-VERSION GESPEICHERT",
+"es": "ARCHIVO GUARDADO POR OTRA VERSIÓN DE S.W.O.S.",
+"fr": "FICHIER SAUVEGARDÉ PAR UNE AUTRE VERSION DE S.W.O.S.",
+"it": "FILE SALVATO DA VERSIONE S.W.O.S. DIVERSA",
+"nl": "BESTAND OPGESLAGEN MET ANDERE S.W.O.S. VERSIE"
+},
+"FILE SAVED ON DIFFERENT AMIGA MEMORY TYPE": {
+"de": "DATEI AUF ANDEREM AMIGA-SPEICHERTYP GESPEICHERT",
+"es": "ARCHIVO GUARDADO EN OTRO TIPO DE MEMORIA AMIGA",
+"fr": "FICHIER SAUVEGARDÉ SUR UN AUTRE TYPE DE MÉMOIRE AMIGA",
+"it": "FILE SALVATO SU TIPO DI MEMORIA AMIGA DIVERSO",
+"nl": "BESTAND OPGESLAGEN OP ANDER AMIGA-GEHEUGENTYPE"
+},
+"FILENAME:": {
+"de": "DATEINAME:",
+"es": "NOMBRE DE ARCHIVO:",
+"fr": "NOM DU FICHIER:",
+"it": "NOME FILE:",
+"nl": "BESTANDSNAAM:"
+},
+"FINAL": {
+"de": "FINALE",
+"fr": "FINALE",
+"it": "FINALE",
+"nl": "FINALE"
+},
+"FINAL GROUP": {
+"de": "ENDGRUPPE",
+"es": "GRUPO FINAL",
+"fr": "GROUPE FINAL",
+"it": "GIRONE FINALE",
+"nl": "FINALEGROEP"
+},
+"FINAL GROUPS": {
+"de": "ENDGRUPPEN",
+"es": "GRUPOS FINALES",
+"fr": "GROUPES FINALS",
+"it": "GIRONI FINALI",
+"nl": "FINALEGROEPEN"
+},
+"FINALIST": {
+"es": "FINALISTA",
+"fr": "FINALISTE",
+"it": "FINALISTA"
+},
+"FINISH SEASON": {
+"de": "SAISON BEENDEN",
+"es": "FINALIZAR TEMPORADA",
+"fr": "TERMINER LA SAISON",
+"it": "TERMINA STAGIONE",
+"nl": "SEIZOEN AFRONDEN"
+},
+"FINISHING": {
+"de": "ABSCHLUSS",
+"es": "REMATE",
+"fr": "FINITION",
+"it": "CONCLUSIONE",
+"nl": "AFWERKING"
+},
+"FIRST KIT": {
+"de": "ERSTES TRIKOT",
+"es": "PRIMERA EQUIPACIÓN",
+"fr": "PREMIER MAILLOT",
+"it": "PRIMA MAGLIA",
+"nl": "EERSTE TENUE"
+},
+"FIRST ROUND": {
+"de": "ERSTE RUNDE",
+"es": "PRIMERA RONDA",
+"fr": "PREMIER TOUR",
+"it": "PRIMO TURNO",
+"nl": "EERSTE RONDE"
+},
+"FITNESS": {
+"es": "FORMA FÍSICA",
+"fr": "FORME PHYSIQUE",
+"it": "FORMA FISICA",
+"nl": "CONDITIE"
+},
+"FIX PITCH TYPE": {
+"de": "PLATZTYP FESTLEGEN",
+"es": "FIJAR TIPO DE CAMPO",
+"fr": "FIXER TYPE DE TERRAIN",
+"it": "FISSA TIPO CAMPO",
+"nl": "VELDTYPE VASTZETTEN"
+},
+"FLIP OFF": {
+"de": "WEND. AUS",
+"es": "NORMAL",
+"fr": "NORMAL",
+"it": "NORMALE",
+"nl": "FLIP UIT"
+},
+"FLIP ON": {
+"de": "WENDEN AN",
+"es": "INVERTIDO",
+"fr": "INVERSÉ",
+"it": "RIBALTA ON",
+"nl": "FLIP AAN"
+},
+"FOLLOWING A CRISIS BOARD MEETING, WE MUST INSIST YOU": {
+"de": "NACH EINER KRISENSITZUNG DES VORSTANDS MÜSSEN WIR DARAUF BESTEHEN, DASS SIE",
+"es": "TRAS UNA REUNIÓN DE CRISIS DE LA JUNTA, DEBEMOS INSISTIR EN QUE",
+"fr": "SUITE À UN CONSEIL DE CRISE, NOUS DEVONS INSISTER POUR QUE VOUS",
+"it": "DOPO UNA RIUNIONE DI CRISI DEL CDA, DOBBIAMO INSISTERE CHE",
+"nl": "NA EEN CRISISBESTUURSVERGADERING EISEN WIJ DAT U"
+},
+"FOLLOWING A VOTE OF CONFIDENCE, YOU HAVE NO MORE THAN": {
+"de": "NACH EINER VERTRAUENSABSTIMMUNG HABEN SIE NICHT MEHR ALS",
+"es": "TRAS UNA MOCIÓN DE CONFIANZA, NO TIENE MÁS DE",
+"fr": "SUITE À UN VOTE DE CONFIANCE, VOUS N'AVEZ PAS PLUS DE",
+"it": "DOPO UN VOTO DI FIDUCIA, NON HAI PIU DI",
+"nl": "NA EEN VERTROUWENSSTEMMING HEEFT U NIET MEER DAN"
+},
+"FORMAT SAVE DISK": {
+"de": "SPEICHERDISKETTE FORMATIEREN",
+"es": "FORMATEAR DISCO DE PARTIDAS",
+"fr": "FORMATER DISQUETTE DE SAUVEGARDE",
+"it": "FORMATTA DISCO SALVATAGGIO",
+"nl": "OPSLAGSCHIJF FORMATTEREN"
+},
+"FORMATION": {
+"de": "AUFSTELLUNG",
+"es": "FORMACIÓN",
+"it": "MODULO",
+"nl": "OPSTELLING"
+},
+"FOULS CONCEDED": {
+"de": "BEGANGENE FOULS",
+"es": "FALTAS COMETIDAS",
+"fr": "FAUTES COMMISES",
+"it": "FALLI COMMESSI",
+"nl": "OVERTREDINGEN BEGAAN"
+},
+"FOURTH PLACE": {
+"de": "VIERTER PLATZ",
+"es": "CUARTO PUESTO",
+"fr": "QUATRIÈME PLACE",
+"it": "QUARTO POSTO",
+"nl": "VIERDE PLAATS"
+},
+"FOURTH ROUND": {
+"de": "VIERTE RUNDE",
+"es": "CUARTA RONDA",
+"fr": "QUATRIÈME TOUR",
+"it": "QUARTO TURNO",
+"nl": "VIERDE RONDE"
+},
+"FRENCH": {
+"de": "FRANZÖSISCH",
+"es": "FRANCESA",
+"fr": "FRANÇAIS",
+"it": "FRANCESE",
+"nl": "FRANS"
+},
+"FRIENDLIES": {
+"de": "FREUNDSCHAFTSSPIELE",
+"es": "AMISTOSOS",
+"fr": "MATCHS AMICAUX",
+"it": "AMICHEVOLI",
+"nl": "OEFENWEDSTRIJDEN"
+},
+"FRIENDLY": {
+"de": "FREUNDSCHAFTSSPIEL",
+"es": "AMISTOSO",
+"fr": "AMICAL",
+"it": "AMICHEVOLE",
+"nl": "OEFENWEDSTRIJD"
+},
+"FRIENDLY/DIY GAME LENGTH": {
+"de": "SPIELDAUER FREUNDSCH./DIY",
+"es": "DURACIÓN AMISTOSO/DIY",
+"fr": "DURÉE MATCH AMICAL/PERSO",
+"it": "DURATA AMICH./FAI-DA-TE",
+"nl": "OEFEN/DIY WEDSTRIJDDUUR"
+},
+"FROM %a IN EXCHANGE FOR": {
+"de": "VON %a IM TAUSCH GEGEN",
+"es": "DE %a A CAMBIO DE",
+"fr": "DE %a EN ÉCHANGE DE",
+"it": "DA %a IN CAMBIO DI",
+"nl": "VAN %a IN RUIL VOOR"
+},
+"FROM THE START OF NEXT SEASON": {
+"de": "AB BEGINN DER NÄCHSTEN SAISON",
+"es": "DESDE EL INICIO DE LA PRÓXIMA TEMPORADA",
+"fr": "À PARTIR DU DÉBUT DE LA SAISON PROCHAINE",
+"it": "DALL'INIZIO DELLA PROSSIMA STAGIONE",
+"nl": "VANAF HET BEGIN VAN VOLGEND SEIZOEN"
+},
+"FROZEN": {
+"de": "GEFROREN",
+"es": "HELADO",
+"fr": "GELÉ",
+"it": "GHIACCIATO",
+"nl": "BEVROREN"
+},
+"GAME LENGTH": {
+"de": "SPIELDAUER",
+"es": "DURACIÓN DEL PARTIDO",
+"fr": "DURÉE DU MATCH",
+"it": "DURATA PARTITA",
+"nl": "WEDSTRIJDDUUR"
+},
+"GATE RECEIPTS:": {
+"de": "ZUSCHAUEREINNAHMEN:",
+"es": "RECAUDACIÓN DE TAQUILLA:",
+"fr": "RECETTES DES ENTRÉES:",
+"it": "INCASSI BIGLIETTI:",
+"nl": "RECETTE:"
+},
+"GENERAL RUNNING COSTS:": {
+"de": "ALLGEMEINE BETRIEBSKOSTEN:",
+"es": "GASTOS GENERALES DE FUNCIONAMIENTO:",
+"fr": "FRAIS DE FONCTIONNEMENT GÉNÉRAUX:",
+"it": "COSTI DI GESTIONE GENERALI:",
+"nl": "ALGEMENE BEDRIJFSKOSTEN:"
+},
+"GERMAN": {
+"de": "DEUTSCH",
+"es": "ALEMANA",
+"fr": "ALLEMAND",
+"it": "TEDESCO",
+"nl": "DUITS"
+},
+"GIVE FREE TRANSFER": {
+"de": "ABLÖSEFREI ABGEBEN",
+"es": "DAR TRASPASO LIBRE",
+"fr": "TRANSFERT LIBRE",
+"it": "CONCEDI SVINCOLO",
+"nl": "TRANSFERVRIJ MAKEN"
+},
+"GOAL ATTEMPTS": {
+"de": "TORVERSUCHE",
+"es": "INTENTOS DE GOL",
+"fr": "TENTATIVES DE BUT",
+"it": "TIRI IN PORTA",
+"nl": "DOELPOGINGEN"
+},
+"GOALKEEPER": {
+"de": "TORWART",
+"es": "PORTERO",
+"fr": "GARDIEN",
+"it": "PORTIERE",
+"nl": "KEEPER"
+},
+"GOALS": {
+"de": "TORE",
+"es": "GOLES",
+"fr": "BUTS",
+"it": "GOL",
+"nl": "GOALS"
+},
+"GROUP A": {
+"de": "GRUPPE A",
+"es": "GRUPO A",
+"fr": "GROUPE A",
+"it": "GIRONE A",
+"nl": "GROEP A"
+},
+"GROUP B": {
+"de": "GRUPPE B",
+"es": "GRUPO B",
+"fr": "GROUPE B",
+"it": "GIRONE B",
+"nl": "GROEP B"
+},
+"GROUP C": {
+"de": "GRUPPE C",
+"es": "GRUPO C",
+"fr": "GROUPE C",
+"it": "GIRONE C",
+"nl": "GROEP C"
+},
+"GROUP D": {
+"de": "GRUPPE D",
+"es": "GRUPO D",
+"fr": "GROUPE D",
+"it": "GIRONE D",
+"nl": "GROEP D"
+},
+"GROUP E": {
+"de": "GRUPPE E",
+"es": "GRUPO E",
+"fr": "GROUPE E",
+"it": "GIRONE E",
+"nl": "GROEP E"
+},
+"GROUP F": {
+"de": "GRUPPE F",
+"es": "GRUPO F",
+"fr": "GROUPE F",
+"it": "GIRONE F",
+"nl": "GROEP F"
+},
+"GROUP G": {
+"de": "GRUPPE G",
+"es": "GRUPO G",
+"fr": "GROUPE G",
+"it": "GIRONE G",
+"nl": "GROEP G"
+},
+"GROUP H": {
+"de": "GRUPPE H",
+"es": "GRUPO H",
+"fr": "GROUPE H",
+"it": "GIRONE H",
+"nl": "GROEP H"
+},
+"HAS JOINED THE CLUB ON TRIAL": {
+"de": "IST ZUM PROBETRAINING ZUM VEREIN GEKOMMEN",
+"es": "SE HA UNIDO AL CLUB A PRUEBA",
+"fr": "A REJOINT LE CLUB À L'ESSAI",
+"it": "SI E UNITO AL CLUB IN PROVA",
+"nl": "IS OP PROEF BIJ DE CLUB GEKOMEN"
+},
+"HAVE ACCEPTED THE POSITION OF COACH AT OUR CLUB": {
+"de": "HABEN DEN POSTEN ALS TRAINER UNSERES VEREINS ANGENOMMEN",
+"es": "HA ACEPTADO EL PUESTO DE ENTRENADOR EN NUESTRO CLUB",
+"fr": "AVEZ ACCEPTÉ LE POSTE D'ENTRAÎNEUR DE NOTRE CLUB",
+"it": "HA ACCETTATO L'INCARICO DI ALLENATORE NEL NOSTRO CLUB",
+"nl": "DE FUNCTIE VAN COACH BIJ ONZE CLUB HEBT AANVAARD"
+},
+"HEADING": {
+"de": "KOPFBALL",
+"es": "CABEZA",
+"fr": "JEU DE TÊTE",
+"it": "COLPO DI TESTA",
+"nl": "KOPPEN"
+},
+"HIGHEST SCORER LIST": {
+"de": "TORJÄGERLISTE",
+"es": "MÁXIMOS GOLEADORES",
+"fr": "MEILLEURS BUTEURS",
+"it": "CLASSIFICA MARCATORI",
+"nl": "TOPSCORERSLIJST"
+},
+"HIGHLIGHTS": {
+"es": "REPETICIONES",
+"fr": "TEMPS FORTS",
+"nl": "SAMENVATTINGEN"
+},
+"IMPORT": {
+"de": "IMPORT",
+"es": "IMPORT.",
+"fr": "IMPORT",
+"it": "IMPORT",
+"nl": "IMPORT"
+},
+"IMPORT TACTICS": {
+"de": "TAKTIKEN IMPORTIEREN",
+"es": "IMPORTAR TÁCTICAS",
+"fr": "IMPORTER TACTIQUES",
+"it": "IMPORTA TATTICHE",
+"nl": "TACTIEKEN IMPORTEREN"
+},
+"IMPROVE ON OUR OFFER TO BUY": {
+"de": "UNSER KAUFANGEBOT VERBESSERN FÜR",
+"es": "MEJORAR NUESTRA OFERTA POR",
+"fr": "AMÉLIORER NOTRE OFFRE D'ACHAT POUR",
+"it": "MIGLIORARE LA NOSTRA OFFERTA PER ACQUISTARE",
+"nl": "ONS BOD VERBETEREN OM"
+},
+"IMPROVE ON OUR PERFORMANCE NEXT SEASON": {
+"de": "UNSERE LEISTUNG NÄCHSTE SAISON VERBESSERN",
+"es": "MEJORAR NUESTRO RENDIMIENTO LA PRÓXIMA TEMPORADA",
+"fr": "AMÉLIORER NOS PERFORMANCES LA SAISON PROCHAINE",
+"it": "MIGLIORARE IL NOSTRO RENDIMENTO LA PROSSIMA STAGIONE",
+"nl": "ONZE PRESTATIES VOLGEND SEIZOEN VERBETEREN"
+},
+"IMPROVE OUR OFFER TO BUY": {
+"de": "UNSER KAUFANGEBOT VERBESSERN FÜR",
+"es": "MEJORAR NUESTRA OFERTA POR",
+"fr": "AMÉLIORER NOTRE OFFRE D'ACHAT POUR",
+"it": "MIGLIORA LA NOSTRA OFFERTA PER ACQUISTARE",
+"nl": "ONS BOD VERBETEREN OM TE KOPEN"
+},
+"IMPROVE THE TEAM'S PERFORMANCE NEXT SEASON": {
+"de": "DIE LEISTUNG DES TEAMS NÄCHSTE SAISON VERBESSERN",
+"es": "MEJORAR EL RENDIMIENTO DEL EQUIPO LA PRÓXIMA TEMPORADA",
+"fr": "AMÉLIORER LES PERFORMANCES DE L'ÉQUIPE LA SAISON PROCHAINE",
+"it": "MIGLIORA IL RENDIMENTO DELLA SQUADRA LA PROSSIMA STAGIONE",
+"nl": "DE PRESTATIES VAN HET TEAM VOLGEND SEIZOEN VERBETEREN"
+},
+"IN A DEAL WITH %a FOR": {
+"de": "IM RAHMEN EINES DEALS MIT %a FÜR",
+"es": "EN UN ACUERDO CON %a POR",
+"fr": "DANS UN ACCORD AVEC %a POUR",
+"it": "IN UN ACCORDO CON %a PER",
+"nl": "IN EEN DEAL MET %a VOOR"
+},
+"IN THE REGION OF %a FOR IMPROVING THE TEAM": {
+"de": "IN HÖHE VON ETWA %a FÜR DIE VERBESSERUNG DES TEAMS",
+"es": "DE ALREDEDOR DE %a POR MEJORAR EL EQUIPO",
+"fr": "DE L'ORDRE DE %a POUR AVOIR AMÉLIORÉ L'ÉQUIPE",
+"it": "INTORNO A %a PER AVER MIGLIORATO LA SQUADRA",
+"nl": "IN DE ORDE VAN %a VOOR VERBETERING VAN HET TEAM"
+},
+"INTERNATIONAL JOB OFFER": {
+"de": "INTERNATIONALES JOBANGEBOT",
+"es": "OFERTA DE TRABAJO INTERNACIONAL",
+"fr": "OFFRE D'EMPLOI INTERNATIONALE",
+"it": "OFFERTA DI LAVORO INTERNAZIONALE",
+"nl": "INTERNATIONAAL JOBAANBOD"
+},
+"INTERNATIONAL JOB OFFER FROM %a": {
+"de": "INTERNATIONALES JOBANGEBOT VON %a",
+"es": "OFERTA DE TRABAJO INTERNACIONAL DE %a",
+"fr": "OFFRE D'EMPLOI INTERNATIONALE DE %a",
+"it": "OFFERTA DI LAVORO INTERNAZIONALE DA %a",
+"nl": "INTERNATIONAAL JOBAANBOD VAN %a"
+},
+"INV TOURNAMENT": {
+"de": "EINLADUNGSTURNIER",
+"es": "TORNEO INV.",
+"fr": "TOURNOI SUR INVIT.",
+"it": "TORNEO INVITO",
+"nl": "INV TOERNOOI"
+},
+"INVITATION TOURNAMENT": {
+"de": "EINLADUNGSTURNIER",
+"es": "TORNEO DE INVITACIÓN",
+"fr": "TOURNOI SUR INVITATION",
+"it": "TORNEO SU INVITO",
+"nl": "UITNODIGINGSTOERNOOI"
+},
+"IT IS WITH GREAT REGRET THAT THE BOARD AND I HAVE": {
+"de": "MIT GROSSEM BEDAUERN HABEN DER VORSTAND UND ICH",
+"es": "ES CON GRAN PESAR QUE LA JUNTA Y YO HEMOS",
+"fr": "C'EST AVEC GRAND REGRET QUE LE CONSEIL ET MOI AVONS",
+"it": "E CON GRANDE RAMMARICO CHE IL CDA ED IO ABBIAMO",
+"nl": "HET IS MET GROTE SPIJT DAT HET BESTUUR EN IK"
+},
+"IT IS WITH GREAT REGRET THAT WE HAVE DECIDED NOT TO": {
+"de": "MIT GROSSEM BEDAUERN HABEN WIR BESCHLOSSEN, NICHT",
+"es": "ES CON GRAN PESAR QUE HEMOS DECIDIDO NO",
+"fr": "C'EST AVEC GRAND REGRET QUE NOUS AVONS DÉCIDÉ DE NE PAS",
+"it": "E CON GRANDE RAMMARICO CHE ABBIAMO DECISO DI NON",
+"nl": "HET IS MET GROTE SPIJT DAT WE HEBBEN BESLOTEN OM NIET"
+},
+"ITALIAN": {
+"de": "ITALIENISCH",
+"es": "ITALIANA",
+"fr": "ITALIEN",
+"it": "ITALIANO",
+"nl": "ITALIAANS"
+},
+"JOB OFFER": {
+"de": "JOBANGEBOT",
+"es": "OFERTA DE TRABAJO",
+"fr": "OFFRE D'EMPLOI",
+"it": "OFFERTA DI LAVORO",
+"nl": "JOBAANBOD"
+},
+"JOB OFFER FROM %a": {
+"de": "JOBANGEBOT VON %a",
+"es": "OFERTA DE TRABAJO DE %a",
+"fr": "OFFRE D'EMPLOI DE %a",
+"it": "OFFERTA DI LAVORO DA %a",
+"nl": "JOBAANBOD VAN %a"
+},
+"JOB OFFER FROM %a WITHDRAWN": {
+"de": "JOBANGEBOT VON %a ZURÜCKGEZOGEN",
+"es": "OFERTA DE TRABAJO DE %a RETIRADA",
+"fr": "OFFRE D'EMPLOI DE %a RETIRÉE",
+"it": "OFFERTA DI LAVORO DA %a RITIRATA",
+"nl": "JOBAANBOD VAN %a INGETROKKEN"
+},
+"JOB OFFERS": {
+"de": "JOBANGEBOTE",
+"es": "OFERTAS EMPLEO",
+"fr": "OFFRES D'EMPLOI",
+"it": "OFFERTE DI LAVORO",
+"nl": "JOBAANBIEDINGEN"
+},
+"JOB OFFERS BEING CONSIDERED": {
+"de": "JOBANGEBOTE IN PRÜFUNG",
+"es": "OFERTAS DE TRABAJO EN CONSIDERACIÓN",
+"fr": "OFFRES D'EMPLOI À L'ÉTUDE",
+"it": "OFFERTE DI LAVORO IN ESAME",
+"nl": "JOBAANBIEDINGEN IN OVERWEGING"
+},
+"JUST A NOTE TO WISH YOU EVERY SUCCESS IN THE": {
+"de": "NUR EINE KURZE NOTIZ, UM IHNEN VIEL ERFOLG IN DER",
+"es": "SOLO UNA NOTA PARA DESEARLE TODO EL ÉXITO EN LA",
+"fr": "JUSTE UN MOT POUR VOUS SOUHAITER TOUT LE SUCCÈS DANS LA",
+"it": "SOLO UN MESSAGGIO PER AUGURARTI OGNI SUCCESSO NELLA",
+"nl": "EEN KORT BERICHT OM U VEEL SUCCES TE WENSEN IN HET"
+},
+"JUST A REMINDER TO DEAL WITH THE OVERDRAFT SITUATION": {
+"de": "NUR EINE ERINNERUNG, SICH UM DIE ÜBERZIEHUNGSSITUATION ZU KÜMMERN",
+"es": "SOLO UN RECORDATORIO PARA RESOLVER LA SITUACIÓN DEL DESCUBIERTO",
+"fr": "JUSTE UN RAPPEL POUR RÉGLER LA SITUATION DU DÉCOUVERT",
+"it": "SOLO UN PROMEMORIA PER GESTIRE LA SITUAZIONE DELLO SCOPERTO",
+"nl": "EEN HERINNERING OM HET TEKORT AAN TE PAKKEN"
+},
+"KNOCKED OUT IN ROUND %0": {
+"de": "AUSGESCHIEDEN IN RUNDE %0",
+"es": "ELIMINADO EN LA RONDA %0",
+"fr": "ÉLIMINÉ AU TOUR %0",
+"it": "ELIMINATO AL TURNO %0",
+"nl": "UITGESCHAKELD IN RONDE %0"
+},
+"KNOCKOUT": {
+"de": "K.O.-RUNDE",
+"es": "ELIMINATORIA",
+"fr": "ÉLIMINATION DIRECTE",
+"it": "ELIMINAZIONE DIRETTA",
+"nl": "KNOCK-OUT"
+},
+"LANGUAGE": {
+"de": "SPRACHE",
+"es": "IDIOMA",
+"fr": "LANGUE",
+"it": "LINGUA",
+"nl": "TAAL"
+},
+"LEADING COMPETITION GOAL SCORERS": {
+"de": "TORSCHÜTZENLISTE",
+"es": "MÁXIMOS GOLEADORES DE LA COMPETICIÓN",
+"fr": "MEILLEURS BUTEURS DE LA COMPÉTITION",
+"it": "MIGLIORI MARCATORI DELLA COMPETIZIONE",
+"nl": "TOPSCORERS COMPETITIE"
+},
+"LEAGUE": {
+"de": "LIGA",
+"es": "LIGA",
+"fr": "CHAMPIONNAT",
+"it": "CAMPIONATO",
+"nl": "COMPETITIE"
+},
+"LEAGUE CUP": {
+"de": "LIGAPOKAL",
+"es": "COPA DE LA LIGA",
+"fr": "COUPE DE LA LIGUE",
+"it": "COPPA DI LEGA"
+},
+"LEG 1": {
+"de": "SPIEL 1",
+"es": "IDA",
+"fr": "MATCH 1",
+"it": "GARA 1",
+"nl": "WEDSTRIJD 1"
+},
+"LEG 2": {
+"de": "SPIEL 2",
+"es": "VUELTA",
+"fr": "MATCH 2",
+"it": "GARA 2",
+"nl": "WEDSTRIJD 2"
+},
+"LOAD EDITED TACTICS": {
+"de": "BEARBEITETE TAKTIKEN LADEN",
+"es": "CARGAR TÁCTICAS EDITADAS",
+"fr": "CHARGER TACTIQUES MODIFIÉES",
+"it": "CARICA TATTICHE MODIFICATE",
+"nl": "BEWERKTE TACTIEKEN LADEN"
+},
+"LOAD HIGHLIGHTS": {
+"de": "HIGHLIGHTS LADEN",
+"es": "CARGAR REPETICIONES",
+"fr": "CHARGER TEMPS FORTS",
+"it": "CARICA HIGHLIGHTS",
+"nl": "SAMENVATTINGEN LADEN"
+},
+"LOAD LIVERPOOL": {
+"de": "LIVERPOOL LADEN",
+"es": "CARGAR LIVERPOOL",
+"fr": "CHARGER LIVERPOOL",
+"it": "CARICA LIVERPOOL",
+"nl": "LIVERPOOL LADEN"
+},
+"LOAD OLD COMPETITION": {
+"de": "ALTEN WETTBEWERB LADEN",
+"es": "CARGAR COMPETICIÓN ANTIGUA",
+"fr": "CHARGER ANCIENNE COMPÉTITION",
+"it": "CARICA VECCHIA COMPETIZIONE",
+"nl": "OUDE COMPETITIE LADEN"
+},
+"M A T C H   S T A T S": {
+"de": "S P I E L S T A T S",
+"es": "E S T A D.  P A R T I D O",
+"fr": "S T A T S   M A T C H",
+"it": "S T A T   P A R T I T A",
+"nl": "W E D S T R I J D S T A T S"
+},
+"MAKE IMPROVED OFFER": {
+"de": "ANGEBOT ERHÖHEN",
+"es": "MEJORAR OFERTA",
+"fr": "AMÉLIORER L'OFFRE",
+"it": "FAI OFFERTA MIGLIORATA",
+"nl": "VERBETERD BOD DOEN"
+},
+"MAKE NEW COMPETITION": {
+"de": "NEUEN WETTBEWERB ERSTELLEN",
+"es": "CREAR NUEVA COMPETICIÓN",
+"fr": "CRÉER NOUVELLE COMPÉTITION",
+"it": "CREA NUOVA COMPETIZIONE",
+"nl": "NIEUWE COMPETITIE MAKEN"
+},
+"MAKE NEW DIY CUP": {
+"de": "NEUEN EIGENEN POKAL ERSTELLEN",
+"es": "CREAR NUEVA COPA PERSONAL",
+"fr": "CRÉER NOUVELLE COUPE PERSO",
+"it": "CREA NUOVA COPPA FAI-DA-TE",
+"nl": "NIEUWE DIY BEKER MAKEN"
+},
+"MAKE NEW DIY LEAGUE": {
+"de": "NEUE EIGENE LIGA ERSTELLEN",
+"es": "CREAR NUEVA LIGA PERSONAL",
+"fr": "CRÉER NOUVEAU CHAMPIONNAT PERSO",
+"it": "CREA NUOVO CAMPIONATO FAI-DA-TE",
+"nl": "NIEUWE DIY COMPETITIE MAKEN"
+},
+"MAKE NEW DIY TOURNAMENT": {
+"de": "NEUES EIGENES TURNIER ERSTELLEN",
+"es": "CREAR NUEVO TORNEO PERSONAL",
+"fr": "CRÉER NOUVEAU TOURNOI PERSO",
+"it": "CREA NUOVO TORNEO FAI-DA-TE",
+"nl": "NIEUW DIY TOERNOOI MAKEN"
+},
+"MAKE OFFER": {
+"de": "ANGEBOT MACHEN",
+"es": "HACER OFERTA",
+"fr": "FAIRE UNE OFFRE",
+"it": "FAI OFFERTA",
+"nl": "BOD DOEN"
+},
+"MANAGE MATCH": {
+"de": "SPIEL LEITEN",
+"es": "GESTIONAR PARTIDO",
+"fr": "GÉRER LE MATCH",
+"it": "GESTISCI PARTITA",
+"nl": "WEDSTRIJD BEHEREN"
+},
+"MANAGEMENT RECORD": {
+"de": "MANAGER-BILANZ",
+"es": "HISTORIAL DE GESTIÓN",
+"fr": "BILAN DE GESTION",
+"it": "STORICO GESTIONE",
+"nl": "MANAGEMENTSTAAT"
+},
+"MANAGEMENT RECORD OF %a %b": {
+"de": "MANAGER-BILANZ VON %a %b",
+"es": "HISTORIAL DE GESTIÓN DE %a %b",
+"fr": "BILAN DE GESTION DE %a %b",
+"it": "STORICO GESTIONE DI %a %b",
+"nl": "MANAGEMENTSTAAT VAN %a %b"
+},
+"MEMO FROM THE CLUB CHAIRMAN": {
+"de": "NOTIZ VOM VEREINSPRÄSIDENTEN",
+"es": "NOTA DEL PRESIDENTE DEL CLUB",
+"fr": "NOTE DU PRÉSIDENT DU CLUB",
+"it": "MEMO DAL PRESIDENTE DEL CLUB",
+"nl": "MEMO VAN DE CLUBVOORZITTER"
+},
+"MEMO FROM THE PRESIDENT": {
+"de": "NOTIZ VOM PRÄSIDENTEN",
+"es": "NOTA DEL PRESIDENTE",
+"fr": "NOTE DU PRÉSIDENT",
+"it": "MEMO DAL PRESIDENTE",
+"nl": "MEMO VAN DE PRESIDENT"
+},
+"MENU MUSIC": {
+"de": "MENÜMUSIK",
+"es": "MÚSICA DEL MENÚ",
+"fr": "MUSIQUE DU MENU",
+"it": "MUSICA MENU",
+"nl": "MENUMUZIEK"
+},
+"MIDFIELDER": {
+"de": "MITTELFELD",
+"es": "MEDIO",
+"fr": "MILIEU",
+"it": "MEDIANO",
+"nl": "MIDDENVELDER"
+},
+"MORE TIME TO NEGOTIATE BEFORE OUR NEXT GAME": {
+"de": "MEHR ZEIT ZU VERHANDELN VOR UNSEREM NÄCHSTEN SPIEL",
+"es": "MÁS TIEMPO PARA NEGOCIAR ANTES DE NUESTRO PRÓXIMO PARTIDO",
+"fr": "PLUS DE TEMPS POUR NÉGOCIER AVANT NOTRE PROCHAIN MATCH",
+"it": "PIU TEMPO PER TRATTARE PRIMA DELLA PROSSIMA PARTITA",
+"nl": "MEER TIJD OM TE ONDERHANDELEN VOOR ONZE VOLGENDE WEDSTRIJD"
+},
+"MUCH BETTER FROM YOU NEXT SEASON": {
+"de": "DEUTLICH MEHR VON IHNEN NÄCHSTE SAISON",
+"es": "MUCHO MÁS DE USTED LA PRÓXIMA TEMPORADA",
+"fr": "BIEN MIEUX DE VOUS LA SAISON PROCHAINE",
+"it": "MOLTO MEGLIO DA TE LA PROSSIMA STAGIONE",
+"nl": "VEEL BETER VAN U VOLGEND SEIZOEN"
+},
+"MUCH SUCCESS FROM OUR NEW PARTNERSHIP": {
+"de": "VIEL ERFOLG AUS UNSERER NEUEN PARTNERSCHAFT",
+"es": "MUCHO ÉXITO EN NUESTRA NUEVA COLABORACIÓN",
+"fr": "BEAUCOUP DE SUCCÈS DE NOTRE NOUVEAU PARTENARIAT",
+"it": "MOLTO SUCCESSO DALLA NOSTRA NUOVA COLLABORAZIONE",
+"nl": "VEEL SUCCES MET ONZE NIEUWE SAMENWERKING"
+},
+"MUDDY": {
+"de": "SCHLAMMIG",
+"es": "BARRO",
+"fr": "BOUEUX",
+"it": "FANGOSO",
+"nl": "MODDERIG"
+},
+"N AMERICAN CUP": {
+"de": "NORDAMERIKA-CUP",
+"es": "COPA NORTEAMERICANA",
+"fr": "COUPE AMÉR. NORD",
+"it": "COPPA N AMERICA",
+"nl": "N-AMERIKA CUP"
+},
+"NATIONAL": {
+"es": "NACIONAL",
+"it": "NAZIONALE",
+"nl": "NATIONAAL"
+},
+"NATIONAL TEAMS": {
+"de": "NATIONALMANNSCHAFTEN",
+"es": "SELECCIONES",
+"fr": "ÉQUIPES NATIONALES",
+"it": "NAZIONALI",
+"nl": "NATIONALE TEAMS"
+},
+"NATIONALITY": {
+"de": "NATIONALITÄT",
+"es": "NACIONALIDAD",
+"fr": "NATIONALITÉ",
+"it": "NAZIONALITA",
+"nl": "NATIONALITEIT"
+},
+"NEW BALANCE:": {
+"de": "NEUER KONTOSTAND:",
+"es": "NUEVO SALDO:",
+"fr": "NOUVEAU SOLDE:",
+"it": "NUOVO SALDO:",
+"nl": "NIEUW SALDO:"
+},
+"NEW JOB": {
+"de": "NEUER JOB",
+"es": "NUEVO TRABAJO",
+"fr": "NOUVEL EMPLOI",
+"it": "NUOVO INCARICO",
+"nl": "NIEUWE JOB"
+},
+"NEW SEASON": {
+"de": "NEUE SAISON",
+"es": "NUEVA TEMPORADA",
+"fr": "NOUVELLE SAISON",
+"it": "NUOVA STAGIONE",
+"nl": "NIEUW SEIZOEN"
+},
+"NEXT MATCH": {
+"de": "NÄCHSTES SPIEL",
+"es": "PRÓXIMO PARTIDO",
+"fr": "MATCH SUIVANT",
+"it": "PROSSIMA PARTITA",
+"nl": "VOLGEND DUEL"
+},
+"NEXT ROUND": {
+"de": "NÄCHSTE RUNDE",
+"es": "PRÓXIMA RONDA",
+"fr": "TOUR SUIVANT",
+"it": "PROSSIMO TURNO",
+"nl": "VOLGENDE RONDE"
+},
+"NEXT ROUND DRAW": {
+"de": "AUSLOSUNG NÄCHSTE RUNDE",
+"es": "SORTEO DE LA PRÓXIMA RONDA",
+"fr": "TIRAGE DU TOUR SUIVANT",
+"it": "SORTEGGIO PROSSIMO TURNO",
+"nl": "LOTING VOLGENDE RONDE"
+},
+"NO DISK IN DRIVE": {
+"de": "KEINE DISK IM LAUFWERK",
+"es": "NO HAY DISCO EN LA UNIDAD",
+"fr": "PAS DE DISQUETTE DANS LE LECTEUR",
+"it": "NESSUN DISCO NEL DRIVE",
+"nl": "GEEN SCHIJF IN STATION"
+},
+"NO EXTRA TIME": {
+"de": "KEINE VERL.",
+"es": "SIN PRÓRROGA",
+"fr": "SANS PROL.",
+"it": "NO SUPPL.",
+"nl": "GEEN VERL."
+},
+"NO JOB OFFERS": {
+"de": "KEINE JOBANGEBOTE",
+"es": "SIN OFERTAS DE TRABAJO",
+"fr": "AUCUNE OFFRE D'EMPLOI",
+"it": "NESSUNA OFFERTA DI LAVORO",
+"nl": "GEEN JOBAANBIEDINGEN"
+},
+"NO OFFERS": {
+"de": "KEINE ANGEBOTE",
+"es": "SIN OFERTAS",
+"fr": "AUCUNE OFFRE",
+"it": "NESSUNA OFFERTA",
+"nl": "GEEN BIEDINGEN"
+},
+"NO PENALTIES": {
+"de": "KEIN ELFM.",
+"es": "SIN PENALTIS",
+"fr": "SANS T.A.B.",
+"it": "NIENTE RIGORI",
+"nl": "GEEN PEN."
+},
+"NORMAL": {
+"it": "NORMALE",
+"nl": "NORMAAL"
+},
+"NORTH AMERICAN": {
+"de": "NORDAMERIKANISCH",
+"es": "NORTEAMERICANA",
+"fr": "NORD-AMÉRICAIN",
+"it": "NORDAMERICANA",
+"nl": "NOORD-AMERIKAANS"
+},
+"NORTH AMERICAN CUP": {
+"de": "NORDAMERIKA-CUP",
+"es": "COPA NORTEAMERICANA",
+"fr": "COUPE D'AMÉRIQUE DU NORD",
+"it": "COPPA NORDAMERICANA",
+"nl": "NOORD-AMERIKA CUP"
+},
+"NORTH AMERICAN TOUR": {
+"de": "NORDAMERIKA-TOUR",
+"es": "GIRA NORTEAMERICANA",
+"fr": "TOURNÉE D'AMÉRIQUE DU NORD",
+"it": "TOUR NORDAMERICANO",
+"nl": "NOORD-AMERIKAANSE TOUR"
+},
+"NORTHERN": {
+"de": "NÖRDLICH",
+"es": "NORTE",
+"fr": "NORD",
+"it": "SETTENTRIONALE",
+"nl": "NOORDELIJK"
+},
+"NORTHERN REGION": {
+"de": "NORDREGION",
+"es": "REGIÓN NORTE",
+"fr": "RÉGION NORD",
+"it": "REGIONE SETTENTRIONALE",
+"nl": "NOORDELIJKE REGIO"
+},
+"NOT A COMPETITION FILE": {
+"de": "KEINE WETTBEWERBSDATEI",
+"es": "NO ES UN ARCHIVO DE COMPETICIÓN",
+"fr": "CE N'EST PAS UN FICHIER DE COMPÉTITION",
+"it": "NON E UN FILE COMPETIZIONE",
+"nl": "GEEN COMPETITIEBESTAND"
+},
+"NOT A HIGHLIGHTS FILE": {
+"de": "KEINE HIGHLIGHTS-DATEI",
+"es": "NO ES UN ARCHIVO DE REPETICIONES",
+"fr": "CE N'EST PAS UN FICHIER DE TEMPS FORTS",
+"it": "NON E UN FILE HIGHLIGHTS",
+"nl": "GEEN SAMENVATTINGSBESTAND"
+},
+"NOT A TACTICS FILE": {
+"de": "KEINE TAKTIKDATEI",
+"es": "NO ES UN ARCHIVO DE TÁCTICAS",
+"fr": "CE N'EST PAS UN FICHIER DE TACTIQUES",
+"it": "NON E UN FILE TATTICHE",
+"nl": "GEEN TACTIEKBESTAND"
+},
+"NOT A VERY GOOD SEASON %a, WE HOPE YOU CAN": {
+"de": "KEINE SEHR GUTE SAISON %a, WIR HOFFEN, SIE KÖNNEN",
+"es": "NO HA SIDO UNA BUENA TEMPORADA %a, ESPERAMOS QUE PUEDA",
+"fr": "PAS UNE TRÈS BONNE SAISON %a, NOUS ESPÉRONS QUE VOUS POURREZ",
+"it": "NON UNA GRANDE STAGIONE %a, SPERIAMO TU POSSA",
+"nl": "GEEN GOED SEIZOEN %a, WE HOPEN DAT U"
+},
+"NSW DIVISION": {
+"es": "DIVISIÓN NSW",
+"fr": "DIVISION NSW",
+"it": "DIVISIONE NSW",
+"nl": "NSW DIVISIE"
+},
+"NUMBER OF TEAMS": {
+"de": "ANZAHL DER TEAMS",
+"es": "NÚMERO DE EQUIPOS",
+"fr": "NOMBRE D'ÉQUIPES",
+"it": "NUMERO DI SQUADRE",
+"nl": "AANTAL TEAMS"
+},
+"OCEANIA CUP": {
+"de": "OZEANIEN-CUP",
+"es": "COPA DE OCEANÍA",
+"fr": "COUPE D'OCÉANIE",
+"it": "COPPA OCEANIA",
+"nl": "OCEANIË CUP"
+},
+"OCEANIA TOUR": {
+"de": "OZEANIEN-TOUR",
+"es": "GIRA DE OCEANÍA",
+"fr": "TOURNÉE D'OCÉANIE",
+"it": "TOUR OCEANIA",
+"nl": "OCEANISCHE TOUR"
+},
+"OCEANIAN": {
+"de": "OZEANISCH",
+"es": "OCEÁNICA",
+"fr": "OCÉANIEN",
+"it": "OCEANICA",
+"nl": "OCEANISCH"
+},
+"OF %a ARE DELIGHTED THAT YOU HAVE": {
+"de": "VON %a FREUEN UNS, DASS SIE",
+"es": "DE %a ESTAMOS ENCANTADOS DE QUE HAYA",
+"fr": "DU %a SOMMES RAVIS QUE VOUS AYEZ",
+"it": "DI %a SIAMO LIETI CHE TU ABBIA",
+"nl": "VAN %a ZIJN VERHEUGD DAT U"
+},
+"OF %a WOULD LIKE TO OFFER YOU THE JOB": {
+"de": "VON %a MÖCHTEN IHNEN DEN JOB ANBIETEN",
+"es": "DE %a NOS GUSTARÍA OFRECERLE EL PUESTO",
+"fr": "DU %a SOUHAITERIONS VOUS PROPOSER LE POSTE",
+"it": "DI %a VORREMMO OFFRIRTI L'INCARICO",
+"nl": "VAN %a BIEDT U GRAAG DE FUNCTIE AAN"
+},
+"OFFER FOR %b": {
+"de": "ANGEBOT FÜR %b",
+"es": "OFERTA POR %b",
+"fr": "OFFRE POUR %b",
+"it": "OFFERTA PER %b",
+"nl": "BOD VOOR %b"
+},
+"OFFER ON": {
+"de": "ANGEBOT FÜR",
+"es": "OFERTA POR",
+"fr": "OFFRE POUR",
+"it": "OFFERTA PER",
+"nl": "BOD OP"
+},
+"OFFERS": {
+"de": "ANGEBOTE",
+"es": "OFERTAS",
+"fr": "OFFRES",
+"it": "OFFERTE",
+"nl": "BIEDINGEN"
+},
+"OLD BALANCE:": {
+"de": "ALTER KONTOSTAND:",
+"es": "SALDO ANTERIOR:",
+"fr": "ANCIEN SOLDE:",
+"it": "VECCHIO SALDO:",
+"nl": "OUD SALDO:"
+},
+"ON TARGET": {
+"de": "AUFS TOR",
+"es": "A PUERTA",
+"fr": "CADRÉS",
+"it": "IN PORTA",
+"nl": "OP DOEL"
+},
+"OPTIONS": {
+"de": "OPTIONEN",
+"es": "OPCIONES",
+"it": "OPZIONI",
+"nl": "OPTIES"
+},
+"OR ": {
+"de": "ODER ",
+"es": "O ",
+"fr": "OU ",
+"it": "O ",
+"nl": "OF "
+},
+"OR THE WAGE BILL WILL GO THROUGH THE ROOF": {
+"de": "SONST SCHIESSEN DIE GEHALTSKOSTEN DURCH DIE DECKE",
+"es": "O LA FACTURA SALARIAL SE DISPARARÁ",
+"fr": "OU LA MASSE SALARIALE VA EXPLOSER",
+"it": "O IL MONTE INGAGGI ANDRA ALLE STELLE",
+"nl": "OF DE LOONLAST RIJST DE PAN UIT"
+},
+"OR WE WILL HAVE TO RECONSIDER YOUR POSITION AS MANAGER": {
+"de": "SONST MÜSSEN WIR IHRE POSITION ALS MANAGER ÜBERDENKEN",
+"es": "O TENDREMOS QUE REPLANTEARNOS SU PUESTO COMO ENTRENADOR",
+"fr": "OU NOUS DEVRONS RECONSIDÉRER VOTRE POSTE D'ENTRAÎNEUR",
+"it": "O DOVREMO RIVALUTARE LA TUA POSIZIONE DA ALLENATORE",
+"nl": "OF WE MOETEN UW POSITIE ALS MANAGER HEROVERWEGEN"
+},
+"ORIGINAL CUSTOM TEAMS": {
+"de": "ORIG. EIGENE TEAMS",
+"es": "EQUIPOS PROPIOS ORIG.",
+"fr": "ÉQUIPES PERSO ORIG.",
+"it": "SQUADRE ORIGINALI",
+"nl": "ORIGINELE EIGEN TEAMS"
+},
+"OTHER": {
+"de": "ANDERE",
+"es": "OTRO",
+"fr": "AUTRE",
+"it": "ALTRO",
+"nl": "OVERIG"
+},
+"OUR OFFER TO BUY": {
+"de": "UNSER KAUFANGEBOT FÜR",
+"es": "NUESTRA OFERTA POR",
+"fr": "NOTRE OFFRE D'ACHAT POUR",
+"it": "LA NOSTRA OFFERTA PER ACQUISTARE",
+"nl": "ONS BOD OM TE KOPEN"
+},
+"OWN GOALS": {
+"de": "EIGENTORE",
+"es": "GOLES EN PROPIA",
+"fr": "BUTS CONTRE SON CAMP",
+"it": "AUTORETI",
+"nl": "EIGEN DOELPUNTEN"
+},
+"PASSING": {
+"de": "PASSSPIEL",
+"es": "PASE",
+"fr": "PASSE",
+"it": "PASSAGGIO",
+"nl": "PASSEN"
+},
+"PENALTIES": {
+"de": "ELFMETER",
+"es": "PENALTIS",
+"fr": "TIRS AU BUT",
+"it": "RIGORI",
+"nl": "PENALTY'S"
+},
+"PENS IF REPLAY": {
+"de": "WDH.: ELFM.",
+"es": "REP.: PENALTIS",
+"fr": "T.A.B. SI REJOUÉ",
+"it": "RIP.: RIGORI",
+"nl": "REPLAY: PEN."
+},
+"PITCH TYPE": {
+"de": "PLATZTYP",
+"es": "TIPO DE CAMPO",
+"fr": "TERRAIN",
+"it": "TIPO DI CAMPO",
+"nl": "VELDTYPE"
+},
+"PL %0    W %1    D %2    L %3    F %4    A %5": {
+"de": "SP %0    S %1    U %2    N %3    T %4    G %5",
+"es": "PJ %0    G %1    E %2    P %3    GF %4    GC %5",
+"fr": "J %0    G %1    N %2    P %3    BP %4    BC %5",
+"it": "G %0    V %1    N %2    P %3    F %4    S %5",
+"nl": "GS %0    W %1    G %2    V %3    DV %4    DT %5"
+},
+"PLAY CUP": {
+"de": "POKAL SPIELEN",
+"es": "JUGAR COPA",
+"fr": "JOUER COUPE",
+"it": "GIOCA COPPA",
+"nl": "BEKER SPELEN"
+},
+"PLAY EACH TEAM": {
+"de": "JEDES TEAM SPIELEN",
+"es": "CONTRA CADA EQUIPO",
+"fr": "JOUER CHAQUE ÉQUIPE",
+"it": "GIOCA OGNI SQUADRA",
+"nl": "ELK TEAM SPELEN"
+},
+"PLAY EACH TEAM X 1": {
+"de": "JEDES TEAM X 1",
+"es": "CADA EQUIPO X 1",
+"fr": "CHAQUE ÉQ. X 1",
+"it": "OGNI SQUADRA X 1",
+"nl": "ELK TEAM X 1 SPELEN"
+},
+"PLAY EACH TEAM X 2": {
+"de": "JEDES TEAM X 2",
+"es": "CADA EQUIPO X 2",
+"fr": "CHAQUE ÉQ. X 2",
+"it": "OGNI SQUADRA X 2",
+"nl": "ELK TEAM X 2 SPELEN"
+},
+"PLAY EACH TEAM X 3": {
+"de": "JEDES TEAM X 3",
+"es": "CADA EQUIPO X 3",
+"fr": "CHAQUE ÉQ. X 3",
+"it": "OGNI SQUADRA X 3",
+"nl": "ELK TEAM X 3 SPELEN"
+},
+"PLAY EACH TEAM X 4": {
+"de": "JEDES TEAM X 4",
+"es": "CADA EQUIPO X 4",
+"fr": "CHAQUE ÉQ. X 4",
+"it": "OGNI SQUADRA X 4",
+"nl": "ELK TEAM X 4 SPELEN"
+},
+"PLAY FRIENDLY": {
+"de": "FREUNDSCHAFTSSPIEL SPIELEN",
+"es": "JUGAR AMISTOSO",
+"fr": "JOUER AMICAL",
+"it": "GIOCA AMICHEVOLE",
+"nl": "OEFENWEDSTRIJD SPELEN"
+},
+"PLAY LEAGUE": {
+"de": "LIGA SPIELEN",
+"es": "JUGAR LIGA",
+"fr": "JOUER CHAMPIONNAT",
+"it": "GIOCA CAMPIONATO",
+"nl": "COMPETITIE SPELEN"
+},
+"PLAY MATCH": {
+"de": "SPIEL SPIELEN",
+"es": "JUGAR PARTIDO",
+"fr": "JOUER LE MATCH",
+"it": "GIOCA PARTITA",
+"nl": "WEDSTRIJD SPELEN"
+},
+"PLAY REPLAYS": {
+"de": "WIEDERHOLUNGEN SPIELEN",
+"es": "REPETICIONES",
+"fr": "JOUER LES MATCHS REJOUÉS",
+"it": "GIOCA RIPETIZIONI",
+"nl": "REPLAYS SPELEN"
+},
+"PLAY SEASON": {
+"de": "SAISON SPIELEN",
+"es": "JUGAR TEMPORADA",
+"fr": "JOUER LA SAISON",
+"it": "GIOCA STAGIONE",
+"nl": "SEIZOEN SPELEN"
+},
+"PLAY TOURNAMENT": {
+"de": "TURNIER SPIELEN",
+"es": "JUGAR TORNEO",
+"fr": "JOUER TOURNOI",
+"it": "GIOCA TORNEO",
+"nl": "TOERNOOI SPELEN"
+},
+"PLAY/COACH MATCH": {
+"de": "SPIEL SPIELEN/COACHEN",
+"es": "JUGAR/DIRIGIR PARTIDO",
+"fr": "JOUER/DIRIGER LE MATCH",
+"it": "GIOCA/ALLENA PARTITA",
+"nl": "WEDSTRIJD SPELEN/COACHEN"
+},
+"PLAYER": {
+"de": "SPIELER",
+"es": "JUGADOR",
+"fr": "JOUEUR",
+"it": "GIOCATORE",
+"nl": "SPELER"
+},
+"PLAYER PURCHASES:": {
+"de": "SPIELERKÄUFE:",
+"es": "COMPRAS DE JUGADORES:",
+"fr": "ACHATS DE JOUEURS:",
+"it": "ACQUISTI GIOCATORI:",
+"nl": "SPELERSAANKOPEN:"
+},
+"PLAYER SALES:": {
+"de": "SPIELERVERKÄUFE:",
+"es": "VENTAS DE JUGADORES:",
+"fr": "VENTES DE JOUEURS:",
+"it": "VENDITE GIOCATORI:",
+"nl": "SPELERSVERKOPEN:"
+},
+"PLAYER WAGES BILL:": {
+"de": "SPIELERGEHALTSKOSTEN:",
+"es": "FACTURA DE SALARIOS:",
+"fr": "MASSE SALARIALE JOUEURS:",
+"it": "MONTE INGAGGI GIOCATORI:",
+"nl": "SPELERSLONEN:"
+},
+"PLAYER-COACH": {
+"de": "SPIELERTRAINER",
+"es": "JUGADOR-ENTRENADOR",
+"fr": "JOUEUR-ENTRAÎNEUR",
+"it": "GIOCATORE-ALLENATORE",
+"nl": "SPELER-COACH"
+},
+"PLAYER:": {
+"de": "SPIELER:",
+"es": "JUGADOR:",
+"fr": "JOUEUR:",
+"it": "GIOCATORE:",
+"nl": "SPELER:"
+},
+"PLAYERS CURRENTLY ON TRANSFER MARKET": {
+"de": "SPIELER AKTUELL AUF DEM TRANSFERMARKT",
+"es": "JUGADORES ACTUALMENTE EN EL MERCADO DE FICHAJES",
+"fr": "JOUEURS ACTUELLEMENT SUR LE MARCHÉ DES TRANSFERTS",
+"it": "GIOCATORI ATTUALMENTE SUL MERCATO",
+"nl": "SPELERS MOMENTEEL OP DE TRANSFERMARKT"
+},
+"PLAYERS ON DOMESTIC MARKET": {
+"de": "SPIELER AUF DEM INLÄNDISCHEN MARKT",
+"es": "JUGADORES EN EL MERCADO NACIONAL",
+"fr": "JOUEURS SUR LE MARCHÉ NATIONAL",
+"it": "GIOCATORI SUL MERCATO NAZIONALE",
+"nl": "SPELERS OP BINNENLANDSE MARKT"
+},
+"PLAYERS ON FOREIGN MARKET": {
+"de": "SPIELER AUF DEM AUSLÄNDISCHEN MARKT",
+"es": "JUGADORES EN EL MERCADO EXTRANJERO",
+"fr": "JOUEURS SUR LE MARCHÉ ÉTRANGER",
+"it": "GIOCATORI SUL MERCATO ESTERO",
+"nl": "SPELERS OP BUITENLANDSE MARKT"
+},
+"PLAYOFFS": {
+"es": "PROMOCIÓN",
+"fr": "BARRAGES",
+"it": "PLAY-OFF",
+"nl": "PLAY-OFFS"
+},
+"PLEASE NOTE %a THAT %b": {
+"de": "BITTE BEACHTEN SIE %a, DASS %b",
+"es": "TENGA EN CUENTA %a QUE %b",
+"fr": "VEUILLEZ NOTER %a QUE %b",
+"it": "TIENI PRESENTE %a CHE %b",
+"nl": "LET OP %a DAT %b"
+},
+"PLEASE NOTE %a THAT THE RESERVE PLAYER": {
+"de": "BITTE BEACHTEN SIE %a, DASS DER ERSATZSPIELER",
+"es": "TENGA EN CUENTA %a QUE EL JUGADOR RESERVA",
+"fr": "VEUILLEZ NOTER %a QUE LE JOUEUR REMPLAÇANT",
+"it": "TIENI PRESENTE %a CHE IL GIOCATORE DI RISERVA",
+"nl": "LET OP %a DAT DE RESERVESPELER"
+},
+"PLEASE NOTE %a THAT THE TRIAL PLAYER": {
+"de": "BITTE BEACHTEN SIE %a, DASS DER PROBESPIELER",
+"es": "TENGA EN CUENTA %a QUE EL JUGADOR A PRUEBA",
+"fr": "VEUILLEZ NOTER %a QUE LE JOUEUR À L'ESSAI",
+"it": "TIENI PRESENTE %a CHE IL GIOCATORE IN PROVA",
+"nl": "LET OP %a DAT DE PROEFSPELER"
+},
+"PLEASE NOTE %a THAT WE WILL NOT PERMIT": {
+"de": "BITTE BEACHTEN SIE %a, DASS WIR NICHT ERLAUBEN",
+"es": "TENGA EN CUENTA %a QUE NO PERMITIREMOS",
+"fr": "VEUILLEZ NOTER %a QUE NOUS N'AUTORISERONS PAS",
+"it": "TIENI PRESENTE %a CHE NON PERMETTEREMO",
+"nl": "LET OP %a DAT WE NIET TOESTAAN"
+},
+"PLEASE TAKE NOTE OF OUR CURRENT BANK BALANCE AND": {
+"de": "BITTE BEACHTEN SIE UNSEREN AKTUELLEN KONTOSTAND UND",
+"es": "TENGA EN CUENTA NUESTRO SALDO BANCARIO ACTUAL Y",
+"fr": "VEUILLEZ PRENDRE NOTE DE NOTRE SOLDE BANCAIRE ACTUEL ET",
+"it": "PRENDI NOTA DEL NOSTRO SALDO BANCARIO ATTUALE E",
+"nl": "HOUD REKENING MET ONS HUIDIGE BANKSALDO EN"
+},
+"PLEASE TAKE NOTE OF OUR CURRENT LEAGUE POSITION AND": {
+"de": "BITTE BEACHTEN SIE UNSERE AKTUELLE TABELLENPOSITION UND",
+"es": "TENGA EN CUENTA NUESTRA POSICIÓN ACTUAL EN LA LIGA Y",
+"fr": "VEUILLEZ PRENDRE NOTE DE NOTRE POSITION ACTUELLE AU CLASSEMENT ET",
+"it": "PRENDI NOTA DELLA NOSTRA POSIZIONE IN CLASSIFICA E",
+"nl": "HOUD REKENING MET ONZE HUIDIGE COMPETITIEPOSITIE EN"
+},
+"PLEASED WITH YOU, KEEP UP THE GOOD WORK": {
+"de": "ZUFRIEDEN MIT IHNEN, MACHEN SIE WEITER SO",
+"es": "SATISFECHOS CON USTED, SIGA ASÍ",
+"fr": "CONTENTS DE VOUS, CONTINUEZ AINSI",
+"it": "SODDISFATTI DI TE, CONTINUA COSI",
+"nl": "TEVREDEN OVER U, GA ZO DOOR"
+},
+"POINTS FOR A WIN": {
+"de": "PUNKTE FÜR EINEN SIEG",
+"es": "PUNTOS POR VICTORIA",
+"fr": "PTS PAR VICTOIRE",
+"it": "PUNTI PER VITTORIA",
+"nl": "PUNTEN VOOR EEN ZEGE"
+},
+"POSITION: %0": {
+"es": "POSICIÓN: %0",
+"fr": "POSTE: %0",
+"it": "POSIZIONE: %0",
+"nl": "POSITIE: %0"
+},
+"POSSESSION": {
+"de": "BALLBESITZ",
+"es": "POSESIÓN",
+"it": "POSSESSO PALLA",
+"nl": "BALBEZIT"
+},
+"PREM DIV": {
+"es": "DIV PREM",
+"fr": "DIV PREM",
+"it": "DIV PREM"
+},
+"PREMIER": {
+"fr": "PREMIÈRE"
+},
+"PREMIER DIVISION": {
+"de": "OBERLIGA",
+"es": "PRIMERA DIVISIÓN",
+"fr": "PREMIÈRE DIVISION",
+"it": "DIVISIONE PREMIER"
+},
+"PREMIERE": {
+"fr": "PREMIÈRE"
+},
+"PREMIERE DIVISION": {
+"fr": "PREMIÈRE DIVISION"
+},
+"PRESET": {
+"de": "VOREINGESTELLT",
+"es": "PREDEFINIDA",
+"fr": "PRÉDÉFINIE",
+"it": "PRESELEZIONATA",
+"nl": "VAST"
+},
+"PRESET COMPETITION": {
+"de": "VORGABE-WETTBEWERB",
+"es": "COMPETICIÓN OFICIAL",
+"fr": "COMPÉT. PRÉDÉFINIE",
+"it": "TORNEI UFFICIALI",
+"nl": "VASTE COMPETITIE"
+},
+"PRIMERA DIVISION": {
+"es": "PRIMERA DIVISIÓN",
+"fr": "PRIMERA DIVISIÓN"
+},
+"PUT PLAYER ON TRANSFER MARKET": {
+"de": "AUF DEN TRANSFERMARKT",
+"es": "PONER EN EL MERCADO",
+"fr": "METTRE SUR LE MARCHÉ",
+"it": "METTI GIOCATORE SUL MERCATO",
+"nl": "SPELER OP TRANSFERMARKT ZETTEN"
+},
+"Q-FINAL": {
+"de": "V-FINALE",
+"es": "CUARTOS",
+"fr": "QUART",
+"it": "QUARTI",
+"nl": "K-FINALE"
+},
+"Q/F": {
+"de": "V/F",
+"es": "1/4",
+"nl": "K/F"
+},
+"QUARTER-FINAL": {
+"de": "VIERTELFINALE",
+"es": "CUARTOS DE FINAL",
+"fr": "QUART DE FINALE",
+"it": "QUARTI DI FINALE",
+"nl": "KWARTFINALE"
+},
+"QUEENSLAND DIVISION": {
+"es": "DIVISIÓN QUEENSLAND",
+"fr": "DIVISION QUEENSLAND",
+"it": "DIVISIONE QUEENSLAND",
+"nl": "QUEENSLAND DIVISIE"
+},
+"RANDOM": {
+"de": "ZUFÄLLIG",
+"es": "ALEATORIO",
+"fr": "ALÉATOIRE",
+"it": "CASUALE",
+"nl": "WILLEK."
+},
+"REACHED QUARTER-FINAL": {
+"de": "VIERTELFINALE ERREICHT",
+"es": "LLEGÓ A CUARTOS DE FINAL",
+"fr": "ATTEINT LES QUARTS DE FINALE",
+"it": "RAGGIUNTO I QUARTI DI FINALE",
+"nl": "KWARTFINALE BEREIKT"
+},
+"REACHED SEMI-FINAL": {
+"de": "HALBFINALE ERREICHT",
+"es": "LLEGÓ A SEMIFINAL",
+"fr": "ATTEINT LES DEMI-FINALES",
+"it": "RAGGIUNTO LA SEMIFINALE",
+"nl": "HALVE FINALE BEREIKT"
+},
+"REJECT": {
+"de": "ABLEHNEN",
+"es": "RECHAZAR",
+"fr": "REJETER",
+"it": "RIFIUTA",
+"nl": "AFWIJZEN"
+},
+"REJECT OFFER": {
+"de": "ANGEBOT ABLEHNEN",
+"es": "RECHAZAR OFERTA",
+"fr": "REJETER L'OFFRE",
+"it": "RIFIUTA OFFERTA",
+"nl": "BOD AFWIJZEN"
+},
+"REMEMBER, UNLESS OUR LEAGUE PLACING SOON IMPROVES": {
+"de": "DENKEN SIE DARAN, WENN SICH UNSERE TABELLENPLATZIERUNG NICHT BALD VERBESSERT",
+"es": "RECUERDE, SI NUESTRA POSICIÓN EN LA LIGA NO MEJORA PRONTO",
+"fr": "RAPPELEZ-VOUS, SI NOTRE CLASSEMENT NE S'AMÉLIORE PAS VITE",
+"it": "RICORDA, SE LA NOSTRA POSIZIONE NON MIGLIORA PRESTO",
+"nl": "ONTHOUD, TENZIJ ONZE COMPETITIEPOSITIE SNEL VERBETERT"
+},
+"REMOVE PLAYER": {
+"de": "SPIELER ENTFERNEN",
+"es": "QUITAR JUGADOR",
+"fr": "RETIRER JOUEUR",
+"it": "RIMUOVI GIOCATORE",
+"nl": "SPELER VERWIJDEREN"
+},
+"REMOVE PLAYERS": {
+"de": "SPIELER ENTFERNEN",
+"es": "QUITAR JUGADORES",
+"fr": "RETIRER JOUEURS",
+"it": "RIMUOVI GIOCATORI",
+"nl": "SPELERS VERWIJDEREN"
+},
+"RENEW YOUR CONTRACT FOR NEXT SEASON - GOOD LUCK": {
+"de": "IHREN VERTRAG FÜR DIE NÄCHSTE SAISON ZU VERLÄNGERN - VIEL GLÜCK",
+"es": "RENOVAR SU CONTRATO PARA LA PRÓXIMA TEMPORADA - BUENA SUERTE",
+"fr": "RENOUVELER VOTRE CONTRAT POUR LA SAISON PROCHAINE - BONNE CHANCE",
+"it": "RINNOVARE IL TUO CONTRATTO LA PROSSIMA STAGIONE - BUONA FORTUNA",
+"nl": "UW CONTRACT VOOR VOLGEND SEIZOEN VERLENGEN - SUCCES"
+},
+"REPLAY": {
+"de": "WIEDERHOLUNG",
+"es": "REPETICIÓN",
+"fr": "REJOUER",
+"it": "RIPETIZIONE"
+},
+"REPLAY %a": {
+"de": "WIEDERHOLUNG %a",
+"es": "REPETICIÓN %a",
+"fr": "REJOUER %a",
+"it": "RIPETIZIONE %a"
+},
+"REPLAYS": {
+"de": "WIEDERHOLUNGEN",
+"es": "REPETICIONES",
+"fr": "MATCHS REJOUÉS",
+"it": "RIPETIZIONI"
+},
+"RESPONSE TO OFFER": {
+"de": "ANTWORT AUF ANGEBOT",
+"es": "RESPUESTA OFERTA",
+"fr": "RÉPONSE À L'OFFRE",
+"it": "RISPOSTA ALL'OFFERTA",
+"nl": "REACTIE OP BOD"
+},
+"RETIRE": {
+"de": "ZURÜCKTRETEN",
+"es": "RETIRARSE",
+"fr": "PRENDRE SA RETRAITE",
+"it": "RITIRATI",
+"nl": "STOPPEN"
+},
+"RND 1": {
+"fr": "TR 1",
+"it": "TUR 1"
+},
+"RND 2": {
+"fr": "TR 2",
+"it": "TUR 2"
+},
+"RND 3": {
+"fr": "TR 3",
+"it": "TUR 3"
+},
+"RND 4": {
+"fr": "TR 4",
+"it": "TUR 4"
+},
+"RND 5": {
+"fr": "TR 5",
+"it": "TUR 5"
+},
+"RND 6": {
+"fr": "TR 6",
+"it": "TUR 6"
+},
+"ROUND 1": {
+"de": "RUNDE 1",
+"es": "RONDA 1",
+"fr": "TOUR 1",
+"it": "TURNO 1",
+"nl": "RONDE 1"
+},
+"ROUND 2": {
+"de": "RUNDE 2",
+"es": "RONDA 2",
+"fr": "TOUR 2",
+"it": "TURNO 2",
+"nl": "RONDE 2"
+},
+"ROUND 3": {
+"de": "RUNDE 3",
+"es": "RONDA 3",
+"fr": "TOUR 3",
+"it": "TURNO 3",
+"nl": "RONDE 3"
+},
+"ROUND 4": {
+"de": "RUNDE 4",
+"es": "RONDA 4",
+"fr": "TOUR 4",
+"it": "TURNO 4",
+"nl": "RONDE 4"
+},
+"ROUND 5": {
+"de": "RUNDE 5",
+"es": "RONDA 5",
+"fr": "TOUR 5",
+"it": "TURNO 5",
+"nl": "RONDE 5"
+},
+"ROUND 6": {
+"de": "RUNDE 6",
+"es": "RONDA 6",
+"fr": "TOUR 6",
+"it": "TURNO 6",
+"nl": "RONDE 6"
+},
+"ROUNDS": {
+"de": "RUNDEN",
+"es": "RONDAS",
+"fr": "TOURS",
+"it": "TURNI",
+"nl": "RONDES"
+},
+"RUNNER-UP": {
+"de": "ZWEITER",
+"es": "SUBCAMPEÓN",
+"fr": "FINALISTE",
+"it": "SECONDA CLASSIFICATA",
+"nl": "NUMMER TWEE"
+},
+"S-FINAL": {
+"de": "H-FINALE",
+"es": "SEMIS",
+"fr": "DEMI",
+"it": "SEMIF.",
+"nl": "H-FINALE"
+},
+"S/F": {
+"de": "H/F",
+"es": "1/2",
+"fr": "D/F",
+"nl": "H/F"
+},
+"SAVE %a": {
+"de": "SPEICHERN %a",
+"es": "GUARDAR %a",
+"fr": "SAUVEGARDER %a",
+"it": "SALVA %a",
+"nl": "OPSLAAN %a"
+},
+"SAVE CAREER": {
+"de": "KARRIERE SICHERN",
+"es": "GUARDAR CARRERA",
+"fr": "SAUV. CARRIÈRE",
+"it": "SALVA CARRIERA",
+"nl": "CARRIÈRE OPSLAAN"
+},
+"SAVE DISK FILING": {
+"de": "SPEICHERN/LADEN",
+"es": "GUARDAR/CARGAR",
+"fr": "GESTION DISQUETTE",
+"it": "ARCHIVIAZIONE DISCO",
+"nl": "OPSLAGSCHIJFBEHEER"
+},
+"SAVE EDITED TACTICS": {
+"de": "BEARBEITETE TAKTIKEN SPEICHERN",
+"es": "GUARDAR TÁCTICAS EDITADAS",
+"fr": "SAUVEGARDER TACTIQUES MODIFIÉES",
+"it": "SALVA TATTICHE MODIFICATE",
+"nl": "BEWERKTE TACTIEKEN OPSLAAN"
+},
+"SAVE HIGHLIGHTS": {
+"de": "HIGHLIGHTS SPEICHERN",
+"es": "GUARDAR REPETICIONES",
+"fr": "SAUVEGARDER TEMPS FORTS",
+"it": "SALVA HIGHLIGHTS",
+"nl": "SAMENVATTINGEN OPSLAAN"
+},
+"SAVE/EXIT": {
+"de": "SP./ENDE",
+"es": "GUARDAR",
+"fr": "SAUV./FIN",
+"it": "SALVA",
+"nl": "OPSLAAN"
+},
+"SEASON": {
+"de": "SAISON",
+"es": "TEMPORADA",
+"fr": "SAISON",
+"it": "STAGIONE",
+"nl": "SEIZOEN"
+},
+"SEASON FROM SENSISOFT PLC:": {
+"de": "SAISON VON SENSISOFT PLC:",
+"es": "TEMPORADA DE SENSISOFT PLC:",
+"fr": "SAISON DE SENSISOFT PLC:",
+"it": "STAGIONE DA SENSISOFT PLC:",
+"nl": "SEIZOEN VAN SENSISOFT PLC:"
+},
+"SEASON IN MANAGEMENT HERE BEFORE YOUR RETIREMENT": {
+"de": "SAISON ALS MANAGER HIER VOR IHREM RUHESTAND",
+"es": "TEMPORADA AL FRENTE AQUÍ ANTES DE SU RETIRO",
+"fr": "SAISON À LA TÊTE DU CLUB AVANT VOTRE RETRAITE",
+"it": "STAGIONE ALLA GUIDA QUI PRIMA DEL TUO RITIRO",
+"nl": "SEIZOEN ALS MANAGER HIER VOOR UW PENSIOEN"
+},
+"SEASON'S TOP SCORER": {
+"de": "TORJÄGER DER SAISON",
+"es": "MÁXIMO GOLEADOR DE LA TEMPORADA",
+"fr": "MEILLEUR BUTEUR DE LA SAISON",
+"it": "CAPOCANNONIERE DELLA STAGIONE",
+"nl": "TOPSCORER VAN HET SEIZOEN"
+},
+"SEASON'S TOP SCORERS": {
+"de": "TORJÄGER DER SAISON",
+"es": "MÁXIMOS GOLEADORES DE LA TEMPORADA",
+"fr": "MEILLEURS BUTEURS DE LA SAISON",
+"it": "CAPOCANNONIERI DELLA STAGIONE",
+"nl": "TOPSCORERS VAN HET SEIZOEN"
+},
+"SEASONAL": {
+"de": "SAISONAL",
+"es": "TEMPORADA",
+"fr": "SAISONNIER",
+"it": "STAGIONALE",
+"nl": "SEIZOENS"
+},
+"SECOND KIT": {
+"de": "ZWEITES TRIKOT",
+"es": "SEGUNDA EQUIPACIÓN",
+"fr": "DEUXIÈME MAILLOT",
+"it": "SECONDA MAGLIA",
+"nl": "TWEEDE TENUE"
+},
+"SECOND ROUND": {
+"de": "ZWEITE RUNDE",
+"es": "SEGUNDA RONDA",
+"fr": "DEUXIÈME TOUR",
+"it": "SECONDO TURNO",
+"nl": "TWEEDE RONDE"
+},
+"SEEDED": {
+"de": "GESETZT",
+"es": "CABEZA S.",
+"fr": "TÊTE SÉR.",
+"it": "TESTA S.",
+"nl": "REEKSHFD."
+},
+"SEGUNDA DIVISION": {
+"es": "SEGUNDA DIVISIÓN",
+"fr": "SEGUNDA DIVISIÓN"
+},
+"SELECT %0 LESS TEAMS": {
+"de": "%0 TEAMS WENIGER WÄHLEN",
+"es": "SELECCIONE %0 EQUIPOS MENOS",
+"fr": "SÉLECTIONNEZ %0 ÉQUIPES DE MOINS",
+"it": "SELEZIONA %0 SQUADRE IN MENO",
+"nl": "KIES %0 TEAMS MINDER"
+},
+"SELECT %0 MORE INTERNATIONAL SQUAD PLAYERS": {
+"de": "%0 WEITERE INTERNATIONALE KADERSPIELER WÄHLEN",
+"es": "SELECCIONE %0 JUGADORES MÁS DE LA SELECCIÓN",
+"fr": "SÉLECTIONNEZ %0 JOUEURS INTERNATIONAUX DE PLUS",
+"it": "SELEZIONA %0 GIOCATORI NAZIONALI IN PIU",
+"nl": "KIES %0 EXTRA INTERNATIONALE SELECTIESPELERS"
+},
+"SELECT %0 MORE TEAMS": {
+"de": "%0 WEITERE TEAMS WÄHLEN",
+"es": "SELECCIONE %0 EQUIPOS MÁS",
+"fr": "SÉLECTIONNEZ %0 ÉQUIPES DE PLUS",
+"it": "SELEZIONA %0 SQUADRE IN PIU",
+"nl": "KIES %0 TEAMS MEER"
+},
+"SELECT %0 TEAMS": {
+"de": "%0 TEAMS WÄHLEN",
+"es": "SELECCIONE %0 EQUIPOS",
+"fr": "SÉLECTIONNEZ %0 ÉQUIPES",
+"it": "SELEZIONA %0 SQUADRE",
+"nl": "KIES %0 TEAMS"
+},
+"SELECT 1 LESS TEAM": {
+"de": "1 TEAM WENIGER WÄHLEN",
+"es": "SELECCIONE 1 EQUIPO MENOS",
+"fr": "SÉLECTIONNEZ 1 ÉQUIPE DE MOINS",
+"it": "SELEZIONA 1 SQUADRA IN MENO",
+"nl": "KIES 1 TEAM MINDER"
+},
+"SELECT 1 MORE INTERNATIONAL SQUAD PLAYER": {
+"de": "1 WEITEREN INTERNATIONALEN KADERSPIELER WÄHLEN",
+"es": "SELECCIONE 1 JUGADOR MÁS DE LA SELECCIÓN",
+"fr": "SÉLECTIONNEZ 1 JOUEUR INTERNATIONAL DE PLUS",
+"it": "SELEZIONA 1 GIOCATORE NAZIONALE IN PIU",
+"nl": "KIES 1 EXTRA INTERNATIONALE SELECTIESPELER"
+},
+"SELECT 1 MORE TEAM": {
+"de": "1 WEITERES TEAM WÄHLEN",
+"es": "SELECCIONE 1 EQUIPO MÁS",
+"fr": "SÉLECTIONNEZ 1 ÉQUIPE DE PLUS",
+"it": "SELEZIONA 1 SQUADRA IN PIU",
+"nl": "KIES 1 TEAM MEER"
+},
+"SELECT DIY COMPETITION TYPE": {
+"de": "EIGENEN WETTBEWERBSTYP WÄHLEN",
+"es": "SELECCIONE TIPO DE COMPETICIÓN PERSONAL",
+"fr": "CHOISIR TYPE DE COMPÉTITION PERSO",
+"it": "SELEZIONA TIPO COMPETIZIONE FAI-DA-TE",
+"nl": "KIES DIY COMPETITIETYPE"
+},
+"SELECT PLAYER TO EXCHANGE": {
+"de": "SPIELER ZUM TAUSCH WÄHLEN",
+"es": "SELECCIONE JUGADOR PARA INTERCAMBIAR",
+"fr": "CHOISIR JOUEUR À ÉCHANGER",
+"it": "SELEZIONA GIOCATORE DA SCAMBIARE",
+"nl": "KIES SPELER OM TE RUILEN"
+},
+"SELECT PLAYER TO MAKE OFFER ON": {
+"de": "SPIELER FÜR ANGEBOT WÄHLEN",
+"es": "SELECCIONE JUGADOR PARA HACER OFERTA",
+"fr": "CHOISIR JOUEUR POUR FAIRE UNE OFFRE",
+"it": "SELEZIONA GIOCATORE PER FARE OFFERTA",
+"nl": "KIES SPELER OM BOD OP TE DOEN"
+},
+"SELECT SQUAD": {
+"de": "KADER WÄHLEN",
+"es": "SELECCIONAR PLANTILLA",
+"fr": "CHOISIR L'EFFECTIF",
+"it": "SELEZIONA ROSA",
+"nl": "KIES SELECTIE"
+},
+"SELECT SQUAD TO VIEW": {
+"de": "KADER ZUM ANSEHEN WÄHLEN",
+"es": "SELECCIONE PLANTILLA PARA VER",
+"fr": "CHOISIR EFFECTIF À VOIR",
+"it": "SELEZIONA ROSA DA VEDERE",
+"nl": "KIES SELECTIE OM TE BEKIJKEN"
+},
+"SELECT TEAM TO EDIT": {
+"de": "TEAM ZUM BEARBEITEN WÄHLEN",
+"es": "SELECCIONE EQUIPO PARA EDITAR",
+"fr": "CHOISIR ÉQUIPE À MODIFIER",
+"it": "SELEZIONA SQUADRA DA MODIFICARE",
+"nl": "KIES TEAM OM TE BEWERKEN"
+},
+"SELECT TEAM TO IMPORT ": {
+"de": "TEAM ZUM IMPORTIEREN WÄHLEN ",
+"es": "SELECCIONE EQUIPO PARA IMPORTAR ",
+"fr": "CHOISIR ÉQUIPE À IMPORTER ",
+"it": "SELEZIONA SQUADRA DA IMPORTARE ",
+"nl": "KIES TEAM OM TE IMPORTEREN "
+},
+"SELECT TEAM TO MANAGE": {
+"de": "TEAM ZUM LEITEN WÄHLEN",
+"es": "SELECCIONE EQUIPO PARA DIRIGIR",
+"fr": "CHOISIR ÉQUIPE À GÉRER",
+"it": "SELEZIONA SQUADRA DA GESTIRE",
+"nl": "KIES TEAM OM TE BEHEREN"
+},
+"SEMI-FINAL": {
+"de": "HALBFINALE",
+"es": "SEMIFINAL",
+"fr": "DEMI-FINALE",
+"it": "SEMIFINALE",
+"nl": "HALVE FINALE"
+},
+"SENDINGS OFF": {
+"de": "PLATZVERWEISE",
+"es": "EXPULSIONES",
+"fr": "EXPULSIONS",
+"it": "ESPULSIONI",
+"nl": "RODE KAARTEN"
+},
+"SEVERAL": {
+"de": "MEHRERE",
+"es": "VARIOS",
+"fr": "PLUSIEURS",
+"it": "DIVERSE",
+"nl": "DIVERSE"
+},
+"SHOOTING": {
+"de": "SCHUSS",
+"es": "TIRO",
+"fr": "TIR",
+"it": "TIRO",
+"nl": "SCHOT"
+},
+"SIXTH ROUND": {
+"de": "SECHSTE RUNDE",
+"es": "SEXTA RONDA",
+"fr": "SIXIÈME TOUR",
+"it": "SESTO TURNO",
+"nl": "ZESDE RONDE"
+},
+"SKILLS": {
+"de": "KÖNNEN",
+"es": "CUALIDAD",
+"fr": "QUALITÉS",
+"it": "ABILITA",
+"nl": "KWALITEIT"
+},
+"SORRY %a ARE UNWILLING TO EXCHANGE": {
+"de": "LEIDER IST %a NICHT BEREIT ZU TAUSCHEN",
+"es": "LO SENTIMOS %a NO ESTÁ DISPUESTO A INTERCAMBIAR",
+"fr": "DÉSOLÉ %a NE SOUHAITONS PAS ÉCHANGER",
+"it": "SPIACENTE %a NON INTENDE SCAMBIARE",
+"nl": "SORRY %a WIL NIET RUILEN"
+},
+"SORRY %a ARE UNWILLING TO SELL": {
+"de": "LEIDER IST %a NICHT BEREIT ZU VERKAUFEN",
+"es": "LO SENTIMOS %a NO ESTÁ DISPUESTO A VENDER",
+"fr": "DÉSOLÉ %a NE SOUHAITONS PAS VENDRE",
+"it": "SPIACENTE %a NON INTENDE VENDERE",
+"nl": "SORRY %a WIL NIET VERKOPEN"
+},
+"SORRY %a BUT THE CLUB IS UNWILLING TO MAKE": {
+"de": "TUT UNS LEID %a, ABER DER VEREIN IST NICHT BEREIT ZU MACHEN",
+"es": "LO SENTIMOS %a PERO EL CLUB NO ESTÁ DISPUESTO A HACER",
+"fr": "DÉSOLÉ %a MAIS LE CLUB NE SOUHAITE PAS FAIRE",
+"it": "SPIACENTE %a MA IL CLUB NON INTENDE FARE",
+"nl": "SORRY %a MAAR DE CLUB WIL GEEN"
+},
+"SORRY %a BUT THE DIRECTORS AND I HAVE NO": {
+"de": "TUT UNS LEID %a, ABER DIE DIREKTOREN UND ICH HABEN KEIN",
+"es": "LO SENTIMOS %a PERO LOS DIRECTIVOS Y YO NO TENEMOS",
+"fr": "DÉSOLÉ %a MAIS LES DIRIGEANTS ET MOI N'AVONS AUCUNE",
+"it": "SPIACENTE %a MA I DIRIGENTI ED IO NON ABBIAMO",
+"nl": "SORRY %a MAAR DE DIRECTIE EN IK HEBBEN GEEN"
+},
+"SOUTH AMERICAN": {
+"de": "SÜDAMERIKANISCH",
+"es": "SUDAMERICANA",
+"fr": "SUD-AMÉRICAIN",
+"it": "SUDAMERICANA",
+"nl": "ZUID-AMERIKAANS"
+},
+"SOUTH AMERICAN CUP": {
+"de": "SÜDAMERIKA-CUP",
+"es": "COPA SUDAMERICANA",
+"fr": "COUPE D'AMÉRIQUE DU SUD",
+"it": "COPPA SUDAMERICANA",
+"nl": "ZUID-AMERIKA CUP"
+},
+"SOUTH AMERICAN TOUR": {
+"de": "SÜDAMERIKA-TOUR",
+"es": "GIRA SUDAMERICANA",
+"fr": "TOURNÉE D'AMÉRIQUE DU SUD",
+"it": "TOUR SUDAMERICANO",
+"nl": "ZUID-AMERIKAANSE TOUR"
+},
+"SOUTH DIVISION": {
+"de": "SÜD-DIVISION",
+"es": "DIVISIÓN SUR",
+"fr": "DIVISION SUD",
+"it": "DIVISIONE SUD",
+"nl": "ZUID DIVISIE"
+},
+"SOUTHERN": {
+"de": "SÜDLICH",
+"es": "SUR",
+"fr": "SUD",
+"it": "MERIDIONALE",
+"nl": "ZUIDELIJK"
+},
+"SOUTHERN REGION": {
+"de": "SÜDREGION",
+"es": "REGIÓN SUR",
+"fr": "RÉGION SUD",
+"it": "REGIONE MERIDIONALE",
+"nl": "ZUIDELIJKE REGIO"
+},
+"SPANISH": {
+"de": "SPANISCH",
+"es": "ESPAÑOLA",
+"fr": "ESPAGNOL",
+"it": "SPAGNOLO",
+"nl": "SPAANS"
+},
+"SPEED": {
+"de": "TEMPO",
+"es": "VELOCIDAD",
+"fr": "VITESSE",
+"it": "VELOCITA",
+"nl": "SNELHEID"
+},
+"SPONSORSHIP FOR THE CLUB FOR THIS": {
+"de": "SPONSORING FÜR DEN VEREIN FÜR DIESE",
+"es": "PATROCINIO PARA EL CLUB PARA ESTA",
+"fr": "UN SPONSORING POUR LE CLUB POUR CETTE",
+"it": "SPONSORIZZAZIONE PER IL CLUB PER QUESTA",
+"nl": "SPONSORING VOOR DE CLUB VOOR DIT"
+},
+"SQUAD": {
+"de": "KADER",
+"es": "PLANTILLA",
+"fr": "EFFECTIF",
+"it": "ROSA",
+"nl": "SELECTIE"
+},
+"SQUAD SELECTED": {
+"de": "KADER GEWÄHLT",
+"es": "PLANTILLA SELECCIONADA",
+"fr": "EFFECTIF SÉLECTIONNÉ",
+"it": "ROSA SELEZIONATA",
+"nl": "SELECTIE GEKOZEN"
+},
+"SQUADS": {
+"de": "KADER",
+"es": "PLANTILLAS",
+"fr": "EFFECTIFS",
+"it": "ROSE",
+"nl": "SELECTIES"
+},
+"START CAREER AS": {
+"de": "KARRIERE BEGINNEN ALS",
+"es": "INICIAR CARRERA COMO",
+"fr": "DÉBUTER COMME",
+"it": "INIZIA CARRIERA COME",
+"nl": "CARRIÈRE STARTEN ALS"
+},
+"STATISTICS": {
+"de": "STATISTIKEN",
+"es": "ESTADÍSTICAS",
+"fr": "STATISTIQUES",
+"it": "STATISTICHE",
+"nl": "STATISTIEKEN"
+},
+"STATS": {
+"es": "ESTAD.",
+"it": "STAT"
+},
+"STILL IN COMPETITION": {
+"de": "NOCH IM WETTBEWERB",
+"es": "AÚN EN COMPETICIÓN",
+"fr": "ENCORE EN COMPÉTITION",
+"it": "ANCORA IN COMPETIZIONE",
+"nl": "NOG IN COMPETITIE"
+},
+"SUBSTITUTES": {
+"de": "WECHSEL",
+"es": "SUPLENTES",
+"fr": "REMPLAÇANTS",
+"it": "RISERVE",
+"nl": "WISSELS"
+},
+"SUCCESS FROM OUR NEW PARTNERSHIP": {
+"de": "ERFOLG AUS UNSERER NEUEN PARTNERSCHAFT",
+"es": "ÉXITO EN NUESTRA NUEVA COLABORACIÓN",
+"fr": "SUCCÈS DE NOTRE NOUVEAU PARTENARIAT",
+"it": "SUCCESSO DALLA NOSTRA NUOVA COLLABORAZIONE",
+"nl": "SUCCES MET ONZE NIEUWE SAMENWERKING"
+},
+"SWEEP": {
+"de": "LIBERO",
+"es": "BARRER",
+"fr": "LIBÉRO",
+"it": "SPAZZA",
+"nl": "SLEPEN"
+},
+"SWOS DATE: %0": {
+"de": "SWOS DATUM: %0",
+"es": "FECHA SWOS: %0",
+"fr": "DATE SWOS: %0",
+"it": "DATA SWOS: %0",
+"nl": "SWOS DATUM: %0"
+},
+"SWOS VERSION 152": {
+"it": "SWOS VERSIONE 152",
+"nl": "SWOS VERSIE 152"
+},
+"TACKLING": {
+"de": "ZWEIKAMPF",
+"es": "ENTRADA",
+"fr": "TACLE",
+"it": "CONTRASTO",
+"nl": "TACKELEN"
+},
+"TACTICS": {
+"de": "TAKTIKEN",
+"es": "TÁCTICAS",
+"fr": "TACTIQUES",
+"it": "TATTICHE",
+"nl": "TACTIEKEN"
+},
+"TAKE OFF MARKET": {
+"de": "VOM MARKT NEHMEN",
+"es": "RETIRAR DEL MERCADO",
+"fr": "RETIRER DU MARCHÉ",
+"it": "RITIRA DAL MERCATO",
+"nl": "VAN MARKT HALEN"
+},
+"TEAMS": {
+"es": "CLUBS",
+"fr": "CLUBS",
+"it": "CLUB"
+},
+"TEAMS PROMOTED  %0": {
+"de": "AUFSTEIGER  %0",
+"es": "EQUIPOS ASCENDIDOS  %0",
+"fr": "ÉQUIPES PROMUES  %0",
+"it": "SQUADRE PROMOSSE  %0",
+"nl": "TEAMS GEPROMOVEERD  %0"
+},
+"TEAMS PROMOTED  %0   TEAMS IN PLAYOFFS  %1": {
+"de": "AUFSTEIGER  %0   TEAMS IN PLAYOFFS  %1",
+"es": "EQUIPOS ASCENDIDOS  %0   EQUIPOS EN PROMOCIÓN  %1",
+"fr": "ÉQUIPES PROMUES  %0   ÉQUIPES EN BARRAGES  %1",
+"it": "SQUADRE PROMOSSE  %0   SQUADRE AI PLAY-OFF  %1",
+"nl": "TEAMS GEPROMOVEERD  %0   TEAMS IN PLAY-OFFS  %1"
+},
+"TEAMS RELEGATED  %0": {
+"de": "ABSTEIGER  %0",
+"es": "EQUIPOS DESCENDIDOS  %0",
+"fr": "ÉQUIPES RELÉGUÉES  %0",
+"it": "SQUADRE RETROCESSE  %0",
+"nl": "TEAMS GEDEGRADEERD  %0"
+},
+"TEAMS RELEGATED  %0   TEAMS IN PLAYOFFS  %1": {
+"de": "ABSTEIGER  %0   TEAMS IN PLAYOFFS  %1",
+"es": "EQUIPOS DESCENDIDOS  %0   EQUIPOS EN PROMOCIÓN  %1",
+"fr": "ÉQUIPES RELÉGUÉES  %0   ÉQUIPES EN BARRAGES  %1",
+"it": "SQUADRE RETROCESSE  %0   SQUADRE AI PLAY-OFF  %1",
+"nl": "TEAMS GEDEGRADEERD  %0   TEAMS IN PLAY-OFFS  %1"
+},
+"THANKS FOR ALL YOUR HELP %a, WE ALL WISH": {
+"de": "DANKE FÜR ALL IHRE HILFE %a, WIR WÜNSCHEN ALLE",
+"es": "GRACIAS POR TODA SU AYUDA %a, TODOS LE DESEAMOS",
+"fr": "MERCI POUR TOUTE VOTRE AIDE %a, NOUS VOUS SOUHAITONS TOUS",
+"it": "GRAZIE DEL TUO AIUTO %a, TI AUGURIAMO TUTTI",
+"nl": "BEDANKT VOOR AL UW HULP %a, WE WENSEN U ALLEN"
+},
+"THE MEMBERS OF THE FOOTBALLING COMMITEE": {
+"de": "DIE MITGLIEDER DES FUSSBALLKOMITEES",
+"es": "LOS MIEMBROS DEL COMITÉ DE FÚTBOL",
+"fr": "LES MEMBRES DU COMITÉ DE FOOTBALL",
+"it": "I MEMBRI DEL COMITATO CALCISTICO",
+"nl": "DE LEDEN VAN HET VOETBALCOMITÉ"
+},
+"THE PRESIDENT": {
+"de": "DER PRÄSIDENT",
+"es": "EL PRESIDENTE",
+"fr": "LE PRÉSIDENT",
+"it": "IL PRESIDENTE",
+"nl": "DE PRESIDENT"
+},
+"THESE PLAYERS FROM YOUR CLUB": {
+"de": "DIESE SPIELER AUS IHREM VEREIN",
+"es": "ESTOS JUGADORES DE SU CLUB",
+"fr": "CES JOUEURS DE VOTRE CLUB",
+"it": "QUESTI GIOCATORI DEL TUO CLUB",
+"nl": "DEZE SPELERS VAN UW CLUB"
+},
+"THIRD PARTY OFFER": {
+"de": "ANGEBOT EINES DRITTEN",
+"es": "OFERTA DE UN TERCERO",
+"fr": "OFFRE D'UN TIERS",
+"it": "OFFERTA DI TERZI",
+"nl": "BOD VAN DERDEN"
+},
+"THIRD PLACE": {
+"de": "DRITTER PLATZ",
+"es": "TERCER PUESTO",
+"fr": "TROISIÈME PLACE",
+"it": "TERZO POSTO",
+"nl": "DERDE PLAATS"
+},
+"THIRD PLACE PLAY-OFF": {
+"de": "SPIEL UM PLATZ 3",
+"es": "PROMOCIÓN POR EL TERCER PUESTO",
+"fr": "MATCH POUR LA TROISIÈME PLACE",
+"it": "PLAY-OFF TERZO POSTO",
+"nl": "STRIJD OM DERDE PLAATS"
+},
+"THIRD ROUND": {
+"de": "DRITTE RUNDE",
+"es": "TERCERA RONDA",
+"fr": "TROISIÈME TOUR",
+"it": "TERZO TURNO",
+"nl": "DERDE RONDE"
+},
+"THIS PLAYER FROM YOUR CLUB": {
+"de": "DIESER SPIELER AUS IHREM VEREIN",
+"es": "ESTE JUGADOR DE SU CLUB",
+"fr": "CE JOUEUR DE VOTRE CLUB",
+"it": "QUESTO GIOCATORE DEL TUO CLUB",
+"nl": "DEZE SPELER VAN UW CLUB"
+},
+"THIS SEASON AND WE ALL APPRECIATE IT": {
+"de": "DIESE SAISON UND WIR ALLE WISSEN ES ZU SCHÄTZEN",
+"es": "ESTA TEMPORADA Y TODOS LO AGRADECEMOS",
+"fr": "CETTE SAISON ET NOUS L'APPRÉCIONS TOUS",
+"it": "QUESTA STAGIONE E LO APPREZZIAMO TUTTI",
+"nl": "DIT SEIZOEN EN WE WAARDEREN HET ALLEMAAL"
+},
+"TO REPLACE": {
+"de": "ZUM ERSATZ FÜR",
+"es": "PARA REEMPLAZAR",
+"fr": "POUR REMPLACER",
+"it": "PER SOSTITUIRE",
+"nl": "TER VERVANGING VAN"
+},
+"TOP %0 QUALIFY": {
+"de": "BESTE %0 QUALIFIZIEREN SICH",
+"es": "LOS %0 PRIMEROS SE CLASIFICAN",
+"fr": "LES %0 PREMIERS QUALIFIÉS",
+"it": "SI QUALIFICANO LE PRIME %0",
+"nl": "TOP %0 PLAATST ZICH"
+},
+"TOP GOAL SCORERS": {
+"de": "BESTE TORSCHÜTZEN",
+"es": "MÁXIMOS GOLEADORES",
+"fr": "MEILLEURS BUTEURS",
+"it": "MIGLIORI MARCATORI",
+"nl": "TOPSCORERS"
+},
+"TOTAL LOSS:": {
+"de": "GESAMTVERLUST:",
+"es": "PÉRDIDA TOTAL:",
+"fr": "PERTE TOTALE:",
+"it": "PERDITA TOTALE:",
+"nl": "TOTAAL VERLIES:"
+},
+"TOTAL PROFIT:": {
+"de": "GESAMTGEWINN:",
+"es": "BENEFICIO TOTAL:",
+"fr": "BÉNÉFICE TOTAL:",
+"it": "PROFITTO TOTALE:",
+"nl": "TOTAAL WINST:"
+},
+"TOURNAMENT": {
+"de": "TURNIER",
+"es": "TORNEO",
+"fr": "TOURNOI",
+"it": "TORNEO",
+"nl": "TOERNOOI"
+},
+"TRAINING": {
+"es": "ENTRENO",
+"fr": "ENTRAÎN.",
+"it": "ALLENAM."
+},
+"TRANSFER MARKET": {
+"de": "TRANSFERMARKT",
+"es": "MERCADO DE FICHAJES",
+"fr": "MARCHÉ TRANSFERTS",
+"it": "MERCATO",
+"nl": "TRANSFERMARKT"
+},
+"TRANSFERS": {
+"es": "FICHAJES",
+"fr": "TRANSFERTS",
+"it": "TRASFERIMENTI"
+},
+"TRIAL": {
+"de": "PROBETRAINING",
+"es": "PRUEBA",
+"fr": "ESSAI",
+"it": "PROVA",
+"nl": "PROEF"
+},
+"TSPVHCFSTPVHCFTSPVHCFSTPVHCFTHPSVCFHTPSVCFCSPTHFVSCPTHFVCSPTHFVSCPTHFVPTCHVSFTPCHVSFHFSVCPTFHSVCPTEUROPEAN CHAMPIONSHIP QUALIFIERS": {
+"de": "TSPVHCFSTPVHCFTSPVHCFSTPVHCFTHPSVCFHTPSVCFCSPTHFVSCPTHFVCSPTHFVSCPTHFVPTCHVSFTPCHVSFHFSVCPTFHSVCPTEUROPAMEISTERSCHAFTS-QUALIFIKATION",
+"fr": "TSPVHCFSTPVHCFTSPVHCFSTPVHCFTHPSVCFHTPSVCFCSPTHFVSCPTHFVCSPTHFVSCPTHFVPTCHVSFTPCHVSFHFSVCPTFHSVCPTQUALIFICATIONS CHAMPIONNAT D'EUROPE",
+"it": "TSPVHCFSTPVHCFTSPVHCFSTPVHCFTHPSVCFHTPSVCFCSPTHFVSCPTHFVCSPTHFVSCPTHFVPTCHVSFTPCHVSFHFSVCPTFHSVCPTQUALIFICAZIONI CAMPIONATO EUROPEO",
+"nl": "TSPVHCFSTPVHCFTSPVHCFSTPVHCFTHPSVCFHTPSVCFCSPTHFVSCPTHFVCSPTHFVSCPTHFVPTCHVSFTPCHVSFHFSVCPTFHSVCPTKWALIFICATIE EUROPEES KAMPIOENSCHAP"
+},
+"UNLESS THE OFFER IS RAISED BY %a": {
+"de": "WENN DAS ANGEBOT NICHT UM %a ERHÖHT WIRD",
+"es": "A MENOS QUE LA OFERTA SE AUMENTE EN %a",
+"fr": "À MOINS QUE L'OFFRE NE SOIT AUGMENTÉE DE %a",
+"it": "A MENO CHE L'OFFERTA NON SIA AUMENTATA DI %a",
+"nl": "TENZIJ HET BOD WORDT VERHOOGD MET %a"
+},
+"USE MATCH TEAM": {
+"de": "SPIELTEAM NEHMEN",
+"es": "EQUIPO DEL PARTIDO",
+"fr": "ÉQUIPE DU MATCH",
+"it": "SQUADRA PARTITA",
+"nl": "WEDSTRIJDTEAM"
+},
+"USER A": {
+"fr": "JOUEUR A",
+"it": "UTENTE A"
+},
+"USER B": {
+"fr": "JOUEUR B",
+"it": "UTENTE B"
+},
+"USER C": {
+"fr": "JOUEUR C",
+"it": "UTENTE C"
+},
+"USER D": {
+"fr": "JOUEUR D",
+"it": "UTENTE D"
+},
+"USER E": {
+"fr": "JOUEUR E",
+"it": "UTENTE E"
+},
+"USER F": {
+"fr": "JOUEUR F",
+"it": "UTENTE F"
+},
+"VIEW A TEAM": {
+"de": "A-TEAM ANSEHEN",
+"es": "VER EQUIPO A",
+"fr": "VOIR ÉQUIPE A",
+"it": "VEDI SQUADRA A",
+"nl": "TEAM A BEKIJKEN"
+},
+"VIEW B TEAM": {
+"de": "B-TEAM ANSEHEN",
+"es": "VER EQUIPO B",
+"fr": "VOIR ÉQUIPE B",
+"it": "VEDI SQUADRA B",
+"nl": "TEAM B BEKIJKEN"
+},
+"VIEW COMPETITIONS": {
+"de": "WETTBEWERBE",
+"es": "VER COMPETICIONES",
+"fr": "COMPÉTITIONS",
+"it": "VEDI COMPETIZIONI",
+"nl": "COMPETITIES"
+},
+"VIEW DOMESTIC PLAYER MARKET": {
+"de": "INLÄNDISCHEN SPIELERMARKT ANSEHEN",
+"es": "VER MERCADO DE JUGADORES NACIONAL",
+"fr": "VOIR MARCHÉ DES JOUEURS NATIONAUX",
+"it": "VEDI MERCATO GIOCATORI NAZIONALE",
+"nl": "BINNENL. SPELERSMARKT BEKIJKEN"
+},
+"VIEW FOREIGN PLAYER MARKET": {
+"de": "AUSL. SPIELERMARKT ANSEHEN",
+"es": "VER MERCADO EXTRANJERO",
+"fr": "VOIR MARCHÉ DES JOUEURS ÉTRANGERS",
+"it": "VEDI MERCATO GIOCATORI ESTERO",
+"nl": "BUITENL. SPELERSMARKT BEKIJKEN"
+},
+"VIEW HIGHLIGHTS": {
+"de": "HIGHLIGHTS",
+"es": "REPETICIONES",
+"fr": "TEMPS FORTS",
+"it": "VEDI HIGHLIGHTS",
+"nl": "SAMENVATTING"
+},
+"VIEW LEAGUE": {
+"de": "LIGA",
+"es": "VER LIGA",
+"fr": "CLASSEMENT",
+"it": "CLASSIFICA",
+"nl": "STAND"
+},
+"VIEW MATCH": {
+"de": "SPIEL ANSEHEN",
+"es": "VER PARTIDO",
+"fr": "VOIR LE MATCH",
+"it": "VEDI PARTITA",
+"nl": "BEKIJK DUEL"
+},
+"VIEW OFFERS": {
+"de": "ANGEBOTE ANSEHEN",
+"es": "VER OFERTAS",
+"fr": "VOIR LES OFFRES",
+"it": "VEDI OFFERTE",
+"nl": "BIEDINGEN BEKIJKEN"
+},
+"VIEW OPPO": {
+"de": "GEGNER",
+"es": "VER RIVAL",
+"fr": "ADVERSAIRE",
+"it": "AVVERSARIO",
+"nl": "TEGENST."
+},
+"VIEW OTHER TEAM": {
+"de": "ANDERES TEAM ANSEHEN",
+"es": "VER OTRO EQUIPO",
+"fr": "VOIR L'AUTRE ÉQUIPE",
+"it": "VEDI ALTRA SQUADRA",
+"nl": "ANDER TEAM BEKIJKEN"
+},
+"VIEW RESULT": {
+"de": "ERGEBNIS ANSEHEN",
+"es": "VER RESULTADO",
+"fr": "VOIR LE RÉSULTAT",
+"it": "VEDI RISULTATO",
+"nl": "UITSLAG BEKIJKEN"
+},
+"VIEW SELECTED TEAMS": {
+"de": "GEWÄHLTE TEAMS",
+"es": "VER EQUIPOS ELEGIDOS",
+"fr": "ÉQUIPES CHOISIES",
+"it": "SQUADRE SCELTE",
+"nl": "GEKOZEN TEAMS"
+},
+"VIEW SQUAD": {
+"de": "KADER ANSEHEN",
+"es": "VER PLANTILLA",
+"fr": "VOIR L'EFFECTIF",
+"it": "VEDI ROSA",
+"nl": "SELECTIE"
+},
+"VIEW SQUADS": {
+"de": "KADER ANSEHEN",
+"es": "VER PLANTILLAS",
+"fr": "VOIR LES EFFECTIFS",
+"it": "VEDI ROSE",
+"nl": "SELECTIES BEKIJKEN"
+},
+"VIEW TEAM": {
+"de": "TEAM",
+"es": "VER EQUIPO",
+"fr": "ÉQUIPE",
+"it": "SQUADRA",
+"nl": "TEAM"
+},
+"VIEW WORLD": {
+"de": "WELT ANSEHEN",
+"es": "VER MUNDO",
+"fr": "VOIR LE MONDE",
+"it": "VEDI MONDO",
+"nl": "WERELD BEKIJKEN"
+},
+"W.C. QUALIFIER": {
+"de": "W.M.-QUALIFIKATION",
+"es": "CLASIFICACIÓN W.C.",
+"fr": "QUALIF. C.M.",
+"it": "QUALIFICAZIONE W.C.",
+"nl": "W.K. KWALIFICATIE"
+},
+"WE ALL HOPE YOU ENJOY YOUR LAST SEASON IN MANAGEMENT": {
+"de": "WIR HOFFEN ALLE, SIE GENIESSEN IHRE LETZTE SAISON ALS MANAGER",
+"es": "ESPERAMOS QUE DISFRUTE DE SU ÚLTIMA TEMPORADA AL FRENTE",
+"fr": "NOUS ESPÉRONS TOUS QUE VOUS APPRÉCIEREZ VOTRE DERNIÈRE SAISON",
+"it": "SPERIAMO TUTTI CHE TI GODA LA TUA ULTIMA STAGIONE ALLA GUIDA",
+"nl": "WE HOPEN ALLEN DAT U GENIET VAN UW LAATSTE SEIZOEN ALS MANAGER"
+},
+"WE ALL WISH YOU THE VERY BEST AT THE END OF YOUR": {
+"de": "WIR WÜNSCHEN IHNEN ALLE DAS ALLERBESTE AM ENDE IHRER",
+"es": "LE DESEAMOS TODO LO MEJOR AL FINAL DE SU",
+"fr": "NOUS VOUS SOUHAITONS TOUS LE MEILLEUR À LA FIN DE VOTRE",
+"it": "TI AUGURIAMO TUTTI IL MEGLIO AL TERMINE DELLA TUA",
+"nl": "WE WENSEN U ALLEN HET ALLERBESTE AAN HET EINDE VAN UW"
+},
+"WE CAN OFFER YOU A VERY COMPETITIVE SALARY AND": {
+"de": "WIR KÖNNEN IHNEN EIN SEHR ATTRAKTIVES GEHALT BIETEN UND",
+"es": "PODEMOS OFRECERLE UN SALARIO MUY COMPETITIVO Y",
+"fr": "NOUS POUVONS VOUS OFFRIR UN SALAIRE TRÈS COMPÉTITIF ET",
+"it": "POSSIAMO OFFRIRTI UNO STIPENDIO MOLTO COMPETITIVO E",
+"nl": "WE KUNNEN U EEN ZEER CONCURREREND SALARIS BIEDEN EN"
+},
+"WE CAN PROMISE YOU AN EXCELLENT SALARY AND": {
+"de": "WIR KÖNNEN IHNEN EIN HERVORRAGENDES GEHALT VERSPRECHEN UND",
+"es": "PODEMOS PROMETERLE UN SALARIO EXCELENTE Y",
+"fr": "NOUS POUVONS VOUS PROMETTRE UN EXCELLENT SALAIRE ET",
+"it": "POSSIAMO PROMETTERTI UNO STIPENDIO ECCELLENTE E",
+"nl": "WE KUNNEN U EEN UITSTEKEND SALARIS BELOVEN EN"
+},
+"WE HERE AT %a ARE DELIGHTED THAT YOU": {
+"de": "WIR HIER BEI %a FREUEN UNS, DASS SIE",
+"es": "AQUÍ EN %a ESTAMOS ENCANTADOS DE QUE",
+"fr": "NOUS, AU %a, SOMMES RAVIS QUE VOUS",
+"it": "NOI DI %a SIAMO LIETI CHE TU",
+"nl": "WIJ VAN %a ZIJN VERHEUGD DAT U"
+},
+"WE HERE AT %a ARE HAPPY TO EXCHANGE": {
+"de": "WIR HIER BEI %a TAUSCHEN GERNE",
+"es": "AQUÍ EN %a ESTAMOS ENCANTADOS DE INTERCAMBIAR",
+"fr": "NOUS, AU %a, SOMMES HEUREUX D'ÉCHANGER",
+"it": "NOI DI %a SIAMO FELICI DI SCAMBIARE",
+"nl": "WIJ VAN %a RUILEN GRAAG"
+},
+"WE HERE AT %a ARE HAPPY TO SELL": {
+"de": "WIR HIER BEI %a VERKAUFEN GERNE",
+"es": "AQUÍ EN %a ESTAMOS ENCANTADOS DE VENDER",
+"fr": "NOUS, AU %a, SOMMES HEUREUX DE VENDRE",
+"it": "NOI DI %a SIAMO FELICI DI VENDERE",
+"nl": "WIJ VAN %a VERKOPEN GRAAG"
+},
+"WE HERE AT %a REFUSE TO FURTHER": {
+"de": "WIR HIER BEI %a LEHNEN ES AB, WEITER",
+"es": "AQUÍ EN %a NOS NEGAMOS A SEGUIR",
+"fr": "NOUS, AU %a, REFUSONS D'AUGMENTER DAVANTAGE",
+"it": "NOI DI %a RIFIUTIAMO DI MIGLIORARE ULTERIORMENTE",
+"nl": "WIJ VAN %a WEIGEREN VERDER"
+},
+"WE HERE AT %a WISH TO BUY": {
+"de": "WIR HIER BEI %a MÖCHTEN KAUFEN",
+"es": "AQUÍ EN %a DESEAMOS COMPRAR",
+"fr": "NOUS, AU %a, SOUHAITONS ACHETER",
+"it": "NOI DI %a DESIDERIAMO ACQUISTARE",
+"nl": "WIJ VAN %a WILLEN KOPEN"
+},
+"WE HERE AT %a WISH TO FURTHER": {
+"de": "WIR HIER BEI %a MÖCHTEN WEITER",
+"es": "AQUÍ EN %a DESEAMOS SEGUIR",
+"fr": "NOUS, AU %a, SOUHAITONS ENCORE",
+"it": "NOI DI %a DESIDERIAMO MIGLIORARE ULTERIORMENTE",
+"nl": "WIJ VAN %a WILLEN VERDER"
+},
+"WE HERE AT %a WISH TO IMPROVE": {
+"de": "WIR HIER BEI %a MÖCHTEN VERBESSERN",
+"es": "AQUÍ EN %a DESEAMOS MEJORAR",
+"fr": "NOUS, AU %a, SOUHAITONS AMÉLIORER",
+"it": "NOI DI %a DESIDERIAMO MIGLIORARE",
+"nl": "WIJ VAN %a WILLEN VERBETEREN"
+},
+"WE HERE AT %a WITHDRAW OUR": {
+"de": "WIR HIER BEI %a ZIEHEN UNSER ZURÜCK",
+"es": "AQUÍ EN %a RETIRAMOS NUESTRA",
+"fr": "NOUS, AU %a, RETIRONS NOTRE",
+"it": "NOI DI %a RITIRIAMO LA NOSTRA",
+"nl": "WIJ VAN %a TREKKEN ONS"
+},
+"WE HOPE TO BE ABLE TO MAKE FUNDS AVAILABLE": {
+"de": "WIR HOFFEN, MITTEL BEREITSTELLEN ZU KÖNNEN",
+"es": "ESPERAMOS PODER PONER FONDOS A DISPOSICIÓN",
+"fr": "NOUS ESPÉRONS POUVOIR DÉBLOQUER DES FONDS",
+"it": "SPERIAMO DI POTER RENDERE DISPONIBILI DEI FONDI",
+"nl": "WE HOPEN MIDDELEN BESCHIKBAAR TE KUNNEN STELLEN"
+},
+"WE LOOK FORWARD TO HEARING FROM YOU": {
+"de": "WIR FREUEN UNS, VON IHNEN ZU HÖREN",
+"es": "ESPERAMOS TENER NOTICIAS SUYAS",
+"fr": "AU PLAISIR DE VOUS LIRE",
+"it": "ATTENDIAMO TUE NOTIZIE",
+"nl": "WE KIJKEN ERNAAR UIT VAN U TE HOREN"
+},
+"WE WILL HAVE TO RECONSIDER YOUR POSITION AS MANAGER": {
+"de": "WIR MÜSSEN IHRE POSITION ALS MANAGER ÜBERDENKEN",
+"es": "TENDREMOS QUE REPLANTEARNOS SU PUESTO COMO ENTRENADOR",
+"fr": "NOUS DEVRONS RECONSIDÉRER VOTRE POSTE D'ENTRAÎNEUR",
+"it": "DOVREMO RIVALUTARE LA TUA POSIZIONE DA ALLENATORE",
+"nl": "WE MOETEN UW POSITIE ALS MANAGER HEROVERWEGEN"
+},
+"WELCOME %a, WE HOPE YOU ENJOY YOUR LAST": {
+"de": "WILLKOMMEN %a, WIR HOFFEN, SIE GENIESSEN IHRE LETZTE",
+"es": "BIENVENIDO %a, ESPERAMOS QUE DISFRUTE DE SU ÚLTIMA",
+"fr": "BIENVENUE %a, NOUS ESPÉRONS QUE VOUS APPRÉCIEREZ VOTRE DERNIÈRE",
+"it": "BENVENUTO %a, SPERIAMO TU TI GODA LA TUA ULTIMA",
+"nl": "WELKOM %a, WE HOPEN DAT U GENIET VAN UW LAATSTE"
+},
+"WELCOME %a, WE LOOK FORWARD TO MUCH": {
+"de": "WILLKOMMEN %a, WIR FREUEN UNS AUF VIEL",
+"es": "BIENVENIDO %a, ESPERAMOS MUCHO",
+"fr": "BIENVENUE %a, NOUS ESPÉRONS BEAUCOUP DE",
+"it": "BENVENUTO %a, NON VEDIAMO L'ORA DI MOLTO",
+"nl": "WELKOM %a, WE KIJKEN UIT NAAR VEEL"
+},
+"WELCOME TO OUR CLUB, WE HOPE YOU ENJOY YOUR LAST": {
+"de": "WILLKOMMEN IN UNSEREM VEREIN, WIR HOFFEN, SIE GENIESSEN IHRE LETZTE",
+"es": "BIENVENIDO A NUESTRO CLUB, ESPERAMOS QUE DISFRUTE DE SU ÚLTIMA",
+"fr": "BIENVENUE DANS NOTRE CLUB, NOUS ESPÉRONS QUE VOUS APPRÉCIEREZ VOTRE DERNIÈRE",
+"it": "BENVENUTO NEL NOSTRO CLUB, SPERIAMO TU TI GODA LA TUA ULTIMA",
+"nl": "WELKOM BIJ ONZE CLUB, WE HOPEN DAT U GENIET VAN UW LAATSTE"
+},
+"WELCOME TO OUR CLUB, WE LOOK FORWARD TO": {
+"de": "WILLKOMMEN IN UNSEREM VEREIN, WIR FREUEN UNS AUF",
+"es": "BIENVENIDO A NUESTRO CLUB, ESPERAMOS",
+"fr": "BIENVENUE DANS NOTRE CLUB, NOUS ESPÉRONS",
+"it": "BENVENUTO NEL NOSTRO CLUB, NON VEDIAMO L'ORA DI",
+"nl": "WELKOM BIJ ONZE CLUB, WE KIJKEN UIT NAAR"
+},
+"WELL DONE %a, YOU DID AN EXCELLENT JOB": {
+"de": "GUT GEMACHT %a, SIE HABEN HERVORRAGENDE ARBEIT GELEISTET",
+"es": "BIEN HECHO %a, HIZO UN TRABAJO EXCELENTE",
+"fr": "BRAVO %a, VOUS AVEZ FAIT UN EXCELLENT TRAVAIL",
+"it": "BEN FATTO %a, HAI SVOLTO UN LAVORO ECCELLENTE",
+"nl": "GOED GEDAAN %a, U HEEFT UITSTEKEND WERK GELEVERD"
+},
+"WINNER QUALIFIES": {
+"de": "SIEGER QUALIFIZIERT SICH",
+"es": "EL GANADOR SE CLASIFICA",
+"fr": "LE VAINQUEUR SE QUALIFIE",
+"it": "SI QUALIFICA IL VINCITORE",
+"nl": "WINNAAR PLAATST ZICH"
+},
+"WINNERS": {
+"de": "SIEGER",
+"es": "GANADORES",
+"fr": "VAINQUEURS",
+"it": "VINCITORI",
+"nl": "WINNAARS"
+},
+"WON %0  DRAWN %1  LOST %2": {
+"de": "GEW. %0  UNENTSCH. %1  VERL. %2",
+"es": "GAN %0  EMP %1  PER %2",
+"fr": "G %0  N %1  P %2",
+"it": "VINTE %0  PARI %1  PERSE %2",
+"nl": "GEW %0  GEL %1  VER %2"
+},
+"WORLD": {
+"de": "WELT",
+"es": "MUNDO",
+"fr": "MONDE",
+"it": "MONDO",
+"nl": "WERELD"
+},
+"WORLD CLUB": {
+"de": "WELTKLUB",
+"es": "CLUB MUNDIAL",
+"fr": "CLUB MONDIAL",
+"it": "CLUB MONDIALE",
+"nl": "WERELDCLUB"
+},
+"WORLD CLUB CHAMPIONSHIP": {
+"de": "WELTPOKAL",
+"es": "CAMPEONATO MUNDIAL DE CLUBES",
+"fr": "CHAMPIONNAT DU MONDE DES CLUBS",
+"it": "CAMPIONATO MONDIALE PER CLUB",
+"nl": "WERELDBEKER VOOR CLUBS"
+},
+"WORLD CUP": {
+"de": "WELTMEISTERSCHAFT",
+"es": "COPA DEL MUNDO",
+"fr": "COUPE DU MONDE",
+"it": "COPPA DEL MONDO",
+"nl": "WERELDBEKER"
+},
+"WORLD CUP QUALIFICATION": {
+"de": "WM-QUALIFIKATION",
+"es": "CLASIFICACIÓN PARA LA COPA DEL MUNDO",
+"fr": "QUALIFICATION COUPE DU MONDE",
+"it": "QUALIFICAZIONE COPPA DEL MONDO",
+"nl": "WK-KWALIFICATIE"
+},
+"WORLD CUP QUALIFIERS (EUROPE)": {
+"de": "WM-QUALIFIKATION (EUROPA)",
+"es": "CLASIFICACIÓN COPA DEL MUNDO (EUROPA)",
+"fr": "QUALIFICATIONS COUPE DU MONDE (EUROPE)",
+"it": "QUALIFICAZIONI COPPA DEL MONDO (EUROPA)",
+"nl": "WK-KWALIFICATIE (EUROPA)"
+},
+"WORLD CUP QUALIFYING GROUP 1": {
+"de": "WM-QUALI-GRUPPE 1",
+"es": "GRUPO CLASIF. COPA DEL MUNDO 1",
+"fr": "GROUPE QUALIF. COUPE DU MONDE 1",
+"it": "GIRONE 1 QUALIF. COPPA DEL MONDO",
+"nl": "WK-KWALIFICATIEGROEP 1"
+},
+"WORLD CUP QUALIFYING GROUP 2": {
+"de": "WM-QUALI-GRUPPE 2",
+"es": "GRUPO CLASIF. COPA DEL MUNDO 2",
+"fr": "GROUPE QUALIF. COUPE DU MONDE 2",
+"it": "GIRONE 2 QUALIF. COPPA DEL MONDO",
+"nl": "WK-KWALIFICATIEGROEP 2"
+},
+"WORLD CUP QUALIFYING GROUP 3": {
+"de": "WM-QUALI-GRUPPE 3",
+"es": "GRUPO CLASIF. COPA DEL MUNDO 3",
+"fr": "GROUPE QUALIF. COUPE DU MONDE 3",
+"it": "GIRONE 3 QUALIF. COPPA DEL MONDO",
+"nl": "WK-KWALIFICATIEGROEP 3"
+},
+"WORLD CUP QUALIFYING GROUP 4": {
+"de": "WM-QUALI-GRUPPE 4",
+"es": "GRUPO CLASIF. COPA DEL MUNDO 4",
+"fr": "GROUPE QUALIF. COUPE DU MONDE 4",
+"it": "GIRONE 4 QUALIF. COPPA DEL MONDO",
+"nl": "WK-KWALIFICATIEGROEP 4"
+},
+"WORLD CUP QUALIFYING GROUP 5": {
+"de": "WM-QUALI-GRUPPE 5",
+"es": "GRUPO CLASIF. COPA DEL MUNDO 5",
+"fr": "GROUPE QUALIF. COUPE DU MONDE 5",
+"it": "GIRONE 5 QUALIF. COPPA DEL MONDO",
+"nl": "WK-KWALIFICATIEGROEP 5"
+},
+"WORLD CUP QUALIFYING GROUP 6": {
+"de": "WM-QUALI-GRUPPE 6",
+"es": "GRUPO CLASIF. COPA DEL MUNDO 6",
+"fr": "GROUPE QUALIF. COUPE DU MONDE 6",
+"it": "GIRONE 6 QUALIF. COPPA DEL MONDO",
+"nl": "WK-KWALIFICATIEGROEP 6"
+},
+"WORLD CUP QUALIFYING GROUP 7": {
+"de": "WM-QUALI-GRUPPE 7",
+"es": "GRUPO CLASIF. COPA DEL MUNDO 7",
+"fr": "GROUPE QUALIF. COUPE DU MONDE 7",
+"it": "GIRONE 7 QUALIF. COPPA DEL MONDO",
+"nl": "WK-KWALIFICATIEGROEP 7"
+},
+"WORLD CUP QUALIFYING GROUP 8": {
+"de": "WM-QUALI-GRUPPE 8",
+"es": "GRUPO CLASIF. COPA DEL MUNDO 8",
+"fr": "GROUPE QUALIF. COUPE DU MONDE 8",
+"it": "GIRONE 8 QUALIF. COPPA DEL MONDO",
+"nl": "WK-KWALIFICATIEGROEP 8"
+},
+"YOU WELL IN YOUR NEW JOB": {
+"de": "IHNEN VIEL ERFOLG IN IHREM NEUEN JOB",
+"es": "MUCHA SUERTE EN SU NUEVO TRABAJO",
+"fr": "BONNE CHANCE DANS VOTRE NOUVEL EMPLOI",
+"it": "OGNI BENE NEL TUO NUOVO INCARICO",
+"nl": "U VEEL SUCCES IN UW NIEUWE JOB"
+},
+"YOUR CAREER IS OVER": {
+"de": "IHRE KARRIERE IST VORBEI",
+"es": "SU CARRERA HA TERMINADO",
+"fr": "CARRIÈRE TERMINÉE",
+"it": "LA TUA CARRIERA E FINITA",
+"nl": "UW CARRIÈRE IS VOORBIJ"
+},
+"YOUR CHAIRMAN": {
+"de": "IHR PRÄSIDENT",
+"es": "SU PRESIDENTE",
+"fr": "VOTRE PRÉSIDENT",
+"it": "IL TUO PRESIDENTE",
+"nl": "UW VOORZITTER"
+},
+"ÿEUROPEAN CHAMPIONSHIP": {
+"de": "ÿEUROPAMEISTERSCHAFT",
+"es": "ÿCAMPEONATO DE EUROPA",
+"fr": "ÿCHAMPIONNAT D'EUROPE",
+"it": "ÿCAMPIONATO EUROPEO",
+"nl": "ÿEUROPEES KAMPIOENSCHAP"
+},
+"ÿWORLD": {
+"de": "ÿWELT",
+"es": "ÿMUNDO",
+"fr": "ÿMONDE",
+"it": "ÿMONDO",
+"nl": "ÿWERELD"
+},
+"ÿWORLD CUP QUALIFICATION": {
+"de": "ÿWM-QUALIFIKATION",
+"es": "ÿCLASIFICACIÓN PARA LA COPA DEL MUNDO",
+"fr": "ÿQUALIFICATION COUPE DU MONDE",
+"it": "ÿQUALIFICAZIONE COPPA DEL MONDO",
+"nl": "ÿWK-KWALIFICATIE"
+}
+}

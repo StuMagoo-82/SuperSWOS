@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SWOS Playback</title>
+  <!-- The list half of the recordings player (docs/PLAYBACK.md): every .SRP the server has
+       recorded, newest first, each opening SWOS.html?srp=<name>. It reads nginx's listing
+       of /recordings/ and loads none of the game, so it is quick to browse. -->
+  <style>
+    :root { --fg: #d8d8d8; --dim: #8a8a8a; --accent: #6c6; --bg: #0e0e0e; --row: #161616; }
+    html, body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.5 system-ui, sans-serif; }
+    main { max-width: 900px; margin: 0 auto; padding: 24px 16px; }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    p { color: var(--dim); margin: 0 0 16px; }
+    input { width: 100%; box-sizing: border-box; padding: 8px 10px; margin-bottom: 12px; background: var(--row);
+            color: var(--fg); border: 1px solid #333; border-radius: 4px; font: inherit; }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li a { display: flex; gap: 12px; padding: 8px 10px; margin-bottom: 4px; background: var(--row);
+           border-radius: 4px; color: var(--fg); text-decoration: none; font: 13px/1.4 monospace;
+           align-items: baseline; flex-wrap: wrap; }
+    .who { flex: 1; min-width: 20ch; font-family: system-ui, sans-serif; }
+    .who b { color: #fff; font-weight: 600; }
+    .team { color: var(--dim); }
+    .score { color: #fff; font-weight: 600; margin: 0 6px; }
+    .flag { font-size: 11px; padding: 0 5px; border-radius: 3px; margin-left: 6px; }
+    .desync { background: #5a1a1a; color: #ff9090; }
+    li { display: flex; gap: 6px; align-items: stretch; }
+    li a { flex: 1; }
+    .del { display: none; background: #2a1414; color: #ff9090; border: 1px solid #5a2a2a; border-radius: 4px;
+           margin-bottom: 4px; padding: 0 10px; font: 12px system-ui, sans-serif; cursor: pointer; }
+    .del:hover { background: #3a1818; }
+    body.manage .del { display: block; }
+    #manage { float: right; color: var(--dim); font-size: 12px; cursor: pointer; text-decoration: underline; }
+    .early { background: #4a3a10; color: #f0c060; }
+    li a:hover { outline: 1px solid var(--accent); }
+    .when { min-width: 17ch; }
+    .id { color: var(--accent); }
+    .size { margin-left: auto; color: var(--dim); }
+    #msg { color: var(--dim); }
+  </style>
+</head>
+<body>
+  <main>
+    <span id="manage" title="Delete recordings (asks for the admin login)">manage</span>
+    <h1>SWOS Playback</h1>
+    <p>Recorded online matches. Open one, scrub to the moment, and "copy link" gives the exact frame.</p>
+    <input id="filter" type="search" placeholder="Filter by player, team, date or match id" autocomplete="off">
+    <div id="msg">loading…</div>
+    <ul id="list"></ul>
+  </main>
+  <script>
+    (function () {
+      var base = new URLSearchParams(location.search).get('base') || '../recordings/';
+      var listEl = document.getElementById('list'), msg = document.getElementById('msg');
+      var items = [];
+      var cards = {};               // index.json: who played whom, by file name
+      function el(tag, cls, text) {
+        var e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text !== undefined) e.textContent = text;
+        return e;
+      }
+      // "NAME (TEAM) 2-1 (TEAM) NAME", from the recorder's card for the match.
+      function who(card) {
+        var w = el('span', 'who'), p = card.players || [], t = card.teams || [];
+        function side(i) {
+          var pl = p[i], s = el('span');
+          s.appendChild(el('b', '', pl && pl.name ? pl.name : '?'));
+          if (t[i]) s.appendChild(el('span', 'team', ' (' + t[i] + ')'));
+          return s;
+        }
+        w.appendChild(side(0));
+        w.appendChild(el('span', 'score', card.score ? card.score[0] + '-' + card.score[1] : 'v'));
+        w.appendChild(side(1));
+        if (card.desync !== null && card.desync !== undefined)
+          w.appendChild(el('span', 'flag desync', 'desync @' + card.desync));
+        else if (p.some(function (x) { return x && x.outcome === 'ended early'; }))
+          w.appendChild(el('span', 'flag early', 'ended early'));
+        return w;
+      }
+      function searchText(it) {
+        var c = cards[it.name], t = it.name;
+        if (c) t += ' ' + (c.teams || []).join(' ') + ' ' +
+                    (c.players || []).map(function (p) { return p ? p.name : ''; }).join(' ');
+        return t.toLowerCase();
+      }
+      function render() {
+        var f = document.getElementById('filter').value.trim().toLowerCase();
+        listEl.textContent = '';
+        items.filter(function (it) { return !f || searchText(it).indexOf(f) >= 0; })
+             .forEach(function (it) {
+          var m = /^(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})-([0-9a-f]+)\.SRP$/i.exec(it.name);
+          var a = document.createElement('a');
+          a.href = 'SWOS.html?srp=' + encodeURIComponent(it.name);
+          var when = document.createElement('span'); when.className = 'when';
+          when.textContent = m ? m[1] + '-' + m[2] + '-' + m[3] + ' ' + m[4] + ':' + m[5] + ' UTC' : it.name;
+          var id = document.createElement('span'); id.className = 'id';
+          id.textContent = m ? m[7] : '';
+          var card = cards[it.name];
+          var size = document.createElement('span'); size.className = 'size';
+          size.textContent = it.size;
+          a.appendChild(when);
+          if (card) a.appendChild(who(card)); else a.appendChild(id);
+          a.appendChild(size);
+          var li = document.createElement('li'); li.appendChild(a);
+          var del = el('button', 'del', 'delete');
+          del.title = 'Delete this recording from the server';
+          del.onclick = function () { remove(it, card); };
+          li.appendChild(del);
+          listEl.appendChild(li);
+        });
+        msg.textContent = items.length ? '' : 'No recordings on the server.';
+      }
+      // Bytes, or nginx's own "942K" / "1.2M" when the server lists sizes that way
+      // (autoindex_exact_size off, as us.swos.eu does): shown as they come.
+      function sizeText(s) {
+        if (!s) return '';
+        if (!/^\d+$/.test(s)) return s.replace(/([KMG])$/, ' $1B');
+        return +s > 1e6 ? (s / 1e6).toFixed(1) + ' MB' : Math.round(s / 1e3) + ' KB';
+      }
+      // ---- Deleting one recording (docs/PLAYBACK.md): only in "manage" mode, and only for
+      // whoever has the admin page's login -- the delete goes to the admin service behind
+      // /cc/, whose password the browser asks for the first time. X-SWOS-Admin is a header a
+      // form on another site cannot send, so no other page can delete through that login.
+      document.getElementById('manage').onclick = function () {
+        var on = document.body.classList.toggle('manage');
+        this.textContent = on ? 'done' : 'manage';
+      };
+      function remove(it, card) {
+        var what = it.name;
+        if (card && card.players)
+          what += '\n' + (card.players[0] && card.players[0].name || '?') + ' v ' +
+                  (card.players[1] && card.players[1].name || '?');
+        if (!confirm('Delete this recording from the server?\n\n' + what)) return;
+        var x = new XMLHttpRequest();
+        x.open('POST', base.replace(/recordings\/?$/, '') + 'cc/delete');
+        x.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+        x.setRequestHeader('X-SWOS-Admin', '1');
+        x.onload = function () {
+          if (x.status === 200) {
+            items = items.filter(function (i) { return i.name !== it.name; });
+            delete cards[it.name];
+            render();
+          } else if (x.status === 401) {
+            alert('Not deleted: this needs the admin login.');
+          } else {
+            alert('Not deleted: the server said ' + x.status + ' ' + x.statusText);
+          }
+        };
+        x.onerror = function () { alert('Not deleted: the server could not be reached.'); };
+        x.send('name=' + encodeURIComponent(it.name));
+      }
+      document.getElementById('filter').addEventListener('input', render);
+      // nginx's autoindex: one <a href="NAME"> per file, then its date and size on the line.
+      // The recorder's cards (index.json), if the server has them: the page lists every
+      // recording either way, and names the players of those it has a card for.
+      fetch(base + 'index.json', { cache: 'no-store' }).then(function (r) {
+        return r.ok ? r.json() : [];
+      }).catch(function () { return []; }).then(function (list) {
+        (Array.isArray(list) ? list : []).forEach(function (c) { if (c && c.file) cards[c.file] = c; });
+        render();
+      });
+      fetch(base, { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error(r.status + ' ' + r.statusText);
+        return r.text();
+      }).then(function (html) {
+        var re = /<a href="([^"]+\.SRP)">[^<]*<\/a>\s*(\S+\s+\S+)?\s*(\S+)?/gi, m;
+        while ((m = re.exec(html)) !== null)
+          items.push({ name: decodeURIComponent(m[1]), size: sizeText(m[3]) });
+        items.sort(function (a, b) { return a.name < b.name ? 1 : -1; });   // names start with the date
+        render();
+      }).catch(function (e) { msg.textContent = 'Could not read ' + base + ': ' + e.message; });
+    })();
+  </script>
+</body>
+</html>

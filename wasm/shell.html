@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Sensible World of Soccer</title>
+  <link rel="icon" type="image/png" href="data:image/png;base64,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">
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+    body { display: flex; align-items: center; justify-content: center; }
+    /* The canvas covers the page, and the game draws into it at that size in the screen's own
+       pixels (src/platform_sdl.c web_fit_canvas): it scales the 336x272 picture itself, as
+       [video] scaling says -- smooth (even, a little soft) or sharp (whole multiples, a
+       border) -- and puts the black bars around it. The browser never stretches it: until
+       2026-12-12 it did, nearest-neighbour by an odd factor, rows of pixels unequal. */
+    #canvas {
+      width: 100vw;
+      height: 100vh;
+      background: #000;
+      display: block;
+      outline: none;
+    }
+    #status {
+      position: fixed; top: 8px; left: 0; right: 0; text-align: center;
+      color: #6c6; font: 12px/1.4 monospace; pointer-events: none;
+    }
+    /* --- Settings (SWOS.ini) panel --- */
+    #gear {
+      position: fixed; top: 6px; right: 8px; z-index: 10;
+      width: 28px; height: 28px; line-height: 28px; text-align: center;
+      font-size: 18px; color: #ccc; background: rgba(0,0,0,0.45);
+      border: 1px solid #444; border-radius: 4px; cursor: pointer;
+      user-select: none; opacity: 0.45; transition: opacity .15s;
+    }
+    #gear:hover { opacity: 1; }
+    /* --- Fullscreen toggle (mobile: F11 isn't available, so tap this) --- */
+    #fs {
+      position: fixed; top: 40px; right: 8px; z-index: 10;
+      width: 28px; height: 28px; box-sizing: border-box;
+      display: flex; align-items: center; justify-content: center;
+      color: #ccc; background: rgba(0,0,0,0.45);
+      border: 1px solid #444; border-radius: 4px; cursor: pointer;
+      user-select: none; opacity: 0.45; transition: opacity .15s;
+    }
+    #fs:hover { opacity: 1; }
+    #fs svg { width: 17px; height: 17px; display: block; }
+    /* --- Import saves (.CAR/.TAC/...) from the local disk into /save --- */
+    #imp {
+      position: fixed; top: 74px; right: 8px; z-index: 10;
+      width: 28px; height: 28px; box-sizing: border-box;
+      display: flex; align-items: center; justify-content: center;
+      color: #ccc; background: rgba(0,0,0,0.45);
+      border: 1px solid #444; border-radius: 4px; cursor: pointer;
+      user-select: none; opacity: 0.45; transition: opacity .15s;
+    }
+    #imp:hover { opacity: 1; }
+    #imp svg { width: 17px; height: 17px; display: block; }
+    #impFile { display: none; }
+    /* --- Export: the save folder, the settings and the game's log, as one zip --- */
+    #exp {
+      position: fixed; top: 108px; right: 8px; z-index: 10;
+      width: 28px; height: 28px; box-sizing: border-box;
+      display: flex; align-items: center; justify-content: center;
+      color: #ccc; background: rgba(0,0,0,0.45);
+      border: 1px solid #444; border-radius: 4px; cursor: pointer;
+      user-select: none; opacity: 0.45; transition: opacity .15s;
+    }
+    #exp:hover { opacity: 1; }
+    #exp svg { width: 17px; height: 17px; display: block; }
+    /* --- On-screen controls toggle, and the controls (a phone has no keyboard) --- */
+    #padBtn {
+      position: fixed; top: 142px; right: 8px; z-index: 10;
+      width: 28px; height: 28px; box-sizing: border-box;
+      display: flex; align-items: center; justify-content: center;
+      color: #ccc; background: rgba(0,0,0,0.45);
+      border: 1px solid #444; border-radius: 4px; cursor: pointer;
+      user-select: none; opacity: 0.45; transition: opacity .15s;
+    }
+    #padBtn:hover, #padBtn.on { opacity: 1; }
+    #padBtn.on { color: #6c6; border-color: #6c6; }
+    #padBtn svg { width: 19px; height: 19px; display: block; }
+    /* The phone keyboard's field (below): there to be focused, never seen. 16px, or iOS
+       zooms the page when it takes focus. */
+    #textKbd {
+      position: fixed; left: 0; bottom: 0; width: 1px; height: 1px;
+      opacity: 0; border: 0; padding: 0; font-size: 16px; z-index: -1;
+    }
+    #touch { display: none; }
+    #touch.on { display: block; }
+    #touch .zone {
+      position: fixed; bottom: 0; height: 60vh; z-index: 5;
+      touch-action: none; -webkit-user-select: none; user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #stickZone { left: 0; width: 50vw; }
+    #fireZone  { right: 0; width: 50vw; }
+    #stick {
+      position: absolute; left: 28px; bottom: 28px;
+      width: 150px; height: 150px; border-radius: 50%; box-sizing: border-box;
+      background: rgba(255,255,255,0.10); border: 2px solid rgba(255,255,255,0.35);
+      pointer-events: none;
+    }
+    #knob {
+      position: absolute; left: 50%; top: 50%; width: 62px; height: 62px;
+      margin: -31px 0 0 -31px; border-radius: 50%;
+      background: rgba(255,255,255,0.35); border: 2px solid rgba(255,255,255,0.55);
+      box-sizing: border-box;
+    }
+    #fire {
+      position: absolute; right: 32px; bottom: 44px;
+      width: 112px; height: 112px; border-radius: 50%; box-sizing: border-box;
+      background: rgba(255,255,255,0.14); border: 2px solid rgba(255,255,255,0.45);
+      color: rgba(255,255,255,0.75); font: bold 18px/108px monospace; text-align: center;
+      pointer-events: none;
+    }
+    #fire.down { background: rgba(255,255,255,0.40); }
+    #touch .key {
+      position: fixed; z-index: 6; bottom: 172px;
+      padding: 0 12px; height: 32px; border-radius: 16px; box-sizing: border-box;
+      background: rgba(255,255,255,0.12); border: 2px solid rgba(255,255,255,0.40);
+      color: rgba(255,255,255,0.75); font: bold 12px/28px monospace;
+      touch-action: none; -webkit-user-select: none; user-select: none;
+      -webkit-tap-highlight-color: transparent; cursor: pointer;
+    }
+    #touch .key.down { background: rgba(255,255,255,0.40); }
+    #kPause { right: 104px; }
+    #kEsc   { right: 32px; }
+    #impMsg {
+      position: fixed; top: 74px; right: 44px; z-index: 10;
+      max-width: 60vw; padding: 4px 8px; border-radius: 4px;
+      background: rgba(0,0,0,0.75); border: 1px solid #444;
+      color: #6c6; font: 12px/1.4 monospace; white-space: pre-line;
+      display: none;
+    }
+    #impMsg.err { color: #d66; }
+    /* Fullscreen mode: the canvas already fits via height:100vh, so nothing else
+       to do — but drop the letterbox background to pure black. */
+    :fullscreen { background: #000; }
+    #settings {
+      position: fixed; inset: 0; z-index: 20; display: none;
+      background: rgba(0,0,0,0.82); color: #ddd; font: 13px/1.5 monospace;
+      align-items: center; justify-content: center;
+    }
+    #settings.open { display: flex; }
+    #settings .panel {
+      width: min(560px, 92vw); max-height: 88vh; display: flex; flex-direction: column;
+      background: #14181c; border: 1px solid #3a4048; border-radius: 8px; padding: 16px;
+    }
+    #settings h2 { margin: 0 0 4px; font-size: 15px; color: #6c6; }
+    #settings p  { margin: 0 0 10px; color: #99a; font-size: 12px; }
+    #settings textarea {
+      flex: 1; min-height: 280px; resize: vertical;
+      background: #0b0e11; color: #cde; border: 1px solid #3a4048; border-radius: 4px;
+      font: 13px/1.45 monospace; padding: 8px; white-space: pre; tab-size: 2;
+    }
+    #settings .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+    #settings button {
+      font: 13px monospace; padding: 7px 14px; border-radius: 4px; cursor: pointer;
+      border: 1px solid #3a4048; background: #20262c; color: #ddd;
+    }
+    #settings button.primary { background: #2a6; border-color: #2a6; color: #042; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div id="status">loading…</div>
+  <canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
+
+  <div id="gear" title="Settings (SWOS.ini)">&#9881;</div>
+  <div id="fs" title="Toggle fullscreen">
+    <svg id="fsIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>
+    </svg>
+  </div>
+  <div id="imp" title="Import save files (.CAR .SEA .PRE .DIY .TAC .HIL .EDT)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 16V4M12 4L8 8M12 4l4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+    </svg>
+  </div>
+  <div id="exp" title="Export your saves, settings and the game's log (a zip -- for a bug report or a backup)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 4v12M12 16l-4-4M12 16l4-4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+    </svg>
+  </div>
+  <div id="padBtn" title="On-screen controls">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 9h12a4 4 0 0 1 4 4v1a4 4 0 0 1-7 2.6L14 15h-4l-1 1.6A4 4 0 0 1 2 14v-1a4 4 0 0 1 4-4z"/>
+      <path d="M7 11.5v3M5.5 13h3"/><circle cx="16.5" cy="12" r=".6"/><circle cx="18" cy="14" r=".6"/>
+    </svg>
+  </div>
+  <div id="touch">
+    <div class="zone" id="stickZone"><div id="stick"><div id="knob"></div></div></div>
+    <div class="zone" id="fireZone"><div id="fire">FIRE</div></div>
+    <div class="key" id="kPause">PAUSE</div>
+    <div class="key" id="kEsc">ESC</div>
+  </div>
+  <input id="textKbd" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters"
+         spellcheck="false" enterkeyhint="done" aria-hidden="true" tabindex="-1">
+  <input id="impFile" type="file" multiple
+         accept=".CAR,.SEA,.PRE,.DIY,.TAC,.HIL,.EDT,.CFG,.car,.sea,.pre,.diy,.tac,.hil,.edt,.cfg">
+  <div id="impMsg"></div>
+
+  <div id="settings">
+    <div class="panel">
+      <h2>Settings &mdash; SWOS.ini</h2>
+      <p>Edit and Save &amp; Reload. Stored in your browser (localStorage), not a file.
+         <code>resolution=WxH</code> or <code>auto</code>; <code>scale</code> 1&ndash;4;
+         <code>[audio] mode</code> mono|stereo; <code>[general] language</code> en/fr/de/it/es/nl.
+         Fullscreen: tap the &#9974; button below the gear (or F11 on desktop).
+         On-screen controls (stick, FIRE, PAUSE, ESC): the gamepad button.</p>
+      <textarea id="ini" spellcheck="false"></textarea>
+      <div class="row">
+        <button id="iniCancel">Cancel</button>
+        <button id="iniSave" class="primary">Save &amp; Reload</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="text/javascript">
+    // The game's log (what the desktop builds write to SWOS.log): its last lines, kept in
+    // localStorage at most once a second -- a game that hangs stops this page's JavaScript
+    // too, so after the reload the export still has the session that froze, kept at start
+    // as SWOS-previous.log. Exported by the Export button below.
+    var swosLogLines = [], swosLogTimer = null, SWOS_LOG_MAX = 3000;
+    try {
+      var prevLog = localStorage.getItem('SWOS.log');
+      if (prevLog) localStorage.setItem('SWOS-previous.log', prevLog);
+      localStorage.removeItem('SWOS.log');
+    } catch (e) { /* no localStorage: the log lives in this page only */ }
+    function swosLog(t) {
+      swosLogLines.push(String(t));
+      if (swosLogLines.length > SWOS_LOG_MAX) swosLogLines.splice(0, swosLogLines.length - SWOS_LOG_MAX);
+      if (swosLogTimer) return;
+      swosLogTimer = setTimeout(function () {
+        swosLogTimer = null;
+        try { localStorage.setItem('SWOS.log', swosLogLines.join('\n') + '\n'); } catch (e) { }
+      }, 1000);
+    }
+    var statusEl = document.getElementById('status');
+    var Module = {
+      canvas: document.getElementById('canvas'),
+      setStatus: function (text) {
+        if (!statusEl) return;
+        statusEl.textContent = text;
+        statusEl.style.display = text ? 'block' : 'none';   // hide once running
+      },
+      // The page's controls may call into the game from here on (calling an export
+      // before the runtime is up aborts it).
+      onRuntimeInitialized: function () { Module.swosReady = true; },
+      print:    function (t) { console.log(t); swosLog(t); },
+      printErr: function (t) { console.error(t); swosLog(t); },
+    };
+    Module.setStatus('downloading…');
+    window.onerror = function () { Module.setStatus('error — see console (F12)'); };
+    // Audio is blocked until a user gesture; nudge the canvas into focus on
+    // first interaction so keyboard input + audio start promptly.
+    window.addEventListener('click', function () {
+      document.getElementById('canvas').focus();
+    }, { once: false });
+
+    // --- Settings panel: edits the localStorage SWOS.ini the game reads at boot
+    //     (wasm/pre.js copies it into MEMFS). Keeps the same text format as the
+    //     desktop builds. ---
+    (function () {
+      var DEFAULT_INI =
+        '[video]\n' +
+        '; resolution: WxH (e.g. 1024x768) drives the render aspect, or auto\n' +
+        'resolution=auto\n' +
+        '; scale: 1-4 internal render scale (the canvas fits the page either way)\n' +
+        'scale=1\n\n' +
+        '[audio]\n' +
+        '; mode: mono | stereo\n' +
+        'mode=mono\n\n' +
+        '[general]\n' +
+        '; language: en fr de it es nl\n' +
+        'language=en\n';
+      var gear  = document.getElementById('gear');
+      var panel = document.getElementById('settings');
+      var ta    = document.getElementById('ini');
+      function open() {
+        var cur = '';
+        try { cur = localStorage.getItem('SWOS.ini') || ''; } catch (e) {}
+        ta.value = (cur && cur.trim()) ? cur : DEFAULT_INI;
+        panel.classList.add('open');
+        ta.focus();
+      }
+      function close() {
+        panel.classList.remove('open');
+        document.getElementById('canvas').focus();
+      }
+      gear.addEventListener('click', open);
+      document.getElementById('iniCancel').addEventListener('click', close);
+      document.getElementById('iniSave').addEventListener('click', function () {
+        try { localStorage.setItem('SWOS.ini', ta.value); }
+        catch (e) { alert('Could not save settings: ' + e); return; }
+        location.reload();
+      });
+      // Keep keystrokes typed in the panel out of the game (SDL listens on the
+      // document); Esc closes.
+      ['keydown', 'keyup', 'keypress'].forEach(function (ev) {
+        panel.addEventListener(ev, function (e) {
+          e.stopPropagation();
+          if (ev === 'keydown' && e.key === 'Escape') close();
+        });
+      });
+    })();
+
+    // --- The function keys are the game's. SDL lets a key's default action happen while text
+    //     input is on (as it is in SDL 2), so F5 reloaded the page instead of switching the menus'
+    //     shading (dosmenus' hotkey), F3 (the match chat) opened the find bar, F1 the help, F6 the
+    //     address bar, F7 caret browsing, F10 the menu bar. The default action is stopped here, in
+    //     the capture phase; the event still reaches the game. F11 (fullscreen) and F12 (developer
+    //     tools) stay the browser's; a text field (the settings panel, the chat) keeps its keys. ---
+    window.addEventListener('keydown', function (e) {
+      var t = e.target, tag = t && t.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || (t && t.isContentEditable)) return;
+      if (/^F([1-8]|10)$/.test(e.key)) e.preventDefault();
+    }, true);
+
+    // --- What happens to the picture, in the console: the WebGL context lost or restored, the
+    //     page hidden or shown, fullscreen in or out, with the canvas's size each time -- what
+    //     to ask a player for when the picture goes black (2026-11-08: black after alt-tabbing
+    //     out of fullscreen and back, until fullscreen again). ---
+    (function () {
+      var c = document.getElementById('canvas');
+      function size() { var r = c.getBoundingClientRect(); return c.width + 'x' + c.height + ' (shown ' + Math.round(r.width) + 'x' + Math.round(r.height) + ')'; }
+      c.addEventListener('webglcontextlost', function () { console.warn('[page] WebGL context LOST, canvas ' + size()); });
+      c.addEventListener('webglcontextrestored', function () { console.warn('[page] WebGL context restored, canvas ' + size()); });
+      document.addEventListener('visibilitychange', function () { console.log('[page] ' + (document.hidden ? 'hidden' : 'shown') + ', canvas ' + size()); });
+      ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (ev) {
+        document.addEventListener(ev, function () {
+          console.log('[page] fullscreen ' + ((document.fullscreenElement || document.webkitFullscreenElement) ? 'on' : 'off') + ', canvas ' + size());
+        });
+      });
+    })();
+
+    // --- Fullscreen toggle. Mobile browsers have no F11 and only allow
+    //     requestFullscreen() from a user gesture (a tap) — never from an
+    //     orientationchange handler — so a tappable button is the only reliable
+    //     way in. Entering fullscreen also hides the browser chrome (address
+    //     bar / status bar), which is the real win on a handheld: the canvas
+    //     (height:100vh) then fills the whole screen. ---
+    (function () {
+      var fsBtn  = document.getElementById('fs');
+      var fsIcon = document.getElementById('fsIcon');
+      var docEl  = document.documentElement;
+      var reqFn  = docEl.requestFullscreen || docEl.webkitRequestFullscreen ||
+                   docEl.webkitRequestFullScreen || docEl.msRequestFullscreen;
+      // No Fullscreen API at all (e.g. iOS Safari only fullscreens <video>):
+      // hide the button rather than offer a dead control.
+      if (!reqFn) { fsBtn.style.display = 'none'; return; }
+
+      var EXPAND   = '<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>';
+      var COMPRESS = '<path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/>';
+
+      function fsElement() {
+        return document.fullscreenElement || document.webkitFullscreenElement ||
+               document.msFullscreenElement;
+      }
+      function lockLandscape() {
+        // Best-effort; unsupported / rejected on many browsers — ignore failures.
+        try {
+          if (screen.orientation && screen.orientation.lock)
+            screen.orientation.lock('landscape')['catch'](function () {});
+        } catch (e) {}
+      }
+      function enter() {
+        var p = reqFn.call(docEl);
+        if (p && p.then) p.then(lockLandscape)['catch'](function () {}); else lockLandscape();
+      }
+      function exit() {
+        var ex = document.exitFullscreen || document.webkitExitFullscreen ||
+                 document.msExitFullscreen;
+        if (ex) ex.call(document);
+      }
+      // Alt+Enter: this fullscreen too (the game's own does nothing on the web: SDL's resized the
+      // canvas and lost track of it when leaving -- a black picture). Here, in the key's own
+      // handler, it is a user gesture, as a browser wants for fullscreen.
+      window.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && e.altKey && !e.repeat) {
+          e.preventDefault();
+          if (fsElement()) exit(); else enter();
+        }
+      }, true);
+      fsBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (fsElement()) exit(); else enter();
+        document.getElementById('canvas').focus();
+      });
+      ['fullscreenchange', 'webkitfullscreenchange', 'msfullscreenchange'].forEach(function (ev) {
+        document.addEventListener(ev, function () {
+          var on = !!fsElement();
+          fsIcon.innerHTML = on ? COMPRESS : EXPAND;
+          fsBtn.title = on ? 'Exit fullscreen' : 'Toggle fullscreen';
+        });
+      });
+    })();
+
+    // --- On-screen controls --------------------------------------------------
+    // A stick (left half of the screen), FIRE (right half), PAUSE and ESC, for a phone
+    // or tablet. They are player 1's, as the keyboard is: the page tells the game through
+    // InputSDL_TouchControls(directions, fire) and InputSDL_TouchKey(Amiga scancode)
+    // (src/input_sdl.c). Pointer events, so the stick and FIRE can be held at once and a
+    // mouse can try them on a desktop. On by default on a touch screen; the gamepad button
+    // switches them, and the choice is remembered.
+    (function () {
+      var btn = document.getElementById('padBtn');
+      var ui  = document.getElementById('touch');
+      var stickZone = document.getElementById('stickZone');
+      var fireZone  = document.getElementById('fireZone');
+      var stick = document.getElementById('stick');
+      var knob  = document.getElementById('knob');
+      var fire  = document.getElementById('fire');
+      var KEY_P = 0x19, KEY_ESC = 0x45;           // raw Amiga scancodes
+      var DEADZONE = 0.28;                        // of the stick's radius
+      var stickId = null, fireIds = {}, dirs = 0, fireDown = 0, sent = -1;
+
+      // Only once the runtime is up (Module.swosReady, above): the export is there from
+      // the start, but calling it before then aborts the game.
+      function game(fn) {
+        return (typeof Module !== 'undefined' && Module.swosReady && Module[fn]) ? Module[fn] : null;
+      }
+      function send() {
+        var v = dirs | (fireDown << 4);
+        if (v === sent) return;
+        var f = game('_InputSDL_TouchControls');
+        if (!f) return;                           // still loading: sent once it is
+        f(dirs, fireDown); sent = v;
+      }
+      setInterval(send, 250);                     // catches the game coming up mid-press
+
+      // 8-way, 45 degrees each, nothing inside the dead zone: SWOS's stick is digital.
+      function setStick(cx, cy, x, y) {
+        var r = stick.offsetWidth / 2, dx = x - cx, dy = y - cy;
+        var d = Math.sqrt(dx * dx + dy * dy);
+        var k = d > r ? r / d : 1;
+        knob.style.transform = 'translate(' + (dx * k) + 'px,' + (dy * k) + 'px)';
+        dirs = 0;
+        if (d > r * DEADZONE) {
+          var oct = Math.round(Math.atan2(dy, dx) / (Math.PI / 4));   // -4..4, 0 = right
+          oct = (oct + 8) % 8;                                        // 0 right, 2 down, 4 left, 6 up
+          if (oct === 7 || oct === 0 || oct === 1) dirs |= 8;
+          if (oct >= 1 && oct <= 3) dirs |= 2;
+          if (oct >= 3 && oct <= 5) dirs |= 4;
+          if (oct >= 5 && oct <= 7) dirs |= 1;
+        }
+        send();
+      }
+      function stickCentre() {
+        var b = stick.getBoundingClientRect();
+        return [b.left + b.width / 2, b.top + b.height / 2];
+      }
+      stickZone.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        if (stickId !== null) return;
+        stickId = e.pointerId;
+        stickZone.setPointerCapture(e.pointerId);
+        var c = stickCentre(); setStick(c[0], c[1], e.clientX, e.clientY);
+      });
+      stickZone.addEventListener('pointermove', function (e) {
+        if (e.pointerId !== stickId) return;
+        var c = stickCentre(); setStick(c[0], c[1], e.clientX, e.clientY);
+      });
+      function stickUp(e) {
+        if (e.pointerId !== stickId) return;
+        stickId = null; dirs = 0; knob.style.transform = ''; send();
+      }
+      stickZone.addEventListener('pointerup', stickUp);
+      stickZone.addEventListener('pointercancel', stickUp);
+
+      function fireCount() { var n = 0; for (var k in fireIds) n++; return n; }
+      fireZone.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        fireZone.setPointerCapture(e.pointerId);
+        fireIds[e.pointerId] = 1; fireDown = 1; fire.classList.add('down'); send();
+      });
+      function fireUp(e) {
+        if (!fireIds[e.pointerId]) return;
+        delete fireIds[e.pointerId];
+        if (!fireCount()) { fireDown = 0; fire.classList.remove('down'); send(); }
+      }
+      fireZone.addEventListener('pointerup', fireUp);
+      fireZone.addEventListener('pointercancel', fireUp);
+
+      [['kPause', KEY_P], ['kEsc', KEY_ESC]].forEach(function (k) {
+        var el = document.getElementById(k[0]);
+        el.addEventListener('pointerdown', function (e) {
+          e.preventDefault(); e.stopPropagation();
+          el.classList.add('down');
+          var f = game('_InputSDL_TouchKey'); if (f) f(k[1]);
+        });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
+          el.addEventListener(ev, function () { el.classList.remove('down'); });
+        });
+      });
+
+      function show(on) {
+        ui.classList.toggle('on', on);
+        btn.classList.toggle('on', on);
+        btn.title = on ? 'Hide the on-screen controls' : 'On-screen controls';
+        if (!on) {                                  // nothing stays held when they go
+          stickId = null; fireIds = {}; dirs = 0; fireDown = 0;
+          knob.style.transform = ''; fire.classList.remove('down'); send();
+        }
+        try { localStorage.setItem('swos.touchControls', on ? '1' : '0'); } catch (e) {}
+      }
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        show(!ui.classList.contains('on'));
+        document.getElementById('canvas').focus();
+      });
+      var saved = null;
+      try { saved = localStorage.getItem('swos.touchControls'); } catch (e) {}
+      var touchScreen = ('ontouchstart' in window) ||
+                        (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+      show(saved === null ? !!touchScreen : saved === '1');
+    })();
+
+    // --- A phone's keyboard for the game's text fields ---------------------
+    // A file name, a team's name, the online user name: when the game asks for text
+    // (InputText, src/input_text.c) it calls Module.swosTextInput(1), and (0) when done.
+    // A phone shows its keyboard only for a focused text field, so a hidden one takes the
+    // focus meanwhile; what is typed into it goes to the game a character at a time
+    // (InputSDL_WebChar, src/input_sdl.c) and the field is emptied again. Its key events
+    // stop there, so a tablet's own keyboard does not type everything twice. A computer's
+    // keyboard goes to the game as before: the field is used only on a touch screen.
+    // Safari on iOS opens the keyboard only from a tap: if the field could not take the
+    // focus by itself, any tap gives it.
+    (function () {
+      var field = document.getElementById('textKbd');
+      var canvas = document.getElementById('canvas');
+      var SENTINEL = '_';                         // so a soft backspace still changes the field
+      var active = false;
+      var touchScreen = ('ontouchstart' in window) ||
+                        (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+      function send(ch) {
+        if (Module.swosReady && Module._InputSDL_WebChar) Module._InputSDL_WebChar(ch);
+      }
+      function open() {
+        field.value = SENTINEL;
+        field.focus({ preventScroll: true });
+        try { field.setSelectionRange(1, 1); } catch (e) {}
+      }
+      Module.swosTextInput = function (on) {
+        active = !!on && touchScreen;
+        if (active) open();
+        else if (document.activeElement === field) { field.blur(); canvas.focus(); }
+      };
+      // Any tap -- the game, or the on-screen FIRE that chose the field -- while the keyboard
+      // is down (closed by the phone's own "done", or not opened by a script on iOS).
+      ['touchend', 'pointerup'].forEach(function (ev) {
+        document.addEventListener(ev, function () {
+          if (active && document.activeElement !== field) open();
+        }, true);
+      });
+      field.addEventListener('keydown', function (e) {
+        e.stopPropagation();                      // the game hears it from below, once
+        if (e.key === 'Enter') { e.preventDefault(); send(13); }
+        else if (e.key === 'Backspace') { e.preventDefault(); send(8); }
+        else if (e.key === 'Escape') { e.preventDefault(); send(27); }
+      });
+      field.addEventListener('keyup', function (e) { e.stopPropagation(); });
+      field.addEventListener('keypress', function (e) { e.stopPropagation(); });
+      field.addEventListener('input', function () {
+        var v = field.value;
+        if (v.length < SENTINEL.length) send(8);  // a soft keyboard's backspace
+        else for (var i = SENTINEL.length; i < v.length; i++) send(v.charCodeAt(i));
+        field.value = SENTINEL;
+        try { field.setSelectionRange(1, 1); } catch (e) {}
+      });
+    })();
+
+    // --- Import saves from the local disk -------------------------------
+    // Writes the picked files into /save (the IDBFS mount from pre.js) and then
+    // FS.syncfs(false) so they survive a reload, which is also the write-side
+    // flush pre.js asks for. The game lists /save with plain readdir and matches
+    // the extension with an UPPERCASE 4-byte compare (file_io.c: '.CAR' ==
+    // 0x2E434152), so a lower-case name would be silently invisible in the LOAD
+    // dialog — hence the uppercase + sanitise below. Its selector also caps out
+    // at 45 files.
+    (function () {
+      var btn  = document.getElementById('imp');
+      var pick = document.getElementById('impFile');
+      var msgEl = document.getElementById('impMsg');
+      var KNOWN = ['CAR', 'SEA', 'PRE', 'DIY', 'TAC', 'HIL', 'EDT', 'CFG'];
+      var msgTimer;
+
+      function msg(text, isErr) {
+        msgEl.textContent = text;
+        msgEl.className = isErr ? 'err' : '';
+        msgEl.style.display = 'block';
+        clearTimeout(msgTimer);
+        msgTimer = setTimeout(function () { msgEl.style.display = 'none'; }, 6000);
+      }
+
+      // SWOS filenames are upper case 8.3; keep it to characters DOS allowed so
+      // the in-game selector can render and re-open them.
+      function sanitise(name) {
+        name = name.replace(/^.*[\\/]/, '').toUpperCase();
+        var dot  = name.lastIndexOf('.');
+        var base = (dot < 0 ? name : name.slice(0, dot)).replace(/[^A-Z0-9_-]/g, '');
+        var ext  = (dot < 0 ? ''   : name.slice(dot + 1)).replace(/[^A-Z0-9]/g, '');
+        if (!base) base = 'SAVE';
+        return base.slice(0, 8) + (ext ? '.' + ext.slice(0, 3) : '');
+      }
+
+      function ready() {
+        return typeof Module !== 'undefined' && Module.FS && Module.FS.writeFile;
+      }
+
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (!ready()) { msg('Still loading — try again in a moment.', true); return; }
+        pick.value = '';       // so re-picking the same file still fires change
+        pick.click();
+      });
+
+      pick.addEventListener('change', function () {
+        var files = Array.prototype.slice.call(pick.files || []);
+        if (!files.length) return;
+        if (!ready()) { msg('Still loading — try again in a moment.', true); return; }
+
+        var FS = Module.FS;
+        try { FS.mkdir('/save'); } catch (e) { /* already there */ }
+
+        var done = 0, written = [], failed = [], odd = [];
+        files.forEach(function (f) {
+          var r = new FileReader();
+          r.onload = function () {
+            var name = sanitise(f.name);
+            try {
+              FS.writeFile('/save/' + name, new Uint8Array(r.result));
+              written.push(name);
+              var ext = name.split('.').pop();
+              if (KNOWN.indexOf(ext) < 0) odd.push(name);
+            } catch (err) {
+              failed.push(f.name + ' (' + err + ')');
+            }
+            if (++done === files.length) finish();
+          };
+          r.onerror = function () {
+            failed.push(f.name + ' (unreadable)');
+            if (++done === files.length) finish();
+          };
+          r.readAsArrayBuffer(f);
+        });
+
+        function finish() {
+          // Persist to IndexedDB. Without this the files live only in the
+          // in-memory mirror and vanish on reload.
+          FS.syncfs(false, function (err) {
+            var lines = [];
+            if (written.length) lines.push('Imported: ' + written.join(', '));
+            if (odd.length)
+              lines.push('Note: ' + odd.join(', ') +
+                         ' — not a save extension SWOS lists.');
+            if (failed.length) lines.push('Failed: ' + failed.join(', '));
+            if (err) lines.push('Not persisted across reload: ' + err);
+            msg(lines.join('\n') || 'Nothing imported.',
+                !!(failed.length || err));
+            document.getElementById('canvas').focus();
+          });
+        }
+      });
+    })();
+
+    // --- Export: everything a bug report needs, as one zip ------------------------
+    // The save folder (/save, IndexedDB-backed: careers, highlights, replays, custom teams),
+    // the settings (SWOS.ini) and the game's log, this session's and the one before. A
+    // stored zip (no compression -- the saves are mostly JSON and small; no library needed).
+    (function () {
+      var btn = document.getElementById('exp');
+      var CRC = (function () {
+        var t = new Uint32Array(256);
+        for (var n = 0; n < 256; n++) {
+          var c = n;
+          for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+          t[n] = c >>> 0;
+        }
+        return t;
+      })();
+      function crc32(b) {
+        var c = 0xFFFFFFFF;
+        for (var i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xFF] ^ (c >>> 8);
+        return (c ^ 0xFFFFFFFF) >>> 0;
+      }
+      function zip(files) {             // [{name, data: Uint8Array}] -> Uint8Array (stored)
+        var enc = new TextEncoder(), parts = [], central = [], off = 0;
+        var now = new Date();
+        var dtime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+        var ddate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+        files.forEach(function (f) {
+          var name = enc.encode(f.name), crc = crc32(f.data), n = f.data.length;
+          var h = new DataView(new ArrayBuffer(30));
+          h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0, true);
+          h.setUint16(8, 0, true); h.setUint16(10, dtime, true); h.setUint16(12, ddate, true);
+          h.setUint32(14, crc, true); h.setUint32(18, n, true); h.setUint32(22, n, true);
+          h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+          parts.push(new Uint8Array(h.buffer), name, f.data);
+          var c = new DataView(new ArrayBuffer(46));
+          c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true);
+          c.setUint16(8, 0, true); c.setUint16(10, 0, true); c.setUint16(12, dtime, true);
+          c.setUint16(14, ddate, true); c.setUint32(16, crc, true); c.setUint32(20, n, true);
+          c.setUint32(24, n, true); c.setUint16(28, name.length, true);
+          c.setUint32(42, off, true);
+          central.push(new Uint8Array(c.buffer), name);
+          off += 30 + name.length + n;
+        });
+        var csize = central.reduce(function (a, p) { return a + p.length; }, 0);
+        var e = new DataView(new ArrayBuffer(22));
+        e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true);
+        e.setUint16(10, files.length, true); e.setUint32(12, csize, true); e.setUint32(16, off, true);
+        var all = parts.concat(central, [new Uint8Array(e.buffer)]);
+        var out = new Uint8Array(all.reduce(function (a, p) { return a + p.length; }, 0)), at = 0;
+        all.forEach(function (p) { out.set(p, at); at += p.length; });
+        return out;
+      }
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var files = [], enc = new TextEncoder();
+        if (typeof Module !== 'undefined' && Module.FS) {
+          try {
+            Module.FS.readdir('/save').forEach(function (n) {
+              if (n === '.' || n === '..') return;
+              try {
+                var st = Module.FS.stat('/save/' + n);
+                if (Module.FS.isFile(st.mode))
+                  files.push({ name: 'save/' + n, data: Module.FS.readFile('/save/' + n) });
+              } catch (err) { }
+            });
+          } catch (err) { }
+        }
+        var extra = [['SWOS.ini', 'SWOS.ini'], ['SWOS.log', 'SWOS.log'], ['SWOS-previous.log', 'SWOS-previous.log']];
+        extra.forEach(function (x) {
+          var v = null;
+          try { v = localStorage.getItem(x[0]); } catch (err) { }
+          if (x[0] === 'SWOS.log' && swosLogLines.length) v = swosLogLines.join('\n') + '\n';
+          if (v) files.push({ name: x[1], data: enc.encode(v) });
+        });
+        var d = new Date(), pad = function (x) { return (x < 10 ? '0' : '') + x; };
+        var stamp = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes());
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([zip(files)], { type: 'application/zip' }));
+        a.download = 'OpenSWOS-saves-' + stamp + '.zip';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+        document.getElementById('canvas').focus();
+      });
+    })();
+  </script>
+  {{{ SCRIPT }}}
+</body>
+</html>
