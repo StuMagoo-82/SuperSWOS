@@ -12,9 +12,9 @@
   {
    "kind": "entry",
    "coords": {
-    "x": 32,
+    "x": 0,
     "y": 0,
-    "w": 240,
+    "w": 150,
     "h": 14
    },
    "commands": [
@@ -795,6 +795,38 @@
     {
      "op": "onselect_fire",
      "func": "livingcareer.searchClear"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 154,
+    "y": 0,
+    "w": 150,
+    "h": 14
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "SHORTLIST"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 5
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": -1,
+     "up": -1,
+     "down": 12
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.searchShorts"
     }
    ]
   }

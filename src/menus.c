@@ -8507,8 +8507,8 @@ afterHeader:
     a5->isInvisible = 0;
 #ifdef SWOS_SDL_BUILD
     {   /* (SuperSWOS: a derby is marked, src/mod_derby.c) */
-        extern void DerbyDays_FixtureMark(const TeamFileEx *a, const TeamFileEx *b, int32_t nameX, int32_t y);
-        DerbyDays_FixtureMark(VerifyTeamLoaded(BE_READ_U16(a4 + 0x0C)), VerifyTeamLoaded(BE_READ_U16(a4 + 0x0E)), a5->x, d2);
+        extern void DerbyDays_FixtureMark(const TeamFileEx *a, const TeamFileEx *b, const char *shown, int32_t nameX, int32_t y);
+        DerbyDays_FixtureMark(VerifyTeamLoaded(BE_READ_U16(a4 + 0x0C)), VerifyTeamLoaded(BE_READ_U16(a4 + 0x0E)), (const char *)a5->fg, a5->x, d2);
     }
 #endif
     a5++; /* next entry */

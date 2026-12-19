@@ -472,6 +472,11 @@ static void aiReplaceInjuredPlayer(TeamGeneralInfo *team, TeamGame *tg,
     { extern void ModMatch_Event(int32_t kind, int32_t team, int32_t player, int32_t arg);
       ModMatch_Event(17 /* MODEVENT_SUBSTITUTION */, team->teamNumber, (int32_t)leaving, (int32_t)entering); }
 #ifdef SWOS_SDL_BUILD
+    {   /* (said on the picture: SuperSWOS, src/living_career.c) */
+        extern void LivingCareer_AiSub(const char *team, const char *on, const char *off);
+        LivingCareer_AiSub((const char *)tg->teamName, (const char *)tg->players[leaving].shortName,
+                           (const char *)LongBench_Player(tg, (uint16_t)entering)->shortName);
+    }
     fprintf(stderr, "[tweaks] ai_injury_subs: the %s team's slot %d off injured, bench %d on\n",
             isTopTeam ? "top" : "bottom", leaving, entering);
 #endif
@@ -489,12 +494,14 @@ static void aiCheckInjuredSubs(void)
         _refState || _injuriesForever || _statsTimer ||
         _gameStatePl == ST_GAME_IN_PROGRESS || _whichCard || _playingPenalties ||
         (_gameState >= ST_STARTING_GAME && _gameState <= ST_GAME_ENDED)) return;
+    /* (the sides change ends at half time: a team's own side is the one that has its men,
+     * not the one it began on) */
     if (_topTeamPtr)
-        aiReplaceInjuredPlayer(&_topTeamData, _topTeamPtr, 1,
-                               _aiInjurySubsTeam1Allowed);
+        aiReplaceInjuredPlayer((TeamGame *)_topTeamData.inGameTeamPtr == (TeamGame *)_topTeamPtr ? &_topTeamData : &_bottomTeamData,
+                               _topTeamPtr, 1, _aiInjurySubsTeam1Allowed);
     if (_bottomTeamPtr)
-        aiReplaceInjuredPlayer(&_bottomTeamData, _bottomTeamPtr, 0,
-                               _aiInjurySubsTeam2Allowed);
+        aiReplaceInjuredPlayer((TeamGame *)_bottomTeamData.inGameTeamPtr == (TeamGame *)_bottomTeamPtr ? &_bottomTeamData : &_topTeamData,
+                               _bottomTeamPtr, 0, _aiInjurySubsTeam2Allowed);
 }
 
 /* ================================================================

@@ -10,7 +10,7 @@ echo.
 echo  SuperSWOS, by Stu Magoo Games - the version built on OpenSWOS
 echo  --------------------------------------------------------------
 echo  It goes in a folder of its own:
-echo  %DST%
+echo  "%DST%"
 echo.
 echo  OpenSWOS, SWOS United and your other SuperSWOS will not be changed.
 echo.
@@ -27,7 +27,7 @@ if exist "%SystemRoot%\System32\ie4uinit.exe" "%SystemRoot%\System32\ie4uinit.ex
 echo.
 echo  Done. Start it from the new "SuperSWOS Open" shortcut on your desktop.
 echo  If there is no shortcut, open this folder and start SWOS.exe:
-echo  %DST%
+echo  "%DST%"
 goto end
 
 :notunzipped

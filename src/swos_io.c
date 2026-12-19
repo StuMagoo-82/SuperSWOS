@@ -344,6 +344,42 @@ static void saves_copied(const char *from, const char *to)
 }
 #endif
 
+#ifdef PROJECT_INI_FROM
+/* The settings copied from the base game's, but for what would change a career without the player knowing here: the
+ * 36-club Champions League in 96/97 (euro36) is off till it is turned on in SuperSWOS's own OPTIONS -> MODS. */
+static void settings_copied(const char *from, const char *to)
+{
+    static const char kOff[] = "euro36";
+    const size_t cut = sizeof kOff - 1;
+    char line[4096];
+    int mods = 0;
+    FILE *in = fopen(from, "rb"), *out = in ? fopen(to, "wb") : NULL;
+    while (out && fgets(line, sizeof line, in)) {
+        if (line[0] == '[')
+            mods = strncmp(line, "[mods]", 6) == 0;
+        char *at = mods && strncmp(line, "enabled", 7) == 0 ? strstr(line, kOff) : NULL;
+        if (at && strchr("=, \t", at[-1]) && strchr(", \t\r\n", at[cut])) {
+            char *end = at + cut;
+            while (*end == ',' || *end == ' ')
+                end++;
+            memmove(at, end, strlen(end) + 1);
+            while (at > line && strchr("\r\n", *at) && (at[-1] == ',' || at[-1] == ' ')) {     /* (it was the last) */
+                memmove(at - 1, at, strlen(at) + 1);
+                at--;
+            }
+            fprintf(stderr, "[settings] %s is left off: OPTIONS, MODS turns it on\n", kOff);
+        }
+        fputs(line, out);
+    }
+    if (in)
+        fclose(in);
+    if (out && (ferror(out) | (fclose(out) != 0))) {
+        remove(to);
+        fprintf(stderr, "[settings] %s could not be copied to %s\n", from, to);
+    }
+}
+#endif
+
 void swos_save_dir_init(void)
 {
 #if defined(SWOS_SWITCH_BUILD)
@@ -532,7 +568,7 @@ void swos_save_dir_init(void)
     if (stat(swos_ini_path(), &have) != 0) {
         char from[1024];
         snprintf(from, sizeof from, "%s/" PROJECT_INI_FROM, user);
-        file_copied(from, swos_ini_path());
+        settings_copied(from, swos_ini_path());
     }
 #endif
 #endif

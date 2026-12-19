@@ -1,4 +1,4 @@
-SuperSWOS 1.0 beta 11 for Windows
+SuperSWOS 1.0 beta 14 for Windows
 An unofficial career mode expansion of OpenSWOS, by Stu Magoo Games
 
 WHAT YOU NEED (Windows 10 or 11)
@@ -18,15 +18,18 @@ WHAT IT ADDS TO CAREER MODE (in SWOS 96/97, World 2026-27 and Europe 1984-85)
 - Players age, improve, decline and retire. Young ones have to play to get better.
 - Every club has a youth team. Promote your youngsters, loan them out or sell them.
 - Computer clubs buy and sell sensibly, strengthening their weakest positions, at home and abroad.
-- Loans both ways, a world transfer list, and a player search with filters.
+- Loans both ways, a world transfer list, and a player search with filters and
+  a shortlist.
 - Club money that makes sense for big and small clubs, with warnings before any trouble.
 - News: results, transfers, injuries, bans and what the chairman thinks.
 - World 2026-27 only: transfer windows, a world ranking of 211 national teams, qualifying for
   every confederation, and Poland's second and third divisions.
 - Europe 1984-85 only: an optional Iron Curtain transfer rule.
   It is off at first: OPTIONS, MODS, Living Career.
+- SWOS 96/97 and Europe 1984-85: European cups as they were, with the UEFA Cup final over two legs.
 
 AND FOR EVERY MATCH
+- Computer teams bring on a substitute for an injured player.
 - Five new shirt designs. In a career, the kit you design for your club stays.
 - Derby Days: over 300 real rivalries with flares, coloured smoke and a louder crowd. It is only
   for show, and matches play as before. In a career it keeps your record against each rival.
@@ -42,7 +45,10 @@ GOOD TO KNOW
   OpenSWOS. The originals are never changed.
 - There is no online play. Use OpenSWOS for that.
 - If OpenSWOS updates its extra worlds, SuperSWOS may need an update to match. It will tell you.
-- Your own rivalries can go in mods\derbydays\rivals.txt, in the folder below.
+- The mod "Champions League (36 clubs)" puts today's European cups into 96/97. It is off unless you
+  turn it on in OPTIONS, MODS.
+- You can add your own derbies. Make a text file called SuperSWOS-rivals.txt in Documents\SWOS,
+  and write them as in mods\derbydays\rivals.txt, in the folder below. Updates never touch your file.
 
 REMOVING IT
 Delete the shortcut and this folder (paste the line into File Explorer's address bar):

@@ -28,6 +28,15 @@
     "on"
    ],
    "default": "off"
+  },
+  {
+   "key": "ai_subs",
+   "label": "Computer teams replace injured players",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "default": "on"
   }
  ]
 }

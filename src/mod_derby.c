@@ -64,18 +64,13 @@ typedef struct { char files[12], a[56], b[56], title[28]; uint8_t size; } Rivals
 static Rivals *s_rivals;
 static int32_t s_rivalsN;
 
-static void rivals_read(void)
+static void rivals_file(const char *path)
 {
-    static int32_t read;
-    const char *dir = ModApi_ModDir(SLUG);
-    if (read || !dir)
-        return;
-    read = 1;
-    char path[1024];
-    snprintf(path, sizeof path, "%s/rivals.txt", dir);
+    static int32_t cap;
     char *text = (char *)ModApi_ReadFile(path, NULL);
-    int32_t cap = 0;
-    for (char *line = text; line && *line;) {
+    for (char *p = text; p && *p; p++)  /* (the game's names are capitals; a player's own file may not be) */
+        *p = *p >= 'a' && *p <= 'z' ? (char)(*p - 32) : *p;
+    for (char *line = text && !strncmp(text, "\xEF\xBB\xBF", 3) ? text + 3 : text; line && *line;) {
         char *end = line + strcspn(line, "\r\n"), *f[5];
         const int32_t more = *end != 0;
         int32_t n = 0;
@@ -103,6 +98,27 @@ static void rivals_read(void)
         line = end + more;
     }
     free(text);
+}
+
+/* The player's own first (Documents\\SWOS\\SuperSWOS-rivals.txt: an update of the game never writes there), so that a
+ * line of his goes before the mod's for the same two clubs. */
+static void rivals_read(void)
+{
+    extern const char *swos_user_dir(void);
+    static int32_t read;
+    const char *dir = ModApi_ModDir(SLUG);
+    char path[1200];
+    if (read || !dir)
+        return;
+    read = 1;
+    if (!Mods_IsRig()) {
+        snprintf(path, sizeof path, "%s/SuperSWOS-rivals.txt", swos_user_dir());
+        rivals_file(path);
+        if (s_rivalsN)
+            fprintf(stderr, "[derby] %d rivalries of the player's own\n", (int)s_rivalsN);
+    }
+    snprintf(path, sizeof path, "%s/rivals.txt", dir);
+    rivals_file(path);
     fprintf(stderr, "[derby] %d rivalries\n", (int)s_rivalsN);
 }
 
@@ -173,15 +189,28 @@ static int32_t derby_teams(const TeamFileEx *a, const TeamFileEx *b, const char 
     return a && b ? derby(id_of(a), (const char *)a->team.teamName, id_of(b), (const char *)b->team.teamName, title) : 0;
 }
 
-/* The career's fixtures (menus.c): DERBY by the opponent's name, in the room there is. */
-void DerbyDays_FixtureMark(const TeamFileEx *a, const TeamFileEx *b, int32_t nameX, int32_t y)
+/* The career's fixtures (menus.c): DERBY by the opponent's name, in the room there is. Kept till the menu
+ * is drawn: the next match's blue bar is painted after its row is made out. */
+static struct { int16_t x, y; const char *text; } s_mark[16];
+static int32_t s_marks;
+void DerbyDays_FixtureMark(const TeamFileEx *a, const TeamFileEx *b, const char *shown, int32_t nameX, int32_t y)
 {
     const char *title;
-    if (!derby_teams(a, b, &title))
+    if (s_marks >= 16 || !derby_teams(a, b, &title))
         return;
-    const TeamFileEx *them = a == &_careerTeam || a->team.teamControls == 1 ? b : a;
-    const int32_t x = nameX + ModApi_TextWidth((const char *)them->team.teamName, 1) + 15, w = ModApi_TextWidth("DERBY", 1);
-    ModApi_DrawText(x + w <= 358 ? x : 358 - w, y, 15, "DERBY", 1);
+    /* (the picture's edge is at 346 here: closer to a long name, or the D alone) */
+    const int32_t end = nameX + ModApi_TextWidth(shown, 1) + 8, w = ModApi_TextWidth("DERBY", 1);
+    const int32_t whole = end + 3 + w <= 346;
+    s_mark[s_marks].text = whole ? "DERBY" : "D";
+    s_mark[s_marks].x = (int16_t)(!whole ? 346 - ModApi_TextWidth("D", 1) : end + 7 + w <= 346 ? end + 7 : 346 - w);
+    s_mark[s_marks++].y = (int16_t)y;
+}
+
+static void marks_drawn(void)
+{
+    for (int32_t i = 0; i < s_marks; i++)
+        ModApi_DrawText(s_mark[i].x, s_mark[i].y, 15, s_mark[i].text, 1);
+    s_marks = 0;
 }
 
 /* The career team's match is over, however it was played (career_status.c): its score, and who won it (on penalties
@@ -778,6 +807,7 @@ static void match_drawn(void)
 /* The screen before a match: what it is, and the record. */
 static void menu_drawn(void)
 {
+    marks_drawn();
     const char *title;
     if (!ModApi_IsPlayMatchMenu() || !derby_teams(_playMatchTeam1Ptr, _playMatchTeam2Ptr, &title))
         return;

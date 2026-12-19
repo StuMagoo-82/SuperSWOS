@@ -43,6 +43,7 @@
 #include "squad_extras.h"
 #include "team_pool.h"
 #include "world.h"
+#include "world_europe.h"
 
 #include <SDL.h>
 #include <stdarg.h>
@@ -154,6 +155,35 @@ static int32_t no_country(int32_t file)
 static int32_t world_known(void) { return World_Current() == WORLD_2627 || classic_world(); }
 
 int32_t LivingCareer_On(void) { return s_ready && _gameType == GAME_TYPE_CAREER && Mods_IsOn(SLUG) && world_known(); }
+
+/* The UEFA Cup's final over two legs, home and away, as it was till 1997: 96/97's cup and 1984-85's had the one match.
+ * At the start, the tables laid (frontend.c). Not with a mod's European cups or a team database's season in 96/97's
+ * place. A career keeps the cups it was started with till its next season end. */
+extern CompetitionLeaguePhase *World_LeaguePhaseCups(const uint8_t (**places)[4], int32_t *count);
+void LivingCareer_PeriodCups(void)
+{
+    enum { ONE_MATCH = 20, TWO_LEGS = -108 };       /* (roundRuleFlags: what the cup's other rounds have) */
+    const uint8_t (*places)[4];
+    int32_t n = 0;
+    CompetitionCup *cup = NULL;
+    if (!Mods_IsOn(SLUG))
+        return;
+    if (europe84()) {
+        const WorldEuropeKO *ko = World_EuropeKnockouts();
+        cup = ko ? ko->cup[2] : NULL;
+    } else if (classic_world() && !World_LeaguePhaseCups(&places, &n)) {
+        extern CompetitionCup _uefaCup;
+        cup = &_uefaCup;
+    }
+    for (int32_t i = cup ? 5 : 0; i > 0; i--)
+        if (cup->roundRuleFlags[i]) {               /* (its last round) */
+            if (cup->roundRuleFlags[i] == ONE_MATCH && cup->roundRuleFlags[i - 1] == TWO_LEGS) {
+                cup->roundRuleFlags[i] = TWO_LEGS;
+                fprintf(stderr, "[living] the UEFA Cup's final is over two legs\n");
+            }
+            return;
+        }
+}
 
 static int32_t on(void)
 {
@@ -3162,6 +3192,7 @@ static void log_world(const char *when)
                 (int)(ages / n), (int)(ages * 10LL / n % 10), (int)star, (int)young, (int)kid, (int)wonder);
 }
 
+static int32_t s_wasYear, s_winWas;     /* (the news's: what it saw last) */
 void LivingCareer_Reset(void)
 {
     world_free();
@@ -3177,6 +3208,13 @@ void LivingCareer_Reset(void)
     s_moves = 0;
     s_moveN = s_weekN = 0;
     s_weeksDue = 0;
+    /* (a career saved without the mod has none of these, and the last one's are not its) */
+    memset(&s_e, 0, sizeof s_e);
+    s_board[0] = 0;
+    s_uefaIn = s_sellDue = s_shorts = s_signeds = 0;
+    s_feeds = s_feedNew = 0;
+    s_newsTeam = 0xFFFF;
+    s_wasYear = s_winWas = -1;
     changed();
 }
 
@@ -5246,6 +5284,8 @@ void LivingCareer_SquadMenuInit(void)
     _menuEntries[9].leftEntry = SQ_YOUTH;               /* (from EXIT) */
     if (!_menuEntries[64].isInvisible)                  /* (the B TEAM button above it) */
         _menuEntries[64].downEntry = SQ_YOUTH;
+    if (_careerNumPlayers > 16)                         /* (OWN GOALS is written where the seventeenth man is) */
+        _menuEntries[24].isInvisible = _menuEntries[25].isInvisible = 1;
 }
 
 static const char *country_name(int32_t c);
@@ -5823,6 +5863,11 @@ void LivingCareerBudget(void)
     const uint16_t lent = green_lent();
     ModApi_ShowMenu(SLUG "/budgetMenu");
     green_back(lent);
+    {   /* (back on CLUB BUSINESS, its rows are as the menu's file has them: its figures again) */
+        extern void ClubBusinessInit(void);
+        ClubBusinessInit();
+        DrawMenu();
+    }
 }
 
 /* CLUB BUSINESS's BUDGET button (entry 25), beside CONTINUE. */
@@ -6830,10 +6875,11 @@ static void pool_open(void)
  * could be had; a page's list into the player cards, BID there into the game's own offer screen. A shortlist is
  * kept with the career. */
 
-enum { FN_ROW = 1, FN_ROWS = 10, FN_FILTER = 11, FN_PREV = 21, FN_NEXT, FN_EXIT, FN_CLEAR, FN_STEP = 11 };
+enum { FN_ROW = 1, FN_ROWS = 10, FN_FILTER = 11, FN_PREV = 21, FN_NEXT, FN_EXIT, FN_CLEAR, FN_SHORT, FN_STEP = 11 };
 enum { F_NAME, F_POS, F_AGE, F_NOW, F_PRICE, F_WHO, F_FROM, F_NAT, F_SORT, F_STATS, F_ALL };
 enum { ST_PICK = 1, ST_LESS = 8, ST_MORE = 15, ST_CLEAR = 22, ST_DONE };     /* (the SKILLS screen: seven of each) */
-enum { WHO_ALL, WHO_RESERVE, WHO_LOAN, WHO_SHORT };
+enum { WHO_ALL, WHO_RESERVE, WHO_LOAN };
+static int32_t s_shortOnly;             /* the shortlist is shown: all of it, whatever the filters */
 enum { SORT_BEST, SORT_YOUNG, SORT_CHEAP, SORT_DEAR, SORT_SKILL };     /* (.. + 0 .. 6: the skills) */
 enum { FOUND = 70000, PICKS = 260, K_ROW = 1, K_ROWS = 42, K_PREV = 43, K_NEXT, K_EXIT };
 
@@ -6916,8 +6962,6 @@ static int32_t find_passes(const LcClub *c, int32_t i, int32_t us, int32_t bank)
     }
     if (s_filter[F_WHO] == WHO_RESERVE && starts(c, i))
         return 0;
-    if (s_filter[F_WHO] == WHO_SHORT && short_at(&l->p) < 0)
-        return 0;
     if (s_filter[F_WHO] == WHO_LOAN && borrow_bar(c, i, us))
         return 0;
     if (s_findName[0]) {                /* anywhere in the name, the small letters of a name too */
@@ -6958,6 +7002,7 @@ static void find_make(void)
     const uint32_t t0 = SDL_GetTicks();
     const int32_t us = own_level(), bank = _newBalance > 0 ? _newBalance / 1000 : 0;
     const LcClub *mine = club_of(_selTeamNumber);
+    uint8_t seen[SHORTS] = { 0 };
     s_finds = 0;
     s_findStale = 0;
     if (!s_find)
@@ -6966,7 +7011,20 @@ static void find_make(void)
         return;
     for (int32_t k = 0; k < s_clubs; k++) {
         const LcClub *c = &s_club[k];
-        if (c == mine || is_national(c->file) || c->locked || (s_filter[F_FROM] >= 0 && country_of(c) != s_filter[F_FROM]))
+        if (c == mine || is_national(c->file))
+            continue;
+        if (s_shortOnly) {
+            for (int32_t i = 0; i < c->n && s_finds < FOUND; i++) {
+                const int32_t at = here(&c->pl[i].p) ? short_at(&c->pl[i].p) : -1;
+                if (at < 0)
+                    continue;
+                seen[at] = 1;
+                if (!c->locked)
+                    s_find[s_finds++] = (LcPoolRef){ (int16_t)k, (uint8_t)i };
+            }
+            continue;
+        }
+        if (c->locked || (s_filter[F_FROM] >= 0 && country_of(c) != s_filter[F_FROM]))
             continue;
         for (int32_t i = 0; i < c->n && s_finds < FOUND; i++) {
             if (!here(&c->pl[i].p) || !find_passes(c, i, us, bank))
@@ -6978,6 +7036,12 @@ static void find_make(void)
                 s_find[s_finds++] = (LcPoolRef){ (int16_t)k, (uint8_t)i };
         }
     }
+    if (s_shortOnly)                    /* (who has signed for us, or stopped playing, is off it) */
+        for (int32_t i = s_shorts - 1; i >= 0; i--)
+            if (!seen[i]) {
+                memmove(s_short + i, s_short + i + 1, (size_t)(s_shorts - 1 - i) * sizeof *s_short);
+                s_shorts--;
+            }
     qsort(s_find, (size_t)s_finds, sizeof *s_find, find_cmp);
     if (s_findAt >= s_finds)
         s_findAt = s_finds ? (s_finds - 1) / FN_ROWS * FN_ROWS : 0;
@@ -6993,7 +7057,7 @@ static const char *const kNowText[] = { "ANY OVERALL", "10 OR MORE", "15 OR MORE
                                         "BETTER THAN US", "ABOUT OUR LEVEL" };
 static const char *const kPriceText[] = { "ANY VALUE", "UP TO OUR BANK", "UP TO 50K", "UP TO 100K", "UP TO 250K", "UP TO 500K", "UP TO 1M", "UP TO 2M",
                                           "UP TO 5M", "UP TO 10M" };
-static const char *const kWhoText[] = { "EVERYBODY", "NOT IN FIRST 11", "WE CAN BORROW", "MY SHORTLIST" };
+static const char *const kWhoText[] = { "EVERYBODY", "NOT IN FIRST 11", "WE CAN BORROW" };
 static const char *const kSortText[] = { "BEST FIRST", "YOUNGEST FIRST", "CHEAPEST FIRST", "DEAREST FIRST", "BEST PASSING", "BEST SHOOTING",
                                          "BEST HEADING", "BEST TACKLING", "BEST CONTROL", "FASTEST", "BEST FINISHING" };
 
@@ -7151,7 +7215,7 @@ static void find_init(void)
                              kPriceText[s_filter[F_PRICE]], kWhoText[s_filter[F_WHO]],
                              s_filter[F_FROM] < 0 ? "ANYWHERE" : country_name(s_filter[F_FROM]),
                              s_filter[F_NAT] < 0 ? "ANY NATION" : nation_name(s_filter[F_NAT]), kSortText[s_filter[F_SORT]], stats_text() };
-    static const char *const head[F_ALL] = { "NAME: ", "", "", "", "", "", "PLAYS: ", "FROM: ", "", "" };
+    static const char *const head[F_ALL] = { "NAME: ", "", "", "", "", "SHOW: ", "PLAYS: ", "FROM: ", "", "" };
     if (s_findStale)
         find_make();
     for (int32_t f = 0; f < F_ALL; f++) {
@@ -7159,7 +7223,14 @@ static void find_init(void)
         snprintf(t[f], sizeof t[f], "%s%s", (f == F_FROM || f == F_NAT) && !set ? "" : head[f], v[f]);
         ModApi_MenuText(FN_FILTER + f, t[f]);
         ModApi_MenuColour(FN_FILTER + f, set ? 14 : 8);
+        ModApi_MenuVisible(FN_FILTER + f, !s_shortOnly);
     }
+    static char list[28];
+    snprintf(list, sizeof list, "SHORTLIST (%d)", (int)s_shorts);
+    ModApi_MenuText(0, s_shortOnly ? "YOUR SHORTLIST" : "PLAYER SEARCH");
+    ModApi_MenuText(FN_SHORT, s_shortOnly ? "BACK TO SEARCH" : list);
+    ModApi_MenuColour(FN_SHORT, s_shortOnly ? 13 : 5);
+    ModApi_MenuVisible(FN_CLEAR, !s_shortOnly);
     const int32_t n = clamp(s_finds - s_findAt, 0, FN_ROWS), bank = _newBalance > 0 ? _newBalance / 1000 : 0;
     for (int32_t i = 0; i < FN_ROWS; i++) {
         ModApi_MenuVisible(FN_ROW + i, i < n);
@@ -7170,20 +7241,27 @@ static void find_init(void)
         name_fit(row[i], sizeof row[i], p, 108);
         ModApi_MenuText(FN_ROW + i, row[i]);
         ModApi_MenuColour(FN_ROW + i, short_at(p) >= 0 ? 5 : value_of(p) > bank ? 7 : 13);
-        ModApi_MenuNav(FN_ROW + i, i ? FN_ROW + i - 1 : FN_FILTER + F_SORT, i + 1 < n ? FN_ROW + i + 1 : FN_EXIT);
+        ModApi_MenuNav(FN_ROW + i, i ? FN_ROW + i - 1 : s_shortOnly ? FN_SHORT : FN_FILTER + F_SORT, i + 1 < n ? FN_ROW + i + 1 : FN_EXIT);
     }
     ModApi_MenuNav4(FN_FILTER + F_SORT, -1, FN_FILTER + F_STATS, FN_FILTER + F_FROM, n ? FN_ROW : FN_EXIT);
     ModApi_MenuNav4(FN_FILTER + F_STATS, FN_FILTER + F_SORT, -1, FN_FILTER + F_NAT, n ? FN_ROW : FN_EXIT);
     ModApi_MenuVisible(FN_PREV, s_findAt > 0);
     ModApi_MenuVisible(FN_NEXT, s_findAt + FN_ROWS < s_finds);
-    const int32_t up = n ? FN_ROW + n - 1 : FN_FILTER + F_SORT;
+    const int32_t up = n ? FN_ROW + n - 1 : s_shortOnly ? FN_SHORT : FN_FILTER + F_SORT;
+    ModApi_MenuNav4(FN_SHORT, -1, -1, -1, !s_shortOnly ? FN_FILTER + F_POS : n ? FN_ROW : FN_EXIT);
+    for (int32_t f = 0; f < 2; f++)
+        ModApi_MenuNav4(FN_FILTER + f, f ? FN_FILTER : -1, f ? -1 : FN_FILTER + 1, FN_SHORT, FN_FILTER + f + 2);
     ModApi_MenuNav4(FN_PREV, -1, s_findAt + FN_ROWS < s_finds ? FN_NEXT : FN_CLEAR, up, -1);
     ModApi_MenuNav4(FN_NEXT, FN_PREV, FN_CLEAR, up, -1);
     ModApi_MenuNav4(FN_CLEAR, s_findAt + FN_ROWS < s_finds ? FN_NEXT : FN_PREV, FN_EXIT, up, -1);
-    ModApi_MenuNav4(FN_EXIT, FN_CLEAR, -1, up, -1);
+    ModApi_MenuNav4(FN_EXIT, !s_shortOnly ? FN_CLEAR : s_findAt + FN_ROWS < s_finds ? FN_NEXT : s_findAt > 0 ? FN_PREV : -1, -1, up, -1);
+    if (s_shortOnly) {
+        ModApi_MenuNav4(FN_PREV, -1, s_findAt + FN_ROWS < s_finds ? FN_NEXT : FN_EXIT, up, -1);
+        ModApi_MenuNav4(FN_NEXT, s_findAt > 0 ? FN_PREV : -1, FN_EXIT, up, -1);
+    }
     const int32_t cur = ModApi_MenuCurrentEntry();
     if (cur >= FN_ROW + n && cur < FN_ROW + FN_ROWS)
-        ModApi_MenuSelect(n ? FN_ROW + n - 1 : FN_FILTER);
+        ModApi_MenuSelect(n ? FN_ROW + n - 1 : s_shortOnly ? FN_SHORT : FN_FILTER);
     else if (cur == FN_NEXT && s_findAt + FN_ROWS >= s_finds)
         ModApi_MenuSelect(s_findAt > 0 ? FN_PREV : FN_EXIT);
     else if (cur == FN_PREV && s_findAt == 0)
@@ -7201,7 +7279,10 @@ static void find_draw(void)
         if (s_stat[k])
             skill = k;
     const int32_t home = World_FileCountry((uint8_t)(_selTeamNumber >> 8));
-    snprintf(t, sizeof t, "%d FOUND", (int)s_finds);
+    if (s_shortOnly)
+        snprintf(t, sizeof t, "%d %s", (int)s_finds, s_finds == 1 ? "PLAYER" : "PLAYERS");
+    else
+        snprintf(t, sizeof t, "%d FOUND", (int)s_finds);
     ModApi_DrawText(x + 2, y - 9, YELLOW, t, 1);
     if (s_finds) {
         ModApi_DrawText(x + 116, y - 9, WHITE, "POS", 1);
@@ -7212,7 +7293,7 @@ static void find_draw(void)
         ModApi_DrawText(x + 200, y - 9, WHITE, "VALUE", 1);
         ModApi_DrawText(x + 231, y - 9, WHITE, " CLUB", 1);
     } else {
-        const char *k = s_filter[F_WHO] == WHO_SHORT && !s_shorts ? "YOUR SHORTLIST IS EMPTY: ADD PLAYERS FROM THEIR CARDS." : "NOBODY LIKE THAT. TRY FEWER FILTERS.";
+        const char *k = s_shortOnly ? "YOUR SHORTLIST IS EMPTY: ADD PLAYERS FROM THEIR CARDS." : "NOBODY LIKE THAT. TRY FEWER FILTERS.";
         ModApi_DrawText(x + 152 - ModApi_TextWidth(k, 1) / 2, y + 40, WHITE, k, 1);
     }
     for (int32_t i = 0; i < FN_ROWS && s_findAt + i < s_finds; i++) {
@@ -7265,6 +7346,14 @@ static void find_filter(void)
         pick_make(f);
         ModApi_ShowMenu(SLUG "/pickMenu");
     }
+    find_again();
+}
+
+static void find_shorts(void)
+{
+    s_shortOnly = !s_shortOnly;
+    s_findAt = 0;
+    s_findStale = 1;
     find_again();
 }
 
@@ -7355,7 +7444,7 @@ static void find_pick(void)
     }
     s_shown = i;
     ModApi_ShowMenu(SLUG "/cardMenu");
-    if (s_filter[F_WHO] == WHO_SHORT)
+    if (s_shortOnly)
         s_findStale = 1;
     find_again();
 }
@@ -7367,6 +7456,8 @@ static void search_open(void)
     if (first)
         find_clear();
     first = 0;
+    s_shortOnly = 0;
+    s_findAt = 0;
     s_findStale = 1;                    /* (the world moves on) */
     ModApi_ShowMenu(SLUG "/searchMenu");
     green_back(lent);
@@ -7592,7 +7683,7 @@ static const ModHandler kHandlers[] = {
     { "cardLoan", card_loan }, { "budgetDraw", budget_draw }, { "newsInit", newspage_init }, { "newsDraw", newspage_draw }, { "newsTab", news_tab },
     { "newsPrev", news_prev }, { "newsNext", news_next },
     { "searchInit", find_init }, { "searchDraw", find_draw }, { "searchPick", find_pick }, { "searchFilter", find_filter },
-    { "searchClear", find_clear_all }, { "statsInit", stats_init }, { "statsDraw", stats_draw }, { "statsPick", stats_pick },
+    { "searchClear", find_clear_all }, { "searchShorts", find_shorts }, { "statsInit", stats_init }, { "statsDraw", stats_draw }, { "statsPick", stats_pick },
     { "statsLess", stats_less }, { "statsMore", stats_more }, { "statsClear", stats_clear },
     { "searchPrev", find_prev }, { "searchNext", find_next }, { "pickInit", pick_init }, { "pickTake", pick_take },
     { "pickPrev", pick_prev }, { "pickNext", pick_next }, { "cardBid", card_bid }, { "cardShort", card_short },
@@ -7613,15 +7704,66 @@ static void card_init(void)
     ModApi_AddEntry(MODPOINT_TRANSFER_MARKET, SLUG, "player search", search_open);
 }
 
+/* ---- a computer team's injured man is replaced (the ai_injury_subs tweak, bench_subs.c), and it is said ---- */
+
+enum { SUBS_SAID = 6, SUB_SHOWN = 3500 };
+static char     s_subText[SUBS_SAID][2][64];    /* (one after the other: two men may go off at once) */
+static int32_t  s_subN;
+static uint32_t s_subAt;                        /* the first's time on the picture; 0: not yet */
+
+void LivingCareer_AiSub(const char *team, const char *on, const char *off)
+{
+    if (s_subN == SUBS_SAID)
+        return;
+    snprintf(s_subText[s_subN][0], sizeof s_subText[0][0], "%.17s SUBSTITUTION", team);
+    snprintf(s_subText[s_subN][1], sizeof s_subText[0][1], "%.15s ON FOR THE INJURED %.15s", on, off);
+    s_subN++;
+}
+
+static void subs_set(void)
+{
+    s_subN = 0;
+    s_subAt = 0;
+    ModApi_SetTweak(SLUG, "ai_injury_subs", ModApi_SettingInt(SLUG, "ai_subs", 1));
+}
+
+static void subs_drawn(void)
+{
+    int32_t w, h;
+    if (!s_subN || ModApi_InReplay())
+        return;
+    const uint32_t now = ModApi_Ticks() | 1u;
+    if (!s_subAt)
+        s_subAt = now;
+    if (now - s_subAt > SUB_SHOWN) {
+        memmove(s_subText, s_subText + 1, sizeof s_subText - sizeof s_subText[0]);
+        s_subN--;
+        s_subAt = s_subN ? now : 0;
+        if (!s_subN)
+            return;
+    }
+    ModApi_ScreenSize(&w, &h);
+    for (int32_t i = 0; i < 2; i++)
+        ModApi_DrawText((w - ModApi_TextWidth(s_subText[0][i], 1)) / 2, 34 + i * 9, WHITE, s_subText[0][i], 1);
+}
+
+static void mod_init(void)
+{
+    card_init();
+    subs_set();
+}
+
 const ModDef ModDef_livingcareer = {
     .slug = SLUG,
+    .matchStart = subs_set,
+    .matchDrawn = subs_drawn,
     .careerNew = career_new,
     .careerBeforeContinue = before_continue,
     .careerSave = career_save,
     .careerLoad = career_load,
     .playerRowDrawn = row_drawn,
     .playerMoved = player_moved,
-    .init = card_init,
+    .init = mod_init,
 };
 
 #else

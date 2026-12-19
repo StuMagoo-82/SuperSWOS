@@ -31,12 +31,13 @@ It installs in a folder of its own with its own saves and settings. Your OpenSWO
 - Players who age, improve, decline and retire. Young ones have to play to get better.
 - A youth team at every club
 - Computer clubs that strengthen their weakest positions, at home and abroad
-- Loans both ways, world transfers, and a player search with filters
+- Loans both ways, world transfers, and a player search with filters and a shortlist
 - Club money that makes sense for big and small clubs
 - News, injuries, bans and the chairman's view
 - World 2026-27: transfer windows, a world ranking, and qualifying for every confederation
 - Europe 1984-85: an optional Iron Curtain transfer rule
 - Five new shirt designs, and kits that stay yours in a career
+- Computer teams that bring on a substitute for an injured player
 - Derby Days: over 300 real rivalries with flares, coloured smoke and a louder crowd
 
 Each part is a mod, and can be turned off under **OPTIONS, MODS**.

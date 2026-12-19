@@ -52,6 +52,9 @@ static void autoplay_start(void)
 /* The wish in force at the next frame played (the match's work belongs to matchFrame). */
 static void autoplay_frame(void)
 {
+    /* (at half time the teams change ends and the engine gives each its player back: the computer goes on) */
+    if (s_on && s_want && s_team >= 0 && ModApi_TeamControl(s_team) != MODSIDE_CPU)
+        ModApi_SetTeamControl(s_team, 1);
     if (s_team < 0 || s_want == s_on)
         return;
     if (ModApi_SetTeamControl(s_team, s_want) == 0)

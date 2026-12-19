@@ -9385,6 +9385,14 @@ static void copyCompetitionName(uint8_t *record, uint8_t *field, const uint8_t *
 {
     uint8_t tmp[96];
     uint8_t *t = prependCountryNameIfClub(record, tmp);
+#ifdef SWOS_SDL_BUILD
+    {   /* (SuperSWOS: World 2026-27's "SCOTTISH PREMIERSHIP" is not the SCOTTISH SCOTTISH PREMIERSHIP) */
+        extern int32_t Mods_IsOn(const char *id);
+        const size_t had = (size_t)(t - tmp);
+        if (had && name && strncmp((const char *)name, (const char *)tmp, had) == 0 && Mods_IsOn("livingcareer"))
+            t = tmp;
+    }
+#endif
     uint32_t n = 0, room = (uint32_t)(sizeof tmp - (uint32_t)(t - tmp)) - 1;
     while (name && name[n] && n < room) {
         t[n] = name[n];
@@ -11653,7 +11661,8 @@ uint16_t DIY_PlayCupMatchAndAdvance(int16_t allowSquadChanges, int16_t mode) {
      * same logical value on either endian. */
     uint16_t firstLeg1 = 0, firstLeg2 = 0;
     DIYCompetitionEx *baseEx = (DIYCompetitionEx *)base;
-    if (baseEx->matchData.cup.competitionFormat != 0) {
+    const int32_t secondLeg = baseEx->matchData.cup.competitionFormat != 0;
+    if (secondLeg) {
         uint16_t mIdx = baseEx->matchData.cup.currentMatchIndex;
         uint16_t packed = baseEx->cupAggregateScores[mIdx];
         firstLeg1 = (packed >> 8) & 0xFF;
@@ -11858,7 +11867,11 @@ final_or_groups:
 
     /* The cup's last match: the PC game's WIN CUP / LOSE CUP cutscene here (cseg_295B0: a cup
      * without groups, or with groups and a final) */
-    if (baseS->hasGroups == 0 || baseS->hasGroups == 2)
+    if (secondLeg && baseS->hasGroups != 1) {    /* (a final over two legs: who has the cup, not the second match's score) */
+        const uint16_t home = PACK_BE_U16(team1->team.countryNumber, team1->team.teamOrdinal);
+        const int32_t homeWon = (uint16_t)baseS->resultCode == home;
+        career_result_event(MODCAREER_CUP_FINAL, mode, team1, team2, homeWon ? 1 : 0, homeWon ? 0 : 1);
+    } else if (baseS->hasGroups == 0 || baseS->hasGroups == 2)
         career_result_event(MODCAREER_CUP_FINAL, mode, team1, team2,
                             _diyCupLastMatchScoreTeam1, _diyCupLastMatchScoreTeam2);
     return 0;

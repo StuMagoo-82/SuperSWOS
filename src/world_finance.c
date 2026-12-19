@@ -377,6 +377,12 @@ FfpState g_ffp;
 static int32_t s_ffpWagesEnd;                   /* (FF_WEND: between the season start's two halves) */
 static int32_t s_ffpSponsorship;                /* (the ending season's sponsorship: the call resets it) */
 
+/* The rule is of today's world: with LIVING CAREER on there is none in 96/97 or in 1984-85 (SuperSWOS). */
+static int32_t ffp_here(void)
+{
+    return WorldFinance_On() && !(LivingCareer_On() && World_Current() != WORLD_2627);
+}
+
 void Ffp_NewCareer(void)
 {
     FfpState z = { 0 };
@@ -474,7 +480,7 @@ void Ffp_SeasonStartAfter(void)
     if ((int16_t)_stayingInOldClub > 0 && g_ffp.valid && income > 0) {   /* (a new club -- 0, or 0xFFFF before its first season -- an older save: no season of ours) */
         g_ffp.iprev = (int32_t)income;
         const int32_t x = over_by(s_ffpWagesEnd);
-        if (g_ffp.on && x > 0) {
+        if (g_ffp.on && x > 0 && ffp_here()) {
             g_ffp.block = 1;
             g_ffp.fine = x / 2 / 1000 * 1000;
             _newBalance -= g_ffp.fine;          /* (the season-start statement's own row) */
@@ -487,12 +493,12 @@ void Ffp_SeasonStartAfter(void)
 
 int32_t Ffp_PurchasesBlocked(void)
 {
-    return WorldFinance_On() && g_ffp.on && g_ffp.block && over_by(wages_now()) > 0;
+    return ffp_here() && g_ffp.on && g_ffp.block && over_by(wages_now()) > 0;
 }
 
 int32_t Ffp_Shown(void)
 {
-    return WorldFinance_On();
+    return ffp_here();
 }
 
 void Ffp_RatioText(char *out, int32_t size)
