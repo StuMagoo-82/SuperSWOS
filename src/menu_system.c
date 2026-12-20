@@ -86,6 +86,22 @@ static uint16_t s_seasonUpdateHoldCounter;
  * skip persists across every remaining menu in the chain. Auto-clears
  * when seasonUpdateInProgress drops back to 0. */
 static uint16_t s_seasonSkipLatched;
+
+/* (a living career's season end: player 1's fire, pressed anew since the season was finished, skips the rest as
+ * SPACE does, and no longer stops the screens while it is held; said on them, living_career.c) */
+static uint16_t s_seasonFireUp;
+extern volatile uint16_t _fire, _shortFire;
+int32_t SeasonEnd_Skipping(void) { return s_seasonSkipLatched; }
+int32_t SeasonEnd_Hurry(void)
+{
+    if (!LivingCareer_On())
+        return 0;
+    if (!_fire && !_shortFire)
+        s_seasonFireUp = 1;
+    else if (s_seasonFireUp)
+        s_seasonSkipLatched = 1;
+    return s_seasonSkipLatched;
+}
 extern uint16_t _menuCursorFrame;
 extern uint16_t _menuTextBlinkCounter;
 extern uint16_t _controlMask;
@@ -2003,7 +2019,7 @@ void MenuProc(void)
      * full per-screen dwell unless the user presses SPACE / button 2
      * again. */
     if (_seasonUpdateInProgress == 0)
-        s_seasonSkipLatched = 0;
+        s_seasonSkipLatched = s_seasonFireUp = 0;
 
     { extern void SaveJson_MenuFrame(void); SaveJson_MenuFrame(); }  /* (a career hub's clocks: [career] exact_continuation) */
 
@@ -2127,6 +2143,7 @@ void MenuProc(void)
 #ifdef SWOS_SDL_BUILD
         if (_pauseSkipRequested)
             s_seasonSkipLatched = 1;
+        SeasonEnd_Hurry();
 #else
         /* Amiga: SPACE is post-LUT 0x20 in currentKey (NOT the raw 0x40 in
          * keyIn). MenuCheckControls already called GetKey() this frame, so

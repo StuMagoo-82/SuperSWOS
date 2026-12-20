@@ -32,6 +32,7 @@
 #include "deterministic.h"
 #include "panic.h"
 #include "menu_system.h"
+extern int32_t SeasonEnd_Hurry(void);
 #include "text_render.h"
 #include "input_text.h"
 #include "match_sim.h"
@@ -8218,7 +8219,7 @@ void ShowDIYCupMenuWithParams(uint16_t arg0, uint16_t arg1, uint16_t arg2)
                                   debounce_iters, (unsigned)_fire, (unsigned)_shortFire);
             }
 #endif
-        } while (_fire != 0);
+        } while (_fire != 0 && !SeasonEnd_Hurry());     /* (pressed again: menu_system.c) */
         SWOS_AUTOSKIP_LOG("ShowDIYCupMenuWithParams: debounce exited fire=%u", (unsigned)_fire);
     }
 
@@ -10151,7 +10152,7 @@ void ShowDiyLeaguesTournamentMenu(uint16_t type, uint16_t viewOnly, uint16_t foc
                                   debounce_iters, (unsigned)_fire, (unsigned)_shortFire);
             }
 #endif
-        } while (_fire != 0);
+        } while (_fire != 0 && !SeasonEnd_Hurry());     /* (pressed again: menu_system.c) */
         SWOS_AUTOSKIP_LOG("ShowDiyLeaguesTournamentMenu: debounce exited fire=%u", (unsigned)_fire);
     }
 

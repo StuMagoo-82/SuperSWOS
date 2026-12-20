@@ -1,4 +1,4 @@
-SuperSWOS 1.0 beta 14 for Windows
+SuperSWOS 1.0 beta 15 for Windows
 An unofficial career mode expansion of OpenSWOS, by Stu Magoo Games
 
 WHAT YOU NEED (Windows 10 or 11)
@@ -18,6 +18,8 @@ WHAT IT ADDS TO CAREER MODE (in SWOS 96/97, World 2026-27 and Europe 1984-85)
 - Players age, improve, decline and retire. Young ones have to play to get better.
 - Every club has a youth team. Promote your youngsters, loan them out or sell them.
 - Computer clubs buy and sell sensibly, strengthening their weakest positions, at home and abroad.
+- Job offers that follow your reputation, from UNKNOWN to LEGEND. Clubs come to you, and you always
+  get an offer if you are sacked. Click your name on the career screen to see your record, or resign.
 - Loans both ways, a world transfer list, and a player search with filters and
   a shortlist.
 - Club money that makes sense for big and small clubs, with warnings before any trouble.
@@ -25,7 +27,8 @@ WHAT IT ADDS TO CAREER MODE (in SWOS 96/97, World 2026-27 and Europe 1984-85)
 - World 2026-27 only: transfer windows, a world ranking of 211 national teams, qualifying for
   every confederation, and Poland's second and third divisions.
 - Europe 1984-85 only: an optional Iron Curtain transfer rule.
-  It is off at first: OPTIONS, MODS, Living Career.
+  It is off at first: OPTIONS, MODS, Living Career. The 2026-27 transfer windows can be turned
+  off there too.
 - SWOS 96/97 and Europe 1984-85: European cups as they were, with the UEFA Cup final over two legs.
 
 AND FOR EVERY MATCH
@@ -38,6 +41,7 @@ To turn any of this off, or change it: OPTIONS, then MODS.
 To choose another world: OPTIONS, then WORLD. RESTART GAME is there too.
 
 GOOD TO KNOW
+- At the end of a season, press fire or Space to skip the tables.
 - This is a beta. Expect a few bugs, and save often.
 - Found one? Tell Stu Magoo Games on the SuperSWOS page, not the OpenSWOS team. Say what you did
   and what happened, and attach SuperSWOS.log from Documents\SWOS.

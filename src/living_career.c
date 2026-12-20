@@ -45,7 +45,11 @@
 #include "world.h"
 #include "world_europe.h"
 
+#include "job_offers.h"
+#include "teams.h"
+
 #include <SDL.h>
+#include <math.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -71,6 +75,14 @@ extern uint8_t  _tmdFileBuffer[], _currentTeam[], _currentMatchPlayers[];
 extern uint8_t  _lastLoadedExtNumber;
 extern MarketPlayer _careerForeignMarketPlayers[];
 extern TeamFileEx _careerTeam;
+extern uint16_t _youreSacked, _retired, _teamNoOfferAccepted, _numNewJobOffers, _numJobOffers, _jobOffersFromRetired;
+extern uint16_t _lastNationalityCall, _seasonReview, _exitMenu;
+extern uint32_t _teamFundsAccepted;
+extern uint8_t  _seasonInformationsArray[];
+extern int32_t  Career_PeekTeam(uint16_t teamId, TeamFileEx *out);
+extern int32_t  Career_ForEachClub(int32_t (*each)(const TeamFileEx *club, void *ctx), void *ctx);
+extern int16_t  IsTeamCodeOkForNationalSelector(uint16_t code);
+extern uint32_t CalculateStartingBalance(uint16_t teamId);
 extern TeamFileEx *Career_ParkedTeams(uint16_t *count);
 extern int32_t Career_WriteOwnPlayer(uint16_t slot, const PlayerFile *player);
 extern void    Career_RemovePlayerFromTeamInternal(uint16_t teamNumber, uint16_t playerOrd);
@@ -1195,6 +1207,19 @@ static LcOwn *own_at(int32_t slot)
 }
 
 /* ---- the news feed (NEWS on the main screen): what happened, with its date, kept with the career ---- */
+
+/* ---- the manager's name in the game (living_jobs, at this file's end) ---- */
+typedef struct {
+    int32_t rep;                        /* 1 .. 1000, 0: not yet known */
+    int32_t level;                      /* as last told */
+    int32_t seasons, honours;           /* finished with the mod; trophies in them */
+    int32_t rng;                        /* how often asked */
+    int32_t done;                       /* the season judged (s_year) */
+    int32_t left;                       /* the club left last: it does not ask him back at once */
+    int32_t resigned;                   /* this season */
+} LcJobs;
+static LcJobs s_j;
+static void jobs_leaving(void);
 
 enum { FEED_HURT, FEED_BAN, FEED_GOOD, FEED_MOVE, FEED_BOARD, FEED_BOARD_BAD };
 enum { FEED = 60, FEED_TEXT = 180 };
@@ -3210,6 +3235,7 @@ void LivingCareer_Reset(void)
     s_weeksDue = 0;
     /* (a career saved without the mod has none of these, and the last one's are not its) */
     memset(&s_e, 0, sizeof s_e);
+    memset(&s_j, 0, sizeof s_j);
     s_board[0] = 0;
     s_uefaIn = s_sellDue = s_shorts = s_signeds = 0;
     s_feeds = s_feedNew = 0;
@@ -3225,6 +3251,7 @@ void LivingCareer_SeasonOver(void)
         return;
     }
     const uint32_t t0 = SDL_GetTicks();
+    jobs_leaving();
     Nations_SeasonOver();
     s_rng = mix(s_seed ^ (uint32_t)_currentSeasonShowing * 7919u);
     s_news[0] = s_youthNews[0] = 0;
@@ -3381,6 +3408,7 @@ static void career_new(void)
     s_ready = world_first();
     changed();
     memset(&s_e, 0, sizeof s_e);
+    memset(&s_j, 0, sizeof s_j);
     s_e.on = 1;
     s_e.team = 0xFFFF;
     s_board[0] = 0;
@@ -3618,6 +3646,9 @@ static void career_save(ModJsonWriter *out)
         ModJson_Printf(out, "],\"econ\":[");
         for (uint32_t i = 0; i < sizeof s_e / sizeof(int32_t); i++)
             ModJson_Printf(out, "%s%d", i ? "," : "", (int)((const int32_t *)&s_e)[i]);
+        ModJson_Printf(out, "],\"jobs\":[");
+        for (uint32_t i = 0; i < sizeof s_j / sizeof(int32_t); i++)
+            ModJson_Printf(out, "%s%d", i ? "," : "", (int)((const int32_t *)&s_j)[i]);
         ModJson_Printf(out, "],\"uefa_in\":%d,\"shortlist\":[", (int)s_uefaIn);
         for (int32_t i = 0; i < s_shorts; i++)
             ModJson_Printf(out, "%s%u", i ? "," : "", (unsigned)s_short[i]);
@@ -3772,6 +3803,13 @@ static void career_load(const char *json, int32_t len)
             snprintf(key, sizeof key, "$.econ[%u]", (unsigned)i);
             if (mjson_get_number(json, len, key, &v))
                 ((int32_t *)&s_e)[i] = (int32_t)v;
+        }
+        for (uint32_t i = 0; i < sizeof s_j / sizeof(int32_t); i++) {       /* (before beta 15 none: jobs_ready) */
+            char key[24];
+            double v = 0;
+            snprintf(key, sizeof key, "$.jobs[%u]", (unsigned)i);
+            if (mjson_get_number(json, len, key, &v))
+                ((int32_t *)&s_j)[i] = (int32_t)v;
         }
         {
             double v = 0;
@@ -4632,6 +4670,7 @@ static int32_t nations_step(void)
     return 1;
 }
 
+static int32_t jobs_test(void);
 int32_t LivingCareer_MenuFrame(void)
 {
     extern void ContestMenuInit(void);
@@ -4641,6 +4680,8 @@ int32_t LivingCareer_MenuFrame(void)
     if (!on())
         return 0;
     if ((uintptr_t)menu->onInit == (uintptr_t)ContestMenuInit) {
+        if (jobs_test())
+            return 1;
         test_loan();
         if (econ_step() || nations_step())
             return 1;
@@ -5268,12 +5309,18 @@ void LivingCareerSquadButton(void)
     green_back(lent);
 }
 
+enum { SQ_APART = 42 };                 /* (from NAT to GOALS; a national team's are nearer) */
 void LivingCareer_SquadMenuInit(void)
 {
     extern uintptr_t _squadTeamFilePtr;
     extern uint16_t  _isSquadViewMode;
     if (((const Menu *)_currentMenu)->numEntries <= SQ_ALL)
         return;
+    const int32_t apart = _menuEntries[13].x - _menuEntries[14].x, goal = on() && !_isSquadViewMode ? SQ_APART + 8 : SQ_APART;
+    if (apart == SQ_APART || apart == SQ_APART + 8) {   /* (room for the overalls before the goals: overalls_drawn) */
+        _menuEntries[13].x += (uint16_t)(goal - apart);
+        _menuEntries[55].x += (uint16_t)(goal - apart);
+    }
     const int32_t shown = on() && !_isNationalSelector && !_isSquadViewMode &&
                           _squadTeamFilePtr == (uintptr_t)&_careerTeam && club_of(_selTeamNumber) != NULL;
     _menuEntries[SQ_YOUTH].isInvisible = _menuEntries[SQ_ALL].isInvisible = !shown;
@@ -7554,6 +7601,7 @@ static void hub_national(void)
     ModApi_MenuNav4(9, -1, -1, H_NEWS, -1);
 }
 
+static void name_button(int32_t below);
 void LivingCareer_HubInit(void)
 {
     extern uint16_t _gameListY, _contestEntryHeight;
@@ -7575,6 +7623,8 @@ void LivingCareer_HubInit(void)
         ModApi_MenuSelect(17);
         return;
     }
+    if (on())
+        name_button(7);
     if (on() && _isNationalSelector && !s_fixtures)
         hub_national();
     if (!LivingCareer_Hub())
@@ -7585,7 +7635,7 @@ void LivingCareer_HubInit(void)
     _contestEntryHeight = (uint16_t)(list->dwHeight - 2);
     _menuEntries[16].isInvisible = _menuEntries[17].isInvisible = 1;
     static const struct { int8_t i, col, row, colour, left, right, up, down; } k[] = {
-        { 7, 0, 0, -1, -1, 10, -1, 8 },           { 10, 1, 0, -1, 7, H_FIXTURES, -1, H_SQUAD },
+        { 7, 0, 0, -1, -1, 10, 0, 8 },           { 10, 1, 0, -1, 7, H_FIXTURES, -1, H_SQUAD },
         { H_FIXTURES, 2, 0, 5, 10, -1, -1, H_YOUTH },
         { 8, 0, 1, 12, -1, H_SQUAD, 7, 4 },       { H_SQUAD, 1, 1, 12, 8, H_YOUTH, 10, H_WORLD },
         { H_YOUTH, 2, 1, 12, H_SQUAD, -1, H_FIXTURES, H_NEWS },
@@ -7676,6 +7726,681 @@ int32_t LivingCareer_FindNation(int32_t file, const char *name)
     return -1;
 }
 
+
+/* ---- THE MANAGER'S NAME, AND WHO WANTS HIM ---------------------------------------------------------------
+ *
+ * Every club has a standing, 0 .. 1000, by the place of its eleven among the world's clubs (the first few far above
+ * the rest, whatever the world). The manager has a reputation on the same scale. It starts at his first club's
+ * standing; a season moves it (trophies by what they are worth, his place in the league against the one expected),
+ * the higher it is the less; the sack, or leaving a club in debt or going down, costs him. Offers come from clubs
+ * near his reputation: now and then in a good season, at a season's end, and -- sacked, or having resigned -- always
+ * at least one. He takes a job at a season's end, as ever. Its own random numbers, from the career's seed. */
+
+enum { R_LEVELS = 6, REP_LEGEND = 870 };
+static const int16_t kRepFrom[R_LEVELS] = { 0, 150, 330, 520, 700, REP_LEGEND };
+static const char *const kRepName[R_LEVELS] = { "UNKNOWN", "PROMISING", "RESPECTED", "TOP CLASS", "WORLD CLASS", "LEGEND" };
+
+typedef struct { int32_t club, eleven, standing; uint16_t id; uint8_t country, b; } LcSeat;
+static LcSeat *s_seat;                  /* the clubs a manager may have, the best first */
+static int32_t s_seats;
+
+static int32_t rep_level(int32_t rep)
+{
+    int32_t l = 0;
+    while (l + 1 < R_LEVELS && rep >= kRepFrom[l + 1])
+        l++;
+    return l;
+}
+
+static int seat_cmp(const void *a, const void *b)
+{
+    const LcSeat *x = (const LcSeat *)a, *y = (const LcSeat *)b;
+    return x->eleven != y->eleven ? (x->eleven < y->eleven ? 1 : -1) : x->club - y->club;
+}
+
+/* Finer than a whole price: the sum of its eleven's. */
+static int32_t eleven_sum(const LcClub *c)
+{
+    int32_t sum = 0;
+    for (int32_t i = 0; i < 11; i++)
+        sum += (uint8_t)c->pl[c->order[i]].p.price;
+    return sum;
+}
+
+static int32_t has_league(int32_t file)
+{
+    extern void *_competitionsTable[];
+    void **entry = file >= 0 && file < NATIONAL_FIRST + 120 ? (void **)_competitionsTable[file] : NULL;
+    return entry && (intptr_t)entry != -1 && entry[0] && (intptr_t)entry[0] != -1;
+}
+
+static void seats_make(void)
+{
+    free(s_seat);
+    s_seat = (LcSeat *)malloc(((size_t)s_clubs + 1) * sizeof *s_seat);
+    s_seats = 0;
+    for (int32_t i = 0; s_seat && i < s_clubs; i++) {
+        const LcClub *c = &s_club[i];
+        if (c->file >= NATIONAL_FIRST || no_country(c->file) || !has_league(c->file) || !here(&c->pl[0].p))
+            continue;
+        const uint16_t id = (uint16_t)(c->file << 8 | c->ordinal);
+        if (club_of(id) == c)
+            s_seat[s_seats++] = (LcSeat){ i, eleven_sum(c), 0, id, country_of(c), 0 };
+    }
+    for (int32_t i = 0; i < s_seats; i++) {             /* (nobody leaves a club for a B team) */
+        const uint16_t b = BTeam_Of(s_seat[i].id);
+        for (int32_t k = 0; b != 0xFFFF && k < s_seats; k++)
+            if (s_seat[k].id == b)
+                s_seat[k].b = 1;
+    }
+    if (!s_seats)
+        return;
+    qsort(s_seat, (size_t)s_seats, sizeof *s_seat, seat_cmp);
+    const double all = log(1.0 + s_seats);
+    for (int32_t i = 0, first = 0; i < s_seats; i++) {  /* (level elevens: the same standing) */
+        if (i && s_seat[i].eleven != s_seat[i - 1].eleven)
+            first = i;
+        s_seat[i].standing = clamp((int32_t)(1000.0 * (1.0 - log(1.0 + first) / all)), 1, 1000);
+    }
+}
+
+static void seats_free(void) { free(s_seat); s_seat = NULL; s_seats = 0; }
+
+static const LcSeat *seat_of(uint16_t id)
+{
+    for (int32_t i = 0; i < s_seats; i++)
+        if (s_seat[i].id == id)
+            return &s_seat[i];
+    return NULL;
+}
+
+/* A national team: by its eleven among the national teams, a little below the clubs' scale. */
+static int32_t nation_standing(uint16_t id)
+{
+    const LcClub *me = club_of(id);
+    int32_t better = 0, n = 0;
+    if (!me)
+        return 300;
+    for (int32_t i = 0; i < s_clubs; i++)
+        if (is_national(s_club[i].file) && here(&s_club[i].pl[0].p)) {
+            n++;
+            better += eleven_sum(&s_club[i]) > eleven_sum(me);
+        }
+    return n ? 200 + 650 * (n - better) / n : 300;
+}
+
+static int32_t own_standing(void)
+{
+    const LcSeat *s = _isNationalSelector ? NULL : seat_of(_selTeamNumber);
+    return _isNationalSelector ? nation_standing(_selTeamNumber) : s ? s->standing : 250;
+}
+
+/* A league's: the mean of its best three clubs. */
+static int32_t league_standing(int32_t country)
+{
+    int32_t sum = 0, n = 0;
+    for (int32_t i = 0; i < s_seats && n < 3; i++)
+        if (s_seat[i].country == country) {
+            sum += s_seat[i].standing;
+            n++;
+        }
+    return n ? sum / n : 0;
+}
+
+static int32_t trophies(uint32_t flags)     /* (SeasonInformations.trophyFlags; an invitation tournament is none) */
+{
+    int32_t n = 0;
+    for (int32_t i = 0; i < 9; i++)
+        n += (flags >> i) & 1;
+    return n;
+}
+
+/* His reputation, the first time it is asked for. A career from before beta 15 has its trophies counted. The seats made. */
+static void jobs_ready(void)
+{
+    if (s_j.rep)
+        return;
+    int32_t past = 0;
+    for (int32_t i = 0; i < (int32_t)_currentSeasonShowing && i < 250; i++)
+        past += trophies(((const SeasonInformations *)_seasonInformationsArray)[i].trophyFlags);
+    int32_t st = own_standing();
+    const LcSeat *me = _isNationalSelector ? NULL : seat_of(_selTeamNumber);
+    if (me && st >= 200 && st < 345) {                  /* (one of its country's three biggest clubs: a name, in a small league too) */
+        int32_t better = 0;
+        for (int32_t i = 0; i < s_seats; i++)
+            better += s_seat[i].country == me->country && s_seat[i].standing > st;
+        st = better < 3 ? 345 : st;
+    }
+    s_j.rep = clamp(st + past * 25, 20, 560 + clamp(past * 15, 0, 280));
+    s_j.level = rep_level(s_j.rep);
+    s_j.seasons = _currentSeasonShowing;
+    s_j.honours = past;
+    s_j.left = 0xFFFF;
+    fprintf(stderr, "[living] reputation: %d (%s) at the start, %d trophies before\n", (int)s_j.rep, kRepName[s_j.level], (int)past);
+}
+
+static void jobs_open(void)
+{
+    if (!s_seats)
+        seats_make();
+    jobs_ready();
+}
+
+static const char *rep_word(void) { return kRepName[rep_level(s_j.rep)]; }
+
+static void rep_moves(int32_t by, const char *why)
+{
+    const int32_t was = s_j.rep;
+    if (by > 0)                                         /* (the higher, the harder) */
+        by = by * (1150 - s_j.rep) / 1000;
+    s_j.rep = clamp(s_j.rep + by, 20, 1000);
+    if (s_j.rep >= REP_LEGEND && (s_j.seasons < 10 || s_j.honours < 8))
+        s_j.rep = was > REP_LEGEND - 1 ? was : REP_LEGEND - 1;      /* (years of winning, not one good one) */
+    const int32_t now = rep_level(s_j.rep);
+    fprintf(stderr, "[living] reputation: %d -> %d (%s), %s\n", (int)was, (int)s_j.rep, kRepName[now], why);
+    if (now == s_j.level)
+        return;
+    static const char *const up[R_LEVELS] = { "", "PEOPLE IN THE GAME ARE STARTING TO NOTICE YOU.", "YOU ARE NOW A RESPECTED MANAGER.",
+        "YOU ARE NOW SEEN AS A TOP CLASS MANAGER.", "YOU ARE NOW SEEN AS ONE OF THE BEST MANAGERS IN THE WORLD.",
+        "YOU ARE A LEGEND OF THE GAME." };
+    if (now > s_j.level)
+        feed(FEED_GOOD, "%s YOUR REPUTATION: %s.", up[now], kRepName[now]);
+    else
+        feed(FEED_BOARD_BAD, "YOUR REPUTATION HAS FALLEN TO %s.", kRepName[now]);
+    s_j.level = now;
+}
+
+static int32_t league_rank(int32_t *n)
+{
+    *n = _primaryCompetitionBuf.tourn.header.numTeams;
+    if (_isNationalSelector || _primaryCompetitionBuf.tourn.header.competitionType != 0 || *n < 2)
+        return -1;
+    for (int32_t i = 0; i < *n; i++)
+        if (BE_READ_U16(&((DIYCompetitionEx *)&_primaryCompetitionBuf)->matchData.league.leagueTeamIds[i]) == _selTeamNumber)
+            return FindTeamInDIY(_selTeamNumber, (DIYCompetition *)&_primaryCompetitionBuf);
+    return -1;
+}
+
+static int32_t going_down(void)
+{
+    int32_t n;
+    const int32_t at = league_rank(&n), down = _primaryCompetitionBuf.tourn.header.relegationCount;
+    return at >= 0 && down > 0 && down < n && at >= n - down && s_matches >= 8;
+}
+
+static int32_t in_debt(void) { return LivingCareer_Econ() && _newBalance < 0; }
+
+/* He goes: what he leaves behind. */
+static void rep_leaves(int32_t by, const char *why)
+{
+    if (going_down())
+        by -= 40;
+    if (in_debt())
+        by -= 60;
+    if (by)
+        rep_moves(by, why);
+}
+
+/* A season played to its end. */
+static void jobs_judge(void)
+{
+    const SeasonInformations *si = &((const SeasonInformations *)_seasonInformationsArray)[_currentSeasonShowing];
+    if (s_j.done == s_year)
+        return;
+    s_j.done = s_year;
+    s_j.seasons++;
+    const uint32_t won = si->trophyFlags;
+    const int32_t home = league_standing(World_FileCountry((uint8_t)(_selTeamNumber >> 8))), own = own_standing();
+    const int32_t worth_[9] = { 260, 160, 140, 80, 65, 35 + home * 9 / 100, 25, 15 + home * 4 / 100, 10 + home * 2 / 100 };
+    int32_t by = 0, n;
+    for (int32_t i = 0; i < 9; i++)
+        by += (won >> i & 1) ? worth_[i] : 0;
+    s_j.honours += trophies(won);
+    if (_isNationalSelector) {
+        static const int8_t review[5] = { 40, 20, 0, -20, -45 };
+        by += _seasonReview < 5 ? review[_seasonReview] : 0;
+    } else {
+        const int32_t at = league_rank(&n), up = _primaryCompetitionBuf.tourn.header.promotionCount;
+        if (at >= 0) {
+            by += clamp(((int32_t)_expectedLeagueRankIndex - at) * 100 / (n - 1), -50, 50);
+            if (going_down())
+                by -= 50;
+            else if (_currentDivisionIndex > 0 && at < up)
+                by += 30;
+        }
+    }
+    if (!trophies(won) && s_j.rep > 500)
+        by -= 8;
+    if (s_j.rep > own + 320)                            /* (winning only at home, in a small league) */
+        by -= (s_j.rep - own - 320) / 4;
+    if (s_j.rep < own - 100 && by > -20)                /* (years at a big club, in its job still) */
+        by += 15;
+    rep_moves(by, "the season");
+}
+
+static uint32_t s_jr;
+static int32_t jr(int32_t below)
+{
+    s_jr = mix(s_jr + 0x9E3779B9u);
+    return (int32_t)(s_jr % (uint32_t)below);
+}
+static void jr_begin(void) { s_jr = mix(s_seed ^ (uint32_t)s_year * 104729u ^ (uint32_t)++s_j.rng * 15485863u); }
+
+static int32_t offers_now(void) { return _numNewJobOffers + _numJobOffers; }
+
+/* His club's great rival: no Rangers man for Celtic, nor the other way (with the mod Derby Days' list). */
+static int32_t bitter(const LcSeat *s)
+{
+    extern int32_t DerbyDays_Great(uint16_t a, const char *nameA, uint16_t b, const char *nameB);
+    const LcClub *us = club_of(_selTeamNumber);
+    return us && DerbyDays_Great(_selTeamNumber, (const char *)us->name, s->id, (const char *)s_club[s->club].name);
+}
+
+/* One club's offer, its standing from lo to hi; 1 when made. */
+static int32_t offer_club(int32_t lo, int32_t hi, int32_t want)
+{
+    const int32_t us = _isNationalSelector ? -1 : World_FileCountry((uint8_t)(_selTeamNumber >> 8));
+    const int32_t weigh = us >= 0;
+    int32_t sum = 0, pick = -1;
+    if (offers_now() >= 5)
+        return 0;
+    for (int32_t pass = 0; pass < 2; pass++) {
+        int32_t at = pass ? jr(sum) : 0;
+        for (int32_t i = 0; i < s_seats; i++) {
+            const LcSeat *s = &s_seat[i];
+            if (s->b || (s->country == us && bitter(s)) || s->standing < lo || s->standing > hi || s->id == _selTeamNumber || s->id == s_j.left ||
+                !IsNewJobOffer(s->id) || !IsOldJobOffer(s->id))
+                continue;
+            /* (home first, then the same part of the world; one near his name before another) */
+            const int32_t w = (!weigh ? 4 : s->country == us ? 40 : region_of(s->country) == region_of(us) ? 4 : 1) *
+                              (100 - clamp(abs(s->standing - want) / 3, 0, 90));
+            if (!pass)
+                sum += w;
+            else if ((at -= w) < 0) {
+                pick = i;
+                break;
+            }
+        }
+        if (!sum)
+            return 0;
+    }
+    if (pick < 0)
+        return 0;
+    const LcSeat *s = &s_seat[pick];
+    TeamFileEx t;
+    if (!Career_PeekTeam(s->id, &t) || Team_IsOutsideLeague(&t.team)) {
+        s_seat[pick].b = 1;                             /* (in no division: not asked again) */
+        return offer_club(lo, hi, want);
+    }
+    AddJobOffer(s->id, CalculateStartingBalance(s->id));
+    fprintf(stderr, "[living] job offer: %s (standing %d), his reputation %d\n", (const char *)s_club[s->club].name, (int)s->standing, (int)s_j.rep);
+    return 1;
+}
+
+/* A nation with the players for a squad in the world's clubs (not a small island's; nor, in 1984, a country to come). */
+static int32_t nation_has_players(const LcClub *c)
+{
+    int32_t keepers = 0, others = 0;
+    const uint8_t nat = (uint8_t)c->pl[0].p.nationality;
+    const int32_t most = getenv("SWOS_LIVING_TEST_JOBS") ? 300 : 25;    /* (the autopilot looks at the first sixteen of a club alone) */
+    for (int32_t i = 0; i < s_clubs && (keepers < 3 || others < most); i++)
+        for (int32_t k = 0; !is_national(s_club[i].file) && s_club[i].file < LC_POOL_FILE && k < s_club[i].n; k++)
+            if (here(&s_club[i].pl[k].p) && (uint8_t)s_club[i].pl[k].p.nationality == nat)
+                position(&s_club[i].pl[k].p) == 0 ? keepers++ : others++;
+    return keepers >= 3 && others >= most;
+}
+
+/* A nation's: his own a little sooner than another. */
+static int32_t offer_nation(void)
+{
+    uint16_t pick = 0xFFFF;
+    int32_t n = 0;
+    if (offers_now() >= 5)
+        return 0;
+    for (int32_t i = 0; i < s_clubs; i++) {
+        const LcClub *c = &s_club[i];
+        const uint16_t id = (uint16_t)(c->file << 8 | c->ordinal);
+        if (!is_national(c->file) || !here(&c->pl[0].p) || id == _selTeamNumber || id == s_j.left ||
+            !GetNationalityRecordPtr(id) ||             /* (not one the game lets anybody coach) */
+            !IsTeamCodeOkForNationalSelector(c->file) || !IsNewJobOffer(id) || !IsOldJobOffer(id))
+            continue;
+        const int32_t st = nation_standing(id);
+        const int32_t wants = st <= s_j.rep + 20 && st >= s_j.rep - 200, home = id == _lastNationalityCall && s_j.rep >= st - 120 && s_j.rep >= 330;
+        if ((!wants && !home) || !nation_has_players(c))
+            continue;
+        if (home && !jr(3)) {
+            pick = id;
+            break;
+        }
+        if (wants && !jr(++n))
+            pick = id;
+    }
+    if (pick == 0xFFFF)
+        return 0;
+    const int32_t was = offers_now();
+    AddJobOffer(pick, 0xFFFFFFFFu);
+    return offers_now() > was;
+}
+
+static void offers_told(int32_t from)
+{
+    JobOffers_FillMissingNewOfferTeamNames();
+    for (int32_t i = offers_now() - from - 1; i >= 0 && i < _numNewJobOffers; i--) {      /* (the newest first in its list) */
+        const JobOffer *o = GetNewJobOfferPtr((uint16_t)i);
+        feed(FEED_GOOD, "%.17s WANT YOU AS THEIR MANAGER. SEE JOB OFFERS.", (const char *)o->teamName);
+    }
+}
+
+static int32_t last_season(void) { return _currentSeasonShowing >= _careerParams.num_seasons - 1; }
+
+/* After a match (Career_MaybeGenerateJobOffer): 1 when offers are made here. */
+int32_t LivingCareer_JobsWeek(void)
+{
+    if (!on() || getenv("SWOS_TEST_NATIONAL_JOB"))
+        return 0;
+    const int32_t test = getenv("SWOS_LIVING_TEST_OFFER") != NULL;     /* (an offer after every match) */
+    if (_youreSacked || _retired || _teamNoOfferAccepted != 0xFFFF || last_season() || _numNewJobOffers || (s_matches < 12 && !test))
+        return 1;
+    jr_begin();
+    if (jr(1000) >= 22 && !test)
+        return 1;
+    int32_t n;
+    const int32_t at = league_rank(&n), from = offers_now();
+    if (at >= 0 && at > _expectedLeagueRankIndex + 2 && !test)   /* (not a man in trouble) */
+        return 1;
+    jobs_open();
+    if (jr(6) || !offer_nation())
+        offer_club(clamp(s_j.rep - 140, own_standing() - 80, 1000), s_j.rep + 70, s_j.rep + 20);
+    offers_told(from);
+    seats_free();
+    return 1;
+}
+
+/* The season is over for him, in the job still (Career_HandleRetirement). */
+int32_t LivingCareer_JobsSeason(void)
+{
+    if (!on() || getenv("SWOS_TEST_NATIONAL_JOB"))
+        return 0;
+    if (_youreSacked)                   /* (LivingCareer_JobsOut has been) */
+        return 1;
+    jobs_open();
+    jr_begin();
+    jobs_judge();
+    const char *test = getenv("SWOS_LIVING_TEST_JOBS");     /* ("hop": the golden careers take the first offer every season) */
+    const int32_t s_jobsTest = test && !strcmp(test, "hop");
+    if (_teamNoOfferAccepted == 0xFFFF && !last_season()) {
+        const int32_t from = offers_now(), own = own_standing(), more = s_j.rep > own + 80 ? 25 : 0;
+        if (jr(100) < 45 + more || s_jobsTest)
+            offer_club(clamp(s_j.rep - 160, own - 80, 1000), s_j.rep + 80, s_j.rep + 20);
+        if (jr(100) < 25 + more)
+            offer_club(clamp(s_j.rep - 160, own - 80, 1000), s_j.rep + 80, s_j.rep + 20);
+        if (jr(100) < 12)
+            offer_nation();
+        offers_told(from);
+        if (s_jobsTest && _numNewJobOffers) {
+            const JobOffer o = *GetNewJobOfferPtr(0);
+            AcceptJobOffer();
+            _exitMenu = 0;
+            _teamNoOfferAccepted = o.teamNo;
+            _teamFundsAccepted = o.amountOffered;
+        }
+    }
+    seats_free();
+    return 1;
+}
+
+/* Sacked, or he has resigned (Career_PostMatchUpdate): 1 when his offers are made here -- always one at least. */
+int32_t LivingCareer_JobsOut(void)
+{
+    if (!on() || getenv("SWOS_TEST_NATIONAL_JOB"))
+        return 0;
+    jobs_open();
+    jr_begin();
+    if (s_j.resigned)
+        rep_leaves(_retired ? 0 : -15, "resigned");
+    else
+        rep_moves(-30 - s_j.rep / 10, "sacked");
+    s_j.done = s_year;
+    s_j.left = _selTeamNumber;
+    if (!last_season()) {
+        const int32_t from = offers_now(), most = from + 2 + jr(2) + (s_j.rep >= 520);
+        for (int32_t i = 0; i < 8 && offers_now() < most; i++)
+            offer_club(s_j.rep - 130 - 60 * i, s_j.rep + (s_j.rep < 150 ? 70 : 20), s_j.rep - 30 - 40 * i);
+        if (s_j.rep >= 330 && jr(100) < 20)
+            offer_nation();
+        for (int32_t w = 100; w <= 1000 && !offers_now(); w += 100)
+            offer_club(s_j.rep - 3 * w, s_j.rep + w, s_j.rep);
+        offers_told(from);
+    }
+    seats_free();
+    return 1;
+}
+
+/* A season's end with a new job taken (LivingCareer_SeasonOver's start, the old club still his). */
+static void jobs_leaving(void)
+{
+    if (_teamNoOfferAccepted != 0xFFFF && !_youreSacked) {
+        jobs_open();
+        s_j.left = _selTeamNumber;
+        rep_leaves(0, "to another club");
+        seats_free();
+    }
+    s_j.resigned = 0;
+}
+
+/* ---- on the screens ---- */
+
+static const char *division_name(const TeamFile *t)
+{
+    extern void *_competitionsTable[];
+    const int32_t country = World_FileCountry(t->countryNumber), div = t->league;
+    if (!has_league(country) || div < 0 || div >= LEAGUE_MAX_DIVISIONS)
+        return NULL;
+    const Competition *c = *(const Competition **)_competitionsTable[country];
+    if (c->type != 0)
+        return NULL;
+    const char *n = ((const CompetitionLeague *)c)->name[2 * div];
+    return n && (intptr_t)n != -1 && n[0] ? n : NULL;
+}
+
+static const char *nth(char *out, size_t cap, int32_t n)
+{
+    snprintf(out, cap, "%d%s", (int)n, n % 100 >= 11 && n % 100 <= 13 ? "TH" : n % 10 == 1 ? "ST" : n % 10 == 2 ? "ND" : n % 10 == 3 ? "RD" : "TH");
+    return out;
+}
+
+typedef struct { int32_t country, league, mine, better, n; uint16_t id; } SeatRank;
+static int32_t rank_visit(const TeamFileEx *t, void *ctx)
+{
+    SeatRank *r = (SeatRank *)ctx;
+    if (World_FileCountry(t->team.countryNumber) != r->country || t->team.league != r->league)
+        return 0;
+    const uint16_t id = (uint16_t)(t->team.countryNumber << 8 | t->team.teamOrdinal);
+    const LcClub *c = club_of(id);
+    r->n++;
+    if (c && id != r->id && eleven_sum(c) > r->mine)
+        r->better++;
+    return 0;
+}
+
+static int32_t offer_kept(void) { extern int16_t _jobOfferOrdinal; return _jobOfferOrdinal < 0; }
+
+/* The letter's lines (GotJobOfferFinish has laid it out): the club's division and place, its money, its best men. */
+void LivingCareer_OfferPage(uint16_t team, int32_t funds, int32_t taken)
+{
+    static char line[4][96];
+    const LcClub *c = club_of(team);
+    TeamFileEx t;
+    if (!on() || !c || taken || !Career_PeekTeam(team, &t))
+        return;
+    jobs_open();
+    memset(line, 0, sizeof line);
+    if (funds != -1) {
+        char place[16], m[24];
+        const char *div = division_name(&t.team);
+        if (!div)
+            div = t.team.league == 0 ? "TOP DIVISION" : t.team.league == 1 ? "SECOND DIVISION" : t.team.league == 2 ? "THIRD DIVISION" : "LOWER DIVISION";
+        const int32_t country = World_FileCountry(t.team.countryNumber);
+        int32_t at = -1, n = _primaryCompetitionBuf.tourn.header.numTeams;
+        if (!_isNationalSelector && _primaryCompetitionBuf.tourn.header.competitionType == 0)
+            for (int32_t i = 0; i < n; i++)
+                if (BE_READ_U16(&((DIYCompetitionEx *)&_primaryCompetitionBuf)->matchData.league.leagueTeamIds[i]) == team)
+                    at = FindTeamInDIY(team, (DIYCompetition *)&_primaryCompetitionBuf);
+        if (at >= 0)
+            snprintf(line[0], sizeof line[0], "%s, %s: %s OF %d", country_name(country), div, nth(place, sizeof place, at + 1), (int)n);
+        else {
+            SeatRank r = { country, t.team.league, eleven_sum(c), 0, 0, team };
+            Career_ForEachClub(rank_visit, &r);
+            snprintf(line[0], sizeof line[0], r.n > 1 ? "%s, %s: %s%sBEST SQUAD OF %d" : "%s, %s", country_name(country), div,
+                     r.better ? nth(place, sizeof place, r.better + 1) : "", r.better ? " " : "", (int)r.n);
+        }
+        snprintf(line[1], sizeof line[1], "MONEY TO SPEND: %s", money(m, sizeof m, funds / 1000));
+    } else
+        snprintf(line[0], sizeof line[0], "YOU WOULD LEAVE YOUR CLUB AND PICK THE NATIONAL SQUAD");
+    int32_t best[3] = { -1, -1, -1 };
+    for (int32_t i = 0; i < c->n; i++) {
+        if (!here(&c->pl[i].p))
+            continue;
+        int32_t k = 3;
+        for (; k > 0 && (best[k - 1] < 0 || (uint8_t)c->pl[best[k - 1]].p.price < (uint8_t)c->pl[i].p.price); k--)
+            if (k < 3)
+                best[k] = best[k - 1];
+        if (k < 3)
+            best[k] = i;
+    }
+    for (int32_t k = 0; k < 3; k++)
+        if (best[k] >= 0) {
+            const char *full = (const char *)c->pl[best[k]].p.playerName, *last = strrchr(full, ' ');
+            const size_t at = strlen(line[2]);
+            snprintf(line[2] + at, sizeof line[2] - at, "%s%.14s %d", k ? ", " : "BEST: ", last && last[1] ? last + 1 : full, (int)(uint8_t)c->pl[best[k]].p.price);
+        }
+    if (!_jobOffersFromRetired)
+        snprintf(line[3], sizeof line[3], "%s", offer_kept() ? "YOU CAN ACCEPT WHEN THE SEASON IS OVER" :
+                 "PRESS CONSIDER TO KEEP IT TILL THE SEASON IS OVER");
+    else if (!_youreSacked && (in_debt() || going_down()))
+        snprintf(line[3], sizeof line[3], "LEAVING YOUR CLUB %s WILL HURT YOUR NAME", in_debt() ? "IN DEBT" : "LIKE THIS");
+    else
+        snprintf(line[3], sizeof line[3], "YOUR REPUTATION: %s", rep_word());
+    for (int32_t i = 0; i < 4; i++) {
+        _menuEntries[4 + i].fg = (uintptr_t)line[i];
+        _menuEntries[4 + i].y = (uint16_t)(_menuEntries[3].y + 18 + i * 12);
+    }
+    seats_free();
+}
+
+/* JOB OFFERS: his reputation under the rows. */
+void LivingCareer_OffersPage(void)
+{
+    static char t[48];
+    if (!on() || ((const Menu *)_currentMenu)->numEntries <= 18)
+        return;
+    jobs_open();
+    seats_free();
+    snprintf(t, sizeof t, "YOUR REPUTATION: %s", rep_word());
+    _menuEntries[18].fg = (uintptr_t)t;
+    _menuEntries[18].y = (uint16_t)(_menuEntries[12].y - 16);
+    _menuEntries[18].isInvisible = 0;
+}
+
+static int32_t s_byName;                /* the record opened by his name: RESIGN on it */
+static int32_t s_resign;
+
+/* MANAGEMENT RECORD: his reputation; by his name, RESIGN. */
+void LivingCareer_RecordPage(void)
+{
+    static char t[48];
+    if (!on() || ((const Menu *)_currentMenu)->numEntries <= 24)
+        return;
+    jobs_open();
+    seats_free();
+    snprintf(t, sizeof t, "REPUTATION: %s", rep_word());
+    _menuEntries[24].fg = (uintptr_t)t;
+    _menuEntries[24].isInvisible = 0;
+    if (s_byName && !_youreSacked && _teamNoOfferAccepted == 0xFFFF && !last_season()) {
+        _menuEntries[23].isInvisible = 0;
+        _menuEntries[23].fg = (uintptr_t)"RESIGN";
+        ModApi_MenuNav4(3, 23, -1, 2, -1);
+        ModApi_MenuNav4(23, -1, 3, 2, -1);
+    }
+}
+
+__attribute__((used, externally_visible))
+void LivingCareerResign(void)
+{
+    static const char *const b[] = { "STAY", "RESIGN" };
+    char t[400];
+    const int32_t debt = in_debt(), down = going_down();
+    snprintf(t, sizeof t, "ARE YOU SURE YOU WANT TO LEAVE?|%s%s%sCLUBS THAT RATE YOU WILL MAKE THEIR OFFERS.|",
+             _retired ? "" : "YOUR SEASON ENDS HERE. YOU START AT YOUR NEW CLUB NEXT SEASON.|",
+             debt ? "THE CLUB IS IN DEBT: IT WILL HURT YOUR REPUTATION.|" : "",
+             down ? "THE CLUB IS IN THE RELEGATION PLACES: IT WILL HURT YOUR REPUTATION.|" : "");
+    if (ModApi_ShowDialog("RESIGN", t, b, 2, 0) != 1)
+        return;
+    s_resign = 1;
+    SetExitMenuFlag();
+}
+
+/* He goes: the rest as for a sacked man, but for what is said of it. */
+static void resign_now(void)
+{
+    extern void Career_PostMatchUpdate(void);
+    SeasonInformations *si = &((SeasonInformations *)_seasonInformationsArray)[_currentSeasonShowing];
+    fprintf(stderr, "[living] he resigns\n");
+    s_j.resigned = 1;
+    _youreSacked = 1;
+    if (_retired)
+        LivingCareer_JobsOut();
+    else
+        Career_PostMatchUpdate();
+    si->managerStatus = 1;
+}
+
+/* SWOS_LIVING_TEST_JOBS=<n>: the golden careers' manager resigns after n matches, every season. */
+static int32_t jobs_test(void)
+{
+    extern uint8_t _contestMenu[];
+    static int32_t n = -1;
+    if (n < 0)
+        n = getenv("SWOS_LIVING_TEST_JOBS") ? atoi(getenv("SWOS_LIVING_TEST_JOBS")) : 0;
+    if (!n || s_matches < n || _youreSacked || _retired || last_season())
+        return 0;
+    resign_now();
+    ActivateMenu(_contestMenu);
+    return 1;
+}
+
+static void name_open(void)
+{
+    extern void ManagementRecordMenu(void);
+    extern uint8_t _contestMenu[];
+    s_byName = 1;
+    s_resign = 0;
+    ManagementRecordMenu();
+    s_byName = 0;
+    if (s_resign) {
+        s_resign = 0;
+        resign_now();
+        ActivateMenu(_contestMenu);
+    }
+}
+
+/* His name, top left of the main screen and of the one at a season's end: a button. */
+static void name_button(int32_t below)
+{
+    MenuEntry *e = &_menuEntries[0];
+    e->onSelect = name_open;
+    e->controlMask = _menuEntries[below].controlMask;
+    ModApi_MenuColour(0, 8);
+    ModApi_MenuNav4(0, -1, -1, -1, below);
+    _menuEntries[below].upEntry = 0;
+}
+
+void LivingCareer_CareerOverPage(void)
+{
+    if (on())
+        name_button(4);
+}
+
 static const ModHandler kHandlers[] = {
     { "nationsInit", nations_init }, { "nationsDraw", nations_draw }, { "nationsPrev", nations_prev },
     { "nationsNext", nations_next }, { "nationsTab", nations_tab }, { "nationsOpen", nations_open },
@@ -7747,6 +8472,37 @@ static void subs_drawn(void)
         ModApi_DrawText((w - ModApi_TextWidth(s_subText[0][i], 1)) / 2, 34 + i * 9, WHITE, s_subText[0][i], 1);
 }
 
+/* A squad screen: each man's overall (his price index, as on his card), between his nation and his goals. */
+static void overalls_drawn(void)
+{
+    extern void SquadInit(void);
+    int32_t x = 0, w = 0;
+    if ((uintptr_t)((const Menu *)_currentMenu)->onInit != (uintptr_t)SquadInit || ModApi_SquadGoalsView() || _menuEntries[14].isInvisible ||
+        _menuEntries[13].x - _menuEntries[14].x != SQ_APART + 8)
+        return;
+    ModApi_MenuEntryRect(14, &x, NULL, &w, NULL);
+    const int32_t mid = x + w / 2 + 23;
+    for (int32_t i = 0; i < ROWS; i++)
+        if (row_of(&_menuEntries[ROW_FIRST + i]) == i) {
+            char t[8];
+            snprintf(t, sizeof t, "%d", (int)(uint8_t)s_row[i].p.price);
+            ModApi_DrawText(mid - ModApi_TextWidth(t, 1) / 2, _menuEntries[ROW_FIRST + i].y + 1, WHITE, t, 1);
+        }
+    ModApi_DrawText(mid - ModApi_TextWidth("OVR", 1) / 2, _menuEntries[14].y, WHITE, "OVR", 1);
+}
+
+/* A season's end: how to be through it at once. */
+static void season_end_drawn(void)
+{
+    extern uint16_t _seasonUpdateInProgress;
+    extern int32_t SeasonEnd_Skipping(void);
+    static const char t[] = "PRESS FIRE OR SPACE TO SKIP";
+    if (on())
+        overalls_drawn();
+    if (on() && _seasonUpdateInProgress && !SeasonEnd_Skipping())
+        ModApi_DrawText((304 - ModApi_TextWidth(t, 1)) / 2, 4, 15, t, 1);
+}
+
 static void mod_init(void)
 {
     card_init();
@@ -7757,6 +8513,7 @@ const ModDef ModDef_livingcareer = {
     .slug = SLUG,
     .matchStart = subs_set,
     .matchDrawn = subs_drawn,
+    .menuDrawn = season_end_drawn,
     .careerNew = career_new,
     .careerBeforeContinue = before_continue,
     .careerSave = career_save,
@@ -7770,6 +8527,7 @@ const ModDef ModDef_livingcareer = {
 int32_t LivingCareer_Borrowed(const PlayerFile *p) { (void)p; return 0; }
 const ModDef ModDef_livingcareer = { .slug = "livingcareer" };
 __attribute__((used, externally_visible)) void LivingCareerYouthButton(void) {}
+__attribute__((used, externally_visible)) void LivingCareerResign(void) {}
 __attribute__((used, externally_visible)) void LivingCareerSquadButton(void) {}
 __attribute__((used, externally_visible)) void LivingCareerFixtures(void) {}
 __attribute__((used, externally_visible)) void LivingCareerNews(void) {}

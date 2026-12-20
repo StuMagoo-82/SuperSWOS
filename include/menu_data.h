@@ -1719,6 +1719,11 @@ typedef struct Menu_JobOffers
   MenuEntry_Wide_TextNoPtrOnly entry16;
   MenuMark markByteCoords5;
   MenuEntry_Byte_Nav_Colors_TextPtr_OnSelect entry17;   /* NEXT PAGE (OpenSWOS: job_offers_capacity > 5) */
+  MenuMark markWideCoordsLc;   /* Living Career: the reputation */
+  MenuCoords16 entry18_rc;
+  MenuCmd_Invisible entry18_invisible;
+  MenuCmd_TextNoPtr entry18_text;
+  MenuCommand entry18_end;
   MenuMark markEndMenu;
 } Menu_JobOffers;
 #pragma pack(pop)
@@ -1877,6 +1882,20 @@ typedef struct Menu_ManagementRecord
   MenuEntry_Byte_TextPtrOnly entry15;
   MenuEntry_Byte_TextNoPtrOnly entry16;
   MenuEntry_Byte_SpriteFgOnly entries17_22[6];   /* the trophies: one a competition won (was 4, 2026-11-27) */
+  /* Living Career: RESIGN, the reputation (living_career.c) */
+  MenuMark markByteCoordsLc;
+  MenuCoords8 entry23_rc;
+  MenuCmd_Invisible entry23_invisible;
+  MenuCmd_Nav entry23_nav;
+  MenuCmd_Colors entry23_colors;
+  MenuCmd_TextNoPtr entry23_text;
+  MenuCmd_OnSelect entry23_onSelect;
+  MenuCommand entry23_end;
+  MenuMark markWideCoordsLc;
+  MenuCoords16 entry24_rc;
+  MenuCmd_Invisible entry24_invisible;
+  MenuCmd_TextNoPtr entry24_text;
+  MenuCommand entry24_end;
   MenuMark markEndMenu;
 } Menu_ManagementRecord;
 #pragma pack(pop)

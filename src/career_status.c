@@ -3435,7 +3435,8 @@ void Career_HandleRetirement(void)
     UpdateBoardConfidenceModifiers();
     UpdateCareerReputationBonuses();
     UpdateBoardConfidenceScore();
-    Career_MaybeGenerateJobOffer();
+    if (!LivingCareer_JobsSeason())
+        Career_MaybeGenerateJobOffer();
     PushBoardConfidenceHistory();
 }
 
@@ -3474,7 +3475,7 @@ void Career_PostMatchUpdate(void)
     }
 
     /* Try up to 100 times to generate enough job offers */
-    for (int16_t i = 99; i >= 0; i--) {
+    for (int16_t i = LivingCareer_JobsOut() ? -1 : 99; i >= 0; i--) {
         uint16_t total = _numJobOffers + _numNewJobOffers;
         if (total >= target)
             break;

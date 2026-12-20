@@ -59,6 +59,15 @@ int32_t LivingCareer_MovedAlready(uint16_t team, uint16_t slot);   /* 1 (and he 
 int32_t LivingCareer_Barred(uint16_t team, uint16_t slot, int32_t own);   /* 1 (and he is told): the Iron Curtain */
 int32_t LivingCareer_SearchOn(void);            /* 1: TRANSFER MARKET shows PLAYER SEARCH */
 void    LivingCareer_BusinessInit(void);        /* CLUB BUSINESS laid out */
+/* Job offers and the manager's reputation (living_career.c, near its end): 1 when the offers were made here, not the
+ * game's way -- after a match; a season over; sacked or resigned. Then its lines on the screens. */
+int32_t LivingCareer_JobsWeek(void);
+int32_t LivingCareer_JobsSeason(void);
+int32_t LivingCareer_JobsOut(void);
+void    LivingCareer_OfferPage(uint16_t team, int32_t funds, int32_t taken);
+void    LivingCareer_OffersPage(void);
+void    LivingCareer_RecordPage(void);
+void    LivingCareer_CareerOverPage(void);
 #else
 #define LivingCareer_Econ() 0
 #define LivingCareer_EconWagePct() 100
@@ -72,6 +81,13 @@ void    LivingCareer_BusinessInit(void);        /* CLUB BUSINESS laid out */
 #define LivingCareer_SigningBan() 0
 #define LivingCareer_UefaIn(euros) ((void)0)
 #define LivingCareer_BusinessInit() ((void)0)
+#define LivingCareer_JobsWeek() 0
+#define LivingCareer_JobsSeason() 0
+#define LivingCareer_JobsOut() 0
+#define LivingCareer_OfferPage(team, funds, taken) ((void)0)
+#define LivingCareer_OffersPage() ((void)0)
+#define LivingCareer_RecordPage() ((void)0)
+#define LivingCareer_CareerOverPage() ((void)0)
 #define LivingCareer_SearchOn() 0
 #define LivingCareer_Classic() 0
 #define LivingCareer_ClassicStart() ((void)0)

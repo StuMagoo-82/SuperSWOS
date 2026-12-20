@@ -183,6 +183,13 @@ static int32_t derby(uint16_t idA, const char *nameA, uint16_t idB, const char *
     return 0;
 }
 
+/* Two clubs of a great rivalry (the living career's job offers). */
+int32_t DerbyDays_Great(uint16_t a, const char *nameA, uint16_t b, const char *nameB)
+{
+    const char *title;
+    return derby(a, nameA, b, nameB, &title) == BIG;
+}
+
 static uint16_t id_of(const TeamFileEx *t) { return (uint16_t)(t->team.countryNumber << 8 | t->team.teamOrdinal); }
 static int32_t derby_teams(const TeamFileEx *a, const TeamFileEx *b, const char **title)
 {

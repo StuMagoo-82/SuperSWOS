@@ -5160,6 +5160,7 @@ void CareerOverFinish(void)
     }
 
     CareerOverUpdateJobOffersEntry();
+    LivingCareer_CareerOverPage();
 
     /* Season 19: final season special handling */
     if (_currentSeasonShowing == _careerParams.num_seasons - 1)

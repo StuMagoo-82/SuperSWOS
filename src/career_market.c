@@ -8,6 +8,7 @@
  */
 #include "career_market.h"
 #include "living_career.h"
+#include "mod_api.h"
 #include "career_params.h"
 #include "game_types.h"
 #include "world.h"
@@ -48,7 +49,12 @@ static Windows windows(void)
     return w;
 }
 
-int32_t TransferWindow_On(void) { return club_career() && World_Current() == WORLD_2627; }
+/* (the living career's setting TRANSFER WINDOWS, on as it comes: off, the market is open all year, for everybody) */
+int32_t TransferWindow_On(void)
+{
+    return club_career() && World_Current() == WORLD_2627 &&
+           (!LivingCareer_On() || ModApi_SettingInt("livingcareer", "windows", 1));
+}
 
 int32_t TransferWindow_Open(void)
 {

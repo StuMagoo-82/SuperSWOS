@@ -15,6 +15,7 @@
 #include "swos_fixed_team_name.h"   /* SWOS_TeamNameCopy: a 17-byte name may have no NUL */
 #include "career_params.h"   /* num_seasons: the career's last season; job_offers_capacity */
 #include "job_offers.h"
+#include "living_career.h"
 #include "translations.h"  /* tr_fmt — localize the offer-letter text */
 #include "endian_helpers.h"
 #include "game_types.h"
@@ -475,8 +476,14 @@ void GotJobOfferInit(void) {
  * Sets up the job offer menu display text based on whether this is
  * a new offer (teamNoOfferAccepted == -1) or an accepted offer.
  * ================================================================ */
+static void gotJobOfferLaidOut(void);
 __attribute__((used, externally_visible))
 void GotJobOfferFinish(void) {
+    gotJobOfferLaidOut();
+    LivingCareer_OfferPage(_teamNoOfferingJob, _jobOfferFunds, _teamNoOfferAccepted != 0xFFFF);
+}
+
+static void gotJobOfferLaidOut(void) {
     /* If sacked and only 1 total offer, change exit to "RETIRE" with red color */
     if (_youreSacked) {
         if ((uint16_t)(_numNewJobOffers + _numJobOffers) == 1) {
@@ -815,6 +822,7 @@ __attribute__((used, externally_visible))
 void JobOffersFinish(void)
 {
     JobOffers_UpdateMenuEntryLayout();
+    LivingCareer_OffersPage();
 }
 
 /* JobOffersCommon — handle clicking on a new job offer entry (SWOS2.s line 81281).
@@ -1100,6 +1108,8 @@ void Career_MaybeGenerateJobOffer(void)
 {
     uint16_t foundTeamId = 0;
 
+    if (LivingCareer_JobsWeek())        /* (a living career's: living_career.c) */
+        return;
     if (_teamNoOfferAccepted != 0xFFFF)
         return;
     if (_careerSeasonsCompleted == 7 && _careerParams.job_offer_stop_season7)

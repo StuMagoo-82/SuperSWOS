@@ -56,6 +56,7 @@ extern void LivingCareerWorld(void);
 extern void LivingCareerLoans(void);
 extern void LivingCareerBudget(void);
 extern void LivingCareerSquadButton(void);
+extern void LivingCareerResign(void);
 extern void BuyPlayerInit(void);
 extern void BuyPlayerMenu(void);
 extern void BuyPlayerViewSquad(void);
@@ -4222,7 +4223,7 @@ Menu_EditTeams _editTeamsMenu = {
         }
     },
     {
-        { 12, 0, 10, 8 },    /* (x 12, not 11: a two-digit number clear of the face card -- Playa, 2026-11-22) */
+        { 12, 0, 10, 8 },
         { MENU_CMD_NUMBER, 0x0, 0 },
         MENU_CMD_END
     },
@@ -5901,7 +5902,7 @@ Menu_ManagementRecord _managementRecordMenu = {
             { MENU_CMD_SPRITE_FG, 0 },
             MENU_CMD_END
         },
-        {   /* (two more trophies: one a competition won, 2026-11-27) */
+        {
             { -104, -122, 20, 12 },
             { MENU_CMD_SPRITE_FG, 0 },
             MENU_CMD_END
@@ -5912,6 +5913,19 @@ Menu_ManagementRecord _managementRecordMenu = {
             MENU_CMD_END
         }
     },
+    MENU_MARK_BYTE_COORDS,
+    { 0, -46, 90, 15 },
+    { MENU_CMD_INVISIBLE },
+    { MENU_CMD_NAV, -1, 3, 2, -1 },
+    { MENU_CMD_COLORS, 0xA },
+    { MENU_CMD_TEXT_NO_PTR, 0x0 },
+    { MENU_CMD_ONSELECT_FIRE, LivingCareerResign },
+    MENU_CMD_END,
+    MENU_MARK_WIDE_COORDS,
+    { 0, -8, 304, 8 },
+    { MENU_CMD_INVISIBLE },
+    { MENU_CMD_TEXT_NO_PTR, 0xF },
+    MENU_CMD_END,
     MENU_MARK_END_MENU
 };
 Menu_SelectTeamsForTactics _selectTeamsForTacticsMenu = {
@@ -9594,6 +9608,11 @@ Menu_JobOffers _jobOffersMenu = {
         { MENU_CMD_ONSELECT_FIRE, JobOffersNextPage },
         MENU_CMD_END
     },
+    MENU_MARK_WIDE_COORDS,
+    { 0, -90, 304, 8 },
+    { MENU_CMD_INVISIBLE },
+    { MENU_CMD_TEXT_NO_PTR, 0xF },
+    MENU_CMD_END,
     MENU_MARK_END_MENU
 };
 Menu_GotJobOffer _gotJobOfferMenu = {

@@ -22,6 +22,7 @@ extern void LivingCareerNews(void);
 extern void LivingCareerLoans(void);
 extern void LivingCareerBudget(void);
 extern void LivingCareerSquadButton(void);
+extern void LivingCareerResign(void);
 extern void BuyOtherDomesticPlayer(void);
 extern void BuyOtherForeignPlayer(void);
 extern void BuyOtherPlayersAfterDrawCommon(void);
@@ -971,6 +972,7 @@ const MenuSymbol _menuSymbols[] = {
     { "LivingCareerFixtures", (void*)LivingCareerFixtures, SYM_FUNC },
     { "LivingCareerLoans", (void*)LivingCareerLoans, SYM_FUNC },
     { "LivingCareerNews", (void*)LivingCareerNews, SYM_FUNC },
+    { "LivingCareerResign", (void*)LivingCareerResign, SYM_FUNC },
     { "LivingCareerSquadButton", (void*)LivingCareerSquadButton, SYM_FUNC },
     { "LivingCareerWorld", (void*)LivingCareerWorld, SYM_FUNC },
     { "LivingCareerYouthButton", (void*)LivingCareerYouthButton, SYM_FUNC },

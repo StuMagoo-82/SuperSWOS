@@ -8,6 +8,7 @@
 #include "swos_fixed_team_name.h"   /* SWOS_TeamNameCopy: a 17-byte name may have no NUL */
 #include "career_params.h"   /* num_seasons: the career's last season */
 #include "statistics.h"
+#include "living_career.h"
 #include "translations.h"
 #include "comp_identity.h"
 #include "game_types.h"
@@ -1402,6 +1403,7 @@ void ManagementRecordInit(void)
                             (const uint8_t *)0, (const uint8_t *)0, (const uint8_t *)0);
         }
     }
+    LivingCareer_RecordPage();
 }
 
 

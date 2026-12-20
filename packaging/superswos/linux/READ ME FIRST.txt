@@ -1,0 +1,56 @@
+SuperSWOS 1.0 beta 15 for Linux and Steam Deck - TEST VERSION
+An unofficial career mode expansion of OpenSWOS, by Stu Magoo Games
+
+This is the same game as the Windows beta 15, but it has not been played on a real Steam Deck yet.
+Please tell Stu Magoo Games how it goes, good or bad.
+
+WHAT YOU NEED
+1. A 64-bit PC or a Steam Deck, with a Linux from 2022 or newer.
+2. Your own copy of Sensible World of Soccer 96/97.
+3. The Linux version of OpenSWOS, already set up with OpenSWOS Setup:
+   https://baker76.itch.io/openswos
+   SuperSWOS uses the game files that setup makes in the hidden folder .swos in your home folder.
+
+STARTING IT
+1. Extract the download into a folder of its own, for example Games in your home folder.
+   Not inside your OpenSWOS folder.
+2. Open the new folder and start SWOS.x86_64.
+   If nothing happens, right-click it, choose Properties, and allow it to run as a program.
+
+ON A STEAM DECK
+1. Hold the power button and choose Switch to Desktop. Do the two steps above there.
+2. In Steam, open the Games menu and choose "Add a Non-Steam Game to My Library", then Browse.
+   Pick SWOS.x86_64. If you can't see it, change the file type to All Files.
+3. Rename it to SuperSWOS if you like. You do not need Proton: leave Compatibility unticked.
+4. Go back to Gaming Mode. It is in your library under Non-Steam.
+
+GOOD TO KNOW
+- It has its own saves and settings. The first time it starts, it copies in what you have in
+  OpenSWOS. The originals are never changed.
+- To turn any part off, or change it: OPTIONS, then MODS.
+- There is no online play. Use OpenSWOS for that.
+- You can bring a career over from Windows: copy the files from save-superswos in Documents\SWOS to
+  .swos/save-superswos in your home folder.
+
+IF SOMETHING GOES WRONG
+Say what you did and what happened, and send the file SuperSWOS.log from the .swos folder in your
+home folder. In the file manager, press Ctrl+H to see hidden folders.
+If it does not start at all, open a terminal in this folder, type ./SWOS.x86_64 and send what it says.
+
+REMOVING IT
+Delete this folder. To delete its saves and settings too, open .swos in your home folder and delete
+"save-superswos" and the files starting with "SuperSWOS".
+
+CREDITS
+SuperSWOS: Stu Magoo Games, with programming help from Claude (Anthropic).
+Logo and menu backgrounds: Stu Magoo Games, made with ChatGPT.
+Built on OpenSWOS by benbaker76 and its team: see CREDITS in the game.
+2026-27 player ages: OpenSWOS Career+ by benefactorr. 96/97 and 1984-85 birth dates: Reep.
+Starting world ranking: FIFA, 25 November 2026.
+Polish squads: names from sport.tvp.pl and flashscore.pl, December 2026. Skills are our estimates.
+The SDL2 library in "lib" is by Sam Lantinga and others (zlib licence, libsdl.org).
+Not connected to Sensible Software, the owners of SWOS, Valve, or the OpenSWOS team.
+
+LICENCE
+GNU General Public License, version 3 or later (see LICENSE.txt).
+"Source changes" holds every change made to OpenSWOS.
