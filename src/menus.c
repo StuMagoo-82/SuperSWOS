@@ -1,3 +1,4 @@
+#include <sys/stat.h>
 /*
  * Amiga SWOS RE Project
  * SWOS Amiga C/68000 Reversed by Ben Baker (https://github.com/benbaker76)
@@ -2395,10 +2396,15 @@ int32_t g_originalMainMenu;
 static const char *const kWorldLabels[WORLD_COUNT] = { "WORLD: 1996-97", "WORLD: 2026-27", "EUROPE 1984-85" };
 static const char *const kWorldNames[WORLD_COUNT] = { "96-97", "World 2026-27", "Europe 1984-85" };
 
+int32_t World_Installed(int32_t w);
 static void main_menu_world_label(MenuEntry *e)
 {
     extern uint16_t _worldOption;
     const char *t = kWorldLabels[_worldOption < WORLD_COUNT ? _worldOption : 0];
+#if defined(SWOS_SDL_BUILD) && SWOS_WORLDS
+    if (_worldOption != WORLD_9697 && !World_Installed(_worldOption))
+        t = kWorldLabels[0];   /* (not installed: 96/97 is what plays -- SuperSWOS beta 17) */
+#endif
     uint8_t *d = (uint8_t *)e->fg;
     if (!d || e->fg == 0xFFFFFFFF)
         return;
@@ -2424,6 +2430,31 @@ int32_t World_Installed(int32_t w)
 }
 #endif
 
+#if defined(SWOS_SDL_BUILD) && SWOS_WORLDS && !defined(SWOS_WASM_BUILD)
+/* A world's mod in the player's mods folder (OpenSWOS Setup puts one there: mods/world<tag>/data_json/worlds/<tag>)
+ * that is not on -- SuperSWOS keeps its own SuperSWOS.ini, so it can be off here and on in OpenSWOS. */
+static int32_t world_mods_off(void)
+{
+    extern const char *Mods_Root(void);
+    extern int32_t Mods_IsOn(const char *slug);
+    for (int32_t w = 1; w < WORLD_COUNT; w++) {
+        char slug[32], path[1200];
+        struct stat st;
+        if (!World_TagOf((WorldId)w))
+            continue;
+        snprintf(slug, sizeof slug, "world%s", World_TagOf((WorldId)w));
+        snprintf(path, sizeof path, "%s/%s/data_json/worlds/%s/WORLD.ini", Mods_Root(), slug, World_TagOf((WorldId)w));
+        if (!Mods_IsOn(slug) && stat(path, &st) == 0) {
+            fprintf(stderr, "[world] %s is in %s but its mod is off\n", slug, Mods_Root());
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
+static int32_t world_mods_off(void) { return 0; }
+#endif
+
 __attribute__((used, externally_visible))
 void ChangeWorld(MenuEntry *entry)
 {
@@ -2432,12 +2463,20 @@ void ChangeWorld(MenuEntry *entry)
     extern PlatformInitOptions *g_arcadeOpts;
     extern const char *g_arcadeIniPath;
     int32_t want = WORLD_9697;
+    if (_worldOption != WORLD_9697 && _worldOption < WORLD_COUNT && !World_Installed(_worldOption))
+        _worldOption = WORLD_9697;   /* (SWOS.ini's world, not installed: 96/97 is played and shown -- beta 17) */
     for (int32_t i = 1; i < WORLD_COUNT; i++) {     /* the next installed world, 96/97 after the last */
         const int32_t w = (_worldOption + i) % WORLD_COUNT;
         if (World_Installed(w)) {
             want = w;
             break;
         }
+    }
+    if (want == WORLD_9697 && _worldOption == WORLD_9697 && world_mods_off()) {   /* (one on disk, off: SuperSWOS beta 17) */
+        static const char *const ok[] = { "OK" };
+        MenuDialog_Show("Worlds", "A world is installed but its mod is off.|Turn it on in OPTIONS, MODS: World 2026-27 DLC "
+                        "or Europe 1984-85 DLC. Then change the world here.", ok, 1, 0);
+        return;
     }
     if (want == WORLD_9697 && _worldOption == WORLD_9697) {   /* (none but 96/97) */
         extern int32_t AssetsCheck_FindSetup(char *out, uint32_t cap);

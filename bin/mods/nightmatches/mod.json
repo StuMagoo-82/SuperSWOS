@@ -1,0 +1,24 @@
+{
+ "uuid": "623b6958-29f3-56df-ae9f-cd302d462c35",
+ "id": "nightmatches",
+ "name": "Night Matches",
+ "version": "1.0",
+ "author": "Stu Magoo Games",
+ "about": "European ties, cup replays and league cup matches under the lights: the pitch goes dark, with light coming in from the four corners. The players stay bright. Matches play as ever.",
+ "targets": [
+  "sdl"
+ ],
+ "changes": "cosmetic",
+ "default": true,
+ "settings": [
+  {
+   "key": "when",
+   "label": "Night matches",
+   "choices": [
+    "europe and cups",
+    "every match"
+   ],
+   "default": "europe and cups"
+  }
+ ]
+}

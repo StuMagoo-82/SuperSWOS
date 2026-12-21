@@ -19,7 +19,7 @@
 /* (SuperSWOS: a career mode expansion of OpenSWOS, by Stu Magoo Games. Unofficial.) */
 #define PROJECT_NAME            "SuperSWOS"
 #define PROJECT_NAME_UPPER      "SUPERSWOS"         /* (the game's menus: capitals) */
-#define PROJECT_SHOWN_VERSION   "1.0 BETA 15"        /* (under the main menu; before the build) */
+#define PROJECT_SHOWN_VERSION   "1.0 BETA 18"        /* (under the main menu; before the build) */
 /* Where it lives (the setup's About window). */
 #define PROJECT_URL             "github.com/benbaker76/OpenSWOS"
 /* Its data setup (tools/swosdata): the window, and what messages tell the player to run. */

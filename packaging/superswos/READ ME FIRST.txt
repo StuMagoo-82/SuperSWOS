@@ -1,4 +1,4 @@
-SuperSWOS 1.0 beta 15 for Windows
+SuperSWOS 1.0 beta 18 for Windows
 An unofficial career mode expansion of OpenSWOS, by Stu Magoo Games
 
 WHAT YOU NEED (Windows 10 or 11)
@@ -36,12 +36,19 @@ AND FOR EVERY MATCH
 - Five new shirt designs. In a career, the kit you design for your club stays.
 - Derby Days: over 300 real rivalries with flares, coloured smoke and a louder crowd. It is only
   for show, and matches play as before. In a career it keeps your record against each rival.
+- Night Matches: European ties, cup replays and league cup matches are played under the lights,
+  with light from the four corners and both sides of halfway. The players stay bright. It is only for show.
+  OPTIONS, MODS, Night Matches can make every match a night match, or turn it off.
 
 To turn any of this off, or change it: OPTIONS, then MODS.
 To choose another world: OPTIONS, then WORLD. RESTART GAME is there too.
 
 GOOD TO KNOW
 - At the end of a season, press fire or Space to skip the tables.
+- If PLAY MATCH is missing before a match, the screen now says why: a player who is injured or
+  suspended, or no goalkeeper in goal.
+- If you add World 2026-27 or Europe 1984-85 in OpenSWOS Setup after SuperSWOS first started,
+  they are turned on by themselves. If you turned a world off yourself, OPTIONS, WORLD says so.
 - This is a beta. Expect a few bugs, and save often.
 - Found one? Tell Stu Magoo Games on the SuperSWOS page, not the OpenSWOS team. Say what you did
   and what happened, and attach SuperSWOS.log from Documents\SWOS.

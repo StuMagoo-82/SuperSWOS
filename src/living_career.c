@@ -569,8 +569,25 @@ static int32_t *s_natAll;
 
 #define PL(id) (&s_club[(id) / SQUAD].pl[(id) % SQUAD])
 
+/* Names made since the index was: they are in no club of it yet, and two youngsters of one intake drew the same
+ * (two ENZO TCHAOUNAs at Boulogne; SuperSWOS beta 17). A bit a name, by its hash: a false one only means
+ * another draw. */
+static LcPlayer *find(const PlayerFile *p);
+static uint8_t s_made[1 << 13];
+static int32_t name_taken(const PlayerFile *p)
+{
+    const uint32_t h = name_hash(p) & ((sizeof s_made << 3) - 1);
+    return find(p) != NULL || (s_made[h >> 3] >> (h & 7) & 1);
+}
+static void name_took(const PlayerFile *p)
+{
+    const uint32_t h = name_hash(p) & ((sizeof s_made << 3) - 1);
+    s_made[h >> 3] |= (uint8_t)(1 << (h & 7));
+}
+
 static int32_t index_make(void)
 {
+    memset(s_made, 0, sizeof s_made);
     const int32_t all = s_clubs * SQUAD;
     s_head = (int32_t *)calloc(HASHES, sizeof *s_head);
     s_next = (int32_t *)calloc((size_t)all + 1, sizeof *s_next);
@@ -606,6 +623,12 @@ static int32_t index_make(void)
             }
         }
     }
+    if (_gameType == GAME_TYPE_CAREER)              /* (the managed club's own, as it is now) */
+        for (int32_t i = 0; i < 16; i++) {
+            const PlayerFile *p = &_careerTeam.players[i];
+            if (here(p))
+                name_took(p);
+        }
     return 1;
 }
 
@@ -845,8 +868,10 @@ static int32_t name_base(PlayerFile *p)
             continue;
         memset(p->playerName, 0, sizeof p->playerName);
         memcpy(p->playerName, out, (size_t)len);
-        if (!find(p))
+        if (!name_taken(p)) {
+            name_took(p);
             return 1;
+        }
     }
     return 0;
 }
@@ -883,8 +908,10 @@ static void name_make(PlayerFile *p)
             p->positionAndFace = (uint8_t)((p->positionAndFace & ~PF_FACE_MASK) | (b->positionAndFace & PF_FACE_MASK));
             memset(p->playerName, 0, sizeof p->playerName);
             memcpy(p->playerName, out, (size_t)len);
-            if (!find(p))
+            if (!name_taken(p)) {
+                name_took(p);
                 return;
+            }
         }
         out[0] = 0;
     }
@@ -892,8 +919,15 @@ static void name_make(PlayerFile *p)
     char old[24];
     snprintf(old, sizeof old, "%.22s", (const char *)p->playerName);
     const char *sur = strrchr(old, ' ');
-    memset(p->playerName, 0, sizeof p->playerName);
-    snprintf((char *)p->playerName, sizeof p->playerName, "%c. %.19s", (char)('A' + rnd(20)), sur && sur[1] ? sur + 1 : old);
+    const char first = (char)('A' + rnd(20));
+    for (int32_t k = 0; k < 26; k++) {          /* (another initial while his is taken) */
+        memset(p->playerName, 0, sizeof p->playerName);
+        snprintf((char *)p->playerName, sizeof p->playerName, "%c. %.19s", (char)('A' + (first - 'A' + k) % 26),
+                 sur && sur[1] ? sur + 1 : old);
+        if (!name_taken(p))
+            break;
+    }
+    name_took(p);
 }
 
 /* A youngster (16 .. `oldest`) in `l`'s place: his position, the club's level (what it was, half what it is). */
@@ -8491,14 +8525,37 @@ static void overalls_drawn(void)
     ModApi_DrawText(mid - ModApi_TextWidth("OVR", 1) / 2, _menuEntries[14].y, WHITE, "OVR", 1);
 }
 
+/* PLAY MATCH hidden: why, where the button was (SuperSWOS beta 17). */
+static void why_drawn(void)
+{
+    extern void PlayMatchMenuInit(void);
+    extern const char *PlayMatch_WhyNot(void);
+    const char *why;
+    if ((uintptr_t)((const Menu *)_currentMenu)->onInit != (uintptr_t)PlayMatchMenuInit || !(why = PlayMatch_WhyNot()))
+        return;
+    int32_t x = 0, y = 0, w = 0, h = 0;
+    ModApi_MenuEntryRect(9, &x, &y, &w, &h);
+    if (w <= 0)
+        return;
+    char a[40], b[40];
+    const char *bar = strchr(why, '|');
+    snprintf(a, sizeof a, "%.*s", bar ? (int)(bar - why) : (int)strlen(why), why);
+    snprintf(b, sizeof b, "%s", bar ? bar + 1 : "");
+    const int32_t mid = x + w / 2;
+    ModApi_DrawText(mid - ModApi_TextWidth(a, 1) / 2, y + h / 2 - 6, 15, a, 1);
+    ModApi_DrawText(mid - ModApi_TextWidth(b, 1) / 2, y + h / 2 + 1, 15, b, 1);
+}
+
 /* A season's end: how to be through it at once. */
 static void season_end_drawn(void)
 {
     extern uint16_t _seasonUpdateInProgress;
     extern int32_t SeasonEnd_Skipping(void);
     static const char t[] = "PRESS FIRE OR SPACE TO SKIP";
-    if (on())
+    if (on()) {
         overalls_drawn();
+        why_drawn();
+    }
     if (on() && _seasonUpdateInProgress && !SeasonEnd_Skipping())
         ModApi_DrawText((304 - ModApi_TextWidth(t, 1)) / 2, 4, 15, t, 1);
 }

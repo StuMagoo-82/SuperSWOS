@@ -16,6 +16,7 @@
  * TogglePlayerCoach, GetPlayerPosition.
  */
 
+#include <stdio.h>
 #include "long_bench.h"
 #include "mod_hooks.h"        /* playerRowDrawn (SDL) */
 #include "play_match_menu.h"
@@ -308,8 +309,23 @@ void ShowOrHidePlayMatchButton(void) {
 #endif
 }
 
+/* Why PLAY MATCH is hidden in a career, two lines split by '|' -- for the screen to say (SuperSWOS beta 17).
+ * Set only here; drawing only. */
+static char s_whyNot[64];
+const char *PlayMatch_WhyNot(void) { return s_whyNot[0] && _menuEntries[9].isInvisible ? s_whyNot : NULL; }
+
+static void why_out(TeamFileEx *team, uint16_t places)
+{
+    extern int32_t Career_FirstUnavailable(TeamFileEx *, int16_t, uint16_t, char *, uint32_t);
+    char name[32];
+    const int32_t k = Career_FirstUnavailable(team, _playMatchExcludeFlags, places, name, sizeof name);
+    if (k)
+        snprintf(s_whyNot, sizeof s_whyNot, "%s|IS %s", name, k == 2 ? "SUSPENDED" : "INJURED");
+}
+
 static void showOrHidePlayMatchButton(void) {
     _menuEntries[8].isInvisible = 1;
+    s_whyNot[0] = 0;
 
     if (_viewingOpponentTeam) {
         TeamFileEx *t2 = _playMatchTeam2Ptr;
@@ -362,18 +378,27 @@ static void showOrHidePlayMatchButton(void) {
         /* checkSubstitutes */
         if (_gameType == GAME_TYPE_CAREER) {
             uint16_t ns = GetNumberOfSubstitutes((uint8_t *)team, 1);
-            if (ns != 1) goto showPlayBtnPath;
+            if (ns != 1) {
+                snprintf(s_whyNot, sizeof s_whyNot, "NO GOALKEEPER|IN GOAL");
+                goto showPlayBtnPath;
+            }
 
             if (_maxSubstitutesEntries > 5) {
                 uint16_t nss = GetNumberOfSubstitutesInSelectionList((uint8_t *)team, 1);
-                if (nss != 1) goto showPlayBtnPath;
+                if (nss != 1) {
+                    snprintf(s_whyNot, sizeof s_whyNot, "NO GOALKEEPER|ON THE BENCH");
+                    goto showPlayBtnPath;
+                }
             }
 
             /* checkAvailPlayersLimit */
             uint32_t apR = GetNumberOfAvailablePlayers((uint8_t *)team, _playMatchExcludeFlags,
                                                          11 + _maxSubstitutesEntries);
             uint16_t disabled2 = (uint16_t)(apR >> 16);
-            if (disabled2 != 0) goto showPlayBtnPath;
+            if (disabled2 != 0) {
+                why_out(team, (uint16_t)(11 + _maxSubstitutesEntries));
+                goto showPlayBtnPath;
+            }
 
             if (_trainingGame && team == &_careerTeam) {
                 uint16_t ns2 = GetNumberOfSubstitutes((uint8_t *)&_currentTeam, 1);

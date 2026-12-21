@@ -1,7 +1,7 @@
-SuperSWOS 1.0 beta 15 for Linux and Steam Deck - TEST VERSION
+SuperSWOS 1.0 beta 18 for Linux and Steam Deck - TEST VERSION
 An unofficial career mode expansion of OpenSWOS, by Stu Magoo Games
 
-This is the same game as the Windows beta 15, but it has not been played on a real Steam Deck yet.
+This is the same game as the Windows beta 18, but it has not been played on a real Steam Deck yet.
 Please tell Stu Magoo Games how it goes, good or bad.
 
 WHAT YOU NEED

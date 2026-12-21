@@ -28,6 +28,8 @@
  * GetExpectedLeagueRankIndex.
  */
 
+#include <string.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include "living_career.h"
 #include "internationals.h"
@@ -625,7 +627,10 @@ static int32_t fr_list(TeamFileEx *team, uint8_t **list, uint16_t *count)
 
 static PlayerFile *fr_player(TeamFileEx *team, int16_t idx)
 {
-    if (idx >= 16) {
+    /* (a friendly's long squad only: the career's own squad has its places 17.. in _careerTeam itself
+     *  -- read from the world's block instead, a keeper there was taken for whoever the block has, and
+     *  PLAY MATCH stayed hidden; SuperSWOS beta 16) */
+    if (idx >= 16 && team != &_careerTeam) {
         PlayerFile *x = SquadExtras_BenchRecord(PACK_BE_U16(team->team.countryNumber, team->team.teamOrdinal),
                                                 (uint16_t)idx);
         if (x)
@@ -786,6 +791,43 @@ uint32_t GetNumberOfAvailablePlayers(TeamFileEx *team, int16_t excludeCardsFlag,
     }
 
     return ((uint32_t)disabled << 16) | (uint32_t)available;
+}
+
+/* Why PLAY MATCH is hidden (SuperSWOS beta 17): the first of the first `numPl` places (0 = all) who is
+ * out, his name in `name`; 1 injured, 2 suspended, 0 none. The same list GetNumberOfAvailablePlayers reads. */
+int32_t Career_FirstUnavailable(TeamFileEx *team, int16_t excludeCardsFlag, uint16_t numPl, char *name, uint32_t cap)
+{
+    uint8_t *playerList;
+    uint16_t totalCount;
+    if (team == &_careerTeam) {
+        playerList = _currentMatchPlayers;
+        totalCount = _careerNumPlayers;
+    } else if (team == &_currentTeam) {
+        playerList = _playerPositions;
+        totalCount = _numPlayers;
+    } else {
+        playerList = team->team.playerNumbers;
+        totalCount = 16;
+        fr_list(team, &playerList, &totalCount);
+    }
+    if (numPl != 0 && numPl < totalCount)
+        totalCount = numPl;
+    for (uint16_t i = 0; i < totalCount; i++) {
+        PlayerFile *pf = fr_player(team, (int8_t)playerList[i]);
+        if (!isPlayerDisabled(pf, excludeCardsFlag))
+            continue;
+        {   /* as the squad list shows him: B. SEYDI */
+            char full[24];
+            snprintf(full, sizeof full, "%.22s", (const char *)pf->playerName);
+            const char *sp = strchr(full, ' ');
+            if (sp && sp > full && sp[1])
+                snprintf(name, cap, "%c. %s", full[0], sp + 1);
+            else
+                snprintf(name, cap, "%s", full);
+        }
+        return (pf->cardsInjuries & CI_CARD_BITS) && !(pf->cardsInjuries & (CI_INJURY_BITS | CI_STATUS_BUCKET)) ? 2 : 1;
+    }
+    return 0;
 }
 
 /* ================================================================
