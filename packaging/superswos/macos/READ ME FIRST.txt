@@ -1,0 +1,77 @@
+SuperSWOS 1.0 beta 25 for the Mac - TEST VERSION
+An unofficial career mode expansion of OpenSWOS, by Stu Magoo Games
+
+This is the same game as the Windows beta 25, but nobody has played it on a Mac yet.
+Please tell Stu Magoo Games how it goes, good or bad.
+
+WHAT YOU NEED
+1. A Mac with macOS 11 (Big Sur) or newer. Apple Silicon and Intel both work with this one download.
+2. Your own copy of Sensible World of Soccer 96/97.
+3. The Mac version of OpenSWOS, already set up and working:
+   https://baker76.itch.io/openswos
+   SuperSWOS uses the game files that OpenSWOS makes the first time it starts.
+
+STARTING IT
+1. Open the zip, then drag SuperSWOS into your Applications folder. It sits beside OpenSWOS and does
+   not replace it.
+2. Double-click it. Your Mac will say it can't check the app, because this test version isn't
+   registered with Apple. Close that message. Don't choose Move to Bin.
+3. Open System Settings, then Privacy & Security. Scroll down to the message about SuperSWOS and click
+   Open Anyway. (On macOS 14 or older you can instead hold Control, click the app and choose Open.)
+You only do this once. If you'd rather not, wait for a later version.
+
+ADDING THE EXTRA WORLDS (World 2026-27 and Europe 1984-85)
+Install them in OpenSWOS Setup, from its Worlds row. Then start SuperSWOS and choose OPTIONS, WORLD.
+
+GOOD TO KNOW
+- TV Graphics: the clock and score, the result bar and the match stats look like a modern TV match, in
+  the two clubs' colours. OPTIONS, MODS, TV Graphics moves the score to another corner or turns it all
+  off for the classic look.
+- TV Menus: the menus in the same style. League tables show the clubs' colours, and players the colour of
+  their position: keepers gold, defenders blue, midfielders green, attackers red. A darker name is on
+  the bench, a faded one with pink writing is injured or banned. OPTIONS, MODS turns it off.
+- The bench has a button: X on an Xbox controller, Square on a PlayStation one, W on the keyboard (Q for
+  player 2). Press it at any time: if the ball is in play, BENCH shows beside the score and the bench opens
+  when the ball next goes out. Press it again before then
+  to change your mind. If there is a goal, you see the celebration and the replay before the bench. To use another button:
+  OPTIONS, SETTINGS, CONTROLS, P1 CONTROLLER SETUP. To stop the taps opening the bench too, set
+  P1 CALL BENCH there to BUTTON ONLY.
+- Several Subs: the bench stays open after a substitution, so you can make them all in one visit. Choose
+  the next man while the first walks off, and leave with left, right or the bench button. SUBS LEFT shows
+  how many you have. As ever, no subs while a keeper is holding the ball. OPTIONS, MODS turns it off.
+- Bulging Nets: the net bulges when the ball hits it, more for a harder shot. OPTIONS, MODS sets the size
+  or turns it off.
+- In OPTIONS, MODS the gold rows are SuperSWOS's own mods.
+- Period Prices: each world's money as it was in its own time. In 2026-27 the best players are worth
+  over 200 million euros; in 1984-85 a top player is a million or two. Only the figures change, not
+  what you can afford. Switch it at any time: OPTIONS, MODS, Period Prices.
+- Star Players: a gold star over the world's ten best players when they have the ball.
+- It has its own saves and settings. The first time it starts, it copies in what you have in
+  OpenSWOS. The originals are never changed.
+- To turn any part off, or change it: OPTIONS, then MODS.
+- There is no online play. Use OpenSWOS for that.
+- You can bring a career over from Windows: copy the files from save-superswos in Documents\SWOS to the
+  save-superswos folder in the SWOS folder (see below for how to open it).
+
+IF SOMETHING GOES WRONG
+Say what you did, what happened, which Mac you have and its macOS version, and send the file
+SuperSWOS.log. To find it: in Finder choose Go, Go to Folder, and paste this:
+   ~/Library/Application Support/SWOS
+
+REMOVING IT
+Move SuperSWOS from Applications to the Bin. To delete its saves and settings too, open the folder above
+and delete "save-superswos" and the files starting with "SuperSWOS".
+
+CREDITS
+SuperSWOS: Stu Magoo Games, with programming help from Claude (Anthropic).
+Logo and menu backgrounds: Stu Magoo Games, made with ChatGPT.
+Built on OpenSWOS by benbaker76 and its team: see CREDITS in the game.
+2026-27 player ages: OpenSWOS Career+ by benefactorr. 96/97 and 1984-85 birth dates: Reep.
+Starting world ranking: FIFA, 25 November 2026.
+Polish squads: names from sport.tvp.pl and flashscore.pl, December 2026. Skills are our estimates.
+The SDL2 library inside the app is by Sam Lantinga and others (zlib licence, libsdl.org).
+Not connected to Sensible Software, the owners of SWOS, Apple, or the OpenSWOS team.
+
+LICENCE
+GNU General Public License, version 3 or later (see LICENSE.txt).
+"SOURCE CODE.txt" has the link to the complete source.
