@@ -1,0 +1,46 @@
+# SuperSWOS for the Mac: built on GitHub's own Mac, Apple Silicon and Intel in one app, and started once on each kind.
+# By itself when a new version's number arrives (include/project_identity.h) or this changes; or Actions, "Mac
+# version", Run workflow. The download is at the foot of the run's page.
+name: Mac version
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - include/project_identity.h
+      - .github/workflows/mac.yml
+      - packaging/superswos/macos/**
+permissions:
+  contents: read
+jobs:
+  build:
+    name: Build the Mac app
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: The two libraries it is built with
+        run: git submodule update --init --depth 1 third_party/glslang third_party/SPIRV-Cross
+      - name: Build
+        run: bash packaging/superswos/macos/build.sh
+      - name: Start it (Apple Silicon)
+        run: bash packaging/superswos/macos/start_test.sh dist/SuperSWOS.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SuperSWOS-Mac-test
+          path: dist/SuperSWOS-*-Mac-test.zip
+          compression-level: 0
+          if-no-files-found: error
+  intel:
+    name: Start it on an Intel Mac
+    needs: build
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: SuperSWOS-Mac-test
+          path: got
+      - run: |
+          ditto -x -k got/SuperSWOS-*-Mac-test.zip got
+          bash packaging/superswos/macos/start_test.sh "$(find got -maxdepth 2 -name SuperSWOS.app)"
