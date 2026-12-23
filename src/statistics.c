@@ -3,6 +3,7 @@
  * SWOS Amiga C/68000 Reversed by Ben Baker (https://github.com/benbaker76)
  * SWOS DOS Reversed by Zlatko Karakaš (https://github.com/zlatkok)
  */
+#include "menu_look.h"
 #include "season_extra.h"      /* a season's competition rows past the record's four */
 #include <string.h>
 #include "swos_fixed_team_name.h"   /* SWOS_TeamNameCopy: a 17-byte name may have no NUL */
@@ -157,6 +158,13 @@ static void writeStatsPercent(uint16_t number, uint16_t x, uint16_t y,
 __attribute__((used, externally_visible))
 void DrawStatistics(void)
 {
+#if defined(SWOS_SDL_BUILD)
+    {   /* (the TV Graphics mod's instead: src/mod_tv.c) */
+        extern int32_t TvGraphics_Stats(void);
+        if (TvGraphics_Stats())
+            return;
+    }
+#endif
     TeamGeneralInfo *topInfo;    /* team stats pointer for top/first team */
     TeamGeneralInfo *botInfo;    /* team stats pointer for bottom/second team */
     TeamStatisticsData *a5;      /* stats for top team */
@@ -1095,6 +1103,7 @@ void CompetitionTopGoalScorersInit(void)
 
             /* Entry 1: player name */
             a5 += 1;
+            MenuLook_ClubRow(a5, &a5[2], &teamData->team, i);
             dest = (uint8_t *)a5->fg;  /* string buffer pointer */
             {
                 uint8_t *src = playerPtr + 0x4F;  /* 0x4C + 3 = playerName */
@@ -1315,6 +1324,8 @@ void TopGoalScorersBeforeDrawCommon(MenuEntry *entry)
         /* Draw all 6 overlay entries starting from entry 21 */
         {
             MenuEntry *drawStart = &_menuEntries[0x498 / 56];
+            MenuLook_Strip(drawStart[0].x - 2, yCoord, drawStart[5].x + drawStart[5].dwWidth + 2 - drawStart[0].x, drawStart[0].dwHeight, sortPos, 0);
+            MenuLook_ClubStrip(drawStart[0].x - 2, yCoord, 150, drawStart[0].dwHeight, &teamData->team);
             DrawMultipleItems(6, drawStart);
         }
     }

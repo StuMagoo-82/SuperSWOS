@@ -3,6 +3,7 @@
  * SWOS Amiga C/68000 Reversed by Ben Baker (https://github.com/benbaker76)
  * SWOS DOS Reversed by Zlatko Karakaš (https://github.com/zlatkok)
  */
+#include "menu_look.h"
 #include "replay_menu.h"
 #include "menu_system.h"
 #include "text_render.h"
@@ -33,6 +34,23 @@ extern uint8_t _aExit[];             /* "EXIT" */
 extern int16_t LoadFileEx(uint8_t *filename, uint8_t *dest, uint32_t *outFileSize);
 extern void LoadOverlayToFrontbuffer(const uint8_t *path);
 
+#ifdef SWOS_SDL_BUILD
+/* One of the two boxes, as a menu's entry (menu_look.h). */
+static void look_nothing(MenuEntry *e) { (void)e; }
+static const MenuEntry *look_entry(int16_t x, int16_t y)
+{
+    static MenuEntry two[2];
+    MenuEntry *e = &two[y > 120];
+    e->x = (uint16_t)x;
+    e->y = (uint16_t)y;
+    e->dwWidth = 150;
+    e->dwHeight = 20;
+    e->content = ENTRY_STRING;
+    e->onSelect = look_nothing;
+    return e;
+}
+#endif
+
 /* ================================================================
  * DrawMenuBack150x20  (SWOS2.s line 18456)
  *
@@ -44,6 +62,10 @@ void DrawMenuBack150x20(uint16_t color, uint16_t x, uint16_t y)
     uint16_t w = 150;
     uint16_t h = 20;
     DrawMenuItemBackground(color, x, y, w, h);
+#ifdef SWOS_SDL_BUILD
+    if (MenuLook_Box(look_entry((int16_t)x, (int16_t)y), color))       /* (TV Menus) */
+        return;
+#endif
     DrawMenuItemOuterFrame(color, x, y, w, h);
 }
 
@@ -66,6 +88,10 @@ void DrawReplayContinueShiningFrame(int16_t x, int16_t y)
     uint16_t idx;
     uint16_t color;
 
+#ifdef SWOS_SDL_BUILD
+    if (MenuLook_Selected(look_entry(x, y)))
+        return;
+#endif
     /* Compute animated color from tick */
     idx = _currentGameTick >> 1;
     idx &= 7;
@@ -199,6 +225,7 @@ static void replay_exit_menu(void)
 #ifdef SWOS_SDL_BUILD
     /* The boxes a mod shades (the PC menu shading: ModDef menuFill) are this screen's from here,
      * not the last menu's: a stale one would paint over the picture where its colour matches. */
+    MenuLook_NewMenu();
     { extern void ModHooks_MenuDrawBegin(void); ModHooks_MenuDrawBegin(); }
 #endif
 #ifdef SWOS_SDL_BUILD

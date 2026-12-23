@@ -4,6 +4,7 @@
  * SWOS Amiga C/68000 Reversed by Ben Baker (https://github.com/benbaker76)
  * SWOS DOS Reversed by Zlatko Karakaš (https://github.com/zlatkok)
  */
+#include "menu_look.h"
 #include "living_career.h"
 #include "career_teams.h"   /* RetiredRows_Name */
 #include "team_colors.h"
@@ -1666,6 +1667,7 @@ afterEDE:
 afterBankBalance:
     /* Entry 2: fg = team name, Entry 5: fg = coach name */
     _menuEntries[2].fg = (uintptr_t)tf->teamName;
+    MenuLook_Club(&_menuEntries[2], tf, 0);
     _menuEntries[5].fg = (uintptr_t)tf->coachName;
     BTeam_SquadMenuInit();      /* (a world career's B TEAM button: bteam.c) */
     LivingCareer_SquadMenuInit();   /* (YOUTH TEAM: living_career.c) */
@@ -2007,6 +2009,12 @@ void SquadAfterDrawCommon(void *entryPtr)
     ModHooks_PlayerRowDrawn(0 /* MODROWS_SQUAD */, PACK_BE_U16(tf->countryNumber, tf->teamOrdinal),
                             (uint8_t)d4_fileIdx, (int16_t)d7, 46, 18, pf);
     /* Draw 18 entries starting from entry 46 */
+    {   /* (TV Menus: his position's colour) */
+        const int32_t how = (injured ? LOOK_OUT : 0) | (d7 >= 11 ? LOOK_BENCH : 0) | (d4_fileIdx == _squadPrevSelectedPlayerIndex ? LOOK_PICKED : 0);
+        MenuLook_Plain(&_menuEntries[46]);
+        MenuLook_Player(&_menuEntries[48], pf, how);
+        MenuLook_Strip(_menuEntries[46].x, yPos, _menuEntries[57].x + 36 - _menuEntries[46].x, _menuEntries[48].dwHeight, d7, 0);
+    }
     DrawMultipleItems(18, &_menuEntries[46]);
 }
 
@@ -2416,17 +2424,11 @@ static void main_menu_world_label(MenuEntry *e)
 /* A world's data is installed (96/97's always is). */
 int32_t World_Installed(int32_t w)
 {
-    char rel[64], path[1024];
+    extern int32_t AssetsCheck_WorldFiles(const char *tag, const char **part);
     if (w == WORLD_9697)
         return 1;
-    if (!World_TagOf((WorldId)w))
-        return 0;
-    snprintf(rel, sizeof rel, "data_json/worlds/%s/WORLD.ini", World_TagOf((WorldId)w));
-    FILE *f = fopen(swos_data_path(rel, path, (uint32_t)sizeof path), "rb");
-    if (!f)
-        return 0;
-    fclose(f);
-    return 1;
+    /* (all of it: one there in part froze or stopped the game at a season's start -- SuperSWOS beta 19) */
+    return World_TagOf((WorldId)w) && AssetsCheck_WorldFiles(World_TagOf((WorldId)w), NULL) == 1;
 }
 #endif
 
@@ -2478,6 +2480,19 @@ void ChangeWorld(MenuEntry *entry)
                         "or Europe 1984-85 DLC. Then change the world here.", ok, 1, 0);
         return;
     }
+    if (want == WORLD_9697 && _worldOption == WORLD_9697)     /* (one there in part) */
+        for (int32_t w = 1; w < WORLD_COUNT; w++) {
+            extern int32_t AssetsCheck_WorldFiles(const char *tag, const char **part);
+            static const char *const ok[] = { "OK" };
+            const char *part = "";
+            char text[300];
+            if (!World_TagOf((WorldId)w) || AssetsCheck_WorldFiles(World_TagOf((WorldId)w), &part) != 2)
+                continue;
+            snprintf(text, sizeof text, "%s is only partly installed: its %s files are missing.|Open " PROJECT_SETUP_NAME
+                     " and click Install for it: it puts every file in its place.", kWorldNames[w], part);
+            MenuDialog_Show("Worlds", text, ok, 1, 0);
+            return;
+        }
     if (want == WORLD_9697 && _worldOption == WORLD_9697) {   /* (none but 96/97) */
         extern int32_t AssetsCheck_FindSetup(char *out, uint32_t cap);
         extern int32_t AssetsCheck_LaunchSetup(void);
@@ -6746,6 +6761,7 @@ skipEntryShow:
 
     _menuEntries[0].fg = _viewSquadTitle;
     _menuEntries[1].fg = (uintptr_t)_squadTeamPtr->teamName;
+    MenuLook_Club(&_menuEntries[1], (const TeamFile *)_squadTeamPtr, 0);
 
     if (_viewSquadArg2) {
         _menuEntries[2].isInvisible = 1;  /* 0x70/56 = 2 */
@@ -7822,6 +7838,20 @@ void ShowSquadMenuOf(uint8_t *teamPtr) { ShowSquadMenuForTeam(teamPtr, 0); }    
 __attribute__((used, externally_visible))
 void SelectAndShowSquadToView(uint16_t *teamNumbers, uint16_t numTeams, uint16_t rowMode)
 {
+#ifdef SWOS_SDL_BUILD
+    /* A cup short of teams (World 2026-27's AUSTRALIA CUP: 12 in a draw of 16) has its first club in the empty places
+     * too: listed once. (SuperSWOS beta 23) */
+    uint16_t once[64], n = 0;
+    for (uint16_t i = 0; i < numTeams && i < 64; i++) {
+        uint16_t k = 0;
+        while (k < n && once[k] != teamNumbers[i])
+            k++;
+        if (k == n)
+            once[n++] = teamNumbers[i];
+    }
+    teamNumbers = once;
+    numTeams = n;
+#endif
     TeamFileEx *teamPtr = ChooseTeamForEditTactics(_aSelectSquadToV, teamNumbers, numTeams);
     if (teamPtr == 0)
         return;
@@ -8581,6 +8611,16 @@ calcColumnMarker:
         d4 += 4;
     }
 skipExtraPad:
+    if (MenuLook_On()) {                /* (SuperSWOS: TV Menus -- the row dark, the other side's name in its colour) */
+        const int32_t top = (int32_t)_columnMarker - 3;
+        MenuLook_Strip(_menuEntries[18].x - 2, top, _menuEntries[18].dwWidth + 4, d4 - 1, d0, a6[5] != 0 && !_menuEntries[37].isInvisible);
+        if (a6[5] != 0)
+            _menuEntries[37].isInvisible = 1;       /* (the next match: between gold lines) */
+        if (a6[5] != 0 && _menuEntries[42].fg) {
+            const TeamFileEx *them = VerifyTeamLoaded(_careerGameListTeamControl == 0 ? BE_READ_U16(a4 + 0x0E) : BE_READ_U16(a4 + 0x0C));
+            MenuLook_ClubStrip(_menuEntries[42].x - 4, _menuEntries[42].y - 3, _menuEntries[18].x + _menuEntries[18].dwWidth + 2 - (_menuEntries[42].x - 4), 11, &them->team);
+        }
+    }
     _columnMarker += d4;
 
     /* Draw the entries */

@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #endif
 #include "menu_system.h"
+#include "menu_look.h"
 #include "display.h"
 #include "game_utils.h"
 #include "fade.h"
@@ -579,6 +580,9 @@ void DrawMenuBackWithCheck(MenuEntry *entry)
     if (entry->dwHeight == 0)
         return;
 
+#ifdef SWOS_SDL_BUILD
+    MenuLook_Erased(entry->x, entry->y, entry->dwWidth, entry->dwHeight);
+#endif
     if (_forceDrawTransparentMenuItems) {
         DrawMenuItemBackground(15, entry->x, entry->y, entry->dwWidth, entry->dwHeight);
     } else {
@@ -995,12 +999,13 @@ void DrawMenuItem(MenuEntry *entry)
                     DrawMenuItemBackgroundMasked(x, y, w, h);
                 }
             } else {
-                if (h <= 8) {
-                    DrawMenuItemBackground(bgColor, x, y, w, h);
-                } else {
-                    DrawMenuItemBackground(bgColor, x, y, w, h);
+                DrawMenuItemBackground(bgColor, x, y, w, h);
+#ifdef SWOS_SDL_BUILD
+                if (MenuLook_Box(entry, bgColor))           /* (TV Menus: no frames) */
+                    goto framed;
+#endif
+                if (h > 8)
                     DrawMenuItemOuterFrame(bgColor, x, y, w, h);
-                }
 
                 /* Inner frame if high nibble is non-zero */
                 {
@@ -1009,6 +1014,9 @@ void DrawMenuItem(MenuEntry *entry)
                         DrawMenuItemInnerFrame(frameColor, x + 1, y + 1, w - 2, h - 2);
                     }
                 }
+#ifdef SWOS_SDL_BUILD
+            framed:;
+#endif
             }
         } else if (bg == ENTRY_SPRITE1) {
             uint16_t sprIdx = entry->bgColor;
@@ -1298,6 +1306,9 @@ static inline uintptr_t unpackReadPtr(uint8_t **pp)
 __attribute__((used, externally_visible, optimize("no-tree-loop-distribute-patterns")))
 void UnpackMenu(uint8_t *packed, uint8_t *dest)
 {
+#ifdef SWOS_SDL_BUILD
+    MenuLook_NewMenu();
+#endif
     uint8_t *a0 = packed;  /* source pointer */
     uint8_t *a1 = dest;    /* destination / current entry write pointer */
     MenuEntry *tmpl = (MenuEntry *)_templateMenuEntry;
@@ -1664,6 +1675,10 @@ void DrawSelectedMenuItemFrame(void)
     if (h == 0 && w == 0)
         return;
 
+#ifdef SWOS_SDL_BUILD
+    if (MenuLook_Selected(sel))
+        return;
+#endif
     color = _kColorTableShine[(_menuCursorFrame & 14) >> 1];
     DrawMenuItemInnerFrame(color, sel->x, sel->y, w, h);
 }
@@ -1720,6 +1735,9 @@ void DrawMenu(void)
         entry = (MenuEntry *)((uint8_t *)entry + MENUENTRY_STRIDE);
     }
 
+#ifdef SWOS_SDL_BUILD
+    MenuLook_Begin();
+#endif
     /* Call onDraw callback if present */
     onDrawPtr = menu->onDraw;
     if (onDrawPtr != 0) {
@@ -2202,7 +2220,9 @@ no_event_or_done:
     dir = _menuControlsDirection;
     if (dir < 0)
         return;
-    if ((dir == 0 || dir == 4) && MenuSystem_ScrollAtEdge(dir == 4))
+    /* (a stick pushed a little to a side as well, 1 and 5, moves as up and down below: the list goes with it too, where
+     * the cursor went past the rows still to come, to EXIT) */
+    if ((dir & 2) == 0 && MenuSystem_ScrollAtEdge((dir & 4) != 0))
         return;                             /* (the list moved under the cursor) */
 
     {

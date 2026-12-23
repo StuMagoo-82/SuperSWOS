@@ -11,6 +11,12 @@
 
 #include <stddef.h>
 
+extern const ModDef ModDef_bulgingnets; /* src/mod_nets.c (SuperSWOS: the net gives when the ball hits it) */
+extern const ModDef ModDef_manysubs;    /* src/mod_nets.c; bench_subs.c does it (SuperSWOS: several substitutions a visit) */
+extern const ModDef ModDef_periodprices; /* src/mod_prices.c (SuperSWOS: each world's own money) */
+extern const ModDef ModDef_tvmenus;     /* src/mod_menus.c (SuperSWOS: the menus in the same style) */
+extern const ModDef ModDef_tvgraphics;  /* src/mod_tv.c (SuperSWOS: a broadcast's score, bar and statistics) */
+extern const ModDef ModDef_starplayers; /* src/mod_star.c (SuperSWOS: the world's top ten) */
 extern const ModDef ModDef_nightmatches; /* src/mod_night.c (SuperSWOS: under the lights) */
 extern const ModDef ModDef_derbydays;   /* src/mod_derby.c (SuperSWOS: rivals' matches) */
 extern const ModDef ModDef_weather;     /* src/mod_weather.c */
@@ -78,8 +84,14 @@ const ModDef *const g_builtinMods[] = {
     MOD_SDL(ModDef_arcade)
     MOD_SDL(ModDef_dosvideos)
     MOD_SDL(ModDef_moon)
+    MOD_SDL(ModDef_bulgingnets)
+    MOD_SDL(ModDef_manysubs)
     MOD_SDL(ModDef_nightmatches)
+    MOD_SDL(ModDef_starplayers)
     MOD_SDL(ModDef_derbydays)
+    MOD_SDL(ModDef_tvgraphics)
+    MOD_SDL(ModDef_periodprices)
+    MOD_SDL(ModDef_tvmenus)
 #ifdef FORK_MODS
     FORK_MOD_LIST                       /* "&ModDef_<slug>," a fork's mods */
 #endif

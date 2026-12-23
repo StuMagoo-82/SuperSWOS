@@ -1,0 +1,33 @@
+{
+ "uuid": "50552a53-af0e-5d90-89e8-c69fa6f19274",
+ "id": "periodprices",
+ "name": "Period Prices",
+ "version": "1.0",
+ "author": "Stu Magoo Games",
+ "about": "Each world's money as it was in its own time: hundreds of millions in 2026-27, thousands and a few millions in 1984-85. 1996-97 keeps the game's own prices. Only the figures shown change: what you can afford stays the same, and it can be switched at any time.",
+ "targets": [
+  "sdl"
+ ],
+ "changes": "cosmetic",
+ "default": true,
+ "settings": [
+  {
+   "key": "w2627",
+   "label": "World 2026-27",
+   "choices": [
+    "classic",
+    "period"
+   ],
+   "default": "period"
+  },
+  {
+   "key": "w8485",
+   "label": "Europe 1984-85",
+   "choices": [
+    "classic",
+    "period"
+   ],
+   "default": "period"
+  }
+ ]
+}

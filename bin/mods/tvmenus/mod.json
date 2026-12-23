@@ -1,0 +1,13 @@
+{
+ "uuid": "6c1f0b52-7d3a-5e0b-9a44-2f9f1f6b7c21",
+ "id": "tvmenus",
+ "name": "TV Menus",
+ "version": "1.0",
+ "author": "Stu Magoo Games",
+ "about": "The menus in the TV graphics' style: slanted buttons with gold trim, league tables in the clubs' colours, and players in their position's: keepers gold, defenders blue, midfielders green, attackers red. The game plays as ever.",
+ "targets": [
+  "sdl"
+ ],
+ "changes": "cosmetic",
+ "default": true
+}

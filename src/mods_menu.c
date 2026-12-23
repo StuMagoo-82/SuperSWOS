@@ -10,6 +10,7 @@
  * The menu is JSON only (bin/data_json/menus/openswos/modsMenu.json, docs/MENUS.md section 10)
  * and flagged dos_redraw, so its onDraw runs every frame.
  */
+#include "menu_look.h"
 #include "swos_io.h"     /* swos_user_dir: choices_from */
 #ifdef SWOS_SDL_BUILD
 #include <sys/stat.h>     /* stat: choices_from's folders ("choices_ext": "/") */
@@ -28,6 +29,7 @@
 #include "swos_settings.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 /* The menu's entries, in the order modsMenu.json lists them. */
@@ -101,6 +103,53 @@ static int set_on(const PlatformInitOptions *o, const ModInfo *m)
     return list_has(o->mods, m->slug);
 }
 
+/* SuperSWOS's own mods: gold in the list. */
+#define OURS_COLOUR 5
+/* (its place among them, from 1: the order they are listed in; 0 not one) */
+static int32_t ours(const char *slug)
+{
+    static const char *const kOurs[] = { "livingcareer", "tvmenus", "tvgraphics", "manysubs", "bulgingnets", "nightmatches", "derbydays", "newkits", "starplayers", "periodprices", "superswos" };
+    for (uint32_t i = 0; i < sizeof kOurs / sizeof kOurs[0]; i++)
+        if (strcmp(slug, kOurs[i]) == 0)
+            return (int32_t)i + 1;
+    return 0;
+}
+
+/* SuperSWOS's own first, then the game's by name, then the downloaded ones. */
+static int mods_cmp(const void *a, const void *b)
+{
+    const ModInfo *p = (const ModInfo *)a, *q = (const ModInfo *)b;
+    const int32_t x = p->canonical ? ours(p->slug) : 0, y = q->canonical ? ours(q->slug) : 0;
+    if (x || y)
+        return x && y ? x - y : x ? -1 : 1;
+    if (!p->canonical != !q->canonical)
+        return p->canonical ? -1 : 1;
+    const int by = SDL_strcasecmp(p->name, q->name);
+    return by ? by : strcmp(p->slug, q->slug);
+}
+
+static void modsMenu_OnInit(void);
+
+extern uint8_t _currentMenu[];
+/* The gold rows on the screen now, for src/mod_superswos.c to paint (the menus' palette has only an orange); 0 off it. */
+int32_t ModsMenu_GoldRows(int16_t (*row)[4], int32_t max, int32_t *colour)
+{
+    int32_t n = 0;
+    if ((uintptr_t)((const Menu *)_currentMenu)->onInit != (uintptr_t)modsMenu_OnInit)
+        return 0;
+    for (int32_t i = 0; i < kRows && n < max; i++) {
+        const MenuEntry *e = entry_at(ModsMenu_name0 + 2 * i);
+        if (e->isInvisible || e->bgColor != OURS_COLOUR)
+            continue;
+        row[n][0] = (int16_t)e->x;
+        row[n][1] = (int16_t)e->y;
+        row[n][2] = (int16_t)e->dwWidth;
+        row[n++][3] = (int16_t)e->dwHeight;
+    }
+    *colour = OURS_COLOUR;
+    return n;
+}
+
 static void refresh(void)
 {
     extern PlatformInitOptions *g_arcadeOpts;
@@ -116,6 +165,9 @@ static void refresh(void)
         snprintf(text, sizeof text, "%s %s%s", m->name, m->version, m->canonical ? "" : " (DLC)");
         upper(s_nameText[i], sizeof s_nameText[i], text);
         name->fg = (uintptr_t)s_nameText[i];
+        name->bgColor = ours(m->slug) ? OURS_COLOUR : 7;    /* (SuperSWOS's own stand out) */
+        if (ours(m->slug))
+            MenuLook_Gold(name);
         state->fg = (uintptr_t)(m->problem[0] ? "CANNOT"
                                 : g_arcadeOpts && set_on(g_arcadeOpts, m) ? "ON" : "OFF");
     }
@@ -147,6 +199,7 @@ static void modsMenu_OnInit(void)
 {
     int32_t i;
     s_count = Mods_Scan(s_mods, kMaxMods);
+    qsort(s_mods, (size_t)s_count, sizeof s_mods[0], mods_cmp);
     const int32_t rows = s_count < kRows ? s_count : kRows, scroll = s_count > kRows;
     if (s_top > s_count - rows)         /* (back from a mod's page: the same place) */
         s_top = s_count - rows;
@@ -169,7 +222,7 @@ static void modsMenu_OnInit(void)
     }
     nav(ModsMenu_exit, rows ? ModsMenu_name0 + 2 * rows - 1 : -1, -1);
     if (s_count)
-        note("TURNED ON OR OFF AT ONCE");
+        note("GOLD: SUPERSWOS MODS - TURNED ON OR OFF AT ONCE");
     else
         note("NONE: A MOD IS A FOLDER IN THE MODS FOLDER");
     refresh();

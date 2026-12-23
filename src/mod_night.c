@@ -298,8 +298,13 @@ static void frame_under(void)
                     o[2] = (uint8_t)(vb > 255 ? 255 : vb);
                 }
                 o[3] = 255;
-            } else {
+            } else if (u && u[x]) {
                 o[0] = o[1] = o[2] = o[3] = 0;
+            } else {                    /* (a sprite, as it is: left clear, the day's grass showed round its edges, scaled up) */
+                o[0] = s_pal[b][0];
+                o[1] = s_pal[b][1];
+                o[2] = s_pal[b][2];
+                o[3] = 255;
             }
         }
     }

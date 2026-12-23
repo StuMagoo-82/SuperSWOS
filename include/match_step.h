@@ -58,6 +58,8 @@ void    MatchStep_Reset(void);
  * Amiga has no second button, its bench is the 'W' scancode. Netplay carries the same
  * press as MATCH_BENCH (bit 6, the bit DOS reads it from) and needs nothing here. */
 void    MatchStep_LocalBenchButton(int32_t player, int32_t pressed);
+void    MatchStep_BenchWish(int32_t player);   /* as if he had pressed: the bench at the next chance */
+int32_t MatchStep_BenchWaits(int32_t player);  /* a press is kept until the ball goes out */
 
 /* Put both players' input where the game reads it: the joystick registers, the fire bits,
  * the bench calls and the key buffer. `frame` numbers the log lines; -1 keeps a frame

@@ -1,0 +1,25 @@
+{
+ "uuid": "df4a2bef-3ec7-5e1f-a8e3-e6ad58bd4879",
+ "id": "bulgingnets",
+ "name": "Bulging Nets",
+ "version": "1.0",
+ "author": "Stu Magoo Games",
+ "about": "The net bulges when the ball hits it: a nudge for a tap-in, a big one for a thunderbolt, and again in the replay. Matches play as ever.",
+ "targets": [
+  "sdl"
+ ],
+ "changes": "cosmetic",
+ "default": true,
+ "settings": [
+  {
+   "key": "size",
+   "label": "Bulge",
+   "choices": [
+    "small",
+    "normal",
+    "big"
+   ],
+   "default": "normal"
+  }
+ ]
+}

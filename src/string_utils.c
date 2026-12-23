@@ -3,6 +3,8 @@
  * SWOS Amiga C/68000 Reversed by Ben Baker (https://github.com/benbaker76)
  * SWOS DOS Reversed by Zlatko Karakaš (https://github.com/zlatkok)
  */
+#include <stdio.h>
+#include <string.h>
 #include "string_utils.h"
 #include "menu_system.h"   /* Int2Ascii */
 
@@ -241,9 +243,55 @@ static uint8_t *int2StrWithCommas(uint32_t val, uint8_t *dst)
  *
  * Formats an unsigned value as "£123,456".
  * ================================================================ */
+/* The Period Prices mod (SuperSWOS beta 20, bin/mods/periodprices): the game's money is 1996's, the sums and the saves
+ * stay in it, and what is shown is the world's own time's -- so it can be switched at any moment. 2026-27 is fifteen
+ * times it (the best player 225 million), 1984-85 a fifth (3 million: a clean fifth of every step a bid has). */
+int64_t Money_Period(int64_t v)
+{
+#if defined(SWOS_SDL_BUILD) && SWOS_WORLDS
+    extern int32_t Mods_IsOn(const char *slug);
+    extern const char *ModApi_Setting(const char *slug, const char *key, const char *fallback);
+    const int32_t w = (int32_t)World_Current();
+    if (w == WORLD_9697 || !Mods_IsOn("periodprices"))
+        return v;
+    if (w == WORLD_2627 && strcmp(ModApi_Setting("periodprices", "w2627", "period"), "classic") != 0)
+        return v * 15;
+    if (w == WORLD_8485 && strcmp(ModApi_Setting("periodprices", "w8485", "period"), "classic") != 0)
+        return v / 5;
+#endif
+    return v;
+}
+
+/* An amount shown short: "800", "250K", "1.65M", "12.5M", "225M" (the sign before it the caller's). */
+void Money_Short(int64_t v, char *out, uint32_t cap)
+{
+    if (v < 1000)
+        snprintf(out, cap, "%d", (int)v);
+    else if (v < 1000000)
+        snprintf(out, cap, "%dK", (int)(v / 1000));
+    else if (v >= 100000000)
+        snprintf(out, cap, "%dM", (int)(v / 1000000));
+    else {
+        const int32_t m = (int32_t)(v / 1000000), c = (int32_t)(v % 1000000 / 10000);
+        if (c == 0)
+            snprintf(out, cap, "%dM", (int)m);
+        else if (c % 10 == 0 || m >= 10)
+            snprintf(out, cap, c / 10 ? "%d.%dM" : "%dM", (int)m, (int)(c / 10));
+        else
+            snprintf(out, cap, "%d.%02dM", (int)m, (int)c);
+    }
+}
+
 __attribute__((used, externally_visible))
 void Int2Pounds(uint32_t pounds, uint8_t *dst)
 {
+    const int64_t shown = Money_Period(pounds);
+    if (shown >= 1000000000) {                  /* (its places on the screens hold nine figures) */
+        *dst++ = _aPound[0];
+        snprintf((char *)dst, 14, "%d,%03d.%dM", (int)(shown / 1000000000), (int)(shown / 1000000 % 1000), (int)(shown / 100000 % 10));
+        return;
+    }
+    pounds = (uint32_t)shown;
     /* nullsub_11 is a no-op */
     /* Copy the currency sign — aPound[0] is patched to '$' by Currency_SetDollar
      * when currency=dollar (default stays the £, byte 0x9C). */

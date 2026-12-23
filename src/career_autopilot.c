@@ -227,6 +227,17 @@ static int32_t hub_path(const Menu *menu)
             Platform_RequestScreenshot();
             say("[golden] hub path screenshot %d\n", (int)k);
         }
+        if (wait == 2) {                /* (SWOS_GOLDEN_HUB_HOLD=<ms>: the screen left up, for a picture of the window) */
+            extern uint64_t Platform_NowMs(void);
+            static uint64_t from;
+            const char *hold = getenv("SWOS_GOLDEN_HUB_HOLD");
+            if (hold && !from)
+                from = Platform_NowMs();
+            if (hold && Platform_NowMs() - from < (uint64_t)atoi(hold))
+                wait++;
+            else
+                from = 0;
+        }
         return 1;
     }
     if (k >= steps) {

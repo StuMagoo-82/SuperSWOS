@@ -1918,12 +1918,19 @@ int main(int argc, char **argv)
         /* Its data (OpenSWOS Setup installs its package: data_json/worlds/<tag>/WORLD.ini): none,
          * 96/97; another than this build's, played but said. */
         char rel[64], path[1024], line[160], fp[40] = "";
+        extern int32_t AssetsCheck_WorldFiles(const char *tag, const char **part);
+        const char *part = "";
         snprintf(rel, sizeof rel, "data_json/worlds/%s/WORLD.ini", World_Tag());
         FILE *f = fopen(swos_data_path(rel, path, (uint32_t)sizeof path), "rb");
         if (!f) {
             fprintf(stderr, "[world] %s: its data is not installed (" PROJECT_SETUP_NAME ": its package) -- playing 9697\n",
                     World_Tag());
             AssetsCheck_SetWorld(1, World_Tag(), "", "");
+            World_Set("9697");
+        } else if (AssetsCheck_WorldFiles(World_Tag(), &part) != 1) {      /* (in part: SuperSWOS beta 19) */
+            fclose(f);
+            fprintf(stderr, "[world] %s: only partly installed (its %s files are missing) -- playing 9697\n", World_Tag(), part);
+            AssetsCheck_SetWorld(3, World_Tag(), part, "");
             World_Set("9697");
         } else {
             while (fgets(line, sizeof line, f))

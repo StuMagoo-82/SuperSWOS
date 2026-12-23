@@ -1,8 +1,10 @@
+#include <stddef.h>
 /*
  * Amiga SWOS RE Project
  * SWOS Amiga C/68000 Reversed by Ben Baker (https://github.com/benbaker76)
  * SWOS DOS Reversed by Zlatko Karakaš (https://github.com/zlatkok)
  */
+#include "menu_look.h"
 #include "internationals.h"
 #include "kit_variants.h"
 #include "long_bench.h"
@@ -2011,6 +2013,16 @@ void FormatPlayerValueOrStatusText(uint8_t *base, uint8_t *dst)
     uint16_t displayedVal = GetDisplayedPlayerValue(base);
     uint16_t price = _avgTeamValueBases[displayedVal];
 
+    {   /* (Period Prices: string_utils.c; SuperSWOS beta 20) */
+        extern int64_t Money_Period(int64_t v);
+        extern void Money_Short(int64_t v, char *out, uint32_t cap);
+        const int64_t was = (int64_t)price * 1000, now = Money_Period(was);
+        if (now != was) {
+            *dst++ = (uint8_t)_a1k[0];
+            Money_Short(now, (char *)dst, 8);
+            return;
+        }
+    }
     /* loc_127414: format value as currency string.
      * price is in thousands of pounds. Split into millions and sub-millions. */
     uint16_t millions = price / 1000;
@@ -2649,6 +2661,7 @@ void SelTeamForTacticsInit(void)
                     e->isInvisible = 0;
                     int8_t idx = (int8_t)*indices++;
                     e->fg = (uintptr_t)_dwArrayCountries[(uint16_t)(int16_t)idx];
+                    MenuLook_Club(e, (const TeamFile *)(e->fg - offsetof(TeamFile, teamName)), 0);    /* (each one a club's own name) */
                     break;
                 }
 
@@ -2902,6 +2915,8 @@ outer:
         }
     }
     e->bgColor = color;
+    if (color == 5)
+        MenuLook_Club(e, &team->team, 0);
 
     /* Advance: mark remaining entries invisible, increment d5 if more teams */
     for (;;) {

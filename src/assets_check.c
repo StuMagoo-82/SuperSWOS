@@ -254,6 +254,30 @@ void AssetsCheck_Run(PlatformInitOptions *opts, const char *iniPath)
 static int32_t s_worldState;
 static char    s_worldTag[16], s_worldHave[40], s_worldWant[40];
 
+/* A world's files there as a season needs them: WORLD.ini and, of the teams and competitions, those every world has. 0
+ * not installed, 1 all there, 2 in part ("teams" or "competitions" in *part): a season of that froze (no teams) or
+ * stopped with a panic (no competitions) -- files dragged by hand to the wrong place (SuperSWOS beta 19). */
+int32_t AssetsCheck_WorldFiles(const char *tag, const char **part)
+{
+    static const char *const kNeed[] = {
+        "competitions/leagues.json", "teams/ENGLAND.json", "teams/SCOTLAND.json", "teams/ITALY.json", "teams/SPAIN.json",
+        "teams/GERMANY.json", "teams/FRANCE.json", "teams/HOLLAND.json", "teams/PORTUGAL.json", "teams/TURKEY.json",
+        "teams/YUGOSLAVIA.json", "teams/ALBANIA.json", "teams/EUROPE.json", "teams/SOUTH_AMERICA.json",
+    };
+    char rel[96], path[1024];
+    for (int32_t i = -1; i < (int32_t)(sizeof kNeed / sizeof kNeed[0]); i++) {
+        snprintf(rel, sizeof rel, "data_json/worlds/%s/%s", tag, i < 0 ? "WORLD.ini" : kNeed[i]);
+        FILE *f = fopen(swos_data_path(rel, path, (uint32_t)sizeof path), "rb");
+        if (!f) {
+            if (part)
+                *part = i <= 0 ? "competitions" : "teams";
+            return i < 0 ? 0 : 2;
+        }
+        fclose(f);
+    }
+    return 1;
+}
+
 void AssetsCheck_SetWorld(int32_t state, const char *tag, const char *have, const char *want)
 {
     s_worldState = state;
@@ -273,7 +297,13 @@ void AssetsCheck_World(PlatformInitOptions *opts)
     if (!s_worldState || getenv("SWOS_NO_ASSETS_CHECK") || opts->arcade ||
         !driver || strcmp(driver, "dummy") == 0 || strcmp(driver, "offscreen") == 0)
         return;
-    if (s_worldState == 1)
+    if (s_worldState == 3)
+        snprintf(text, sizeof text,
+                 "%s is only partly installed: its %s files are missing. SWOS 96-97 is played meanwhile.|"
+                 "Open %s and click Install for %s. It puts every file in its place.|"
+                 "To do it by hand, see the READ ME that came with " PROJECT_NAME ".",
+                 name, s_worldHave, PROJECT_SETUP_NAME, name);
+    else if (s_worldState == 1)
         snprintf(text, sizeof text,
                  "The world chosen in OPTIONS is %s, but it is not installed.|"
                  "It is a free add-on of OpenSWOS: add it in %s, then start " PROJECT_NAME " again.|"
@@ -284,13 +314,13 @@ void AssetsCheck_World(PlatformInitOptions *opts)
                  "needs %s.|Look for a newer " PROJECT_NAME ", or add the matching %s in %s.|"
                  "Until then a career there may not play correctly: leagues and clubs can be missing "
                  "or wrong.", name, s_worldHave, s_worldWant, name, PROJECT_SETUP_NAME);
-    fprintf(stderr, "[world] notice: %s\n", s_worldState == 1 ? "not installed" : "other data");
+    fprintf(stderr, "[world] notice: %s\n", s_worldState == 1 ? "not installed" : s_worldState == 3 ? "in part" : "other data");
     if (s_notice == NOTICE_ASSETS)
         return;                         /* (one screen at a start: the data first) */
     s_notice = NOTICE_WORLD;
     s_opts = opts;
     snprintf(s_noticeTitle, sizeof s_noticeTitle,
-             s_worldState == 1 ? "%s is not installed" : "Another version of %s", name);
+             s_worldState == 1 ? "%s is not installed" : s_worldState == 3 ? "%s: files missing" : "Another version of %s", name);
     snprintf(s_noticeText, sizeof s_noticeText, "%s", text);
 #endif
 }

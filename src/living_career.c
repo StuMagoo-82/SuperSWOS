@@ -22,6 +22,7 @@
  * Who he is: a player is looked up by name, nationality and position, so a move the engine makes
  * during a season needs no tracking here.
  */
+#include "menu_look.h"
 #include "living_career.h"
 #include "mod_api.h"
 
@@ -142,6 +143,9 @@ static LcClub  *edit_begin(void);
 static void     edit_end(LcClub *was);
 static void     say_ok(const char *title, const char *text);
 static const char *money(char *out, size_t cap, int32_t thousands);
+static int32_t price_limit(int32_t k);
+extern int64_t Money_Period(int64_t v);
+extern void    Money_Short(int64_t v, char *out, uint32_t cap);
 static uint16_t s_newsTeam;             /* whose: not told at another club */
 
 /* ---- small things ------------------------------------------------------------------------ */
@@ -1097,7 +1101,7 @@ static void classic_squads(void)
         snprintf(path, sizeof path, "%s/%s", dir, europe84() ? "stars8485.txt" : "stars9697.txt");
         char *t = (char *)ModApi_ReadFile(path, &len);
         for (uint32_t at = 0; t && at < len; ) {
-            char line[128], club[32], name[32];
+            char line[128], club[32], name[32], is[32] = "";
             int file, nat, pos, age, best;
             uint32_t k = 0;
             for (; at < len && t[at] != '\n'; at++)
@@ -1105,8 +1109,27 @@ static void classic_squads(void)
                     line[k++] = t[at];
             at++;
             line[k] = 0;
-            if (sscanf(line, "%d|%31[^|]|%31[^|]|%d|%d|%d|%d", &file, club, name, &nat, &pos, &age, &best) != 7 || pos < 0 || pos > 7)
+            if (sscanf(line, "%d|%31[^|]|%31[^|]|%d|%d|%d|%d|%31[^|]", &file, club, name, &nat, &pos, &age, &best, is) < 7 || pos < 0 || pos > 7)
                 continue;
+            /* (the game has him, under a name of its own: he is that one, by his right name -- there were two of him) */
+            if (is[0]) {
+                int32_t found = 0;
+                for (int32_t i = 0; i < clubs; i++)
+                    for (int32_t k = 0; k < s_club[i].n; k++) {
+                        LcPlayer *l = &s_club[i].pl[k];
+                        if (!here(&l->p) || (uint8_t)l->p.nationality != nat || strncmp((const char *)l->p.playerName, is, 23) != 0)
+                            continue;
+                        memset(l->p.playerName, 0, sizeof l->p.playerName);
+                        snprintf((char *)l->p.playerName, sizeof l->p.playerName, "%.22s", name);
+                        l->age = (uint8_t)clamp(age, 15, 30);
+                        l->pot = star_best(&l->p, clamp(best, 1, 49));
+                        found++;
+                    }
+                if (found) {
+                    real++;
+                    continue;
+                }
+            }
             for (int32_t i = 0; i < clubs; i++) {
                 if (s_club[i].file != file || strcmp((const char *)s_club[i].name, club) != 0)
                     continue;
@@ -2027,6 +2050,18 @@ static int32_t still(const LcPlayer *l)
     return (uint8_t)l->p.price - (age > 30 ? (age - 30) : 0);
 }
 
+/* The manager's own (his squad, whoever is on loan to him too): bought a moment ago, he is still at his old club in the copy. */
+static int32_t own_now(const PlayerFile *p)
+{
+    for (int32_t k = 0; !_isNationalSelector && k < _careerNumPlayers && k < OWN; k++) {
+        const int32_t slot = _currentMatchPlayers[k];
+        if (slot < OWN && here(own_player(slot)) && own_player(slot)->nationality == p->nationality &&
+            position(own_player(slot)) == position(p) && same_name(own_player(slot)->playerName, p->playerName))
+            return 1;
+    }
+    return 0;
+}
+
 static int32_t lists_make(void)
 {
     memset(s_byCountryN, 0, sizeof s_byCountryN);
@@ -2838,7 +2873,11 @@ static void econ_summer(void);
 static int32_t s_uefaIn;                /* UEFA's money this season */
 enum { SHORTS = 40 };
 static uint32_t s_short[SHORTS];        /* the player search's shortlist: names */
+enum { STARS = 32 };
+static char    s_star[STARS][23];
+static int32_t s_stars;                 /* (the world's top ten last told: stars_scan) */
 static int32_t s_shorts;
+static int32_t s_findStale = 1;         /* the search is to be made again */
 /* (three tenths of it go on travel, bonuses and more staff) */
 void LivingCareer_UefaIn(int32_t euros)
 {
@@ -2999,6 +3038,24 @@ static void edit_end(LcClub *was)
     changed();
     _poolplyrLoaded = 0;                /* (the foreign list's players read again) */
     SquadExtras_Changed();
+}
+
+/* The game's own transfers since (the manager's buys and sales): into the copy at the main screen, not only at the next
+ * week of the market or the summer. The search, the loans and the stars read the copy: who had signed for him was still
+ * at his old club there, and whom he had sold nowhere. */
+static void world_step(void)
+{
+    if (!_numForeignMarketPlayers2 && !g_sqx.n)
+        return;
+    const uint32_t kept = s_rng;
+    const int32_t n = _numForeignMarketPlayers2, left = g_sqx.n;
+    s_rng = mix(s_seed ^ 0x5753u ^ (uint32_t)_currentSeasonShowing * 15485863u ^ (uint32_t)(s_weekN + 1) * 32452843u ^ (uint32_t)s_matches * 7919u);
+    LcClub *was = edit_begin();
+    if (was) {
+        edit_end(was);
+        fprintf(stderr, "[living] the season's transfers taken in: %d, %d of players 17..\n", (int)n, (int)left);
+    }
+    s_rng = kept;
 }
 
 /* A week of the market. */
@@ -3191,6 +3248,7 @@ int32_t LivingCareer_Barred(uint16_t team, uint16_t slot, int32_t own)
     return why != 0;
 }
 
+static void short_off(const PlayerFile *p);
 static void player_moved(const ModPlayerMove *m)
 {
     extern OfferOrdinals _offerOrdinals;
@@ -3203,6 +3261,9 @@ static void player_moved(const ModPlayerMove *m)
         return;
     if (!sold && s_signeds < OWN)
         s_signed[s_signeds++] = name_hash(own_player(own));
+    if (!sold)
+        short_off(own_player(own));
+    s_findStale = 1;
     const int32_t fee = (sold ? own : theirs) == (int32_t)_offerOrdinals.offerPrimaryPlayerOrdinal ? (int32_t)_offerOrdinals.offerAmount : 0;
     const int32_t me = World_FileCountry((uint8_t)(_selTeamNumber >> 8));
     const char *us = (const char *)_careerTeam.team.teamName;
@@ -3271,7 +3332,7 @@ void LivingCareer_Reset(void)
     memset(&s_e, 0, sizeof s_e);
     memset(&s_j, 0, sizeof s_j);
     s_board[0] = 0;
-    s_uefaIn = s_sellDue = s_shorts = s_signeds = 0;
+    s_uefaIn = s_sellDue = s_shorts = s_signeds = s_stars = 0;
     s_feeds = s_feedNew = 0;
     s_newsTeam = 0xFFFF;
     s_wasYear = s_winWas = -1;
@@ -3446,7 +3507,7 @@ static void career_new(void)
     s_e.on = 1;
     s_e.team = 0xFFFF;
     s_board[0] = 0;
-    s_uefaIn = s_sellDue = s_shorts = s_signeds = 0;
+    s_uefaIn = s_sellDue = s_shorts = s_signeds = s_stars = 0;
     s_feeds = s_feedNew = 0;
     s_wasYear = s_winWas = -1;
     if (s_ready) {
@@ -3692,6 +3753,11 @@ static void career_save(ModJsonWriter *out)
             hex_put(all, 0, s_signed, s_signeds * 4);
             ModJson_Printf(out, ",\"signed\":\"%s\"", all);
         }
+        if (s_stars) {
+            char all[2 * sizeof s_star + 1];
+            hex_put(all, 0, s_star, s_stars * 23);
+            ModJson_Printf(out, ",\"stars\":\"%s\"", all);
+        }
         ModJson_Printf(out, ",\"feed_new\":%d,\"feed\":\"", (int)s_feedNew);
         for (int32_t i = 0; i < s_feeds; i++) {
             char one_[2 * sizeof(LcNews) + 1];
@@ -3857,7 +3923,7 @@ static void career_load(const char *json, int32_t len)
                 s_short[s_shorts] = (uint32_t)v;
             }
         }
-        s_feeds = s_feedNew = s_signeds = 0;
+        s_feeds = s_feedNew = s_signeds = s_stars = 0;
         s_wasYear = s_winWas = -1;
         {
             const char *t;
@@ -3866,6 +3932,9 @@ static void career_load(const char *json, int32_t len)
             if (mjson_find(json, len, "$.signed", &t, &n) == MJSON_TOK_STRING)
                 for (t++, n -= 2; n >= 8 && s_signeds < OWN; n -= 8)
                     hex_get(&t, &s_signed[s_signeds++], 4);
+            if (mjson_find(json, len, "$.stars", &t, &n) == MJSON_TOK_STRING)
+                for (t++, n -= 2; n >= 46 && s_stars < STARS; n -= 46)
+                    hex_get(&t, s_star[s_stars++], 23);
             if (mjson_find(json, len, "$.feed", &t, &n) == MJSON_TOK_STRING)
                 for (t++, n -= 2; n >= (int)(2 * sizeof(LcNews)) && s_feeds < FEED; n -= (int)(2 * sizeof(LcNews))) {
                     hex_get(&t, &s_feed[s_feeds], (int32_t)sizeof(LcNews));
@@ -4723,6 +4792,7 @@ int32_t LivingCareer_MenuFrame(void)
             return 1;
         for (; s_weeksDue > 0; s_weeksDue--)
             market_week();
+        world_step();
         static int32_t moveTest;
         if (!moveTest && s_weekN >= 8 && getenv("SWOS_LIVING_TEST_MOVED")) {    /* (a test: the rule of one move a season) */
             int32_t moved = 0, told = 0, others = 0;
@@ -4864,11 +4934,27 @@ static int32_t stale(const LcOwn *o, const PlayerFile *p)
            played(o->starts, o->subs, o->fit, 0) < 35;
 }
 
+static const char *nation_name(int32_t c);
+static uint32_t s_place;                /* (TV Menus) his position's colour */
+
 /* A number, white, or green / red with the change beside it, and a bar of `most`. */
 static void card_line(int32_t y, const char *label, int32_t now, int32_t was, int32_t most, int32_t best)
 {
     char t[16];
     const int32_t by = was >= 0 ? now - was : 0, colour = by > 0 ? GREEN : by < 0 ? RED : WHITE;
+    if (MenuLook_On()) {
+        const int32_t x = s_cx + 14, w = 102;
+        if (most > 7) {                 /* the overall: one bar of gold, what he has gained or lost at its end */
+            const int32_t a = w * (by > 0 ? was : now) / most, b = w * (by > 0 ? now : by < 0 ? was : now) / most;
+            MenuLook_Fill(x, y, a, 7, 0x866A28, LOOK_GOLD, 0);
+            MenuLook_Fill(x + a, y, b - a, 7, by > 0 ? LOOK_UP : LOOK_DOWN, by > 0 ? LOOK_UP : LOOK_DOWN, 0);
+            MenuLook_Fill(x + b, y, w - b, 7, LOOK_DARK, LOOK_DARK, 0);
+        } else
+            for (int32_t i = 0; i < most; i++) {
+                const uint32_t c = i < now ? (by > 0 && i >= was ? LOOK_UP : s_place) : by < 0 && i < was ? LOOK_DOWN : LOOK_DARK;
+                MenuLook_Fill(x + i * w / most, y, w / most, 7, c, c, 1);
+            }
+    }
     ModApi_DrawText(s_cx - 118, y, best ? YELLOW : WHITE, label, 1);
     snprintf(t, sizeof t, "%d", (int)now);
     ModApi_DrawText(s_cx - 18 - ModApi_TextWidth(t, 1), y, colour, t, 1);
@@ -4876,6 +4962,8 @@ static void card_line(int32_t y, const char *label, int32_t now, int32_t was, in
         snprintf(t, sizeof t, "%s%d", by > 0 ? "+" : "-", abs((int)by));
         ModApi_DrawText(s_cx - 10, y, colour, t, 1);
     }
+    if (MenuLook_On())
+        return;
     const int32_t wide = 98 / most;
     for (int32_t i = 0; i < most; i++) {
         const int32_t c = i < now ? (by > 0 && i >= was ? GREEN : WHITE) : by < 0 && i < was ? RED : 9;
@@ -4904,11 +4992,33 @@ static void player_draw(const PlayerFile *pl, const LcOwn *o, const LcPlayer *l,
     n += snprintf(t + n, sizeof t - (size_t)n, "%s - %s", kPos[pos & 7], nat);
     if (pl->shirtNumber)
         snprintf(t + n, sizeof t - (size_t)n, " - SHIRT %d", (int)(uint8_t)pl->shirtNumber);
+    int32_t y = s_top + 47;
+    s_place = MenuLook_Place(pl);
+    if (MenuLook_On()) {                /* his position on its colour, the rest beside it */
+        const char *from = nation_name((uint8_t)pl->nationality);
+        if (!from[0])                   /* (no national team of his here: the three letters) */
+            from = nat;
+        const int32_t pw = ModApi_TextWidth(kPos[pos & 7], 1) + 14;
+        n = age ? snprintf(t, sizeof t, "AGE %d   ", (int)age) : 0;
+        n += snprintf(t + n, sizeof t - (size_t)n, "%s", from);
+        if (pl->shirtNumber)
+            snprintf(t + n, sizeof t - (size_t)n, "   SHIRT %d", (int)(uint8_t)pl->shirtNumber);
+        const int32_t x = s_cx - (pw + 6 + ModApi_TextWidth(t, 1)) / 2;
+        MenuLook_Fill(x, s_top + 18, pw, 12, s_place, s_place, 1);
+        ModApi_DrawText(x + 7, s_top + 21, WHITE, kPos[pos & 7], 1);
+        ModApi_DrawText(x + pw + 6, s_top + 21, WHITE, t, 1);
+        if (line)
+            centred(s_top + 33, YELLOW, line);
+        MenuLook_Fill(s_cx - 122, y - 4, 244, 1, LOOK_GOLD, LOOK_GOLD, 0);
+        for (int32_t k = 0; k < 7 && pos; k++)
+            MenuLook_Strip(s_cx - 122, y - 3 + k * 11, 244, 11, k, 0);
+        MenuLook_Strip(s_cx - 122, pos ? y - 3 + 77 : y - 3, 244, pos ? 58 : 135, 1, 0);
+    } else {
     centred(s_top + 21, WHITE, t);
     if (line)
         centred(s_top + 31, WHITE, line);
-    int32_t y = s_top + 47;
     FillRectangle((uint16_t)(s_cx - 122), (uint16_t)(y - 3), 238, 136, 0);    /* (dark behind the numbers) */
+    }
     if (pos != 0) {
         uint8_t s[7], w[7];
         PlayerFile before = *pl;
@@ -4986,7 +5096,12 @@ static const char *money(char *out, size_t cap, int32_t thousands)
     one.p.price = 10;
     FormatPlayerValueOrStatusText((uint8_t *)&one, (uint8_t *)t);
     t[strcspn(t, "0123456789")] = 0;
-    if (thousands >= 1000)
+    const int64_t was = (int64_t)thousands * 1000, now = Money_Period(was);
+    if (now != was) {                   /* (Period Prices: the world's own time's money) */
+        char n[16];
+        Money_Short(now, n, sizeof n);
+        snprintf(out, cap, "%s%s", t, n);
+    } else if (thousands >= 1000)
         snprintf(out, cap, "%s%d.%dM", t, (int)(thousands / 1000), (int)(thousands % 1000 / 100));
     else
         snprintf(out, cap, "%s%dK", t, (int)thousands);
@@ -5151,6 +5266,12 @@ static void lad_draw(void)
     player_draw(&y->p, &o, NULL, line, t);
 }
 
+/* TV Menus: a list's name in his position's colour; `marked` (the orange, the green) outlined. */
+static void look(int32_t entry, const PlayerFile *p, int32_t dim, int32_t marked)
+{
+    MenuLook_Player(&_menuEntries[entry], p, (dim ? LOOK_BENCH : 0) | (marked ? LOOK_PICKED : 0));
+}
+
 /* the list */
 enum { Y_ROW = 1, Y_EXIT = 1 + YOUTH, Y_STEP = 11 };
 
@@ -5164,6 +5285,7 @@ static void youth_init(void)
         snprintf(t[i], sizeof t[i], "%.22s", (const char *)s_youth[i].p.playerName);
         ModApi_MenuText(Y_ROW + i, t[i]);
         ModApi_MenuColour(Y_ROW + i, s_youth[i].age >= 18 ? 11 : 13);
+        look(Y_ROW + i, &s_youth[i].p, s_youth[i].age >= 18, 0);
         ModApi_MenuNav(Y_ROW + i, i ? Y_ROW + i - 1 : -1, i + 1 < s_youthN ? Y_ROW + i + 1 : Y_EXIT);
     }
     if (ModApi_MenuCurrentEntry() >= Y_ROW + s_youthN && ModApi_MenuCurrentEntry() < Y_EXIT)
@@ -5204,7 +5326,7 @@ static void youth_draw(void)
         ModApi_DrawText(x + kX[5], ry, guess >= level + 2 || guess >= 40 ? YELLOW : WHITE, youth_word(guess, level), 1);
     }
     char t[96];
-    snprintf(t, sizeof t, "FIRST TEAM AVERAGE %d - DARK BLUE: LAST YOUTH SEASON", (int)level);
+    snprintf(t, sizeof t, "FIRST TEAM AVERAGE %d - %s: LAST YOUTH SEASON", (int)level, MenuLook_On() ? "DARKER" : "DARK BLUE");
     ModApi_DrawText(x + 152 - ModApi_TextWidth(t, 1) / 2, y + YOUTH * Y_STEP + 1, WHITE, t, 1);
 }
 
@@ -5250,6 +5372,7 @@ static void all_init(void)
         name_and_age(t[i], sizeof t[i], (const char *)c->p.playerName, own_at(c->slot)->age, w - 4);
         ModApi_MenuText(A_ROW + i, t[i]);
         ModApi_MenuColour(A_ROW + i, LivingCareer_Borrowed(&c->p) ? 5 : s_upName[0] && same_name(s_upName, c->p.playerName) ? 14 : i < 11 ? 13 : i < 16 ? 11 : 7);
+        look(A_ROW + i, &c->p, i >= 11, LivingCareer_Borrowed(&c->p) || (s_upName[0] && same_name(s_upName, c->p.playerName)));
         const int32_t col = i / 15, up = i % 15 ? i - 1 : -1, down = i % 15 < 14 && i + 1 < s_cards ? i + 1 : -1;
         const int32_t side = col ? i - 15 : i + 15 < s_cards ? i + 15 : s_cards > 15 ? s_cards - 1 : -1;
         ModApi_MenuNav4(A_ROW + i, col ? A_ROW + side : -1, !col && side >= 0 ? A_ROW + side : -1,
@@ -5279,6 +5402,10 @@ static void all_draw(void)
                     : s_borrows  ? "BLUE: TEAM AND BENCH - GREY: RESERVES - ORANGE: ON LOAN"
                     : s_upName[0] ? "BLUE: TEAM AND BENCH - GREY: RESERVES - GREEN: PROMOTED"
                                   : "BLUE: TEAM AND BENCH - GREY: RESERVES";
+    if (MenuLook_On())
+        t = s_borrows && s_upName[0] ? "DARKER: BENCH AND RESERVES - OUTLINED: PROMOTED OR ON LOAN"
+            : s_borrows  ? "DARKER: BENCH AND RESERVES - OUTLINED: ON LOAN"
+            : s_upName[0] ? "DARKER: BENCH AND RESERVES - OUTLINED: PROMOTED" : "DARKER: BENCH AND RESERVES";
     int32_t left = 0;
     ModApi_MenuEntryRect(A_ROW, &left, &y, NULL, NULL);
     ModApi_DrawText(left + 152 - ModApi_TextWidth(t, 1) / 2, y + 15 * A_STEP + 2, WHITE, t, 1);
@@ -5544,6 +5671,7 @@ static void loans_init(void)
         snprintf(t[i], sizeof t[i], "%.22s", (const char *)l[i].l.p.playerName);
         ModApi_MenuText(N_ROW + i, t[i]);
         ModApi_MenuColour(N_ROW + i, l[i].state == LOAN_HOME ? 10 : l[i].youth ? 11 : 13);
+        look(N_ROW + i, &l[i].l.p, l[i].state == LOAN_HOME, 0);
         ModApi_MenuNav(N_ROW + i, i ? N_ROW + i - 1 : -1, i + 1 < n ? N_ROW + i + 1 : N_BORROW);
     }
     ModApi_MenuText(N_VIEW, s_loansIn ? "SHOWING: PLAYERS IN" : "SHOWING: PLAYERS OUT");
@@ -5657,6 +5785,7 @@ static int32_t borrow_take(LcClub *c, int32_t i, int32_t summer)
     const LcPlayer l = c->pl[i];
     if (!squad_join(&l, none, 0, 0, 0))
         return 0;
+    short_off(&l.p);
     LcLoan *x = &s_borrow[s_borrows++];
     memset(x, 0, sizeof *x);
     x->l = l;
@@ -5762,7 +5891,7 @@ static void borrow_list(void)
         for (int32_t i = 0; i < c->n; i++) {
             const int32_t pos = position(&c->pl[i].p), now = (uint8_t)c->pl[i].p.price;
             const int32_t kind = pos == 0 ? 1 : pos <= 3 ? 2 : pos <= 6 ? 3 : 4;
-            if ((s_canShow && kind != s_canShow) || now < us - 1 || borrow_bar(c, i, us))
+            if ((s_canShow && kind != s_canShow) || now < us - 1 || borrow_bar(c, i, us) || own_now(&c->pl[i].p))
                 continue;
             if (id == 0xFFFF && (id = id_of(c)) == 0xFFFF)
                 break;
@@ -5796,6 +5925,7 @@ static void borrow_init(void)
             continue;
         name_fit(t[i], sizeof t[i], &s_can[i].p, 119);
         ModApi_MenuText(W_ROW + i, t[i]);
+        look(W_ROW + i, &s_can[i].p, 0, 0);
         ModApi_MenuNav(W_ROW + i, i ? W_ROW + i - 1 : -1, i + 1 < s_cans ? W_ROW + i + 1 : W_SHOW);
     }
     ModApi_MenuText(W_SHOW, show[s_canShow]);
@@ -5883,11 +6013,13 @@ static void loans_view(void)
 
 /* ---- BUDGET (from CLUB BUSINESS) ---- */
 
+static int32_t s_budgetRow;             /* (TV Menus: every other one lighter) */
 static void budget_row(int32_t *y, const char *what, int32_t euros, int32_t colour)
 {
     char m[24], t[32];
     int32_t x = 0;
     ModApi_MenuEntryRect(0, &x, NULL, NULL, NULL);
+    MenuLook_Strip(x - 18, *y - 2, 276, 10, s_budgetRow++, 0);
     ModApi_DrawText(x - 14, *y, WHITE, what, 1);
     const int32_t k = (euros < 0 ? -euros : euros) / 1000;
     snprintf(t, sizeof t, "%s%s", euros < 0 ? "-" : "", money(m, sizeof m, k));
@@ -5912,6 +6044,7 @@ static void budget_draw(void)
     const int32_t week = s_e.tv / 100 * 85 + s_e.para, wages = _weeklyPlayerWages * charges, merit = s_e.tv / 100 * place_pct(_expectedLeagueRankIndex, n);
     const int32_t summer = s_e.inst ? s_e.inst : league_money() + board_money();
     const int32_t in = week + merit + s_e.com + s_e.gates + summer, out = wages + s_e.fix;
+    s_budgetRow = 0;
     ModApi_DrawText(x - 14, y, YELLOW, "A WHOLE SEASON, AS THINGS ARE:", 1);
     y += 12;
     budget_row(&y, "TV MONEY", week + merit, GREEN);
@@ -6035,9 +6168,16 @@ static void world_draw(void)
         const LcMove *m = &s_move[list[s_tPage * T_ROWS + i]];
         const int32_t ry = y + 22 + i * 19, ours = !strncmp(m->from, us, 16) || !strncmp(m->to, us, 16);
         char t[96], f[24];
-        FillRectangle((uint16_t)(x), (uint16_t)(ry - 2), 304, 18, 0);
+        const int32_t tv = MenuLook_On();
+        if (tv) {
+            MenuLook_Strip(x, ry - 2, 304, 18, i, 0);
+            MenuLook_Fill(x, ry - 2, 132, 9, MenuLook_PlaceOf(m->pos), i & 1 ? LOOK_CHARCOAL : LOOK_LIGHTER, 0);
+            if (ours)
+                MenuLook_Fill(x - 4, ry - 2, 3, 18, LOOK_GOLD, LOOK_GOLD, 0);
+        } else
+            FillRectangle((uint16_t)(x), (uint16_t)(ry - 2), 304, 18, 0);
         snprintf(t, sizeof t, "%.22s", (const char *)m->name);
-        ModApi_DrawText(x + 3, ry, ours ? GREEN : WHITE, t, 1);
+        ModApi_DrawText(x + 3, ry, ours && !tv ? GREEN : WHITE, t, 1);
         snprintf(t, sizeof t, "AGE %d", (int)m->age);
         ModApi_DrawText(x + 136, ry, WHITE, t, 1);
         ModApi_DrawText(x + 174, ry, WHITE, kPos[m->pos & 7], 1);
@@ -6052,7 +6192,7 @@ static void world_draw(void)
             snprintf(t, sizeof t, "%s (%.14s) TO %s (%.14s)", m->from, a, m->to, b);
         if (ModApi_TextWidth(t, 1) > 290)
             snprintf(t, sizeof t, "%s TO %s", m->from, m->to);
-        ModApi_DrawText(x + 11, ry + 8, ours ? GREEN : 13, t, 1);
+        ModApi_DrawText(x + (tv ? 3 : 11), ry + 8, ours ? (tv ? YELLOW : GREEN) : tv ? DIM : 13, t, 1);
     }
 }
 
@@ -6149,10 +6289,62 @@ static uint32_t s_wasWho[OWN];
 static uint8_t  s_wasCi[OWN];
 static int32_t  s_wasYear, s_wasTeam = -1, s_winWas;        /* (set -1 by career_new, career_load) */
 
+/* Who came into the world's top ten and who dropped out of it (the Star Players mod; SuperSWOS beta 19). Kept with the
+ * career: "stars". None kept yet: as it is, untold. */
+static int32_t star_among(const char (*list)[23], int32_t n, const char *name)
+{
+    for (int32_t i = 0; i < n; i++)
+        if (strncmp(list[i], name, 23) == 0)
+            return 1;
+    return 0;
+}
+
+static void stars_tell(int32_t gone, const char *who, int32_t many)
+{
+    if (gone)
+        feed(FEED_MOVE, "%s %s NO LONGER AMONG THE WORLD'S TOP TEN PLAYERS.", who, many == 1 ? "IS" : "ARE");
+    else
+        feed(FEED_MOVE, "NOW AMONG THE WORLD'S TOP TEN PLAYERS: %s.", who);
+}
+
+static void stars_scan(void)
+{
+    extern int32_t StarPlayers_Names(char (*name)[23], int32_t max);
+    char now[STARS][23], who[120];
+    if (!Mods_IsOn("starplayers")) {
+        s_stars = 0;                    /* (switched on again: not months of news at once) */
+        return;
+    }
+    const int32_t n = StarPlayers_Names(now, STARS);
+    if (!n)
+        return;
+    for (int32_t gone = 1; gone >= 0; gone--) {             /* (who left first, then who came; as many lines as they need) */
+        const char (*list)[23] = gone ? s_star : now;
+        int32_t many = 0;
+        who[0] = 0;
+        for (int32_t i = 0; i < (gone ? s_stars : s_stars ? n : 0); i++) {
+            if (star_among(gone ? now : s_star, gone ? n : s_stars, list[i]))
+                continue;
+            if (strlen(who) + 26 >= sizeof who) {
+                stars_tell(gone, who, many);
+                many = 0;
+                who[0] = 0;
+            }
+            snprintf(who + strlen(who), sizeof who - strlen(who), "%s%.22s", who[0] ? ", " : "", list[i]);
+            many++;
+        }
+        if (many)
+            stars_tell(gone, who, many);
+    }
+    memcpy(s_star, now, sizeof s_star);
+    s_stars = n;
+}
+
 /* At the main screen: what has changed since the last time there. */
 static int32_t s_wasMatches;
 static void news_scan(void)
 {
+    stars_scan();
     if (_isNationalSelector)
         return;
     const int32_t quiet = s_wasYear != s_year || s_wasTeam != _selTeamNumber;      /* (a summer, a load, another club: as it is) */
@@ -6261,10 +6453,23 @@ static int32_t news_colour(int32_t kind)
     return kind == FEED_HURT || kind == FEED_BOARD_BAD ? RED : kind == FEED_BAN ? YELLOW : kind == FEED_GOOD ? GREEN : WHITE;
 }
 
+/* (TV Menus) the colour of a story: an offer, somebody coming or going, the board .. */
+static uint32_t news_strip(const LcNews *n)
+{
+    switch (n->kind) {
+    case FEED_HURT: case FEED_BOARD_BAD: return LOOK_DOWN;
+    case FEED_BAN: return 0xE87828;
+    case FEED_GOOD: return LOOK_UP;
+    case FEED_BOARD: return LOOK_GREY;
+    default: return strstr(n->text, " OFFER") ? LOOK_GOLD : LOOK_BLUE;
+    }
+}
+
 /* The feed from the newest, those of the tab. */
 static void feed_draw(int32_t x, int32_t y, int32_t lines, int32_t board)
 {
     int32_t skip = s_tabAt, used = 0;
+    const int32_t tv = MenuLook_On(), room = lines * 9;
     s_tabMore = 0;
     for (int32_t i = s_feeds - 1; i >= 0; i--) {
         const LcNews *n = &s_feed[i];
@@ -6275,7 +6480,20 @@ static void feed_draw(int32_t x, int32_t y, int32_t lines, int32_t board)
             skip--;
             continue;
         }
-        const int32_t need = wrapped(0, 0, 262, 0, n->text, 0);
+        const int32_t need = wrapped(0, 0, tv ? 256 : 262, 0, n->text, 0);
+        if (tv) {                       /* a row each, with its colour at the edge */
+            const int32_t h = need * 9 + 4;
+            if (used + h > room)
+                break;
+            news_date(d, sizeof d, n);
+            MenuLook_Strip(x - 4, y + used - 3, 312, h - 1, s_tabMore, 0);
+            MenuLook_Fill(x - 4, y + used - 3, 3, h - 1, news_strip(n), news_strip(n), 0);
+            ModApi_DrawText(x + 3, y + used, i >= s_feeds - s_tabNew ? YELLOW : DIM, d, 1);
+            wrapped(x + 46, y + used, 256, news_colour(n->kind), n->text, 1);
+            used += h;
+            s_tabMore++;
+            continue;
+        }
         if (used + need > lines)
             break;
         news_date(d, sizeof d, n);
@@ -6319,6 +6537,8 @@ static void team_news_draw(int32_t x, int32_t y)
             if (!t[0] || at++ < s_tabAt || n >= 14)
                 continue;
             name_fit(name, sizeof name, p, 100);
+            MenuLook_Strip(x - 4, y + n * 12 - 3, 312, 11, n, 0);
+            MenuLook_PlayerStrip(x - 4, y + n * 12 - 3, 118, 11, p, out ? LOOK_BENCH : 0);
             ModApi_DrawText(x, y + n * 12, WHITE, name, 1);
             ModApi_DrawText(x + 104, y + n * 12, WHITE, kPos[position(p)], 1);
             ModApi_DrawText(x + 120, y + n * 12, colour, t, 1);
@@ -6857,6 +7077,7 @@ static void pool_init(void)
         name_fit(t[i], sizeof t[i], &l->p, 119);
         ModApi_MenuText(Q_ROW + i, t[i]);
         ModApi_MenuColour(Q_ROW + i, nat_slot(ref_team(&s_pool[s_poolAt + i]), &l->p) >= 0 ? 5 : 13);
+        look(Q_ROW + i, &l->p, 0, _menuEntries[Q_ROW + i].bgColor == 5);
         ModApi_MenuNav(Q_ROW + i, i ? Q_ROW + i - 1 : -1, i + 1 < n ? Q_ROW + i + 1 : Q_SHOW);
     }
     const int32_t last = n ? Q_ROW + n - 1 : -1;
@@ -6899,7 +7120,7 @@ static void pool_draw(void)
     for (int32_t i = 0; i < 20; i++)
         if (here(own_player(i)))
             kind[pool_kind(position(own_player(i)))]++, sum += (uint8_t)own_player(i)->price, n++;
-    snprintf(t, sizeof t, "ORANGE: YOUR SQUAD - %d G, %d D, %d M, %d A - AVERAGE %d", (int)kind[1], (int)kind[2], (int)kind[3], (int)kind[4],
+    snprintf(t, sizeof t, "%s: YOUR SQUAD - %d G, %d D, %d M, %d A - AVERAGE %d", MenuLook_On() ? "OUTLINED" : "ORANGE", (int)kind[1], (int)kind[2], (int)kind[3], (int)kind[4],
              (int)(n ? (sum + n / 2) / n : 0));
     ModApi_DrawText(x + 152 - ModApi_TextWidth(t, 1) / 2, y + Q_ROWS * Q_STEP + 1, WHITE, t, 1);
 }
@@ -6965,7 +7186,7 @@ enum { SORT_BEST, SORT_YOUNG, SORT_CHEAP, SORT_DEAR, SORT_SKILL };     /* (.. + 
 enum { FOUND = 70000, PICKS = 260, K_ROW = 1, K_ROWS = 42, K_PREV = 43, K_NEXT, K_EXIT };
 
 static LcPoolRef *s_find;
-static int32_t    s_finds, s_findAt, s_findStale = 1;
+static int32_t    s_finds, s_findAt;
 static int32_t    s_filter[F_ALL];
 static char       s_findName[24];
 static uint8_t    s_stat[7];                    /* the least of each skill; 0 any */
@@ -6989,6 +7210,13 @@ static int32_t short_at(const PlayerFile *p)
     return -1;
 }
 
+static void short_off(const PlayerFile *p)      /* (he has signed) */
+{
+    const int32_t k = short_at(p);
+    if (k >= 0)
+        s_short[k] = s_short[--s_shorts];
+}
+
 static int32_t skill_of(const PlayerFile *p, int32_t k)
 {
     uint8_t s[7];
@@ -7007,7 +7235,6 @@ static int32_t stats_set(void)
 static int32_t find_passes(const LcClub *c, int32_t i, int32_t us, int32_t bank)
 {
     static const uint8_t kNow[] = { 0, 10, 15, 20, 25, 30, 35, 40 };
-    static const int32_t kPrice[] = { 0, 0, 50, 100, 250, 500, 1000, 2000, 5000, 10000 };
     const LcPlayer *l = &c->pl[i];
     const int32_t pos = position(&l->p), now = (uint8_t)l->p.price, age = l->age;
     switch (s_filter[F_POS]) {
@@ -7026,7 +7253,8 @@ static int32_t find_passes(const LcClub *c, int32_t i, int32_t us, int32_t bank)
     }
     if (s_filter[F_NOW] < 8 ? now < kNow[s_filter[F_NOW]] : s_filter[F_NOW] == 8 ? now <= us : (now < us - 3 || now > us + 3))
         return 0;
-    if (s_filter[F_PRICE] && value_of(&l->p) > (s_filter[F_PRICE] == 1 ? bank : kPrice[s_filter[F_PRICE]]))
+    if (s_filter[F_PRICE] && (s_filter[F_PRICE] == 1 ? value_of(&l->p) > bank :
+                             Money_Period((int64_t)value_of(&l->p) * 1000) > (int64_t)price_limit(s_filter[F_PRICE]) * 1000))
         return 0;
     if (s_filter[F_NAT] >= 0 && (uint8_t)l->p.nationality != s_filter[F_NAT])
         return 0;
@@ -7097,7 +7325,7 @@ static void find_make(void)
         if (s_shortOnly) {
             for (int32_t i = 0; i < c->n && s_finds < FOUND; i++) {
                 const int32_t at = here(&c->pl[i].p) ? short_at(&c->pl[i].p) : -1;
-                if (at < 0)
+                if (at < 0 || own_now(&c->pl[i].p))
                     continue;
                 seen[at] = 1;
                 if (!c->locked)
@@ -7108,7 +7336,7 @@ static void find_make(void)
         if (c->locked || (s_filter[F_FROM] >= 0 && country_of(c) != s_filter[F_FROM]))
             continue;
         for (int32_t i = 0; i < c->n && s_finds < FOUND; i++) {
-            if (!here(&c->pl[i].p) || !find_passes(c, i, us, bank))
+            if (!here(&c->pl[i].p) || !find_passes(c, i, us, bank) || own_now(&c->pl[i].p))
                 continue;
             int32_t out = 0;            /* (the manager's own, on loan there) */
             for (int32_t j = 0; j < s_loans && !out; j++)
@@ -7136,8 +7364,24 @@ static const char *const kPosText[] = { "ANY POSITION", "GOALKEEPERS", "RIGHT BA
 static const char *const kAgeText[] = { "ANY AGE", "18 AND UNDER", "21 AND UNDER", "23 AND UNDER", "22 TO 25", "26 TO 29", "30 AND OVER" };
 static const char *const kNowText[] = { "ANY OVERALL", "10 OR MORE", "15 OR MORE", "20 OR MORE", "25 OR MORE", "30 OR MORE", "35 OR MORE", "40 OR MORE",
                                         "BETTER THAN US", "ABOUT OUR LEVEL" };
-static const char *const kPriceText[] = { "ANY VALUE", "UP TO OUR BANK", "UP TO 50K", "UP TO 100K", "UP TO 250K", "UP TO 500K", "UP TO 1M", "UP TO 2M",
-                                          "UP TO 5M", "UP TO 10M" };
+/* The value filter's limits, in thousands of the money shown: 0, 1 any and the bank; round ones for each time. */
+static int32_t price_limit(int32_t k)
+{
+    static const int32_t kLimit[3][8] = { { 50, 100, 250, 500, 1000, 2000, 5000, 10000 }, { 1000, 2000, 5000, 10000, 20000, 50000, 100000, 150000 },
+                                          { 10, 25, 50, 100, 250, 500, 1000, 2000 } };
+    const int64_t t = Money_Period(1000);
+    return kLimit[t > 1000 ? 1 : t < 1000 ? 2 : 0][clamp(k - 2, 0, 7)];
+}
+static const char *price_text(int32_t k)
+{
+    static char text[10][24];
+    char n[16];
+    if (k < 2)
+        return k ? "UP TO OUR BANK" : "ANY VALUE";
+    Money_Short((int64_t)price_limit(k) * 1000, n, sizeof n);
+    snprintf(text[k], sizeof text[k], "UP TO %s", n);
+    return text[k];
+}
 static const char *const kWhoText[] = { "EVERYBODY", "NOT IN FIRST 11", "WE CAN BORROW" };
 static const char *const kSortText[] = { "BEST FIRST", "YOUNGEST FIRST", "CHEAPEST FIRST", "DEAREST FIRST", "BEST PASSING", "BEST SHOOTING",
                                          "BEST HEADING", "BEST TACKLING", "BEST CONTROL", "FASTEST", "BEST FINISHING" };
@@ -7179,7 +7423,7 @@ static void pick_make(int32_t f)
     case F_POS:   PICK_LIST(kPosText); break;
     case F_AGE:   PICK_LIST(kAgeText); break;
     case F_NOW:   PICK_LIST(kNowText); break;
-    case F_PRICE: PICK_LIST(kPriceText); break;
+    case F_PRICE: for (int32_t i = 0; i < 10; i++) pick_add(price_text(i), i); break;
     case F_WHO:   PICK_LIST(kWhoText); break;
     case F_SORT:  PICK_LIST(kSortText); break;
     case F_FROM: {
@@ -7293,7 +7537,7 @@ static void find_init(void)
 {
     static char t[F_ALL][48], row[FN_ROWS][28];
     const char *v[F_ALL] = { s_findName[0] ? s_findName : "ANY", kPosText[s_filter[F_POS]], kAgeText[s_filter[F_AGE]], kNowText[s_filter[F_NOW]],
-                             kPriceText[s_filter[F_PRICE]], kWhoText[s_filter[F_WHO]],
+                             price_text(s_filter[F_PRICE]), kWhoText[s_filter[F_WHO]],
                              s_filter[F_FROM] < 0 ? "ANYWHERE" : country_name(s_filter[F_FROM]),
                              s_filter[F_NAT] < 0 ? "ANY NATION" : nation_name(s_filter[F_NAT]), kSortText[s_filter[F_SORT]], stats_text() };
     static const char *const head[F_ALL] = { "NAME: ", "", "", "", "", "SHOW: ", "PLAYS: ", "FROM: ", "", "" };
@@ -7322,6 +7566,7 @@ static void find_init(void)
         name_fit(row[i], sizeof row[i], p, 108);
         ModApi_MenuText(FN_ROW + i, row[i]);
         ModApi_MenuColour(FN_ROW + i, short_at(p) >= 0 ? 5 : value_of(p) > bank ? 7 : 13);
+        look(FN_ROW + i, p, value_of(p) > bank, short_at(p) >= 0);
         ModApi_MenuNav(FN_ROW + i, i ? FN_ROW + i - 1 : s_shortOnly ? FN_SHORT : FN_FILTER + F_SORT, i + 1 < n ? FN_ROW + i + 1 : FN_EXIT);
     }
     ModApi_MenuNav4(FN_FILTER + F_SORT, -1, FN_FILTER + F_STATS, FN_FILTER + F_FROM, n ? FN_ROW : FN_EXIT);
@@ -7561,6 +7806,12 @@ static void card_bid(void)
             say_ok("TRANSFERS", "HE IS YOURS, ON LOAN THERE.");
             return;
         }
+    /* (borrowed a moment ago, his club has him in its list till the main screen: bought too, he was in the squad twice) */
+    for (int32_t k = 0; k < _careerNumPlayers; k++)
+        if (_currentMatchPlayers[k] < OWN && same_name(own_player(_currentMatchPlayers[k])->playerName, row.p.playerName)) {
+            say_ok("TRANSFERS", LivingCareer_Borrowed(own_player(_currentMatchPlayers[k])) ? "HE IS WITH YOU ALREADY, ON LOAN." : "YOU HAVE A PLAYER OF THAT NAME.");
+            return;
+        }
     const int32_t place = nat_place(row.team, &row.p);
     if (place < 0) {
         say_ok("TRANSFERS", "HIS CLUB IS NOT SELLING HIM NOW.");
@@ -7571,9 +7822,7 @@ static void card_bid(void)
     fprintf(stderr, "[living] bid for %.22s of %04x place %d\n", (const char *)row.p.playerName, (unsigned)row.team, (int)place);
     ShowPlayerOfferMenuForPlayer(row.team, (uint16_t)place);
     if (_transferCompleted) {
-        const int32_t k = short_at(&row.p);
-        if (k >= 0)
-            s_short[k] = s_short[--s_shorts];
+        short_off(&row.p);
         s_findStale = 1;
         char t[120];
         snprintf(t, sizeof t, "%.22s HAS SIGNED FOR YOU.", (const char *)row.p.playerName);
@@ -8504,6 +8753,55 @@ static void subs_drawn(void)
     ModApi_ScreenSize(&w, &h);
     for (int32_t i = 0; i < 2; i++)
         ModApi_DrawText((w - ModApi_TextWidth(s_subText[0][i], 1)) / 2, 34 + i * 9, WHITE, s_subText[0][i], 1);
+}
+
+/* Every club's players of overall `floor` and more, for the Star Players mod (src/mod_star.c; SuperSWOS beta 19): the
+ * career's as they are now, the manager's own among them. 0 when the career does not live (its caller asks the game). */
+int32_t LivingCareer_EachPlayer(int32_t floor, void (*each)(const PlayerFile *p, const char *club, void *ctx), void *ctx)
+{
+    if (!on())
+        return 0;
+    for (int32_t c = 0; c < s_clubs; c++) {
+        const LcClub *k = &s_club[c];
+        const int32_t own = !_isNationalSelector && k == club_of(_selTeamNumber);
+        if (is_national(k->file))
+            continue;
+        for (int32_t i = 0; i < (own ? (int32_t)_careerNumPlayers : (int32_t)k->n); i++) {
+            const int32_t slot = own ? _currentMatchPlayers[i] : i;
+            if (own && slot >= OWN)
+                continue;
+            const PlayerFile *p = own ? own_player(slot) : &k->pl[i].p;
+            if (here(p) && (uint8_t)p->price >= floor && (own || !own_now(p)))
+                each(p, (const char *)k->name, ctx);
+        }
+    }
+    return 1;
+}
+
+/* The same as the world's files have them: a match outside a career. */
+void LivingCareer_EachFilePlayer(int32_t floor, void (*each)(const PlayerFile *p, const char *club, void *ctx), void *ctx)
+{
+    uint8_t    *buf = (uint8_t *)malloc(2 + 256 * sizeof(TeamFileEx));
+    PlayerFile *ex = (PlayerFile *)malloc(256 * SQX_MAX * sizeof *ex);
+    uint8_t     counts[256];
+    for (int32_t file = 0; buf && ex && file < 200; file++) {
+        if (no_country(file) || is_national(file))
+            continue;
+        const int32_t n = DataJson_LoadTeamFileForCountry(file, buf, 256);
+        if (n <= 0)
+            continue;
+        if (DataJson_LoadFileExtras(file, NULL, ex, counts, 256, SQX_MAX) < 0)
+            memset(counts, 0, sizeof counts);
+        const TeamFileEx *t = (const TeamFileEx *)(buf + 2);
+        for (int32_t i = 0; i < n; i++)
+            for (int32_t k = 0; k < 16 + counts[i]; k++) {
+                const PlayerFile *p = k < 16 ? &t[i].players[k] : &ex[i * SQX_MAX + k - 16];
+                if (here(p) && (uint8_t)p->price >= floor)
+                    each(p, (const char *)t[i].team.teamName, ctx);
+            }
+    }
+    free(buf);
+    free(ex);
 }
 
 /* A squad screen: each man's overall (his price index, as on his card), between his nation and his goals. */

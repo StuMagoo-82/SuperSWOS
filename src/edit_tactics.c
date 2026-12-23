@@ -42,6 +42,7 @@
  */
 
 #ifdef SWOS_SDL_BUILD
+#include "menu_look.h"
 #include "kit_art.h"
 #include "kit_patterns.h"
 #endif
@@ -2924,6 +2925,7 @@ void InitEditTeamsMenu(void)
 
     /* Team name → entry 0 */
     _menuEntries[0].fg = (uintptr_t)(uint8_t *)teamEx->team.teamName;
+    MenuLook_Club(&_menuEntries[0], &teamEx->team, 0);
 
     /* Coach name → entry at offset 0xA8 */
     _menuEntries[0xA8 / 56].fg = (uintptr_t)(uint8_t *)teamEx->team.coachName;
@@ -3547,6 +3549,9 @@ void EditTacticsAfterDrawPlayerNames(MenuEntry *cur)
             setBgColor(entry41, ORANGE_TO_BROWN_12);
         }
     }
+
+    MenuLook_Player(entry41, pf, (IsPlayerInjuredForDisplay((PlayerFile *)playerPtr, (int16_t)_inEditTactics) ? LOOK_OUT : 0) | (d7 >= 11 ? LOOK_BENCH : 0) |
+                    ((entry41->bgColor & 15) == ORANGE_TO_BROWN_6 || (entry41->bgColor & 15) == ORANGE_TO_BROWN_12 ? LOOK_PICKED : 0));
 
     /* Set up detail entries (40-44) */
     MenuEntry *e = &_menuEntries[40];

@@ -123,10 +123,28 @@ int32_t ModApi_MatchTeam(int32_t side, ModMatchTeam *out)
     return 1;
 }
 
+/* A sprite's pixels as the game has them now: palette indices, 0 clear. */
+int32_t ModApi_SpritePixels(int32_t index, const uint8_t **pix, int32_t *stride, int32_t *w, int32_t *h)
+{
+    const SpriteGraphics *g = _spriteGraphicsPtr && index >= 0 && index < 1310 ? ((SpriteGraphics **)_spriteGraphicsPtr)[index] : NULL;
+    if (!g || !g->sprData || g->pixWidth <= 0 || g->nlines <= 0 || g->wquads <= 0)
+        return 0;
+    *pix = g->sprData;
+    *stride = g->wquads * 16;
+    *w = g->pixWidth;
+    *h = g->nlines;
+    return 1;
+}
+
 int32_t ModApi_ResultBanner(ModResultBanner *out)
 {
     extern Sprite _team1NameSprite;
     extern int32_t ModMatch_SpriteHidden(const Sprite *spr);
+#ifdef SWOS_SDL_BUILD
+    extern int32_t TvGraphics_On(void);
+    if (TvGraphics_On())
+        return 0;                       /* (its own bar, with no place for another mod's flags and kits: mod_tv.c) */
+#endif
     if (!out || !ModApi_InMatch() || !_team1NameSprite.visible || ModMatch_SpriteHidden(&_team1NameSprite))
         return 0;                       /* (hidden by a mod's match, hideHud RESULT: not up -- Playaveli) */
     /* (the names' sprites are HUD: placed at camera + screen position, their z the HUD's layer --

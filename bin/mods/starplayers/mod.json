@@ -1,0 +1,24 @@
+{
+ "uuid": "e69b6e2c-00b2-5a63-8b32-6c05c374c076",
+ "id": "starplayers",
+ "name": "Star Players",
+ "version": "1.0",
+ "author": "Stu Magoo Games",
+ "about": "A gold star over the world's ten best players when they have the ball. It goes by their overall now: in a career a player who fades loses his star, and whoever passes him gets it. Matches play as ever.",
+ "targets": [
+  "sdl"
+ ],
+ "changes": "cosmetic",
+ "default": true,
+ "settings": [
+  {
+   "key": "show",
+   "label": "Star shown",
+   "choices": [
+    "on the ball",
+    "always"
+   ],
+   "default": "on the ball"
+  }
+ ]
+}

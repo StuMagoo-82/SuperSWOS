@@ -428,6 +428,12 @@ uint16_t DrawMenuText(uint16_t x, uint16_t y, uint16_t color,
         curX = nextX;
     }
 
+#ifdef SWOS_SDL_BUILD
+    {   /* (SuperSWOS: TV Menus, dark letters on the charcoal) */
+        extern void MenuLook_Text(int32_t x, int32_t y, int32_t w, int32_t h, int32_t colour);
+        MenuLook_Text((int16_t)x, (int16_t)y, nextX - (int16_t)x, 8, color);
+    }
+#endif
     return (uint16_t)nextX;
 }
 

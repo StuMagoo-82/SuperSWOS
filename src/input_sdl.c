@@ -2189,6 +2189,15 @@ static int pad_secondary(int slot, int player)
     return 0;
 }
 
+/* The keyboard's bench keys in local play: W player 1's, Q player 2's, unless a player plays with that key. (MainKeysCheck
+ * waits for their scancodes, and the letters come as ASCII.) */
+static int key_secondary(int player)
+{
+    const SDL_Scancode sc = player == 2 ? SDL_SCANCODE_Q : SDL_SCANCODE_W;
+    const Uint8 *k = SDL_GetKeyboardState(NULL);
+    return s_callBench[player == 2] != INPUTSDL_BENCH_TAPS && bound_action(sc) < 0 && !s_p2kbd_on && k && k[sc];
+}
+
 /* This machine's own controls, as MATCH_* bits, for a netplay match.
  *
  * A netplay peer always drives the LOCAL half from player 1's keyboard and
@@ -2593,6 +2602,6 @@ void InputSDL_PostFrame(void)
         _gBenchTapsOff[0] = s_callBench[0] == INPUTSDL_BENCH_BUTTON;
         _gBenchTapsOff[1] = s_callBench[1] == INPUTSDL_BENCH_BUTTON;
     }
-    MatchStep_LocalBenchButton(1, split ? 0 : pad_secondary(0, 1));
-    MatchStep_LocalBenchButton(2, pad_secondary(split ? 0 : 1, 2));
+    MatchStep_LocalBenchButton(1, (split ? 0 : pad_secondary(0, 1)) | key_secondary(1));
+    MatchStep_LocalBenchButton(2, pad_secondary(split ? 0 : 1, 2) | key_secondary(2));
 }

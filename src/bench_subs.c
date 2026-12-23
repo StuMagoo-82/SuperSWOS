@@ -36,6 +36,7 @@
 #include "game_state.h"
 #include "goalkeeper.h"
 #include "match_sim.h"
+#include "match_step.h"   /* MatchStep_BenchWish */
 #include "player_anim.h"
 #include "player_sprites.h"
 #include "display.h"    /* _screen_width — widescreen bench-camera fix (no-op on Amiga) */
@@ -45,6 +46,10 @@
 
 /* ---- external asm globals ---- */
 extern uint16_t _inSubstitutesMenu;
+extern uint16_t _goalScored;
+#ifdef SWOS_SDL_BUILD
+static int32_t manySubs(void);
+#endif
 extern int16_t  _gsSubsMovementDelay;  /* Amiga 2 / DOS 4 — dos_gameplay.c */
 extern int16_t  _gsCameraLeavingSubs;  /* Amiga 50 / DOS 55 — dos_gameplay.c */
 extern int      _gDosGameplay;
@@ -234,6 +239,11 @@ extern void PanicHaltLoop(void);
 
 /* ---- forward declarations ---- */
 static void leaveSubsMenu(void);
+#ifdef SWOS_SDL_BUILD
+static void subsForget(void);
+static void subsTick(void);
+static void team_menu_colours(const TeamGame *tg, uint16_t *bg, uint16_t *hi, uint16_t *frame);
+#endif
 static void benchMenuHandleControls(void);
 static void trainingSwapBenchTeams(void);
 static int16_t isThisPlayerOkToSelect(void);
@@ -372,6 +382,9 @@ static int32_t opponentListAllowed(void);
 static void opponentListControls(void);
 static void drawOpponentList(void);
 static void benchInfoStrip(void);
+#ifdef SWOS_SDL_BUILD
+static int32_t tvBench(void);
+#endif
 static void drawFormationMenuEntry(uint8_t *charsTable, uint16_t y, uint16_t entryColor, uint16_t entryIndex);
 
 /* Set by SetupPlayers from the original selected teams.  In career coach-only
@@ -519,6 +532,9 @@ BenchCheckControls(void)
         if ((int16_t)_inSubstitutesMenu < 0)
             return;
 
+        #ifdef SWOS_SDL_BUILD
+        subsTick();
+#endif
         /* menu is active, read input from appropriate player */
         a6 = (TeamGeneralInfo *)_benchTeam;
         if (_subsTeamsSwapped != 0)
@@ -727,6 +743,19 @@ check_double_tap:
     }
 
 activate_bench:
+#ifdef SWOS_SDL_BUILD
+    /* A goal being celebrated: the bench opened now cut off its replay (and wiped it: leaveSubsMenu). It opens after
+     * them (SuperSWOS, with Several Subs; the original's opens at once). */
+    if (_goalScored && manySubs()) {
+        const int32_t player = MatchStep_TeamOwner(a6);
+        _bench1Called = _bench2Called = 0;
+        _subsPrevPl1Direction = _subsPrevPl2Direction = 0xFFFF;
+        _subsPl1TapCount = _subsPl2TapCount = 0;
+        _pl1BenchTimeoutCounter = _pl2BenchTimeoutCounter = 0;
+        MatchStep_BenchWish(player);
+        return;
+    }
+#endif
     {
         int16_t d1, d2;
         TeamGame *a0;
@@ -772,6 +801,9 @@ activate_bench:
         _subsBlockDirections = 1;
         _inSubstitutesMenu = 30;
         _goToSubsTimer = 15;
+#ifdef SWOS_SDL_BUILD
+        subsForget();
+#endif
 
         /* negate timers */
         _timeVar = -_timeVar;
@@ -897,11 +929,95 @@ menu_active_phase:
     }
 }
 
+/* ---- several substitutions in one visit (SuperSWOS, bin/mods/manysubs) ----
+ * The original's bench closes itself after a substitution. With the mod on, in a match offline, it stays: the next one can
+ * be chosen while the first man is still walking off, and they go one after another, each as the game does it. s_sub[0] is
+ * the one on his way. The bench closes when the last allowed one is done, or when the player leaves it (after those chosen
+ * are done). Online, in recordings and in training: the original's way, and none of this is touched. */
+#ifdef SWOS_SDL_BUILD
+enum { SUB_QUEUE = 16 };
+static struct { uint16_t in, out; } s_sub[SUB_QUEUE];
+static int32_t s_subs, s_subsLeave, s_subsWalkOn;
+
+static int32_t manySubs(void)
+{
+    extern int32_t Mods_IsOn(const char *id);
+    extern int32_t ModApi_OfflineMatch(void);
+    return Mods_IsOn("manysubs") && ModApi_OfflineMatch() && !_trainingGame;
+}
+
+static int32_t subsLeft(void)
+{
+    const uint16_t used = (uint16_t)((TeamGeneralInfo *)_benchTeam)->teamNumber == 1 ? _team1NumSubs : _team2NumSubs;
+    return (int32_t)LongBench_SubsAllowed() - (int32_t)used;
+}
+
+static int32_t subChosen(uint16_t place, int32_t out)
+{
+    for (int32_t i = 0; i < s_subs; i++)
+        if ((out ? s_sub[i].out : s_sub[i].in) == place)
+            return 1;
+    return 0;
+}
+
+/* The arrow to the next substitute who can come on, the coach if there is none. 1 when there is one. */
+static int32_t subsNext(void)
+{
+    const uint16_t n = (uint16_t)(LongBench_Places() - 11), from = _benchPlayerIndex ? _benchPlayerIndex : 1;
+    for (uint16_t i = 0; i < n; i++) {
+        _benchPlayerIndex = (uint16_t)((from - 1 + i) % n + 1);
+        if (isThisPlayerOkToSelect() >= 0)
+            return 1;
+    }
+    _benchPlayerIndex = 0;
+    return 0;
+}
+
+static void subsForget(void) { s_subs = s_subsLeave = s_subsWalkOn = 0; }
+static void subsTick(void) { if (s_subsWalkOn > 0) s_subsWalkOn--; }
+
+/* move_camera.c: somebody walks off while the next one can still be chosen. */
+int32_t Bench_Choosing(void) { return s_subs && !s_subsLeave && _inSubstitutesMenu && (_subsState != 0 || (_benchPlayerIndex != 0 && subsLeft() > 0)); }
+
+/* The man of s_sub[0] starts to walk (selectPlayerToSubstituteMenuHandler's own steps). */
+static void subWalk(void)
+{
+    TeamGeneralInfo *team = (TeamGeneralInfo *)_benchTeam;
+    Sprite *man = team->spritesTable[s_sub[0].out];
+    _substituteInProgress = 1;
+    _teamThatSubstitutes = (uintptr_t)team;
+    _substitutedPlSprite = man;
+    man->cards = 0;
+    _substitutedPlX = (uint16_t)man->x.s.i;
+    _substitutedPlY = (uint16_t)man->y.s.i;
+    _substitutedPlDestX = _plLeavingX;
+    _substitutedPlDestY = _plComingYTmp;
+    _plSubstitutedX = 39;
+    _plSubstitutedY = 449;
+}
+#else
+#define s_subs 0
+#define s_subsLeave 0
+#define manySubs() 0
+#define subChosen(p, o) 0
+#endif
+
 /* ================================================================
  * leaveSubsMenu (SWOS2.s line 12406)
  * ================================================================ */
 static void leaveSubsMenu(void)
 {
+#ifdef SWOS_SDL_BUILD
+    if (s_subs) {               /* (those chosen first, then) */
+        s_subsLeave = 1;
+        _subsState = 0;
+        _overlayActiveFlag = 0;
+        return;
+    }
+    if (s_subsWalkOn > 0 && !_waitForPlayerToGoInTimer)
+        _waitForPlayerToGoInTimer = (uint16_t)s_subsWalkOn;     /* (the last man on is still on his way) */
+    s_subsLeave = s_subsWalkOn = 0;
+#endif
     InitCurrentGoalHighlight();
     _benchOff = 1;
     _cameraLeavingSubsTimer = (uint16_t)_gsCameraLeavingSubs;  /* Amiga 50 / DOS 55 */
@@ -934,7 +1050,9 @@ static void benchMenuHandleControls(void)
 {
     TeamGeneralInfo *a0;
 
-    if (_substituteInProgress != 0)
+    if (_substituteInProgress != 0 && !s_subs)
+        return;
+    if (s_subsLeave)
         return;
 
     if (_subsState != 0) {
@@ -1114,6 +1232,8 @@ static int16_t isThisPlayerOkToSelect(void)
 
         if (pi->skip != 0)
             return -1;
+        if (manySubs() && ((int8_t)pi->position < 0 || subChosen(idx, 0)))      /* (been, or chosen already) */
+            return -1;
         if ((int8_t)pi->position < 0)
             return (int16_t)(idx * (uint16_t)sizeof(PlayerInfo));  /* d0 = offset */
         if ((uint8_t)pi->numYellowCards >= 2)
@@ -1145,6 +1265,8 @@ static void firePressedInSubsMenu(void)
             return;
         if ((uint8_t)pi->numYellowCards >= 2)
             return;
+        if (manySubs() && (isThisPlayerOkToSelect() < 0 || (LB_GK_FIRST_PLACE() && d0 == 0 && subChosen(0, 1))))
+            return;
     }
 
     _subsState = 1;
@@ -1161,6 +1283,8 @@ static void firePressedInSubsMenu(void)
     return;
 
 marks_menu:
+    if (s_subs)
+        return;                 /* (the line-up once they are on) */
     _selectedPlayerInSubs = 0xFFFF;
     _subsState = 4;
     _subsBlockFire = 1;
@@ -1204,8 +1328,17 @@ static void selectPlayerToSubstituteMenuHandler(void)
         return;
     }
 
+#ifdef SWOS_SDL_BUILD
+    const int32_t many = manySubs() && s_subs < SUB_QUEUE;
+    if (many && subChosen(_plToBeSubstitutedPos, 1))
+        return;
+    _overlayActiveFlag = 0;
+    if (!many)
+        _substituteInProgress = 1;
+#else
     _overlayActiveFlag = 0;
     _substituteInProgress = 1;
+#endif
 
     {
         uint16_t *numSubsPtr;
@@ -1229,6 +1362,17 @@ static void selectPlayerToSubstituteMenuHandler(void)
     _subsState = 0;
     _subsWriteOnly = 2;
 
+#ifdef SWOS_SDL_BUILD
+    if (many) {
+        s_sub[s_subs].in = _plToEnterGameIndex;
+        s_sub[s_subs].out = _plToBeSubstitutedPos;
+        if (++s_subs == 1)
+            subWalk();
+        _subsBlockDirections = 1;
+        subsNext();
+        return;
+    }
+#endif
     {
         TeamGeneralInfo *a0 = (TeamGeneralInfo *)_benchTeam;
         Sprite **sprTable;
@@ -1279,6 +1423,13 @@ substitutePlayer(void)
     TeamGame *a0;
     uint16_t off7, off6;
     int16_t i;
+#ifdef SWOS_SDL_BUILD
+    const uint16_t choosing[2] = { _plToEnterGameIndex, _plToBeSubstitutedPos };    /* (the next one, on the screen meanwhile) */
+    if (s_subs) {
+        _plToEnterGameIndex = s_sub[0].in;
+        _plToBeSubstitutedPos = s_sub[0].out;
+    }
+#endif
 
     sprPtr->injuryLevel = 0;
     sprPtr->sentAway = 0;
@@ -1339,6 +1490,26 @@ substitutePlayer(void)
       ModMatch_Event(17 /* MODEVENT_SUBSTITUTION */, ((TeamGeneralInfo *)_benchTeam)->teamNumber,
                      (int32_t)d7, (int32_t)d6); }
 
+#ifdef SWOS_SDL_BUILD
+    if (s_subs) {
+        s_subs--;
+        for (i = 0; i < s_subs; i++)
+            s_sub[i] = s_sub[i + 1];
+        const uint16_t state = _subsState, arrow = _benchPlayerIndex;
+        const int32_t more = s_subs || (!s_subsLeave && subsLeft() > 0 && (state != 0 || subsNext()));
+        _benchPlayerIndex = arrow;
+        if (more) {                     /* the bench stays */
+            _plToEnterGameIndex = choosing[0];
+            _plToBeSubstitutedPos = choosing[1];
+            _waitForPlayerToGoInTimer = 0;
+            _substituteInProgress = 0;
+            s_subsWalkOn = 100;
+            if (s_subs)
+                subWalk();
+            return;
+        }
+    }
+#endif
     leaveSubsMenu();
 }
 
@@ -1666,6 +1837,8 @@ static uint16_t isPlayerOkToSubstitute(void)
         /* sent-off players (2+ yellows) can't be substituted — skip */
         if ((uint8_t)pi->numYellowCards >= 2)
             return 1;
+        if (_subsState == 1 && subChosen(_plToBeSubstitutedPos, 1))     /* (on his way off) */
+            return 1;
 
         /* in state 3: disallowSubs flag set — skip */
         if (_subsState == 3) {
@@ -1732,7 +1905,7 @@ static void findInitialPlayerToBeSubstituted(void)
         uint16_t ordinal;
         PlayerInfo *pi = getBenchPlayerPointer((uint16_t)d1, &ordinal);
 
-        if ((uint8_t)pi->numYellowCards >= 2)
+        if ((uint8_t)pi->numYellowCards >= 2 || subChosen(ordinal, 1))
             goto next_player;
 
         /* record first available if not yet found */
@@ -2070,7 +2243,7 @@ skip_opponent_1:
 
     d2 += d0;
 
-    if (_goToSubsTimer == 0 && _substituteInProgress == 0 && _subsState == 0) {
+    if (_goToSubsTimer == 0 && (_substituteInProgress == 0 || s_subs) && !s_subsLeave && _subsState == 0) {
         /* (the arrow where the map put the bench: d1 is passed on below as the engine's) */
         BenchGeom g;
         bench_geom(_benchXLimit, _benchY, bench_top(_benchY, _subsTrainingTopTeam), &g);
@@ -2096,6 +2269,10 @@ skip_opponent_1:
             drawOpponentsBench();
     }
 
+#ifdef SWOS_SDL_BUILD
+    if (tvBench())          /* (SuperSWOS: TV Graphics has its own) */
+        return;
+#endif
     if (_subsState == 1)
         drawSubstitutesMenu();
     else if (_subsState == 3)
@@ -2107,6 +2284,19 @@ skip_opponent_1:
     else if (_subsState == SUBS_STATE_OPPONENT)
         drawOpponentList();
     benchInfoStrip();       /* (a world's bench info strip: drawn only, no state) */
+#ifdef SWOS_SDL_BUILD
+    if (_inSubstitutesMenu && !_goToSubsTimer && _subsState <= 1 && manySubs()) {     /* how many are left, over the lists */
+        const uint16_t x = (uint16_t)(_subsMenuX - Render_CameraX());
+        uint16_t bg, hi, frame;
+        char t[24];
+        team_menu_colours((const TeamGame *)_benchTeamGame, &bg, &hi, &frame);
+        snprintf(t, sizeof t, "SUBS LEFT: %d", (int)subsLeft());
+        FillRectangle(x + 2, 21, 122, 11, 8);
+        FillRectangle(x, 19, 122, 11, frame);
+        FillRectangle(x + 1, 20, 120, 9, bg);
+        DrawMenuTextCentered((uint16_t)(x + 61), 22, 2, (uint8_t *)t, (uint8_t *)_smallCharsTable);
+    }
+#endif
 }
 
 /* ================================================================
@@ -2241,6 +2431,10 @@ skip_coach:
 
         if (_substituteInProgress != 0) {
             d3 = _plToEnterGameIndex;
+#ifdef SWOS_SDL_BUILD
+            if (s_subs)
+                d3 = s_sub[0].in;
+#endif
             d3 -= 10;
             if (d3 == d7)
                 goto draw_selected;
@@ -2803,7 +2997,7 @@ static void benchInfoStrip(void)
     if (_subsState == 0) {
         uint16_t ord;
         const PlayerInfo *pi;
-        if (_goToSubsTimer || _substituteInProgress || !_benchPlayerIndex || _trainingGame)
+        if (_goToSubsTimer || (_substituteInProgress && !s_subs) || s_subsLeave || !_benchPlayerIndex || _trainingGame)
             return;     /* (the arrow on a substitute, as the game draws it) */
         ord = (uint16_t)(_benchPlayerIndex + 10);
         if (ord >= LongBench_Places())
@@ -2835,6 +3029,112 @@ static void benchInfoStrip(void)
                       piFromOffset((TeamGame *)tg, _ingameTeamPlayerOffsets[_plToBeSubstitutedPos]));
     }
 }
+
+#ifdef SWOS_SDL_BUILD
+/* TV Graphics (mod_tv.c): what is on the bench's list now, for it to draw. 1: it is. Drawing only, no state. */
+#include "tv_graphics.h"
+
+static void tv_info(char *out, size_t cap, const TeamGame *tg, const PlayerInfo *pi)
+{
+    uint8_t *rec = WorldRules_On(WRULE_BENCH_INFO) ? strip_record(tg, pi) : NULL;
+    uint8_t skills[8], value[32], *v = value;       /* (as strip_box) */
+    out[0] = 0;
+    if (!rec)
+        return;
+    FormTopSkillsString(skills, (PlayerFile *)rec);
+    FormatPlayerValueOrStatusText(rec, value);
+    while (*v == '*')
+        v++;
+    snprintf(out, cap, "%s%s%s", (const char *)skills, skills[0] ? "  " : "", (const char *)v);
+}
+
+static void tv_rows(TvBench *b, const TeamGeneralInfo *side)
+{
+    for (uint16_t i = 0; i < 11; i++) {
+        uint16_t ord;
+        getBenchPlayerPointer(i, &ord);
+        TvBenchRow *r = &b->row[b->rows++];
+        r->p = piFromOffset((TeamGame *)b->team, _ingameTeamPlayerOffsets[ord]);
+        r->s = ord < 11 ? side->spritesTable[ord] : NULL;
+        r->marked = (uint16_t)b->team->markedPlayer == ord;
+        r->selected = b->what != TVB_SQUAD && ord == _plToBeSubstitutedPos;
+        r->picked = b->what == TVB_SWAP && ord == _selectedPlayerInSubs;
+        r->going = b->what == TVB_SUBSTITUTION && subChosen(ord, 1);
+    }
+}
+
+static int32_t tvBench(void)
+{
+    const TeamGame *tg = (const TeamGame *)_benchTeamGame;
+    TvBench b;
+    if (!TvGraphics_On() || !tg)
+        return 0;
+    if (!_inSubstitutesMenu)
+        return 1;
+    memset(&b, 0, sizeof b);
+    b.team = tg;
+    b.x = (int32_t)_subsMenuX - Render_CameraX();
+    b.left = manySubs() ? subsLeft() : -1;
+    b.keeper = _gameState == ST_KEEPER_HOLDS_BALL && !_trainingGame;
+    for (int32_t i = 0; i < s_subs && b.pairs < 5; i++, b.pairs++) {
+        b.pair[b.pairs][0] = LongBench_Player((TeamGame *)tg, s_sub[i].in);
+        b.pair[b.pairs][1] = LongBench_Player((TeamGame *)tg, s_sub[i].out);
+    }
+    if (_subsState == 0) {                          /* the arrow on a substitute: who he is */
+        const uint16_t ord = (uint16_t)(_benchPlayerIndex + 10);
+        if (_goToSubsTimer || (_substituteInProgress && !s_subs) || _trainingGame || (!_benchPlayerIndex && b.left < 0 && !b.keeper))
+            return 1;
+        b.what = TVB_ONE;
+        if (!_benchPlayerIndex || ord >= LongBench_Places() || s_subsLeave) {     /* (the coach: how many are left) */
+            TvGraphics_Bench(&b);
+            return 1;
+        }
+        b.on = piFromOffset((TeamGame *)tg, _ingameTeamPlayerOffsets[ord]);
+        if (b.on->position < 0 || subChosen(ord, 0))
+            b.on = NULL;
+        else
+        tv_info(b.onInfo, sizeof b.onInfo, tg, b.on);
+    } else if (_subsState == 1 || _subsState == 3 || _subsState == 4) {
+        b.what = _subsState == 4 ? TVB_SWAP : TVB_SUBSTITUTION;
+        b.at = _subsState == 4 && (int16_t)_plToBeSubstitutedOrd < 0;
+        if (_subsState == 1 && _plToEnterGameIndex < LongBench_Places()) {
+            b.on = piFromOffset((TeamGame *)tg, _ingameTeamPlayerOffsets[_plToEnterGameIndex]);
+            tv_info(b.onInfo, sizeof b.onInfo, tg, b.on);
+        }
+        if (_subsState == 1 && _plToBeSubstitutedPos <= 15) {
+            b.off = piFromOffset((TeamGame *)tg, _ingameTeamPlayerOffsets[_plToBeSubstitutedPos]);
+            tv_info(b.offInfo, sizeof b.offInfo, tg, b.off);
+        }
+        tv_rows(&b, (const TeamGeneralInfo *)_benchTeam);
+    } else if (_subsState == 2) {
+        b.what = TVB_FORMATION;
+        b.x = (int32_t)_formationMenuX - Render_CameraX();
+        b.at = _selectedFormationEntry;
+        for (b.names = 0; b.names < 18; b.names++)
+            b.name[b.names] = (const char *)(b.names < 12 ? _tacticsStringTable[b.names] : _teamTacticsTable[b.names]);
+    } else if (_subsState == SUBS_STATE_OPPONENT) {
+        const uintptr_t mine = _benchTeam;
+        TeamGeneralInfo *them = ((TeamGeneralInfo *)mine)->opponentsTeam;
+        b.what = TVB_SQUAD;
+        b.team = tg == &_topTeamInGame ? &_bottomTeamInGame : &_topTeamInGame;
+        if (s_opponentPage == 0) {
+            _benchTeam = (uintptr_t)them;           /* (getBenchPlayerPointer: its formation's order) */
+            tv_rows(&b, them);
+            _benchTeam = mine;
+        } else {
+            const uint16_t from = (uint16_t)(11 + (s_opponentPage - 1) * 11);
+            for (uint16_t ord = from; ord < LongBench_Places() && ord < from + 11; ord++) {
+                const PlayerInfo *pi = LongBench_Player((TeamGame *)b.team, ord);
+                if (pi->position >= 0)
+                    b.row[b.rows++].p = pi;
+            }
+        }
+    } else
+        return 1;
+    TvGraphics_Bench(&b);
+    return 1;
+}
+#endif
 
 static int32_t opponentListAllowed(void)
 {

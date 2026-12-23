@@ -30,6 +30,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "menu_look.h"
 #include "kit_variants.h"
 #include "uniform.h"
 #include "kit_art.h"
@@ -508,6 +509,7 @@ static void selectUniformMenuOnDraw(void)
             continue;
         name->fg = (uintptr_t)s_menu.team[side]->team.teamName;
         name->bgColor = name_colour(s_menu.team[side]);
+        MenuLook_Club(name, &s_menu.team[side]->team, 0);
         for (i = 0; i < KIT_DESIGNS; i++)       /* the shirt type in use, picked out */
             CalcMenuEntryAddress((uint16_t)design_entry(side, i))->bgColor =
                 KitDesign_Of(s_menu.shown[side].type) == i ? kPickedColour : kBoxColour;

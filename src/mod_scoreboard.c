@@ -32,10 +32,12 @@ static int32_t corner(void)
          : strcmp(c, "top-right") == 0 ? TOP_RIGHT : TOP_LEFT;
 }
 
+extern int32_t TvGraphics_On(void);     /* (src/mod_tv.c has a score of its own up) */
+
 static int32_t board_sprite(const struct Sprite *sprite, const struct SpriteGraphics *gfx, int16_t *x, int16_t *y)
 {
     (void)gfx; (void)x;
-    if (!ModApi_InMatch() || ModApi_InReplay())
+    if (TvGraphics_On() || !ModApi_InMatch() || ModApi_InReplay())
         return 0;
     const int32_t kind = ModApi_SpriteKind(sprite);
     if (kind == MODSPRITE_CLOCK)
@@ -96,7 +98,7 @@ static void board_drawn(void)
 {
     ModResultBanner banner;
     int32_t sw, sh;
-    if (!ModApi_InMatch() || ModApi_InReplay() || ModApi_HudHidden(MODHUD_SCOREBOARD)) {
+    if (TvGraphics_On() || !ModApi_InMatch() || ModApi_InReplay() || ModApi_HudHidden(MODHUD_SCOREBOARD)) {
         HudBox_Off(&s_box);             /* (MODHUD_SCOREBOARD: TEAM TRAINING has none, as SWOS 2020's) */
         return;
     }

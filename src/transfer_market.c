@@ -3,6 +3,7 @@
  * SWOS Amiga C/68000 Reversed by Ben Baker (https://github.com/benbaker76)
  * SWOS DOS Reversed by Zlatko Karakaš (https://github.com/zlatkok)
  */
+#include "menu_look.h"
 #include "transfer_market.h"
 #include "world_finance.h"
 #include "cpu_repl.h"
@@ -2140,6 +2141,8 @@ void PlayerOffersInit(void)
     uint8_t *dst4 = (uint8_t *)entry4->fg;
     PrintFormatted((const uint8_t *)"FROM %a IN EXCHANGE FOR", dst4,
                     0, 0, 0, 0, 0, 0, 0, offeringName, 0, 0);
+    for (int32_t i = 2; i <= 4; i++)    /* (TV Menus: the letter's lines) */
+        MenuLook_Row(&_menuEntries[i], &_menuEntries[i], 1);
 
     UpdatePlayerOfferMenuIndicators();
 }
@@ -2325,6 +2328,7 @@ void BuyOtherPlayersFinish(void)
     _menuEntries[0].fg = (uintptr_t)_buyOtherPlayersTitlePtr;
     uint8_t *teamName = _buyOtherPlayersTeamPtr->team.teamName;
     _menuEntries[1].fg = (uintptr_t)teamName;
+    MenuLook_Club(&_menuEntries[1], &_buyOtherPlayersTeamPtr->team, 0);
     bop_page_layout();
 }
 
@@ -2763,6 +2767,14 @@ void BuildTransferPlayerMenuEntry(void *itemPtr, uint8_t *player,
 
     /* Entry 2: Status sprite */
     SetSquadMenuEntryStatusSprite_AfterSim(a0, pf);
+    MenuLook_Plain(a0);
+    {   /* (TV Menus: his position's colour behind the name; the rest of the row dark) */
+        const MenuEntry *row = (const MenuEntry *)itemPtr;
+        MenuLook_PlayerStrip(row[3].x - 1, y, row[5].x - row[3].x - 1, row[3].dwHeight, pf, style == 9 || style == 1 ? LOOK_BENCH : 0);
+        if (style == 0xD)               /* (an offer's: the whole row a box) */
+            MenuLook_Player(&row[0], pf, 0);
+        MenuLook_Strip(row[1].x, y, row[11].x + row[11].dwWidth - row[1].x, row[3].dwHeight, idx, 0);
+    }
     a0->y = y;
     a0->isInvisible = 0;
     a0++;
@@ -3948,6 +3960,9 @@ void ThirdPartyOfferMenuInit(void *entryPtr)
     PrintFormatted(_aFromAInExchang, (uint8_t *)_menuEntries[4].fg,
                     0, 0, 0, 0, 0, 0, 0,
                     teamName, 0, 0);
+
+    for (int32_t i = 1; i <= 4; i++)    /* (TV Menus: the letter's lines) */
+        MenuLook_Row(&_menuEntries[i], &_menuEntries[i], 1);
 
     /* Entry 5: visible only if offerOrdinals.numExtraPlayersWanted >= 0 */
     _menuEntries[5].isInvisible = 1;

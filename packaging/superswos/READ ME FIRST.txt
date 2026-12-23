@@ -1,4 +1,4 @@
-SuperSWOS 1.0 beta 18 for Windows
+SuperSWOS 1.0 beta 25 for Windows
 An unofficial career mode expansion of OpenSWOS, by Stu Magoo Games
 
 WHAT YOU NEED (Windows 10 or 11)
@@ -13,6 +13,15 @@ INSTALLING
    If Windows says it protected your PC, click More info, then Run anyway.
 3. Start the game from the new "SuperSWOS Open" shortcut on your desktop.
 To update, run the installer in the newer zip. Your saves stay.
+
+ADDING THE EXTRA WORLDS (World 2026-27 and Europe 1984-85)
+1. In OpenSWOS Setup, use the download link in the Worlds row. Leave the zip in your Downloads folder:
+   Setup finds it there. If it doesn't, drop the zip on the Setup window.
+2. Click Install, wait for it to finish, then start SuperSWOS and choose OPTIONS, WORLD.
+Don't unzip the world or drag its files in yourself. If you have to, they go here:
+   Documents\SWOS\mods\world2627\mod.json
+   Documents\SWOS\mods\world2627\data_json\worlds\2627\  (WORLD.ini, and the teams and competitions folders)
+For Europe 1984-85 it is the same, with 8485 in place of 2627.
 
 WHAT IT ADDS TO CAREER MODE (in SWOS 96/97, World 2026-27 and Europe 1984-85)
 - Players age, improve, decline and retire. Young ones have to play to get better.
@@ -39,6 +48,31 @@ AND FOR EVERY MATCH
 - Night Matches: European ties, cup replays and league cup matches are played under the lights,
   with light from the four corners and both sides of halfway. The players stay bright. It is only for show.
   OPTIONS, MODS, Night Matches can make every match a night match, or turn it off.
+- TV Graphics: the clock and score, the result bar and the match stats look like a modern TV match, in
+  the two clubs' colours. OPTIONS, MODS, TV Graphics moves the score to another corner or turns it all
+  off for the classic look.
+- TV Menus: the menus in the same style. League tables show the clubs' colours, and players the colour of
+  their position: keepers gold, defenders blue, midfielders green, attackers red. A darker name is on
+  the bench, a faded one with pink writing is injured or banned. OPTIONS, MODS turns it off.
+- The bench has a button: X on an Xbox controller, Square on a PlayStation one, W on the keyboard (Q for
+  player 2). Press it at any time: if the ball is in play, BENCH shows beside the score and the bench opens
+  when the ball next goes out. Press it again before then
+  to change your mind. If there is a goal, you see the celebration and the replay before the bench. To use another button:
+  OPTIONS, SETTINGS, CONTROLS, P1 CONTROLLER SETUP. To stop the taps opening the bench too, set
+  P1 CALL BENCH there to BUTTON ONLY.
+- Several Subs: the bench stays open after a substitution, so you can make them all in one visit. Choose
+  the next man while the first walks off, and leave with left, right or the bench button. SUBS LEFT shows
+  how many you have. As ever, no subs while a keeper is holding the ball. OPTIONS, MODS turns it off.
+- Bulging Nets: the net bulges when the ball hits it, more for a harder shot. OPTIONS, MODS sets the size
+  or turns it off.
+- In OPTIONS, MODS the gold rows are SuperSWOS's own mods.
+- Period Prices: each world's money as it was in its own time. In 2026-27 the best players are worth
+  over 200 million euros; in 1984-85 a top player is a million or two. 1996-97 keeps the original
+  prices. Only the figures change, not what you can afford, so you can switch it at any time:
+  OPTIONS, MODS, Period Prices (each world has its own switch).
+- Star Players: a gold star over the world's ten best players when they have the ball (and anyone level
+  with the tenth). It goes by their overall now, so a player who fades loses his star and another earns
+  it. In a career the news tells you who. It is only for show.
 
 To turn any of this off, or change it: OPTIONS, then MODS.
 To choose another world: OPTIONS, then WORLD. RESTART GAME is there too.
@@ -49,6 +83,7 @@ GOOD TO KNOW
   suspended, or no goalkeeper in goal.
 - If you add World 2026-27 or Europe 1984-85 in OpenSWOS Setup after SuperSWOS first started,
   they are turned on by themselves. If you turned a world off yourself, OPTIONS, WORLD says so.
+- If a world's files are missing, SuperSWOS tells you when it starts and plays 96/97 until it is fixed.
 - This is a beta. Expect a few bugs, and save often.
 - Found one? Tell Stu Magoo Games on the SuperSWOS page, not the OpenSWOS team. Say what you did
   and what happened, and attach SuperSWOS.log from Documents\SWOS.

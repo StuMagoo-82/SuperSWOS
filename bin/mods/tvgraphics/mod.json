@@ -1,0 +1,27 @@
+{
+ "uuid": "a55e073c-9f03-5dd4-98a1-b6695767525f",
+ "id": "tvgraphics",
+ "name": "TV Graphics",
+ "version": "1.0",
+ "author": "Stu Magoo Games",
+ "about": "The match as modern television shows it: the clock and score always up, the result bar and the match statistics in the two clubs' colours, with charcoal and gold round them. Matches play as ever.",
+ "targets": [
+  "sdl"
+ ],
+ "changes": "cosmetic",
+ "default": true,
+ "settings": [
+  {
+   "key": "score",
+   "label": "Clock and score",
+   "choices": [
+    "top-left",
+    "top-right",
+    "bottom-left",
+    "bottom-right",
+    "off"
+   ],
+   "default": "top-left"
+  }
+ ]
+}

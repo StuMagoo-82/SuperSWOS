@@ -146,8 +146,16 @@ void MoveCamera(void)
                 }
 
                 /* Check if substitute is in progress */
+#ifdef SWOS_SDL_BUILD
+                {   /* (SuperSWOS: another substitution is being chosen: the bench stays in view) */
+                    extern int32_t Bench_Choosing(void);
+                    if (_substituteInProgress != 0 && !Bench_Choosing())
+                        goto bench_camera_mode;
+                }
+#else
                 if (_substituteInProgress != 0)
                     goto bench_camera_mode;
+#endif
 
                 boundsMargin = 0;
                 goto bench_camera_target_and_zero_vel;

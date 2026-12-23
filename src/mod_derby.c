@@ -23,6 +23,7 @@
 #ifdef SWOS_SDL_BUILD
 
 #include "mod_api.h"
+#include "tv_graphics.h"
 #include "game_types.h"
 #include "gfx.h"
 #include "world.h"
@@ -40,6 +41,7 @@ extern uint8_t    _pitchChunkyBuffer[];
 extern void       LivingCareer_Say(int32_t good, const char *text);
 extern int32_t    LivingCareer_On(void);
 extern int32_t    Mods_IsOn(const char *id);
+extern int32_t    Mods_IsRig(void);
 extern void       AudioSDL_CrowdBoost(int32_t percent);
 
 enum { CAREER = 4, BIG = 2, LOCAL = 1, GRUDGE_YEARS = 3 };
@@ -710,6 +712,12 @@ static void quad(float cx, float cy, float size, int32_t cell, uint8_t r, uint8_
 
 static void frame_drawn(void)
 {
+    {   /* (flares over a picture still black: it fades in first; SuperSWOS beta 21) */
+        uint8_t r, g, b;
+        ModApi_PaletteColour(2, &r, &g, &b);
+        if (r < 200)
+            return;
+    }
     if (s_pending && ModApi_InMatch())
         match_begin();
     if (!s_size)
@@ -806,6 +814,10 @@ static void match_drawn(void)
     int32_t w, h;
     if (!s_size || !s_title || !s_started || s_clock > s_started + 10000 || ModApi_InReplay())
         return;
+    if (TvGraphics_On()) {
+        TvGraphics_Caption(s_title);
+        return;
+    }
     ModApi_ScreenSize(&w, &h);
     const int32_t x = (w - ModApi_TextWidth(s_title, 0)) / 2;
     ModApi_DrawText(x, 46, 2, s_title, 0);
@@ -830,7 +842,7 @@ static void menu_drawn(void)
 
 const ModDef ModDef_derbydays = {
     .slug = SLUG,
-    .frameDrawn = frame_drawn,
+    .frameUnder = frame_drawn,          /* (part of the ground: TV Graphics goes over the smoke) */
     .pitchDrawn = pitch_drawn,
     .pitchTiles = pitch_tiles,
     .matchStart = match_start,

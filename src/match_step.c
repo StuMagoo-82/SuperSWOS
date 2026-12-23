@@ -83,26 +83,56 @@ static void callBench(int32_t team)
  * extra: the press travels as MATCH_BENCH, which is bit 6, the same bit DOS reads the
  * second button from.
  *
- * Edge-triggered, and only with the ball out of play: a press while it is in play calls
- * nothing, then or later -- as the taps, which count only at a stoppage. */
+ * One call a press. SuperSWOS: a press while the ball is in play is kept until it next goes out (it was lost, and
+ * the taps were the only sure way in); another press before that takes it back. Local play alone comes this way. */
+extern uint16_t _playingPenalties, _inSubstitutesMenu, _gameState, _goalScored;
+static int32_t s_benchWish[MATCH_PLAYERS];
+
+/* A press waits for the ball to go out, of player 1 or 2 (mod_tv.c shows it). */
+int32_t MatchStep_BenchWaits(int32_t player) { return player >= 1 && player <= MATCH_PLAYERS && s_benchWish[player - 1]; }
+
+/* The bench called by taps while a goal is celebrated (bench_subs.c): it waits as a press does. */
+void MatchStep_BenchWish(int32_t player) { if (player >= 1 && player <= MATCH_PLAYERS) s_benchWish[player - 1] = 1; }
+
 void MatchStep_LocalBenchButton(int32_t player, int32_t pressed)
 {
+    extern int32_t ModApi_InMatch(void);
     static int32_t s_wasDown[MATCH_PLAYERS];
     const TeamGeneralInfo *team[2] = { &_topTeamData, &_bottomTeamData };
-    int32_t i;
+    int32_t i, press;
 
     if (player < 1 || player > MATCH_PLAYERS)
         return;
-
-    if (pressed && !s_wasDown[player - 1] && _gameStatePl != ST_GAME_IN_PROGRESS) {
-        for (i = 0; i < 2; i++) {
-            if (MatchStep_TeamOwner(team[i]) != player)
-                continue;
+    press = pressed && !s_wasDown[player - 1];
+    s_wasDown[player - 1] = pressed ? 1 : 0;
+    if (!ModApi_InMatch() || _playingPenalties || _gameState == ST_GAME_ENDED) {
+        s_benchWish[player - 1] = 0;
+        return;
+    }
+    if (_gameStatePl == ST_GAME_IN_PROGRESS) {
+        if (press)
+            s_benchWish[player - 1] = !s_benchWish[player - 1];
+        return;
+    }
+    if (_goalScored && !_inSubstitutesMenu) {   /* (a goal: its celebration and its replay first, and the bench then) */
+        if (press)
+            s_benchWish[player - 1] = !s_benchWish[player - 1];
+        return;
+    }
+    if (_gameState >= ST_STARTING_GAME && _gameState <= ST_GAME_ENDED && !_inSubstitutesMenu) {     /* (no bench now: at the next) */
+        s_benchWish[player - 1] |= press;
+        return;
+    }
+    if (!press && !s_benchWish[player - 1])
+        return;
+    if (!press && _gameState == ST_KEEPER_HOLDS_BALL)       /* (no substitutions then: a press from before waits on) */
+        return;
+    s_benchWish[player - 1] = 0;
+    for (i = 0; i < 2; i++)
+        if (MatchStep_TeamOwner(team[i]) == player) {
             callBench(i);
             break;
         }
-    }
-    s_wasDown[player - 1] = pressed ? 1 : 0;
 }
 
 void MatchStep_ApplyInput(const MatchPlayerInput in[MATCH_PLAYERS], int32_t frame)

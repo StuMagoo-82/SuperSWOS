@@ -8,6 +8,7 @@
  * Chunk 60: 16 functions ported from SWOS2.s.
  */
 
+#include "menu_look.h"
 #include "internationals.h"
 #include "ic2026.h"            /* the 2026 Intercontinental Cup (World 2026-27) */
 #include "long_bench.h"
@@ -6647,6 +6648,14 @@ static uint8_t *getTeamNameFromIndex(int8_t idx, uint8_t *comp)
     return diy_resolve_team_name(compEx->bracketScratch.teamOffsetTable[(uint16_t)(int16_t)idx]);
 }
 
+/* (TV Menus) the club of a name it gives, and whether it is the career's. */
+static const TeamFile *tie_club(const uint8_t *name) { return name ? (const TeamFile *)(name - offsetof(TeamFile, teamName)) : NULL; }
+static int32_t tie_mine(const uint8_t *name)
+{
+    const TeamFile *t = tie_club(name);
+    return t && (t->teamControls == 2 || t->teamControls == 3 || (_gameType == 4 && BE_READ_U16(t) == _selTeamNumber));    /* (4: a career) */
+}
+
 /* Helper: advance menu entry pointer and set isInvisible = 1 */
 static MenuEntry *hideAndAdvance(MenuEntry *e)
 {
@@ -6681,6 +6690,9 @@ void DesignDIYCup_BuildMatchListEntryStrings(void)
                 /* "V" label */
                 a3->fg = (uintptr_t)_aV;
                 a3->isInvisible = 0;
+                const MenuEntry *const v = a3;
+                const uint8_t *side[2] = { NULL, NULL };
+                int32_t mine = 0;
                 a3++;
 
                 int16_t d3 = 1;
@@ -6696,6 +6708,8 @@ void DesignDIYCup_BuildMatchListEntryStrings(void)
                             /* Team A won */
                             int8_t teamIdx = a2[(uint16_t)d4w];
                             uint8_t *name = getTeamNameFromIndex(teamIdx, a4);
+                            side[1 - d3] = name;
+                            mine |= tie_mine(name);
                             uint8_t *dst = (uint8_t *)a3->fg;
                             StringCopy(name, dst);
                             a3->isInvisible = 0;
@@ -6706,6 +6720,8 @@ void DesignDIYCup_BuildMatchListEntryStrings(void)
                             /* Team B won */
                             int8_t teamIdx = a2[(uint16_t)d4w + 1];
                             uint8_t *name = getTeamNameFromIndex(teamIdx, a4);
+                            side[1 - d3] = name;
+                            mine |= tie_mine(name);
                             uint8_t *dst = (uint8_t *)a3->fg;
                             StringCopy(name, dst);
                             a3->isInvisible = 0;
@@ -6728,11 +6744,13 @@ void DesignDIYCup_BuildMatchListEntryStrings(void)
                         dst = (uint8_t *)a3->fg;
                         dst = StringCopy((uint8_t *)_aOr, dst);
                         StringCopy(name2, dst);
+                        mine |= tie_mine(name1) | tie_mine(name2);
                         a3->isInvisible = 0;
                         a3++;
                     }
                 }
 
+                MenuLook_Tie(v, tie_club(side[0]), tie_club(side[1]), mine);
                 /* Hide remaining 3 entries per row + 2 spacers */
                 a3->isInvisible = 1; a3++;
                 a3->isInvisible = 1; a3++;
@@ -6788,6 +6806,7 @@ void DesignDIYCup_BuildMatchListEntryStrings(void)
             int8_t teamIdx2 = (int8_t)a6[1];
             uint8_t *name2 = getTeamNameFromIndex(teamIdx2, a4);
             _diyCupMatchTeamNamePtr2 = name2;
+            MenuLook_Tie(a3 - 3, tie_club(name1), tie_club(name2), tie_mine(name1) || tie_mine(name2));
             dst = (uint8_t *)a3->fg;
             StringCopy(name2, dst);
             a3->isInvisible = 0;
@@ -7694,6 +7713,8 @@ void DIYLeagueTournament16BeforeDraw(MenuEntry *entry)
     }
 
     /* Draw entries 24-30 (7 items) */
+    for (int32_t k = 24; k < 31; k++)
+        MenuLook_Head(&_menuEntries[k]);
     DrawMultipleItems(7, &_menuEntries[24]);
 
     /* Advance d2 past the header row */
@@ -7974,6 +7995,14 @@ void DIYLeagueTournament16BeforeDraw(MenuEntry *entry)
         /* Reset a5 back to entry 31 before drawing (asm reloads a5 here) */
         a5 = &_menuEntries[31];
 
+        {   /* (TV Menus: the club's colours, the rest dark) */
+            const int32_t mine = teamPtr->team.teamControls == 2 || teamPtr->team.teamControls == 3 || a5[1].bgColor == 12 ||
+                                 (_gameType == 4 && BE_READ_U16(teamPtr) == _selTeamNumber);    /* (4: a career) */
+            MenuLook_Club(&a5[1], &teamPtr->team, mine);
+            for (int32_t k = 2; k < 9; k++)
+                MenuLook_Cell(&a5[k]);
+            MenuLook_Strip(a5[0].x, d2, a5[8].x + a5[8].dwWidth - a5[0].x, d4, d5, mine);
+        }
         /* Draw fixture rows (9 items starting at entry 31) */
         DrawMultipleItems(9, &_menuEntries[31]);
 
@@ -9377,6 +9406,25 @@ static uint8_t *prependCountryNameIfClub(uint8_t *record, uint8_t *dst)
     return dst;
 }
 
+#ifdef SWOS_SDL_BUILD
+/* A cup that says itself whose it is: "SCOTTISH CUP", "AUSTRALIA CUP", "COPPA ITALIA", "COPA DEL REY" need no "SCOTTISH",
+ * "AUSTRALIAN", "ITALIAN", "SPANISH" before them. `adj` is the country's word and a space, `had` long. */
+static int32_t competition_names_itself(const char *name, const char *adj, size_t had)
+{
+    static const char *const kOwn[] = { "COPPA ", "COPA ", "COUPE ", "CUPA ", "TACA ", "DFB", "D.F.B.", "KNVB", "DBU", "BEKER ", "POKAL ", "SUOMEN ", "SVENSKA ",
+                                        "U.S. ", "UAE ", "EFL ", "SCOT. ", "NM-CUPEN" };
+    size_t n = strcspn(name, " "), alike = 0;
+    while (alike < n && alike + 1 < had && name[alike] == adj[alike])
+        alike++;
+    if (strncmp(name, adj, had) == 0 || alike >= 6 || (alike == 5 && n == 5))      /* (AUSTRALIA for AUSTRALIAN, EGYPT for EGYPTIAN) */
+        return 1;
+    for (uint32_t i = 0; i < sizeof kOwn / sizeof kOwn[0]; i++)
+        if (strncmp(name, kOwn[i], strlen(kOwn[i])) == 0)
+            return 1;
+    return 0;
+}
+#endif
+
 /* The competition's name into its 36-byte field (the country first for a club competition),
  * at most 35 characters: a longer one (a world's "EL SALVADOR SEGUNDA DIVISION ORIENTE", 36)
  * ran into namePtr after the field -- the season record's league name was then another
@@ -9390,7 +9438,7 @@ static void copyCompetitionName(uint8_t *record, uint8_t *field, const uint8_t *
     {   /* (SuperSWOS: World 2026-27's "SCOTTISH PREMIERSHIP" is not the SCOTTISH SCOTTISH PREMIERSHIP) */
         extern int32_t Mods_IsOn(const char *id);
         const size_t had = (size_t)(t - tmp);
-        if (had && name && strncmp((const char *)name, (const char *)tmp, had) == 0 && Mods_IsOn("livingcareer"))
+        if (had && name && competition_names_itself((const char *)name, (const char *)tmp, had) && Mods_IsOn("livingcareer"))
             t = tmp;
     }
 #endif

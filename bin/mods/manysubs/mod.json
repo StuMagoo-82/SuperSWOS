@@ -1,0 +1,13 @@
+{
+ "uuid": "b5f611b4-6f2e-5ee9-8b72-be5b9cd3421c",
+ "id": "manysubs",
+ "name": "Several Subs",
+ "version": "1.0",
+ "author": "Stu Magoo Games",
+ "about": "The bench stays open after a substitution, so all of yours can be made in one visit: choose the next man while the first is still walking off. The number allowed is the competition's, as ever. Off: the bench closes after each one, as in the original.",
+ "targets": [
+  "sdl"
+ ],
+ "changes": "gameplay",
+ "default": true
+}

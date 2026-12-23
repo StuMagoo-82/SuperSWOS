@@ -49,6 +49,7 @@
 #include "world_rules.h"     /* a world's CPU RED CARDS / CPU INJURIES countdowns */
 #include "game_types.h"
 #include "menu_system.h"
+#include "menu_look.h"
 #include "auto_skip_debug.h"
 #include "string_utils.h"
 #include "job_offers.h"
@@ -3290,6 +3291,16 @@ static void clubBusinessWorldRows(void)
         _menuEntries[1].leftEntry = 24;
     }
     LivingCareer_BusinessInit();
+    if (MenuLook_On()) {                /* (SuperSWOS: TV Menus) */
+        int32_t n = 0;
+        if (Ffp_Shown() && _menuEntries[22].y < _menuEntries[0].y + _menuEntries[0].dwHeight + 2) {      /* (it stood under the title) */
+            _menuEntries[22].y = (uint16_t)(_menuEntries[0].y + _menuEntries[0].dwHeight + 2);
+            _menuEntries[23].y = (uint16_t)(_menuEntries[22].y - 1);
+        }
+        for (int32_t k = 2; k <= 11; k++)
+            if (!_menuEntries[k].isInvisible)
+                MenuLook_Row(&_menuEntries[k], &_menuEntries[k + 10], n++);
+    }
 }
 
 /* Fire on the switches: the rule / the prizes on or off for this career (saved with it). Redrawn

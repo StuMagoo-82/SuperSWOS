@@ -17,6 +17,7 @@
  */
 
 #include <stdio.h>
+#include "menu_look.h"
 #include "long_bench.h"
 #include "mod_hooks.h"        /* playerRowDrawn (SDL) */
 #include "play_match_menu.h"
@@ -832,6 +833,7 @@ void SetVariableButtons(void) {
             TeamFileEx *tm = _playMatchTeam1Ptr;
             if (_viewingOpponentTeam) tm = _playMatchTeam2Ptr;
             nm->fg = (uintptr_t)tm->team.teamName;
+            MenuLook_Club(nm, &tm->team, 0);
             if (_trainingGame) {
                 nm->fg = (uintptr_t)_teamAName;
                 if (_playMatchTeam1Ptr != &_careerTeam)
@@ -1489,6 +1491,13 @@ void DrawPlayerEntries(MenuEntry *a5) {
 
     ModHooks_PlayerRowDrawn(1 /* MODROWS_PLAY_MATCH */, PACK_BE_U16(team->team.countryNumber, team->team.teamOrdinal),
                             (uint8_t)fIdx, d7, 31, 6, (const PlayerFile *)(player + sizeof(TeamFile)));
+    {   /* (TV Menus: his position's colour) */
+        const int32_t how = (!_viewingOpponentTeam && IsPlayerInjuredForDisplay((PlayerFile *)player, _playMatchExcludeFlags) ? LOOK_OUT : 0) |
+                            (d7 >= 11 ? LOOK_BENCH : 0) | (!_viewingOpponentTeam && d1 == _selectedPlayerPosition ? LOOK_PICKED : 0);
+        MenuLook_Plain(bgE);
+        MenuLook_Player(numE, playerPf, how);
+        MenuLook_Strip(bgE->x, a5->y, valE->x + 36 - bgE->x, numE->dwHeight, d7, 0);
+    }
     DrawMultipleItems(6, &_menuEntries[31]);
 }
 
