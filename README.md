@@ -44,7 +44,8 @@ Each part is a mod, and can be turned off under **OPTIONS, MODS**.
 
 ## Linux, Steam Deck and Mac
 
-There is only a Windows download for now. If you could test one of the others, please open an issue.
+There are test versions for both Linux and Mac. 
+Linux players: if the game freezes before a match, turn off the Weather mod in OPTIONS, MODS. This is fixed in the next beta.
 
 ## Found a bug?
 
