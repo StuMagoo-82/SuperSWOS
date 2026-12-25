@@ -194,6 +194,7 @@ static void finish(int32_t undo)
     redraw();
 }
 
+int32_t ShirtEdit_Lit(void) { return s_lit >= 0; }
 int32_t ShirtEdit_Frame(void)
 {
     const Menu *menu = (const Menu *)_currentMenu;

@@ -39,13 +39,18 @@ It installs in a folder of its own with its own saves and settings. Your OpenSWO
 - Five new shirt designs, and kits that stay yours in a career
 - Computer teams that bring on a substitute for an injured player
 - Derby Days: over 300 real rivalries with flares, coloured smoke and a louder crowd
+- Big Matches: a screen before each match with form, league places and what is at stake, and a trophy lift when you win one
+- Pitches with a look of their own that wear through the season, and weather: snow, storms, rain and fog
+- Night matches under the floodlights
+- TV-style scoreboard and menus in the clubs' colours
 
 Each part is a mod, and can be turned off under **OPTIONS, MODS**.
 
 ## Linux, Steam Deck and Mac
 
-There are test versions for both Linux and Mac. 
-Linux players: if the game freezes before a match, turn off the Weather mod in OPTIONS, MODS. This is fixed in the next beta.
+The **Releases** page also has test versions for Linux (Steam Deck too) and the Mac. They are the same game, but
+have had much less testing than the Windows one. Each has its own read me. If you try one, please open an issue
+and say how it went, good or bad.
 
 ## Found a bug?
 

@@ -42,6 +42,7 @@
  */
 
 #ifdef SWOS_SDL_BUILD
+#include "player_skin.h"
 #include "menu_look.h"
 #include "kit_art.h"
 #include "kit_patterns.h"
@@ -1510,8 +1511,7 @@ void DrawLittlePlayersAndBall(void)
         GetPlayerXYPositionFromQuadrant((uint16_t)idx, ballLoc, &px, &py);
 
         /* Determine skin color sprite */
-        uint8_t posAndFace = teamEx->players[playerNum].positionAndFace;
-        uint16_t skinIdx = (posAndFace & PF_FACE_MASK) >> 3;   /* 0..3 */
+        uint16_t skinIdx = PlayerSkin_Face(&teamEx->players[playerNum]);   /* 0..3 */
         if (skinIdx > 2) skinIdx = 2;   /* (face 3's little player: the black one) */
         uint16_t playerSprite = SPR_SMALL_PL_WHITE + skinIdx;
         DrawSpriteCentered(playerSprite, px, py);
@@ -1534,8 +1534,7 @@ nextIter:
 
     /* Draw goalkeeper sprite at fixed position (bottom of pitch) */
     int8_t gkNum = (int8_t)playerNums[0];
-    uint8_t gkPosAndFace = teamEx->players[gkNum].positionAndFace;
-    uint16_t gkSkinIdx = (gkPosAndFace & PF_FACE_MASK) >> 3;
+    uint16_t gkSkinIdx = PlayerSkin_Face(&teamEx->players[gkNum]);
     if (gkSkinIdx > 2) gkSkinIdx = 2;
     uint16_t gkSprite = SPR_SMALL_GK_WHITE + gkSkinIdx;
     DrawSpriteCentered(gkSprite, 87, 234);
@@ -1568,8 +1567,7 @@ void DrawEditTacticsHighlightedPlayerRoute(void)
     int8_t markedNum = (int8_t)playerNums[markedIdx];
 
     /* Determine skin color sprite for the player */
-    uint8_t posAndFace = teamEx->players[markedNum].positionAndFace;
-    uint16_t skinIdx = (posAndFace & PF_FACE_MASK) >> 3;
+    uint16_t skinIdx = PlayerSkin_Face(&teamEx->players[markedNum]);
     if (skinIdx > 2) skinIdx = 2;
     uint16_t playerSprite = SPR_SMALL_PL_WHITE + skinIdx;
 

@@ -1,0 +1,57 @@
+{
+ "uuid": "b1d7f6d4-0c0e-5b0f-8f43-7c5e9a1d2b86",
+ "id": "superweather",
+ "name": "SuperSWOS Weather",
+ "version": "1.0",
+ "author": "Stu Magoo Games",
+ "about": "Snow, storms, rain, fog and clouds",
+ "targets": [
+  "sdl"
+ ],
+ "changes": "cosmetic",
+ "default": true,
+ "settings": [
+  {
+   "key": "kind",
+   "label": "Weather",
+   "choices": [
+    "as it comes",
+    "snow",
+    "thunderstorm",
+    "rain",
+    "drizzle",
+    "fog",
+    "cloud shadows"
+   ],
+   "default": "as it comes"
+  },
+  {
+   "key": "often",
+   "label": "How often",
+   "choices": [
+    "now and then",
+    "often",
+    "every match"
+   ],
+   "default": "now and then"
+  },
+  {
+   "key": "lightning",
+   "label": "Lightning flashes",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "default": "on"
+  },
+  {
+   "key": "thunder",
+   "label": "Thunder",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "default": "on"
+  }
+ ]
+}

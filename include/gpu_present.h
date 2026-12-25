@@ -49,6 +49,7 @@ typedef struct {
     int             backdropW, backdropH, backdropKey;
     uint32_t        backdropSerial;     /* changes when the image does */
     /* ---- launcher options (agent B) ---- */
+    int             modColours; /* `argb` is the frame with a mod's own colours in it (SuperSWOS Pitches): a preset still runs */
     int             argbScale;  /* `argb` is (w * argbScale) x (h * argbScale): a pixel filter's (0, 1: w x h).
                                  * Over a backdrop its alpha is kept (the picture shows where it is 0) */
     const uint8_t  *paletteAlpha;   /* 256 alphas for the palette over a backdrop (the menus' opacity), NULL solid */

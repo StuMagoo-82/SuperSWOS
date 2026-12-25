@@ -13,6 +13,7 @@
 #include "ic2026.h"            /* the 2026 Intercontinental Cup (World 2026-27) */
 #include "long_bench.h"
 #include "world.h"
+#include "big_matches.h"
 #include "world_europe.h"
 #include "diy_competition.h"
 #include "cup_record.h"
@@ -6656,6 +6657,41 @@ static int32_t tie_mine(const uint8_t *name)
     return t && (t->teamControls == 2 || t->teamControls == 3 || (_gameType == 4 && BE_READ_U16(t) == _selTeamNumber));    /* (4: a career) */
 }
 
+/* (TV Menus) a title made: whose competition it is. Every club's country the same, its flag; more than one, or one of the
+ * continental cups (a final of two clubs of one country), the trophy. */
+static void look_title(int32_t cup)
+{
+    extern uint8_t *_currentCompetitionPtr, *_secondaryCompetitionPtr, *_tertiaryCompetitionPtr, *_quaternaryCompetitionPtr;
+    const DIYCompetition *c = &_diyCompetitionStart.base;
+    int32_t country = -2, n = cup ? c->totalMatchesInRound * 2 : c->numTeams;
+    if (!MenuLook_On())
+        return;
+    if (_gameType == 4) {               /* (a career) */
+        const uint16_t slot = *(const uint16_t *)&c->compSlot;
+        const uint8_t *const by[4] = { _currentCompetitionPtr, _secondaryCompetitionPtr, _tertiaryCompetitionPtr, _quaternaryCompetitionPtr };
+        const uint8_t *comp = slot < 4 ? by[slot] : NULL;
+        if (comp && (comp_id(comp) <= COMPID_uefaCup || comp_id(comp) == COMPID_copaLibertadores))
+            country = -1;
+    }
+    for (int32_t i = 0; i < n && i < 64 && country != -1; i++) {
+        int32_t sel;
+        if (cup) {
+            const int8_t at = (int8_t)_diyCompetitionStart.teamGridPairings[i];
+            if (at < 0 || at >= 64)
+                continue;
+            sel = _diyCompetitionStart.bracketScratch.teamOffsetTable[at];
+        } else {
+            sel = diy_standings_row(&_diyCompetitionStart, i)->teamSelOffset;
+        }
+        if (sel < -1 || sel >= (int32_t)_numSelectedTeams)
+            continue;
+        const TeamFile *t = &((const TeamFileEx *)diy_resolve_team(sel))->team;
+        const int32_t its = World_FileCountry(t->countryNumber);
+        country = country == -2 || country == its ? its : -1;
+    }
+    MenuLook_Contest(country == -2 ? NULL : &_menuEntries[0], country);
+}
+
 /* Helper: advance menu entry pointer and set isInvisible = 1 */
 static MenuEntry *hideAndAdvance(MenuEntry *e)
 {
@@ -7012,6 +7048,7 @@ void DesignDIYCup_BuildMenuTitleString(void)
     /* Copy competition name (at offset 4) */
     dst = StringCopy(a2 + 4, dst);
     *dst++ = ' ';
+    look_title(1);
 
     if (a2s->hasGroups != 0) {
         /* Tournament continuation path: use GetCupRoundString with diyFileBufferCopy */
@@ -7511,6 +7548,16 @@ void DIYLeagueTournamentOnRestore(void)
             const char *roundStr = GetCupRoundString(d0, d1, d2, d3, 0);
             a1 = StringCopy((const uint8_t *)roundStr, a1);
         }
+        look_title(0);
+        /* (TV Menus: a continental cup's clubs have their flags -- their names' boxes 7 wider, into the places' column, for
+         * the longest, and the groups' headings with them) */
+        if (MenuLook_Contested() && _menuEntries[32].dwWidth == 100) {
+            _menuEntries[31].dwWidth -= 7;
+            for (int32_t i = 16; i <= 32; i = i == 23 ? 32 : i + 1) {
+                _menuEntries[i].x -= 7;
+                _menuEntries[i].dwWidth += 7;
+            }
+        }
     }
 
     /* Hide entries 16-23 */
@@ -7692,6 +7739,7 @@ void DIYLeagueTournament16BeforeDraw(MenuEntry *entry)
     /* Set group string if halfTeams != 1 */
     if (table_groups() != 1) {
         entry->fg = (uintptr_t)_groupStringTable[d7];
+        MenuLook_Heading(entry);        /* (TV Menus: charcoal) */
     }
     const int32_t lpTable = LeaguePhase_Showing();     /* (a world's league phase: one table of 36) */
     if (lpTable)
@@ -8005,6 +8053,8 @@ void DIYLeagueTournament16BeforeDraw(MenuEntry *entry)
         }
         /* Draw fixture rows (9 items starting at entry 31) */
         DrawMultipleItems(9, &_menuEntries[31]);
+        if (MenuLook_Contested())
+            MenuLook_ClubFlag(&_menuEntries[32], &teamPtr->team);
 
         d2 += _diyLeagueTournament_fixtureRowYStep;
         teamIdx += 2;
@@ -10858,6 +10908,7 @@ void ProcessDIYLeagueMatchResultAndCareerUpdates(TeamFileEx *team1, TeamFileEx *
         d7 |= 0x82;    /* bits 7 and 1 set */
     }
 
+    BigMatches_Result(team1, team2, d1, d2);
     CupRecord_Match(team1, team2, d1, d2, d7, 0, 0, 1);   /* (a world's cups' SUMMARY: cup_record.c) */
     /* Career updates (form, contract negotiation, loss flag) */
     updateCareerAfterResult(team1, team2, d1, d2, d7);
@@ -11115,6 +11166,7 @@ careerUpdate:
                    PACK_BE_U16(team1->team.countryNumber, team1->team.teamOrdinal),
                    PACK_BE_U16(team2->team.countryNumber, team2->team.teamOrdinal), (uint8_t)d1, (uint8_t)d2,
                    !(d7 & 2) ? 2 : !(d7 & 1), d7 & 8 ? 2 : 1);      /* (internationals.c) */
+    BigMatches_Result(team1, team2, d1, d2);
     CupRecord_Match(team1, team2, d1, d2, d7, d5, d6, 0);  /* (a world's cups' SUMMARY: cup_record.c) */
     updateCareerAfterResult(team1, team2, d1, d2, d7);
 
@@ -11913,6 +11965,8 @@ final_or_groups:
         baseS->resultCode = (int16_t)BE_READ_U16(&a3Ex->cupTeamIds[slotWord]);
         UefaPrize_CupWon((uint8_t)baseS->field_2E, (uint16_t)baseS->resultCode);   /* (a world's UEFA prize) */
     }
+
+    BigMatches_CupDecided(team1, team2, mode != 0 && _seasonUpdateInProgress == 0, (uint16_t)baseS->resultCode);
 
     /* The cup's last match: the PC game's WIN CUP / LOSE CUP cutscene here (cseg_295B0: a cup
      * without groups, or with groups and a final) */

@@ -1,4 +1,4 @@
-SuperSWOS 1.0 beta 25 for Windows
+SuperSWOS 1.0 beta 26 for Windows
 An unofficial career mode expansion of OpenSWOS, by Stu Magoo Games
 
 WHAT YOU NEED (Windows 10 or 11)
@@ -48,12 +48,34 @@ AND FOR EVERY MATCH
 - Night Matches: European ties, cup replays and league cup matches are played under the lights,
   with light from the four corners and both sides of halfway. The players stay bright. It is only for show.
   OPTIONS, MODS, Night Matches can make every match a night match, or turn it off.
+- SuperSWOS Pitches: new looks for all seven pitches, with darker grass, churned mud, sandy goalmouths, and a
+  winter pitch with the snow cleared to the boards and an orange ball. Every club has its own mowing pattern and
+  bare patches. They wear through the season: fresh in August, worst after New Year, with new grass in spring. Big
+  clubs keep theirs better. The home team's name is in the stand, in its colours (the cup's name at a final). It is
+  only for show. OPTIONS, MODS, SuperSWOS Pitches turns off the wear or the name, and sets how worn a friendly is.
+- SuperSWOS Weather: snow, thunderstorms, rain, drizzle, fog and cloud shadows, with thunder in the storms. Many
+  matches have none. OPTIONS, MODS, SuperSWOS Weather chooses one, or turns off the thunder or the lightning
+  flashes.
+- The squad screens show each player's age and appearances: 12 (3) is 12 starts and 3 as a substitute.
+- Skin and hair colours are put right for hundreds of real players, mostly in 1984-85 and among the young
+  stars. It works in a career you have already started too.
+- Leagues and cups have their country's flag, continental cups a trophy and each club's flag.
 - TV Graphics: the clock and score, the result bar and the match stats look like a modern TV match, in
   the two clubs' colours. OPTIONS, MODS, TV Graphics moves the score to another corner or turns it all
   off for the classic look.
 - TV Menus: the menus in the same style. League tables show the clubs' colours, and players the colour of
   their position: keepers gold, defenders blue, midfielders green, attackers red. A darker name is on
   the bench, a faded one with pink writing is injured or banned. OPTIONS, MODS turns it off.
+- Big Matches: the screen before a match shows both clubs' flags, league places, last five results and top
+  scorers with the line-ups. In a final, a semi-final, a European tie or a match that decides something in the
+  league, a bar says what is at stake. Press fire to go on. Win a final or a title you played yourself and
+  your captain lifts the trophy. OPTIONS, MODS, Big Matches turns off either. (The screen goes with TV Menus.)
+- SuperSWOS and Stu Magoo Games have advertising boards behind both goals (not with SWOS 2020 graphics).
+- Back Button: Circle (B on an Xbox controller) goes back a screen in the menus, and so do Escape and Backspace.
+  Where leaving could lose something, like a career, it only moves to the button: press fire if you mean it. On the
+  bench, Circle or Backspace cancels the player you picked, then goes back to the match. In play Circle is still
+  fire. OPTIONS, MODS turns it off.
+- The bank statement and budget pages are in colour: green is money in, red is money out.
 - The bench has a button: X on an Xbox controller, Square on a PlayStation one, W on the keyboard (Q for
   player 2). Press it at any time: if the ball is in play, BENCH shows beside the score and the bench opens
   when the ball next goes out. Press it again before then

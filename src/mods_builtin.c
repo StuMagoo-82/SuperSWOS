@@ -11,6 +11,10 @@
 
 #include <stddef.h>
 
+static const ModDef ModDef_backbutton = { .slug = "backbutton" };   /* (SuperSWOS: input_sdl.c, menu_mouse.c, bench_subs.c) */
+extern const ModDef ModDef_bigmatches;   /* src/mod_bigmatches.c (SuperSWOS: before and after a big match) */
+extern const ModDef ModDef_superpitches; /* src/mod_superpitches.c (SuperSWOS: the grounds' own look) */
+extern const ModDef ModDef_superweather; /* src/mod_superweather.c (SuperSWOS: snow, storms, fog) */
 extern const ModDef ModDef_bulgingnets; /* src/mod_nets.c (SuperSWOS: the net gives when the ball hits it) */
 extern const ModDef ModDef_manysubs;    /* src/mod_nets.c; bench_subs.c does it (SuperSWOS: several substitutions a visit) */
 extern const ModDef ModDef_periodprices; /* src/mod_prices.c (SuperSWOS: each world's own money) */
@@ -87,11 +91,15 @@ const ModDef *const g_builtinMods[] = {
     MOD_SDL(ModDef_bulgingnets)
     MOD_SDL(ModDef_manysubs)
     MOD_SDL(ModDef_nightmatches)
+    MOD_SDL(ModDef_superweather)        /* (over the night's picture, under the television's score) */
     MOD_SDL(ModDef_starplayers)
     MOD_SDL(ModDef_derbydays)
+    MOD_SDL(ModDef_superpitches)        /* (after the mods that draw on the pitch: it keeps it as they left it) */
     MOD_SDL(ModDef_tvgraphics)
     MOD_SDL(ModDef_periodprices)
     MOD_SDL(ModDef_tvmenus)
+    MOD_SDL(ModDef_bigmatches)
+    MOD_SDL(ModDef_backbutton)
 #ifdef FORK_MODS
     FORK_MOD_LIST                       /* "&ModDef_<slug>," a fork's mods */
 #endif

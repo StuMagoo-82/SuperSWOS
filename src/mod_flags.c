@@ -48,11 +48,22 @@ static Cached s_cache[2];
 
 static int32_t each_file(const char *name, void *ctx);
 
+/* The mod's own folder, or -- the mod off, its flags wanted by TV Menus -- the one beside that mod's. */
+static const char *flags_dir(void)
+{
+    static char beside[1024];
+    const char *dir = ModApi_ModDir(SLUG), *menus = dir ? NULL : ModApi_ModDir("tvmenus");
+    if (dir || !menus)
+        return dir;
+    snprintf(beside, sizeof beside, "%s/../" SLUG, menus);
+    return beside;
+}
+
 static void read_json(void)
 {
     char path[1024];
     s_read = 1;
-    const char *dir = ModApi_ModDir(SLUG);
+    const char *dir = flags_dir();
     if (!dir)
         return;
     snprintf(path, sizeof path, "%s/flags.json", dir);
@@ -186,7 +197,7 @@ static void flag_name(const ModMatchTeam *t, char *out, int cap)
 static GfxTexture *make_texture(const char *name)
 {
     char path[1100];
-    snprintf(path, sizeof path, "%s/flags/%s.bmp", ModApi_ModDir(SLUG), name);
+    snprintf(path, sizeof path, "%s/flags/%s.bmp", flags_dir(), name);
     SDL_Surface *icon = SDL_LoadBMP(path);
     if (!icon) {
         fprintf(stderr, "[flags] %s: %s\n", path, SDL_GetError());
@@ -240,6 +251,33 @@ static void flags_frame(void)
                                 (float)kW, (float)kH };
         Gfx_DrawTexture(tex, NULL, &dst);
     }
+}
+
+/* (TV Menus, mod_menus.c) The flag of a country as clubs play for it, or of a national team (country 80..85, by its name):
+ * the 24 x 24 icon's 22 x 16 middle, R, G, B, A bytes, into `out`. Its name, NULL none. */
+const char *Flags_Picture(uint8_t country, const char *name, uint8_t out[kW * kH * 4])
+{
+    static char file[64];
+    char path[1100];
+    ModMatchTeam t;
+    if (!s_read)
+        read_json();
+    memset(&t, 0, sizeof t);
+    t.country = country;
+    snprintf(t.name, sizeof t.name, "%s", name);
+    flag_name(&t, file, (int)sizeof file);
+    if (!file[0] || !flags_dir())
+        return NULL;
+    snprintf(path, sizeof path, "%s/flags/%s.bmp", flags_dir(), file);
+    SDL_Surface *icon = SDL_LoadBMP(path), *rgba = icon ? SDL_ConvertSurfaceFormat(icon, SDL_PIXELFORMAT_RGBA32, 0) : NULL;
+    SDL_FreeSurface(icon);
+    if (!rgba)
+        return NULL;
+    if (rgba->w >= kSrcX + kW && rgba->h >= kSrcY + kH)
+        for (int32_t y = 0; y < kH; y++)
+            memcpy(out + y * kW * 4, (const uint8_t *)rgba->pixels + (y + kSrcY) * rgba->pitch + kSrcX * 4, kW * 4);
+    SDL_FreeSurface(rgba);
+    return file;
 }
 
 const ModDef ModDef_flags = {

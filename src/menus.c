@@ -5,6 +5,7 @@
  * SWOS DOS Reversed by Zlatko Karakaš (https://github.com/zlatkok)
  */
 #include "menu_look.h"
+#include "big_matches.h"
 #include "living_career.h"
 #include "career_teams.h"   /* RetiredRows_Name */
 #include "team_colors.h"
@@ -39,6 +40,7 @@
 #endif
 #include "game_utils.h"
 #include "game_types.h"
+#include "player_skin.h"
 #include "world.h"
 #include "conti_view.h"        /* VIEW COMPETITIONS' CONTINENTAL CUPS */
 #include "world_supercup.h"   /* ... and slot 4's Super Cup */
@@ -801,7 +803,7 @@ void Stadium_LongBenchPages(int32_t waitFrames)
     }
     for (s_stadPage = 1; 16 + (s_stadPage - 1) * 5 < places; s_stadPage++) {
         ShowMenu(_stadiumMenu);
-        for (int32_t i = waitFrames; i >= 0; i--) {
+        for (int32_t i = BigMatches_Hold(waitFrames); i >= 0 && !BigMatches_Skip(); i--) {
 #ifdef SWOS_SDL_BUILD
             if (i == waitFrames - 20 && getenv("SWOS_TEST_LINEUP_SHOTS"))
                 Platform_RequestScreenshot();   /* (test: each page photographed) */
@@ -881,6 +883,10 @@ void ShowStadiumInit(void)
         }
         _menuEntries[4].bgColor = color;
     }
+    {   /* (TV Menus: the colours they play in) */
+        extern const uint8_t *TeamColors_Worn(const TeamGame *team);
+        MenuLook_Sides(&_menuEntries[2], TeamColors_Worn(&_topTeamInGame), &_menuEntries[4], TeamColors_Worn(&_bottomTeamInGame));
+    }
 
     /* Entries 16-31: top team player names */
     {
@@ -936,6 +942,7 @@ void ShowStadiumInit(void)
     s_stadShown = 1;                    /* (a long bench's pages go over this screen: Stadium_LongBenchPages) */
     if (s_stadPage)
         stad_rows();
+    BigMatches_LineUps();               /* (SuperSWOS: its own screen, over this one's little players) */
     DrawMenu();
 #ifdef SWOS_SDL_BUILD
     if (getenv("SWOS_SHOT_STADIUM")) {  /* (test: a screenshot of this screen, its stadium name) */
@@ -2013,7 +2020,7 @@ void SquadAfterDrawCommon(void *entryPtr)
         const int32_t how = (injured ? LOOK_OUT : 0) | (d7 >= 11 ? LOOK_BENCH : 0) | (d4_fileIdx == _squadPrevSelectedPlayerIndex ? LOOK_PICKED : 0);
         MenuLook_Plain(&_menuEntries[46]);
         MenuLook_Player(&_menuEntries[48], pf, how);
-        MenuLook_Strip(_menuEntries[46].x, yPos, _menuEntries[57].x + 36 - _menuEntries[46].x, _menuEntries[48].dwHeight, d7, 0);
+        MenuLook_Strip(_menuEntries[46].x, yPos, LivingCareer_SquadEnd(_menuEntries[57].x + 36) - _menuEntries[46].x, _menuEntries[48].dwHeight, d7, 0);
     }
     DrawMultipleItems(18, &_menuEntries[46]);
 }
@@ -4204,6 +4211,7 @@ void PlayMatchMenu(MenuEntry *callerEntry)
             ActivateMenu(_contestMenu);
             return;
         }
+        BigMatches_Hub();               /* (a title won by the day's other results) */
         CheckClubBusiness();
     }
 
@@ -6296,8 +6304,7 @@ __attribute__((used, externally_visible))
 void SetSquadMenuEntryStatusSprite(MenuEntry *entry, PlayerFile *playerFile, uint16_t flag)
 {
     PlayerFile *pf = &playerFile[2];
-    uint16_t d1 = pf->positionAndFace & PF_FACE_MASK;
-    d1 >>= 3; /* face index 0-3 */
+    uint16_t d1 = PlayerSkin_Face(pf); /* face index 0-3 */
     uint16_t d2, d3;
     uint16_t sprite;
 
@@ -6412,8 +6419,7 @@ void SetSquadMenuEntryStatusSprite_AfterSim(MenuEntry *entry, PlayerFile *player
      * ASM reads PLAYERFILE_POSITIONANDFACE+$4C(a6) where a6 is the raw
      * player pointer. Since playerFile is already player+PF_OFF (76),
      * we access playerFile directly (offset 26+76=102 from raw player). */
-    uint16_t d1 = playerFile->positionAndFace & PF_FACE_MASK;
-    d1 >>= 3;
+    uint16_t d1 = PlayerSkin_Face(playerFile);
     uint16_t d3 = playerFile->cardsInjuries & 0xE0;
 
     if (d3 == 0) {

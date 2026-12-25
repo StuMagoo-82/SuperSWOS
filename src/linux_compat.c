@@ -12,14 +12,21 @@
 extern ssize_t getrandom(void *buf, size_t len, unsigned flags);
 extern long superswos_strtol(const char *s, char **end, int base);
 extern unsigned long superswos_strtoul(const char *s, char **end, int base);
-extern double superswos_fmod(double x, double y);
 __asm__(".symver superswos_strtol,strtol@GLIBC_2.2.5");
 __asm__(".symver superswos_strtoul,strtoul@GLIBC_2.2.5");
-__asm__(".symver superswos_fmod,fmod@GLIBC_2.2.5");
 
 long __isoc23_strtol(const char *s, char **end, int base) { return superswos_strtol(s, end, base); }
 unsigned long __isoc23_strtoul(const char *s, char **end, int base) { return superswos_strtoul(s, end, base); }
-double fmod(double x, double y) { return superswos_fmod(x, y); }
+double fmod(double x, double y)
+{
+    long double r = x;
+    const long double d = y;
+    unsigned short st;
+    do
+        __asm__ volatile("fprem\n\tfnstsw %1" : "+t"(r), "=a"(st) : "u"(d));
+    while (st & 0x400);
+    return (double)r;
+}
 uint32_t arc4random(void)
 {
     uint32_t v = 0;

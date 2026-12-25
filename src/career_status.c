@@ -3248,6 +3248,27 @@ static void clubBusinessSwitch(MenuEntry *e, int32_t on, char *onText, char *off
     e->bgColor = (uint16_t)((e->bgColor & 0xFFF0) | (on ? 14 : 10));  /* (kGreen, kRed) */
 }
 
+#ifdef SWOS_SDL_BUILD
+/* What a row of the statement is (TV Menus): 2 the balance before, 10 the total, 11 the new one, the rest by its figure's sign. */
+static int32_t money_kind(int32_t row, const char *figure)
+{
+    int32_t sum = 0;
+    for (const char *p = figure; *p && !sum; p++)
+        sum = *p >= '1' && *p <= '9';
+    if (sum && strchr(figure, '-'))
+        sum = -1;
+    if (row == 2)
+        return sum < 0 ? MONEY_LOSS : MONEY_HELD;
+    if (row == 10)
+        return sum < 0 ? MONEY_LOSS : MONEY_TOTAL;
+    if (row == 11)
+        return _newBalance < 0 ? MONEY_DEBT : MONEY_NEW;
+    return MONEY_ROW(sum);
+}
+#else
+#define money_kind(row, figure) 0
+#endif
+
 static void clubBusinessWorldRows(void)
 {
     if (!_contractNegotiationActive && _stayingInOldClub && g_ffp.fine && Ffp_Shown()) {
@@ -3297,9 +3318,12 @@ static void clubBusinessWorldRows(void)
             _menuEntries[22].y = (uint16_t)(_menuEntries[0].y + _menuEntries[0].dwHeight + 2);
             _menuEntries[23].y = (uint16_t)(_menuEntries[22].y - 1);
         }
-        for (int32_t k = 2; k <= 11; k++)
-            if (!_menuEntries[k].isInvisible)
-                MenuLook_Row(&_menuEntries[k], &_menuEntries[k + 10], n++);
+        for (int32_t k = 2, kind = 0; k <= 11; k++)
+            if (!_menuEntries[k].isInvisible) {
+                if (!_menuEntries[k + 10].isInvisible)          /* (else a row's second line) */
+                    kind = money_kind(k, (const char *)_menuEntries[k + 10].fg);
+                MenuLook_MoneyRow(&_menuEntries[k], &_menuEntries[k + 10], n++, kind);
+            }
     }
 }
 

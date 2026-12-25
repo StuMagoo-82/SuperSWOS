@@ -29,6 +29,7 @@
  */
 #include "player_looks.h"
 #include "player_face3.h"
+#include "player_skin.h"
 #include "game_types.h"
 #include "display.h"
 
@@ -743,6 +744,6 @@ uint16_t PlayerLooks_LittlePlayer(int32_t look, uint16_t srcSprite, uint16_t *co
 
 int16_t PlayerLooks_PlayerMenuIcon(const PlayerFile *pf)
 {
-    const uint16_t face = (uint16_t)((pf->positionAndFace & PF_FACE_MASK) >> 3);
+    const uint16_t face = PlayerSkin_Face(pf);
     return PlayerLooks_MenuIcon(face, PlayerLooks_Of(pf));
 }

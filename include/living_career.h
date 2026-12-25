@@ -32,6 +32,7 @@ void LivingCareer_AskCard(int32_t row);
 int32_t LivingCareer_MenuFrame(void);
 /* The squad screen's YOUTH TEAM button (entry 65): shown on the managed club's own, or not. */
 void LivingCareer_SquadMenuInit(void);
+int32_t LivingCareer_SquadEnd(int32_t end);     /* where a squad row's strip ends (TV Menus) */
 /* The career's main screen: 1 while it is laid out the mod's way; laid out (ContestMenuOnReturn's end). */
 int32_t LivingCareer_Hub(void);
 /* The transfer market (living_career.c): a week of an open window gone by; bids for the manager's
@@ -97,6 +98,7 @@ void    LivingCareer_CareerOverPage(void);
 #define LivingCareer_AskCard(row) ((void)0)
 #define LivingCareer_MenuFrame() 0
 #define LivingCareer_SquadMenuInit() ((void)0)
+#define LivingCareer_SquadEnd(end) (end)
 #define LivingCareer_Hub() 0
 #define LivingCareer_Week() ((void)0)
 #define LivingCareer_Bids() 0

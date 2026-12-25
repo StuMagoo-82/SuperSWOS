@@ -21,6 +21,7 @@
  * BenchCheckControls is called from GameLoop each frame.
  */
 
+#include "back_button.h"
 #include "tweaks.h"
 #include "world_rules.h"   /* a world's bench info strip and the opponent's squad */
 #ifdef SWOS_SDL_BUILD
@@ -523,6 +524,8 @@ static void aiCheckInjuredSubs(void)
  *
  * Per-frame substitution controls check. Called from GameLoop.
  * ================================================================ */
+static int32_t benchBack(void);
+
 void __attribute__((used, externally_visible))
 BenchCheckControls(void)
 {
@@ -550,12 +553,16 @@ BenchCheckControls(void)
         }
 
     read_pl1_input:
+        if (InputSDL_BackOnBench(1) && benchBack())
+            return;
         Player1StatusProc();
         _subsDirection = _pl1Direction;
         _subsFire = _pl1Fire;
         goto menu_active_phase;
 
     read_pl2_input:
+        if (InputSDL_BackOnBench(2) && benchBack())
+            return;
         Player2StatusProc();
         _subsDirection = _pl2Direction;
         _subsFire = _pl2Fire;
@@ -1001,6 +1008,25 @@ static void subWalk(void)
 #define manySubs() 0
 #define subChosen(p, o) 0
 #endif
+
+/* Back Button: the man picked let go, or the page closed (as left and right do); from the bench itself, back to the match. */
+static int32_t benchBack(void)
+{
+#ifdef SWOS_SDL_BUILD
+    if (_inSubstitutesMenu != 30 || (_substituteInProgress != 0 && !s_subs) || s_subsLeave)
+        return 0;
+    if (_subsState == 4 && (int16_t)_selectedPlayerInSubs >= 0) {
+        _selectedPlayerInSubs = 0xFFFF;
+        _subsBlockFire = 1;
+    } else if (_subsState)
+        subsBenchOff();
+    else
+        leaveSubsMenu();
+    return 1;
+#else
+    return 0;
+#endif
+}
 
 /* ================================================================
  * leaveSubsMenu (SWOS2.s line 12406)

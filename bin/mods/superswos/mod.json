@@ -4,7 +4,7 @@
  "name": "SuperSWOS",
  "version": "1.0",
  "author": "Stu Magoo Games",
- "about": "SuperSWOS's logo on the main menu.",
+ "about": "The logo, and our boards behind the goals",
  "targets": [
   "sdl"
  ],

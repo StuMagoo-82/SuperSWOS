@@ -6,6 +6,7 @@
 #ifdef SWOS_SDL_BUILD
 #include <stdlib.h>
 #endif
+#include "big_matches.h"
 #include "player_looks.h"
 #include "swos_fixed_team_name.h"   /* SWOS_CopyTeamName17 */
 #include "game_init.h"
@@ -14,6 +15,7 @@
 #include "dos_gameplay.h"   /* ApplyGameStyle — DOS/Amiga match tuning */
 #include "endian_helpers.h"
 #include "game_types.h"
+#include "player_skin.h"
 #include "mod_hooks.h"   /* a gameplay mod's rules for a friendly */
 #include "mod_api.h"
 #include "play_match_menu.h"
@@ -443,7 +445,7 @@ void SetPlayerNameAndFace(uint8_t *playerBase, PlayerInfo *pi)
     StringCopy((uint8_t *)pf->playerName, (uint8_t *)pi->fullName);
 
     /* Extract face from positionAndFace: bits 3-4 → 0-3 */
-    uint16_t face = (uint16_t)(pf->positionAndFace & PF_FACE_MASK) >> 3;
+    uint16_t face = PlayerSkin_Face(pf);
     pi->face2 = (int8_t)face;
 }
 
@@ -473,7 +475,7 @@ void InitInGamePlayer(uint16_t playerIndex, uint16_t playerSlot,
     StringCopy(surname, (uint8_t *)pi->shortName);
 
     /* Face from positionAndFace: bits 3-4 → 0-3 */
-    uint16_t face = (uint16_t)(pf->positionAndFace & PF_FACE_MASK) >> 3;
+    uint16_t face = PlayerSkin_Face(pf);
 #ifdef SWOS_SDL_BUILD
     if (getenv("SWOS_TEST_FACE3"))      /* test: every player face 3 -- to look at it */
         face = 3;
@@ -1359,12 +1361,13 @@ void InitializeInGameTeamsAndStartGame(int16_t randomizePitch, int16_t minSubs,
     {
         int16_t i;
         extern int32_t ModMatch_SkipStadium(void);  /* a mod's match that wants none (mod_match.c) */
-        for (i = ModMatch_SkipStadium() || NoLoadPause() ? -1 : 0x95; i >= 0; i--) {
+        for (i = ModMatch_SkipStadium() || NoLoadPause() ? -1 : (int16_t)BigMatches_Hold(0x95); i >= 0 && !BigMatches_Skip(); i--) {
             WaitForVSync();
         }
         {   /* a long bench's further pages of the line-ups (menus.c, the Mod's bx_stad) */
             extern void Stadium_LongBenchPages(int32_t waitFrames);
             Stadium_LongBenchPages(!ModMatch_SkipStadium() && !NoLoadPause() ? 0x95 : -1);
+            BigMatches_Over();
         }
     }
 

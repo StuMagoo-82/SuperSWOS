@@ -577,7 +577,7 @@ int32_t GpuPresent_Begin(const GpuFrame *f, const uint8_t clear[3])
     G.toOff = 0;
     s_flipDst = 0;
 #ifdef SWOS_SHADERCC                    /* (no slang compiler on this build: no chain) */
-    if (f && !f->argb && GpuSlang_Active() && G.picW >= 1.0f && G.picH >= 1.0f) {
+    if (f && (!f->argb || f->modColours) && GpuSlang_Active() && G.picW >= 1.0f && G.picH >= 1.0f) {
         const sg_view att = GpuSlang_BeginOriginal(f->w, f->h);
         if (att.id) {                   /* the picture's space into the chain's Original */
             sg_pass pass;

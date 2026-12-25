@@ -108,7 +108,7 @@ static int set_on(const PlatformInitOptions *o, const ModInfo *m)
 /* (its place among them, from 1: the order they are listed in; 0 not one) */
 static int32_t ours(const char *slug)
 {
-    static const char *const kOurs[] = { "livingcareer", "tvmenus", "tvgraphics", "manysubs", "bulgingnets", "nightmatches", "derbydays", "newkits", "starplayers", "periodprices", "superswos" };
+    static const char *const kOurs[] = { "livingcareer", "tvmenus", "tvgraphics", "bigmatches", "backbutton", "manysubs", "bulgingnets", "superpitches", "superweather", "nightmatches", "derbydays", "newkits", "starplayers", "periodprices", "superswos" };
     for (uint32_t i = 0; i < sizeof kOurs / sizeof kOurs[0]; i++)
         if (strcmp(slug, kOurs[i]) == 0)
             return (int32_t)i + 1;

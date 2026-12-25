@@ -147,6 +147,15 @@ void ModHooks_FrameDrawn(void)
     EACH(frameDrawn) (*m_)->frameDrawn();
 }
 
+#ifdef SWOS_SDL_BUILD
+int32_t ModHooks_PictureColours(uint32_t *argb, int32_t pitch)
+{
+    int32_t any = 0;
+    EACH(pictureColours) any |= (*m_)->pictureColours(argb, pitch);
+    return any;
+}
+#endif
+
 void ModHooks_PitchDrawn(void)
 {
     EACH(pitchDrawn) (*m_)->pitchDrawn();

@@ -1225,6 +1225,21 @@ static PlayerFile *own_player(int32_t slot)
 }
 
 /* Who is in the manager's place `slot` now (asked when he was last there: nothing to do). */
+static LcOwn *own_at(int32_t slot);
+/* (Big Matches) a player of ours by his name: how many seasons he had here before this one; -1 nobody. */
+int32_t LivingCareer_Seasons(const int8_t *name, int32_t *age)
+{
+    for (int32_t i = 0; on() && i < OWN; i++) {
+        if (!s_own[i].age || strncmp((const char *)s_own[i].name, (const char *)name, 22) != 0)
+            continue;
+        int32_t n = 0;
+        while (n < HIST && s_own[i].hist[n])
+            n++;
+        *age = s_own[i].age;
+        return n;
+    }
+    return -1;
+}
 static LcOwn *own_at(int32_t slot)
 {
     const PlayerFile *p = own_player(slot);
@@ -4096,6 +4111,8 @@ static void name_fit(char *out, size_t cap, const PlayerFile *p, int32_t width)
         out[--len] = 0;
 }
 
+/* (the squad screen's columns: LivingCareer_SquadMenuInit) */
+enum { SQ_NAME_W = 104, SQ_AGE = 138, SQ_NAT = 192, SQ_APPS = 220, SQ_GOALS = 248, SQ_VALUE = 257, SQ_OVR = 300, SQ_END = 308 };
 static void row_drawn(const ModPlayerRow *row)
 {
     static char text[64][40];
@@ -4118,7 +4135,10 @@ static void row_drawn(const ModPlayerRow *row)
     int32_t x = 0, x2 = 0;
     ModApi_MenuEntryRect(cell, &x, NULL, NULL, NULL);
     ModApi_MenuEntryRect(squad ? 49 : cell + 1, &x2, NULL, NULL, NULL);
-    name_and_age(t, sizeof text[0], shown, age, x2 > x ? x2 - x - 2 : 0);
+    if (squad)                                  /* (his age has a column of its own: squad_drawn) */
+        name_fit(t, sizeof text[0], row->player, SQ_NAME_W - 4);
+    else
+        name_and_age(t, sizeof text[0], shown, age, x2 > x ? x2 - x - 2 : 0);
     ModApi_MenuText(cell, t);
 }
 
@@ -5342,7 +5362,7 @@ static void youth_pick(void)
 /* ---- the full squad: everybody on one page ------------------------------------------------------------
  * The squad screen shows one reserve at a time. Here are all 30; one picked shows his card, and a
  * reserve looked at last is the one in the squad screen's reserve row afterwards. */
-enum { A_ROW = 1, A_ROWS = 30, A_EXIT = 31, A_STEP = 11 };
+enum { A_ROW = 1, A_ROWS = 30, A_EXIT = 31, A_STEP = 11, A_NAME_W = 99 };
 
 static int32_t own_list(int32_t slotShown)              /* the squad in its order into s_card */
 {
@@ -5367,9 +5387,8 @@ static void all_init(void)
         if (i >= s_cards)
             continue;
         const LcRow *c = &s_card[i];
-        int32_t w = 0;
-        ModApi_MenuEntryRect(A_ROW + i, NULL, NULL, &w, NULL);
-        name_and_age(t[i], sizeof t[i], (const char *)c->p.playerName, own_at(c->slot)->age, w - 4);
+        _menuEntries[A_ROW + i].dwWidth = A_NAME_W;
+        name_fit(t[i], sizeof t[i], &c->p, A_NAME_W - 4);
         ModApi_MenuText(A_ROW + i, t[i]);
         ModApi_MenuColour(A_ROW + i, LivingCareer_Borrowed(&c->p) ? 5 : s_upName[0] && same_name(s_upName, c->p.playerName) ? 14 : i < 11 ? 13 : i < 16 ? 11 : 7);
         look(A_ROW + i, &c->p, i >= 11, LivingCareer_Borrowed(&c->p) || (s_upName[0] && same_name(s_upName, c->p.playerName)));
@@ -5394,9 +5413,11 @@ static void all_draw(void)
         const PlayerFile *p = &s_card[i].p;
         const LcOwn *o = own_at(s_card[i].slot);
         const int32_t now = (uint8_t)p->price, before = o->was[0] & WAS_KNOWN ? o->was[0] & 127 : now;
-        ModApi_DrawText(x + w + 3, y + 2, WHITE, kPos[position(p)], 1);
+        snprintf(t, sizeof t, "%d", (int)o->age);
+        ModApi_DrawText(x + w + 9 - ModApi_TextWidth(t, 1) / 2, y + 2, WHITE, t, 1);
+        ModApi_DrawText(x + w + 21, y + 2, WHITE, kPos[position(p)], 1);
         snprintf(t, sizeof t, "%d", (int)now);
-        ModApi_DrawText(x + w + 30 - ModApi_TextWidth(t, 1), y + 2, now > before ? GREEN : now < before ? RED : WHITE, t, 1);
+        ModApi_DrawText(x + w + 48 - ModApi_TextWidth(t, 1), y + 2, now > before ? GREEN : now < before ? RED : WHITE, t, 1);
     }
     const char *t = s_borrows && s_upName[0] ? "BLUE: TEAM, BENCH - GREY: RESERVES - GREEN: PROMOTED - ORANGE: LOAN"
                     : s_borrows  ? "BLUE: TEAM AND BENCH - GREY: RESERVES - ORANGE: ON LOAN"
@@ -5470,17 +5491,36 @@ void LivingCareerSquadButton(void)
     green_back(lent);
 }
 
-enum { SQ_APART = 42 };                 /* (from NAT to GOALS; a national team's are nearer) */
+/* The squad's columns (menu x): NAME | AGE | POS and skills | NAT | APPS | GOALS | value | OVR. The name's bar is cut short for
+ * his age; a club's other columns move with it, to make room for the matches played and the overall (squad_drawn). A national
+ * team's squad has its own columns: only the name's and the age's change there. (SQ_*: by row_drawn) */
+static int32_t s_sqWide;                /* a club's: all of them */
+int32_t LivingCareer_SquadEnd(int32_t end) { return s_sqWide && on() ? _menuEntries[46].x + SQ_END : end; }      /* (where a row's strip ends) */
 void LivingCareer_SquadMenuInit(void)
 {
     extern uintptr_t _squadTeamFilePtr;
     extern uint16_t  _isSquadViewMode;
     if (((const Menu *)_currentMenu)->numEntries <= SQ_ALL)
         return;
-    const int32_t apart = _menuEntries[13].x - _menuEntries[14].x, goal = on() && !_isSquadViewMode ? SQ_APART + 8 : SQ_APART;
-    if (apart == SQ_APART || apart == SQ_APART + 8) {   /* (room for the overalls before the goals: overalls_drawn) */
-        _menuEntries[13].x += (uint16_t)(goal - apart);
-        _menuEntries[55].x += (uint16_t)(goal - apart);
+    const TeamFile *club = (const TeamFile *)_squadTeamFilePtr;
+    const uint16_t left = _menuEntries[46].x;           /* (a row's first cell) */
+    s_sqWide = 0;
+    if (on() && club) {
+        _menuEntries[48].dwWidth = SQ_NAME_W;
+        _menuEntries[53].x = left + 26 + SQ_NAME_W - 9;        /* (the hurt man's cross, at his bar's end) */
+        s_sqWide = !(club->countryNumber >= 0x50 && club->countryNumber <= 0x55) && !(_isNationalSelector && _squadTeamFilePtr == (uintptr_t)&_careerTeam);
+    }
+    if (s_sqWide) {
+        _menuEntries[49].x = left + 147;
+        _menuEntries[50].x = left + 170;
+        _menuEntries[51].x = left + 161;
+        _menuEntries[52].x = left + 168;
+        _menuEntries[54].x = left + SQ_NAT - 15;
+        _menuEntries[14].x = left + SQ_NAT - 30;
+        _menuEntries[55].x = left + SQ_GOALS - 15;
+        _menuEntries[13].x = left + SQ_GOALS - 30;
+        _menuEntries[13].fg = (uintptr_t)"GLS";
+        _menuEntries[57].x = left + SQ_VALUE;
     }
     const int32_t shown = on() && !_isNationalSelector && !_isSquadViewMode &&
                           _squadTeamFilePtr == (uintptr_t)&_careerTeam && club_of(_selTeamNumber) != NULL;
@@ -6014,12 +6054,15 @@ static void loans_view(void)
 /* ---- BUDGET (from CLUB BUSINESS) ---- */
 
 static int32_t s_budgetRow;             /* (TV Menus: every other one lighter) */
+static int32_t s_budgetKind;            /* what the row is, 0: by its figure */
 static void budget_row(int32_t *y, const char *what, int32_t euros, int32_t colour)
 {
     char m[24], t[32];
     int32_t x = 0;
     ModApi_MenuEntryRect(0, &x, NULL, NULL, NULL);
-    MenuLook_Strip(x - 18, *y - 2, 276, 10, s_budgetRow++, 0);
+    MenuLook_Money(x - 18, *y - 2, 276, 10, x + 160, s_budgetRow++, s_budgetKind ? s_budgetKind : MONEY_ROW(euros));
+    if (MenuLook_On())
+        colour = WHITE;
     ModApi_DrawText(x - 14, *y, WHITE, what, 1);
     const int32_t k = (euros < 0 ? -euros : euros) / 1000;
     snprintf(t, sizeof t, "%s%s", euros < 0 ? "-" : "", money(m, sizeof m, k));
@@ -6054,11 +6097,16 @@ static void budget_draw(void)
     budget_row(&y, "WAGES", -wages, RED);
     budget_row(&y, "RUNNING COSTS", -s_e.fix, RED);
     y += 2;
+    s_budgetKind = in >= out ? MONEY_TOTAL : MONEY_LOSS;
     budget_row(&y, in >= out ? "LEFT OVER" : "SHORT", in - out, in >= out ? GREEN : RED);
     y += 4;
     const int32_t end = _newBalance + (int32_t)((int64_t)(week + s_e.inst + s_e.com + s_e.gates - wages - s_e.fix) * left / charges) + merit;
+    s_budgetKind = _newBalance < 0 ? MONEY_LOSS : MONEY_HELD;
     budget_row(&y, "IN THE BANK NOW", _newBalance, _newBalance < 0 ? RED : WHITE);
+    y += MenuLook_On() ? 2 : 0;                 /* (its gold line) */
+    s_budgetKind = end < 0 ? MONEY_DEBT : MONEY_NEW;
     budget_row(&y, "AT THE SEASON'S END - ABOUT", end, end < 0 ? RED : WHITE);
+    s_budgetKind = 0;
     y += 4;
     const int32_t pct = in ? (int32_t)((int64_t)wages * 100 / in) : 0;
     snprintf(t, sizeof t, "WAGES ARE %d PER CENT OF THE INCOME. ABOUT 50 IS HEALTHY.", (int)pct);
@@ -8204,10 +8252,11 @@ static int32_t league_rank(int32_t *n)
     return -1;
 }
 
+/* (a league's counts: roundComplete up, currentRoundIndex down -- the names are a cup's) */
 static int32_t going_down(void)
 {
     int32_t n;
-    const int32_t at = league_rank(&n), down = _primaryCompetitionBuf.tourn.header.relegationCount;
+    const int32_t at = league_rank(&n), down = _primaryCompetitionBuf.tourn.header.currentRoundIndex;
     return at >= 0 && down > 0 && down < n && at >= n - down && s_matches >= 8;
 }
 
@@ -8243,7 +8292,7 @@ static void jobs_judge(void)
         static const int8_t review[5] = { 40, 20, 0, -20, -45 };
         by += _seasonReview < 5 ? review[_seasonReview] : 0;
     } else {
-        const int32_t at = league_rank(&n), up = _primaryCompetitionBuf.tourn.header.promotionCount;
+        const int32_t at = league_rank(&n), up = _primaryCompetitionBuf.tourn.header.roundComplete;
         if (at >= 0) {
             by += clamp(((int32_t)_expectedLeagueRankIndex - at) * 100 / (n - 1), -50, 50);
             if (going_down())
@@ -8805,22 +8854,45 @@ void LivingCareer_EachFilePlayer(int32_t floor, void (*each)(const PlayerFile *p
 }
 
 /* A squad screen: each man's overall (his price index, as on his card), between his nation and his goals. */
-static void overalls_drawn(void)
+static void squad_drawn(void)
 {
     extern void SquadInit(void);
-    int32_t x = 0, w = 0;
-    if ((uintptr_t)((const Menu *)_currentMenu)->onInit != (uintptr_t)SquadInit || ModApi_SquadGoalsView() || _menuEntries[14].isInvisible ||
-        _menuEntries[13].x - _menuEntries[14].x != SQ_APART + 8)
+    if ((uintptr_t)((const Menu *)_currentMenu)->onInit != (uintptr_t)SquadInit)
         return;
-    ModApi_MenuEntryRect(14, &x, NULL, &w, NULL);
-    const int32_t mid = x + w / 2 + 23;
-    for (int32_t i = 0; i < ROWS; i++)
-        if (row_of(&_menuEntries[ROW_FIRST + i]) == i) {
-            char t[8];
-            snprintf(t, sizeof t, "%d", (int)(uint8_t)s_row[i].p.price);
-            ModApi_DrawText(mid - ModApi_TextWidth(t, 1) / 2, _menuEntries[ROW_FIRST + i].y + 1, WHITE, t, 1);
+    const int32_t left = _menuEntries[46].x, all = s_sqWide && !ModApi_SquadGoalsView() && !_menuEntries[14].isInvisible, y0 = _menuEntries[14].y;
+    int32_t ages = 0, ours = 0;
+#define MIDDLE(at_, y_, text_) ModApi_DrawText(left + (at_) - ModApi_TextWidth(text_, 1) / 2, y_, WHITE, text_, 1)
+    for (int32_t i = 0; i < ROWS; i++) {
+        if (row_of(&_menuEntries[ROW_FIRST + i]) != i)
+            continue;
+        const int32_t y = _menuEntries[ROW_FIRST + i].y + 1;
+        const LcRow *r = &s_row[i];
+        const LcPlayer *l = r->own ? NULL : seek(r->team, &r->p);
+        const LcOwn *o = r->own ? own_at(r->slot) : NULL;
+        const int32_t age = o ? o->age : l ? l->age : 0;
+        char t[24];
+        if (age) {
+            snprintf(t, sizeof t, "%d", (int)age);
+            MIDDLE(SQ_AGE, y, t);
+            ages = 1;
         }
-    ModApi_DrawText(mid - ModApi_TextWidth("OVR", 1) / 2, _menuEntries[14].y, WHITE, "OVR", 1);
+        if (!all)
+            continue;
+        snprintf(t, sizeof t, "%d", (int)(uint8_t)r->p.price);
+        MIDDLE(SQ_OVR, y, t);
+        if (o) {                                /* (starts, and from the bench) */
+            ours = 1;
+            snprintf(t, sizeof t, o->subs ? "%d (%d)" : "%d", (int)o->starts, (int)o->subs);
+            MIDDLE(SQ_APPS, y, t);
+        }
+    }
+    if (ages)
+        MIDDLE(SQ_AGE, y0, "AGE");
+    if (all)
+        MIDDLE(SQ_OVR, y0, "OVR");
+    if (ours)
+        MIDDLE(SQ_APPS, y0, "APPS");
+#undef MIDDLE
 }
 
 /* PLAY MATCH hidden: why, where the button was (SuperSWOS beta 17). */
@@ -8851,7 +8923,7 @@ static void season_end_drawn(void)
     extern int32_t SeasonEnd_Skipping(void);
     static const char t[] = "PRESS FIRE OR SPACE TO SKIP";
     if (on()) {
-        overalls_drawn();
+        squad_drawn();
         why_drawn();
     }
     if (on() && _seasonUpdateInProgress && !SeasonEnd_Skipping())

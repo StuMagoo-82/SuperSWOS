@@ -25,6 +25,7 @@
 #include "dos_music.h"
 #include "music_stream.h"
 #include "mod_player.h"
+#include "super_weather.h"
 #include "audio_sfx_filter.h"     /* AUDIO_SFX_PRESET, AUDIO_SFX_WAVE */
 
 #include <SDL.h>
@@ -443,6 +444,10 @@ void AudioSDL_Tick(void)
     /* A module (a mod's menu music: ModDef menuMusic, src/mod_player.c), the same way. */
     if (ModPlayer_Playing())
         ModPlayer_Render(s_out_buf, samples_per_tick / 2, freq, 256 * s_master_volume / 64 * s_vol_music / 256);
+
+    /* SuperSWOS Weather's thunder and wind, with the effects and the match's own fade. */
+    if (WeatherSound_Playing())
+        WeatherSound_Render(s_out_buf, samples_per_tick / 2, freq, 256 * s_master_volume / 64 * s_vol_fx / 256);
 
     /* Mix the one-shot WAV overlay (coin-insert jingle etc.) on top at full level,
      * independent of the music's master volume. */

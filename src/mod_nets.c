@@ -264,7 +264,6 @@ static int32_t sprite_draw(const Sprite *s, const SpriteGraphics *gfx, int16_t *
 
 static int32_t replay_draw(uint16_t image, int16_t left, int16_t top, int16_t screenX, int16_t screenY)
 {
-    extern int _menu_draw_x_offset;
     for (int32_t i = 0; i < s_hits; i++) {
         const Hit *h = &s_hit[i];
         if (!h->image || abs((int)image - h->image) > 6 || abs(left - h->left) > 1 || abs(top - h->top) > 1)
@@ -277,7 +276,7 @@ static int32_t replay_draw(uint16_t image, int16_t left, int16_t top, int16_t sc
         s_rTop = top;
         break;
     }
-    return image == IMG_FAR || image == IMG_NEAR ? net_draw(image, screenX + _menu_draw_x_offset, screenY) : 0;
+    return image == IMG_FAR || image == IMG_NEAR ? net_draw(image, screenX, screenY) : 0;      /* (the frame's own column) */
 }
 
 static void replay_begin(int32_t first, int32_t fresh)

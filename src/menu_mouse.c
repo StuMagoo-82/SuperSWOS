@@ -230,6 +230,55 @@ static void test_step(void)
     }
 }
 
+/* Back Button: the screen's EXIT, else its ABORT, fired. Where that would throw something away -- an ABORT, a competition or a
+ * career left, job offers let go -- the cursor only goes to it, and fire says so. A screen with one thing to do has it done. */
+void MenuMouse_Back(void)
+{
+    extern void SquadOnSelect11(void), ReturnFromViewOpponent(void), ContestMenuInit(void), JobOffersExit(void);
+    extern int32_t ShirtEdit_Lit(void);
+    const Menu *menu = (const Menu *)_currentMenu;
+    const MenuEntry *cur = menu->selectedEntry;
+    const uintptr_t fn = cur ? (uintptr_t)cur->onSelect : 0;
+    const int32_t waits = cur && cur->dwWidth == 0 && cur->dwHeight == 0 && !cur->isDisabled &&
+                          (fn == (uintptr_t)SquadOnSelect11 || fn == (uintptr_t)ReturnFromViewOpponent);
+    if (!waits && !ShirtEdit_Lit()) {
+        int32_t to = exit_entry(), only = -1, n = 0, careful = 0;
+        if (to >= 0) {
+            for (int32_t i = 0; i < menu->numEntries; i++) {    /* (its EXIT before its ABORT) */
+                const MenuEntry *e = CalcMenuEntryAddress((uint16_t)i);
+                if (!e->isInvisible && !e->isDisabled && e->onSelect && e->content == ENTRY_STRING && e->fg && label_is((const char *)e->fg, "EXIT")) {
+                    to = i;
+                    break;
+                }
+            }
+            const MenuEntry *e = CalcMenuEntryAddress((uint16_t)to);
+            const char *local = tr("_aAbort"), *t = (const char *)e->fg;
+            careful = label_is(t, "ABORT") || (local && label_is(t, local)) || (uintptr_t)menu->onInit == (uintptr_t)ContestMenuInit ||
+                      (uintptr_t)e->onSelect == (uintptr_t)JobOffersExit;
+        } else {
+            for (int32_t i = 0; i < menu->numEntries; i++) {
+                const MenuEntry *e = CalcMenuEntryAddress((uint16_t)i);
+                const char *t = (const char *)e->fg, *local = tr("_aContinue");
+                if (e->isInvisible || e->isDisabled || !e->onSelect)
+                    continue;
+                only = i;
+                n++;
+                if (e->content == ENTRY_STRING && t && (label_is(t, "CONTINUE") || (local && label_is(t, local))))
+                    to = i;                     /* (a page read: CLUB BUSINESS's way back) */
+            }
+            to = to < 0 && n == 1 ? only : to;
+        }
+        if (to < 0)
+            return;
+        select_entry(to);
+        if (careful)
+            return;
+    }
+    _shortFire = 1;
+    _fire = 1;
+    _pl1Fire = 1;
+}
+
 /* A menu frame, after its controls were read. */
 void MenuMouse_Frame(void)
 {

@@ -1,0 +1,68 @@
+{
+ "uuid": "3f0c2f9e-6a51-5d5b-9c38-51d7a4be2e60",
+ "id": "superpitches",
+ "name": "SuperSWOS Pitches",
+ "version": "1.0",
+ "author": "Stu Magoo Games",
+ "about": "New looks, worn by the season",
+ "targets": [
+  "sdl"
+ ],
+ "changes": "cosmetic",
+ "default": true,
+ "settings": [
+  {
+   "key": "look",
+   "label": "Look",
+   "choices": [
+    "as played",
+    "winter",
+    "muddy",
+    "wet",
+    "soft",
+    "normal",
+    "dry",
+    "hard"
+   ],
+   "default": "as played"
+  },
+  {
+   "key": "wear",
+   "label": "Wear through the season",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "default": "on"
+  },
+  {
+   "key": "friendlies",
+   "label": "Friendly pitches",
+   "choices": [
+    "fresh",
+    "light",
+    "worn",
+    "bare"
+   ],
+   "default": "light"
+  },
+  {
+   "key": "name",
+   "label": "Home team's name in the stand",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "default": "on"
+  },
+  {
+   "key": "orange",
+   "label": "Orange ball in winter",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "default": "on"
+  }
+ ]
+}

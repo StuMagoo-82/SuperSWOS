@@ -1,0 +1,13 @@
+{
+ "uuid": "2b7de0c4-61f8-5a39-b5d2-90c3a7e41f68",
+ "id": "backbutton",
+ "name": "Back Button",
+ "version": "1.0",
+ "author": "Stu Magoo Games",
+ "about": "Circle or B goes back",
+ "targets": [
+  "sdl"
+ ],
+ "changes": "cosmetic",
+ "default": true
+}

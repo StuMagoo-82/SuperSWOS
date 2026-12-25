@@ -1,0 +1,33 @@
+{
+ "uuid": "7c1a4d52-93be-5e0c-8a6f-2d64b1f3c7a9",
+ "id": "bigmatches",
+ "name": "Big Matches",
+ "version": "1.0",
+ "author": "Stu Magoo Games",
+ "about": "What is at stake, and the cup lifted",
+ "targets": [
+  "sdl"
+ ],
+ "changes": "cosmetic",
+ "default": true,
+ "settings": [
+  {
+   "key": "prematch",
+   "label": "Pre-match screen",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "default": "on"
+  },
+  {
+   "key": "trophy",
+   "label": "Trophy moment",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "default": "on"
+  }
+ ]
+}

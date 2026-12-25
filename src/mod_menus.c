@@ -23,6 +23,8 @@
 #include "display.h"
 #include "gfx.h"
 #include "platform_sdl.h"
+#include "world.h"
+#include <stdio.h>
 
 #include <stdlib.h>
 #include <string.h>
@@ -61,7 +63,12 @@ enum { TAGS = 160, SHAPES = 900 };
 static Tag   s_tag[TAGS];
 static Shape s_shape[SHAPES];
 static int32_t s_tags, s_shapes, s_ties;
-static struct { const MenuEntry *e; Rgb a, b; uint8_t both, mine; } s_tie[8];      /* a cup's ties (MenuLook_Tie) */
+static struct { const MenuEntry *e; Rgb a, b; uint8_t both, mine; const TeamFile *club[2]; } s_tie[8];      /* a cup's ties (MenuLook_Tie) */
+static struct { const MenuEntry *e; int32_t country; MenuEntryFn menu; } s_contest;       /* a competition's title (MenuLook_Contest) */
+typedef struct { int16_t x, y, w, h; uint8_t colour; const uint8_t *px; } Pic;
+enum { PICS = 48 };
+static Pic s_pic[PICS];
+static int32_t s_pics;
 static struct { int32_t x, y, w, h, cutL, cutR, tight; uint64_t ms; } s_sel;
 
 int32_t MenuLook_On(void)
@@ -135,14 +142,204 @@ static void tag(const MenuEntry *e, int32_t kind, Rgb c, int32_t flags)
 
 void MenuLook_Club(const MenuEntry *e, const TeamFile *club, int32_t mine) { if (club && MenuLook_On()) tag(e, CLUB, club_rgb(club), mine); }
 void MenuLook_Player(const MenuEntry *e, const PlayerFile *p, int32_t how) { if (p && MenuLook_On()) tag(e, PLAYER, place_rgb(p, how), how); }
+static int32_t apart(Rgb a, Rgb b) { return abs(a.r - b.r) + abs(a.g - b.g) + abs(a.b - b.b); }
+static void sides(const uint8_t *kitA, const uint8_t *kitB, Rgb c[2])
+{
+    static const Rgb kPale = { 128, 134, 150 };
+    const uint8_t *const kit[2] = { kitA, kitB };
+    for (int32_t i = 0; i < 2; i++) {
+        TeamFile t;
+        memset(&t, 0, sizeof t);
+        t.prShirtType = kit[i][0];
+        t.prStripesColor = kit[i][2];
+        t.prBasicColor = kit[i][1];
+        t.prShortsColor = kit[i][3];
+        c[i] = club_rgb(&t);
+    }
+    if (kitA != kitB && apart(c[0], c[1]) < 90) {               /* (two blues, one of them a white shirt's shorts: that one pale) */
+        const int32_t pale = light(kit_rgb(kitA[1])) > 200 ? 0 : light(kit_rgb(kitB[1])) > 200 ? 1 : -1;
+        if (pale >= 0 && apart(c[!pale], kPale) >= 60)
+            c[pale] = kPale;
+        else
+            c[1] = light(c[1]) > 60 ? mix(c[1], kBlack, 130) : mix(c[1], kWhite, 110);
+    }
+}
+void MenuLook_SideColours(const uint8_t *kitA, const uint8_t *kitB, uint8_t rgb[2][3])
+{
+    Rgb c[2];
+    sides(kitA, kitB, c);
+    for (int32_t i = 0; i < 2; i++) {
+        rgb[i][0] = c[i].r;
+        rgb[i][1] = c[i].g;
+        rgb[i][2] = c[i].b;
+    }
+}
+void MenuLook_KitColour(uint8_t colour, uint8_t rgb[3])
+{
+    const Rgb c = kit_rgb(colour);
+    rgb[0] = c.r;
+    rgb[1] = c.g;
+    rgb[2] = c.b;
+}
+void MenuLook_Sides(const MenuEntry *a, const uint8_t *kitA, const MenuEntry *b, const uint8_t *kitB)
+{
+    Rgb c[2];
+    if (!MenuLook_On() || !kitA || !kitB)
+        return;
+    sides(kitA, kitB, c);
+    tag(a, CLUB, c[0], 0);
+    tag(b, CLUB, c[1], 0);
+}
 void MenuLook_Cell(const MenuEntry *e) { tag(e, CELL, kDark, 0); }
 void MenuLook_Plain(const MenuEntry *e) { tag(e, PLAIN, kDark, 0); }
 void MenuLook_Head(const MenuEntry *e) { tag(e, HEAD, kDark, 0); }
 void MenuLook_Gold(const MenuEntry *e) { tag(e, GOLD, kGold, 0); }
+void MenuLook_Heading(const MenuEntry *e) { tag(e, CLUB, (Rgb){ 78, 80, 92 }, 0); }
+
+/* ---- flags, and the trophy ---- */
+
+enum { TITLE_W = 20, TITLE_H = 14, TIE_W = 11, TIE_H = 8, ROW_W = 9, ROW_H = 6 };
+extern const char *Flags_Picture(uint8_t country, const char *name, uint8_t *out);      /* (mod_flags.c: 22 x 16) */
+
+typedef struct { uint8_t country, there; char name[18]; uint8_t title[TITLE_W * TITLE_H * 4], tie[TIE_W * TIE_H * 4], row[ROW_W * ROW_H * 4]; } Flag;
+
+/* `in` 22 x 16, its columns from x0 on: made w x h, each pixel the mean of what it covers. */
+static void shrink(const uint8_t *in, int32_t x0, int32_t x1, uint8_t *out, int32_t w, int32_t h)
+{
+    for (int32_t y = 0; y < h; y++)
+        for (int32_t x = 0; x < w; x++) {
+            float sum[3] = { 0, 0, 0 }, all = 0;
+            const float l = (float)x0 + (float)(x * (x1 - x0)) / (float)w, r = (float)x0 + (float)((x + 1) * (x1 - x0)) / (float)w;
+            const float t = (float)(y * 16) / (float)h, b = (float)((y + 1) * 16) / (float)h;
+            for (int32_t j = (int32_t)t; j < 16 && (float)j < b; j++)
+                for (int32_t i = (int32_t)l; i < 22 && (float)i < r; i++) {
+                    const float across = ((float)(i + 1) < r ? (float)(i + 1) : r) - ((float)i > l ? (float)i : l);
+                    const float down = ((float)(j + 1) < b ? (float)(j + 1) : b) - ((float)j > t ? (float)j : t);
+                    for (int32_t k = 0; k < 3; k++)
+                        sum[k] += (float)in[(j * 22 + i) * 4 + k] * across * down;
+                    all += across * down;
+                }
+            for (int32_t k = 0; k < 3; k++)
+                out[(y * w + x) * 4 + k] = (uint8_t)(all > 0 ? sum[k] / all + 0.5f : 0);
+            out[(y * w + x) * 4 + 3] = 255;
+        }
+}
+
+static const Flag *flag_of(uint8_t country, const char *name)
+{
+    static Flag s_flag[64];
+    static int32_t n, next;
+    static char world[16];
+    if (strcmp(world, World_Tag()) != 0) {      /* (another world: its own flags) */
+        snprintf(world, sizeof world, "%s", World_Tag());
+        n = next = 0;
+    }
+    for (int32_t i = 0; i < n; i++)
+        if (s_flag[i].country == country && strncmp(s_flag[i].name, name, 17) == 0)
+            return s_flag[i].there ? &s_flag[i] : NULL;
+    Flag *f = &s_flag[n < 64 ? n++ : (next = (next + 1) % 64)];
+    uint8_t px[22 * 16 * 4];
+    memset(f, 0, sizeof *f);
+    f->country = country;
+    snprintf(f->name, sizeof f->name, "%.17s", name);
+    const char *file = Flags_Picture(country, f->name, px);
+    if (!file)
+        return NULL;
+    f->there = 1;
+    const int32_t square = strcmp(file, "Switzerland") == 0;   /* (its flag is) */
+    shrink(px, square ? 3 : 0, square ? 19 : 22, f->tie, TIE_W, TIE_H);
+    shrink(px, square ? 3 : 0, square ? 19 : 22, f->row, ROW_W, ROW_H);
+    for (int32_t y = 0; y < TITLE_H; y++)                       /* (as it is, less its edge) */
+        memcpy(f->title + y * TITLE_W * 4, px + ((y + 1) * 22 + 1) * 4, TITLE_W * 4);
+    if (square)
+        for (int32_t y = 0; y < TITLE_H; y++)
+            for (int32_t x = 0; x < TITLE_W; x++)
+                if (x < 2 || x >= 18)
+                    f->title[(y * TITLE_W + x) * 4 + 3] = 0;
+    return f;
+}
+
+/* A club's country's, or a national team's own. */
+static const Flag *club_flag(const TeamFile *club)
+{
+    extern void *_countriesTable[];
+    char name[18];
+    if (!club)
+        return NULL;
+    if (club->countryNumber >= 80 && club->countryNumber <= 85) {
+        snprintf(name, sizeof name, "%.17s", (const char *)club->teamName);
+        return flag_of(club->countryNumber, name);
+    }
+    const uint8_t c = World_FileCountry(club->countryNumber);
+    const uint8_t *e = c < 100 ? (const uint8_t *)_countriesTable[c] : NULL;
+    snprintf(name, sizeof name, "%.17s", e ? (const char *)e + 1 : "");
+    return flag_of(c, name);
+}
+
+/* Our own cup, gold, 11 x 11 and its shadow. */
+static const uint8_t *trophy(void)
+{
+    static const char kT[11][12] = { "..GGGGGGG..", "GGHLLGGGDGG", "G.HLLGGGD.G", "G.HLLGGGD.G", ".GHLGGGGDG.", "...HGGGD...", "....HGD....",
+                                     ".....G.....", ".....G.....", "....HGD....", "...HGGGD..." };
+    static uint8_t px[12 * 12 * 4];
+    if (!px[3 + 4 * 2]) {
+        for (int32_t pass = 0; pass < 2; pass++)
+            for (int32_t y = 0; y < 11; y++)
+                for (int32_t x = 0; x < 11; x++) {
+                    const char c = kT[y][x];
+                    const Rgb k = !pass ? (Rgb){ 15, 15, 20 } : c == 'H' ? (Rgb){ 250, 222, 130 } : c == 'L' ? (Rgb){ 255, 244, 196 } :
+                                  c == 'D' ? (Rgb){ 158, 112, 28 } : kGold;
+                    uint8_t *p = &px[((y + !pass) * 12 + x + !pass) * 4];
+                    if (c == '.')
+                        continue;
+                    p[0] = k.r;
+                    p[1] = k.g;
+                    p[2] = k.b;
+                    p[3] = 255;
+                }
+    }
+    return px;
+}
+
+int32_t MenuLook_FlagOf(const TeamFile *club, uint8_t out[TITLE_W * TITLE_H * 4])
+{
+    const Flag *f = club_flag(club);
+    if (f)
+        memcpy(out, f->title, sizeof f->title);
+    return f != NULL;
+}
+const uint8_t *MenuLook_Trophy(void) { return trophy(); }
+
+void MenuLook_Contest(const MenuEntry *title, int32_t country)
+{
+    s_contest.e = MenuLook_On() ? title : NULL;
+    s_contest.menu = (MenuEntryFn)((const Menu *)_currentMenu)->onInit;
+    s_contest.country = country >= 80 && country <= 85 ? -1 : country;
+}
+int32_t MenuLook_Contested(void) { return MenuLook_On() && s_contest.e && s_contest.menu == (MenuEntryFn)((const Menu *)_currentMenu)->onInit && s_contest.country < 0; }
+
+static void pic(int32_t x, int32_t y, int32_t w, int32_t h, int32_t colour, const uint8_t *px)
+{
+    int32_t i = 0;
+    while (i < s_pics && (s_pic[i].x != x || s_pic[i].y != y))
+        i++;
+    if (i == PICS)
+        return;
+    if (i == s_pics)
+        s_pics++;
+    s_pic[i] = (Pic){ (int16_t)x, (int16_t)y, (int16_t)w, (int16_t)h, (uint8_t)colour, px };
+}
+void MenuLook_ClubFlag(const MenuEntry *e, const TeamFile *club)
+{
+    const Flag *f = MenuLook_On() ? club_flag(club) : NULL;
+    if (f)
+        pic(e->x + _menu_draw_x_offset + e->dwWidth - ROW_W - 1, e->y + (e->dwHeight - ROW_H) / 2, ROW_W, ROW_H, e->bgColor & 15, f->row);
+}
 
 void MenuLook_NewMenu(void)
 {
     s_ties = 0;
+    s_contest.e = NULL;
     s_tags = 0;                         /* (the shapes stay while the last menu does: draw_begin) */
     s_sel.ms = 0;
 }
@@ -160,6 +357,11 @@ void MenuLook_Erased(int32_t x, int32_t y, int32_t w, int32_t h)
             s_shape[n++] = *s;
     }
     s_shapes = n;
+    n = 0;
+    for (int32_t i = 0; i < s_pics; i++)
+        if (!(s_pic[i].x >= x && s_pic[i].y >= y && s_pic[i].x + s_pic[i].w <= x + w && s_pic[i].y + s_pic[i].h <= y + h))
+            s_pic[n++] = s_pic[i];
+    s_pics = n;
 }
 
 static void add(int32_t x, int32_t y, int32_t w, int32_t h, int32_t colour, int32_t flags, Rgb a, Rgb b)
@@ -221,6 +423,8 @@ void MenuLook_Tie(const MenuEntry *v, const TeamFile *a, const TeamFile *b, int3
     s_tie[i].b = b ? club_rgb(b) : kCell[0];
     s_tie[i].both = !a || !b;
     s_tie[i].mine = mine != 0;
+    s_tie[i].club[0] = a;
+    s_tie[i].club[1] = b;
 }
 
 static void ties_begin(void)
@@ -249,6 +453,33 @@ void MenuLook_Row(const MenuEntry *from, const MenuEntry *to, int32_t odd)
     for (int32_t i = 0; i < s_tags; i++)
         if (s_tag[i].e == from)
             s_tag[i].to = to;
+}
+
+void MenuLook_MoneyRow(const MenuEntry *from, const MenuEntry *to, int32_t odd, int32_t kind)
+{
+    MenuLook_Row(from, to, odd);
+    for (int32_t i = 0; i < s_tags; i++)
+        if (s_tag[i].e == from)
+            s_tag[i].flags = (uint8_t)((odd & 1) | 2 | kind << 2);
+}
+void MenuLook_Money(int32_t x, int32_t y, int32_t w, int32_t h, int32_t figure, int32_t odd, int32_t kind)
+{
+    static const Rgb kOf[9] = { { 0, 0, 0 }, { 70, 74, 86 }, { 36, 140, 62 }, { 176, 34, 52 }, { 44, 84, 178 }, { 36, 140, 62 }, { 176, 34, 52 }, { 226, 178, 62 }, { 176, 34, 52 } };
+    static const Rgb kFaint = { 170, 174, 184 };
+    if (!MenuLook_On() || kind < MONEY_NONE || kind > MONEY_DEBT)
+        return;
+    const Rgb base = kCell[odd & 1], c = kOf[kind], strip = mix(c, kWhite, 24);
+    const int32_t sum = kind == MONEY_TOTAL || kind == MONEY_LOSS, now = kind == MONEY_NEW, half = w * 45 / 100;
+    const Rgb from = sum ? mix(base, c, 116) : base, to = now ? base : kind == MONEY_NONE ? mix(base, c, 150) : mix(c, kBlack, 20);
+    add(x, y, 3, h, 0, BARE | FLAT, strip, strip);
+    add(x + 3, y, half - 3, h, 0, BARE | FLAT, from, from);
+    add(x + half, y, w - half, h, 0, BARE | ACROSS, from, to);
+    if (now || kind == MONEY_DEBT) {
+        add(x, y - 1, w, 1, 0, BARE | FLAT, kGold, kGold);
+        add(x, y + h, w, 1, 0, BARE | FLAT, kGold, kGold);
+    }
+    if (now || kind == MONEY_NONE)
+        add(figure, y, x + w - figure, h, 2, INK, now ? kGold : kFaint, kGold);
 }
 
 void MenuLook_ClubStrip(int32_t x, int32_t y, int32_t w, int32_t h, const TeamFile *club)
@@ -501,6 +732,59 @@ static void selected_draw(void)
     }
 }
 
+static void pic_draw(int32_t x, int32_t y, int32_t w, int32_t h, int32_t colour, const uint8_t *px)
+{
+    for (int32_t r = 0; r < h; r++)
+        for (int32_t c = 0; c < w; c++) {
+            const uint8_t *p = &px[(r * w + c) * 4];
+            const int32_t v = at(x + c, y + r);
+            if (p[3] && v >= 0 && (v == colour || bare(x + c, y + r)))      /* (never over letters, or a box put on top) */
+                put(x + c, y + r, (Rgb){ p[0], p[1], p[2] });
+        }
+}
+
+/* A competition's title: its country's flag, or the trophy, either side of its name. */
+static void contest_draw(void)
+{
+    const MenuEntry *e = s_contest.e;
+    extern void *_countriesTable[];
+    if (!e || s_contest.menu != (MenuEntryFn)((const Menu *)_currentMenu)->onInit || e->isInvisible || e->content != ENTRY_STRING || !e->fg || e->fg == 0xFFFFFFFF)
+        return;
+    uint8_t *chars = (uint8_t *)_charTables[(e->stringFlags & STR_FLAGS_MASK) >> 4];
+    const Flag *f = NULL;
+    if (s_contest.country >= 0) {
+        const uint8_t *n = s_contest.country < 100 ? (const uint8_t *)_countriesTable[s_contest.country] : NULL;
+        char name[18];
+        snprintf(name, sizeof name, "%.17s", n ? (const char *)n + 1 : "");
+        if (!(f = flag_of((uint8_t)s_contest.country, name)))
+            return;
+    }
+    const int32_t low = e->dwHeight < TITLE_H, w = f ? low ? TIE_W : TITLE_W : 12, h = f ? low ? TIE_H : TITLE_H : 12;
+    const int32_t half = chars ? GetTextWidth((uint8_t *)e->fg, chars) / 2 : 0, mid = e->x + _menu_draw_x_offset + e->dwWidth / 2;
+    if (!chars || half + 7 + w > e->dwWidth / 2 - cut_of(e->dwHeight, 0) || h > e->dwHeight)
+        return;                                 /* (a name with no room beside it) */
+    const uint8_t *px = f ? low ? f->tie : f->title : trophy();
+    const int32_t y = e->y + (e->dwHeight - h) / 2 + !f;
+    pic_draw(mid - half - 7 - w, y, w, h, e->bgColor & 15, px);
+    pic_draw(mid + half + 7, y, w, h, e->bgColor & 15, px);
+}
+
+static void pics_draw(void)
+{
+    for (int32_t i = 0; i < s_pics; i++)
+        pic_draw(s_pic[i].x, s_pic[i].y, s_pic[i].w, s_pic[i].h, s_pic[i].colour, s_pic[i].px);
+    contest_draw();
+    for (int32_t i = 0; MenuLook_Contested() && i < s_ties; i++) {      /* (a tie's: at the outer end of each name's bar) */
+        const MenuEntry *e = s_tie[i].e;
+        const int32_t x = e->x + _menu_draw_x_offset, y = e->y - 7 + ((s_tie[i].both ? 23 : 13) - TIE_H) / 2;
+        const Flag *a = e->isInvisible ? NULL : club_flag(s_tie[i].club[0]), *b = e->isInvisible ? NULL : club_flag(s_tie[i].club[1]);
+        if (a)
+            pic_draw(x - 124, y, TIE_W, TIE_H, -1, a->tie);
+        if (b)
+            pic_draw(x + 124 - TIE_W, y, TIE_W, TIE_H, -1, b->tie);
+    }
+}
+
 static void menus_present(void)
 {
     uint8_t g, b, white;
@@ -526,6 +810,7 @@ static void menus_present(void)
         for (int32_t i = 0; i < s_shapes; i++)
             if ((s_shape[i].flags & INK ? 3 : !(s_shape[i].flags & BARE) ? 2 : s_shape[i].flags & FLAT ? 0 : 1) == pass)
                 shape_draw(&s_shape[i]);
+    pics_draw();
     selected_draw();
     Gfx_UpdateTexture(s_tex, s_px, w * 4);
     const GfxSpace space = Gfx_Space();
@@ -539,12 +824,12 @@ static void menus_present(void)
 
 /* The whole menu is drawn again: from before its own drawing (onDraw), which comes ahead of its entries' (menuDrawBegin). */
 static int32_t s_begun;
-void MenuLook_Begin(void) { s_shapes = 0; s_begun = 1; }
+void MenuLook_Begin(void) { s_shapes = s_pics = 0; s_begun = 1; }
 
 static void draw_begin(void)
 {
     if (!s_begun)
-        s_shapes = 0;
+        s_shapes = s_pics = 0;
     s_begun = 0;
     ties_begin();
     for (int32_t i = 0; i < s_tags; i++) {
@@ -552,6 +837,10 @@ static void draw_begin(void)
         if (s_tag[i].kind != ROW || !to || e->isInvisible)
             continue;
         const int32_t h = e->dwHeight ? e->dwHeight : 8;
+        if (s_tag[i].flags >> 2) {
+            MenuLook_Money(e->x - 4, e->y - 2, to->x + to->dwWidth + 8 - e->x, h + 4, to->x, s_tag[i].flags & 1, s_tag[i].flags >> 2);
+            continue;
+        }
         if (s_tag[i].flags & 2) {
             add(e->x - 4, e->y - 2, to->x + to->dwWidth + 8 - e->x, h + 4, 0, BARE | FLAT, kCell[s_tag[i].flags & 1], kCell[s_tag[i].flags & 1]);
             continue;

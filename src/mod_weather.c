@@ -22,6 +22,7 @@
 #ifdef SWOS_SDL_BUILD
 
 #include "mod_api.h"
+#include "super_weather.h"
 
 #include <stdlib.h>      /* abs */
 #include <string.h>
@@ -327,6 +328,8 @@ static void draw_splashes(uint8_t *fb, int32_t stride, int32_t w, int32_t h)
 
 static void stamp(const Pool *pool)
 {
+    if (SuperWeather_On())
+        return;
     int32_t stride, w, h;
     uint8_t *fb = ModApi_Frame(&stride);
     if (!fb || s_lutAge == 0xFFFFFFFFu)
@@ -382,7 +385,7 @@ void ModWeather_ReplaySprite(uint16_t image, int16_t left, int16_t top)
 static void weather_draw(void)
 {
     static int wasShowing, seed;
-    const int showing = ModApi_InMatch() || ModApi_InReplay();
+    const int showing = !SuperWeather_On() && (ModApi_InMatch() || ModApi_InReplay());  /* (SuperSWOS Weather's sky, when it is on) */
     if (showing && !wasShowing)                 /* a new match (or replay): its own pattern */
         seed = (int)(SDL_GetPerformanceCounter() % 360);
     wasShowing = showing;

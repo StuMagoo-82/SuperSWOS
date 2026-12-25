@@ -955,6 +955,10 @@ void InputSDL_DeviceLabel(int d, char *out, int cap)
         snprintf(out, (size_t)cap, "%s", nm);
 }
 
+enum { BACK_MENU = 1, BACK_BENCH = 2 };         /* (Back Button, below) */
+static int back_taken(int d);
+static int back_place(void);
+static void back_press(int place, int player);
 static void read_device_state(int d, int *_up, int *_down, int *left, int *right, int *_fire, int *skip);
 
 /* NAME / GUID / ID / BUTTONS / AXES / POWER / RAW X / RAW Y, and the directions it reads now. */
@@ -1576,6 +1580,16 @@ void InputSDL_HandleEvent(const SDL_Event *e)
             if (!GameLoop_Active() && !NetplayMatch_Enabled())
                 s_quickSaveAt = SDL_GetTicks() | 1u;
         }
+        /* Back Button: ESC in a menu, BACKSPACE there and on the bench; not while a name is typed. */
+        if ((e->key.keysym.sym == SDLK_BACKSPACE || e->key.keysym.sym == SDLK_ESCAPE || e->key.keysym.sym == SDLK_AC_BACK) && e->key.repeat == 0 &&
+            !_gTextInputActive && !s_rawOn) {
+            const int place = back_place();
+            if (place == BACK_BENCH && e->key.keysym.sym == SDLK_BACKSPACE) {
+                back_press(place, 0);           /* (whichever player the bench is of) */
+                back_press(place, 1);
+            } else if (place == BACK_MENU)
+                back_press(place, 0);
+        }
         /* One of the player's own keys ([input] key_*): a control, and nothing else. */
         int act = bound_action(e->key.keysym.scancode);
         if (act >= 0) {
@@ -1770,7 +1784,8 @@ void InputSDL_HandleEvent(const SDL_Event *e)
         const int bFire = bd >= 0 ? cfg_button(bd, dev_cfg(bd), 0) : -1;
         const int bBench = bd >= 0 ? cfg_button(bd, dev_cfg(bd), 1) : -1;
         if ((bFire >= 0 ? e->cbutton.button == bFire
-                        : e->cbutton.button == SDL_CONTROLLER_BUTTON_A || e->cbutton.button == SDL_CONTROLLER_BUTTON_B) &&
+                        : e->cbutton.button == SDL_CONTROLLER_BUTTON_A ||
+                          (e->cbutton.button == SDL_CONTROLLER_BUTTON_B && !back_place())) &&
             s_player_dev[0] >= 0 && s_dev_gc[s_player_dev[0]] && s_dev_id[s_player_dev[0]] == e->cbutton.which)
             s_fire_event_pad = 1;
         /* A button CONTROLLER SETUP made FIRE or BENCH is that and nothing else (Y is no replay). */
@@ -1994,7 +2009,7 @@ static void read_device_state(int d,
                      _up, _down, left, right);
         if (cfgFire >= 0 ? dev_button(d, cfgFire)
                          : SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_A) ||
-                           SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_B))
+                           (SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_B) && !back_taken(d)))
             *_fire = 1;
         if (skip && SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_B))
             *skip = 1;
@@ -2024,7 +2039,7 @@ static void read_device_state(int d,
         }
         /* FIRE: CONTROLLER SETUP's button, else any but the BENCH one. */
         for (int b = 0; b < nbtns; ++b) {
-            if ((cfgFire >= 0 ? b == cfgFire : b != cfgBench) && SDL_JoystickGetButton(raw, b)) {
+            if ((cfgFire >= 0 ? b == cfgFire : b != cfgBench && !(b == 1 && back_taken(d))) && SDL_JoystickGetButton(raw, b)) {
                 *_fire = 1;
                 break;
             }
@@ -2043,6 +2058,70 @@ static void read_pad_state(int slot,
 {
     read_device_state(s_player_dev[slot], _up, _down, left, right, _fire, skip);
 }
+
+/* ---- Back Button (include/back_button.h) ----
+ *
+ * The pad's other button, the one that is not FIRE nor (on the bench) BENCH, goes back while a menu or the bench is up. A
+ * press is read as one or the other as it is made, and is that until it is let go: one that closed the bench is no kick when
+ * the match goes on, and a shot held as the bench comes up is no way out of it. Never online, where the match has its own. */
+static uint32_t s_menuAt;                       /* a menu's last frame (0 none yet) */
+static uint8_t  s_backWas[INPUTSDL_MAX_DEVICES], s_backTaken[INPUTSDL_MAX_DEVICES];
+static uint32_t s_backAt[2][2];                 /* [menu, bench][player]: pressed, not yet asked for */
+
+static int back_place(void)
+{
+    extern int32_t Mods_IsOn(const char *slug), NetplayMatch_Enabled(void), GameLoop_Active(void);
+    extern uint16_t _inSubstitutesMenu;
+    if (NetplayMatch_Enabled() || !Mods_IsOn("backbutton"))
+        return 0;
+    if (GameLoop_Active() && _inSubstitutesMenu)
+        return BACK_BENCH;
+    return s_menuAt && (int32_t)(SDL_GetTicks() - s_menuAt) < 400 ? BACK_MENU : 0;
+}
+/* The button it is on a device, -1 none. */
+static int back_which(int d, int place)
+{
+    const PadConfig *c = dev_cfg(d);
+    const int fire = cfg_button(d, c, 0), bench = cfg_button(d, c, 1), first = s_dev_gc[d] ? SDL_CONTROLLER_BUTTON_A : 0;
+    const int other = s_dev_gc[d] ? SDL_CONTROLLER_BUTTON_B : 1;
+    const int b = fire == other ? first : other;
+    if (b >= dev_button_count(d) || (place == BACK_BENCH && b == bench))
+        return -1;
+    return b;
+}
+static void back_press(int place, int player)
+{
+    if (place)
+        s_backAt[place - 1][player] = SDL_GetTicks() | 1u;
+}
+/* Each frame, before the pads are read. */
+static void back_poll(int split)
+{
+    const int place = back_place();
+    for (int d = 0; d < INPUTSDL_MAX_DEVICES; d++) {
+        const int down = dev_open(d) && dev_button(d, back_which(d, place));
+        if (down && !s_backWas[d] && place && (d == s_player_dev[0] || d == s_player_dev[1])) {
+            s_backTaken[d] = 1;
+            back_press(place, d == s_player_dev[1] || split);
+        }
+        if (!down)
+            s_backTaken[d] = 0;
+        s_backWas[d] = (uint8_t)down;
+    }
+}
+static int back_taken(int d) { return s_backTaken[d]; }
+static int32_t back_ask(int place, int player)
+{
+    const uint32_t at = s_backAt[place - 1][player];
+    s_backAt[place - 1][player] = 0;
+    return at && (int32_t)(SDL_GetTicks() - at) < 600;
+}
+int32_t InputSDL_BackInMenu(void)
+{
+    s_menuAt = SDL_GetTicks() | 1u;
+    return back_ask(BACK_MENU, 0) | back_ask(BACK_MENU, 1);
+}
+int32_t InputSDL_BackOnBench(int32_t player) { return player >= 1 && player <= 2 && back_ask(BACK_BENCH, player - 1); }
 
 /* While the intro is on screen, a device other than player 1's that presses fire
  * becomes player 1: "the one I press fire on is the one I play with". The one it
@@ -2540,6 +2619,8 @@ void InputSDL_PostFrame(void)
                 fprintf(stderr, "[input] the pad is player 1's again\n");
         }
     }
+
+    back_poll(split);
 
     /* Player 1: keyboard + pad 0 (combined), or the keyboard alone when split. The page's
      * on-screen controls count as the keyboard. */

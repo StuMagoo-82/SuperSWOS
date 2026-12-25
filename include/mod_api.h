@@ -147,6 +147,10 @@ typedef struct ModDef {
     /* Like frameDrawn, but every mod's frameUnder runs before any mod's frameDrawn: shading that
      * belongs to the picture (a darkened band), so what the other mods draw goes over it. */
     void (*frameUnder)(void);
+    /* The shown frame as it is given its colours (SDL): `argb` its picture, `pitch` pixels a row, no HUD in it yet, before it
+     * is scaled: a mod with more colours than the palette puts them in. NULL: say 1 when there is any to put in now, 0 not.
+     * The palette's index of each pixel is Platform_FrameShown's. Drawing only. */
+    int32_t (*pictureColours)(uint32_t *argb, int32_t pitch);
 
     /* -- the match -- */
     void (*matchStart)(void);           /* kick-off: the teams on the pitch, the setup applied */

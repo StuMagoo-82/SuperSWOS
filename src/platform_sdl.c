@@ -2801,7 +2801,9 @@ static void render_frame_gpu(int pump_full)
     const int filter = slang ? 0 : s_pixel_filter;
     const int menuAlpha = menu_alpha_now();
     const int cpuAlpha = menuAlpha < 255 && !slang && !backdrop_shown();
-    if (_gArcadeMode || frame_captures_wanted(pump_full) || filter || cpuAlpha) {
+    extern int32_t ModHooks_PictureColours(uint32_t *argb, int32_t pitch);
+    const int modColours = !s_cut_on && ModHooks_PictureColours(NULL, 0);   /* (SuperSWOS Pitches: colours of its own) */
+    if (_gArcadeMode || frame_captures_wanted(pump_full) || filter || cpuAlpha || modColours) {
         fb = s_frame_rgba;
         int arcade_full = 0;
         if (_gArcadeMode) {
@@ -2815,9 +2817,12 @@ static void render_frame_gpu(int pump_full)
                 Arcade_CompositeOverlay(fb, _screen_width, _screen_width, _screen_height);
             }
         }
+        if (modColours && !arcade_full)
+            ModHooks_PictureColours(fb, _screen_width);
         frame_captures(fb, pump_full);
-        if (_gArcadeMode || filter || cpuAlpha)
+        if (_gArcadeMode || filter || cpuAlpha || modColours)
             f.argb = fb;
+        f.modColours = modColours && !_gArcadeMode;
         if (filter && !arcade_full && !_gArcadeMode && backdrop_shown()) {
             s_key_clear = 1;            /* (the picture drawn by the GPU, under the filtered frame) */
             chunky_to_rgba(fb, _screen_width);
@@ -2992,6 +2997,9 @@ static void render_frame_impl(int pump_full)
           extern void Arcade_CompositeOverlay(uint32_t *, int, int, int);
           if (_gArcadeMode)
               Arcade_CompositeOverlay(fb, fbpx, _screen_width, _screen_height); }
+        { extern int32_t ModHooks_PictureColours(uint32_t *argb, int32_t pitch);
+          if (!s_cut_on && ModHooks_PictureColours(NULL, 0))
+              ModHooks_PictureColours(fb, fbpx); }
     }
 
     frame_captures(fb, pump_full);

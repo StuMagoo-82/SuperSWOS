@@ -1,5 +1,5 @@
 /*
- * mod_superswos.c -- SuperSWOS's logo on the main menu, by Stu Magoo Games. GPL-3.0-or-later.
+ * mod_superswos.c -- SuperSWOS's logo on the main menu and its board behind the goal, by Stu Magoo Games. GPL-3.0-or-later.
  *
  * The logo is set into the menus' true-colour picture (the mod "backgrounds") at the picture's own sharpness, where the
  * game's logo stands, for as long as the main menu is up; the game's logo is hidden behind it. With no picture behind
@@ -149,8 +149,182 @@ static void gold_rows(void)
     }
 }
 
+/* ---- the board behind the goal ---- */
+
+/* The game's board there says '96/'97, whatever the season, and now and then rolls round to SWOS and back (adverts.c, the
+ * second advert). SuperSWOS has that one; SENSIBLE WORLD OF SOCCER's either side stay. The board is in the pitch's tiles, so
+ * the replays, the night and the weather have it as they have the rest. */
+enum { BOARD_W = 128, BOARD_H = 6 };
+static const char *const kBoard[2][BOARD_H] = {       /* . charcoal, G gold (the palette's yellow), g the darker line, W white, e a cat's eye */
+  {
+    ".........GGGGGGGGGGGGGGGGGGGGGGGGGGG...WWWW.W..W.WWWW.WWWW.WWWW..GGGG..G...G..GGGG..GGGG.......GGGGGGGGGGGGGGGGGGGGGGGGGGGGG....",
+    ".......................................W....W..W.W..W.W....W..W..G.....G...G..G..G..G...........................................",
+    ".............gggggggggggggggggggggg....WWWW.W..W.WWWW.WWW..WWW...GGGG..G.G.G..G..G..GGGG......gggggggggggggggggggggg............",
+    "..........................................W.W..W.W....W....W.W......G..GG.GG..G..G.....G........................................",
+    ".................GGGGGGGGGGGGGGGGG.....WWWW.WWWW.W....WWWW.W..W..GGGG..G...G..GGGG..GGGG.....GGGGGGGGGGGGGGG....................",
+    "................................................................................................................................",
+  },
+  {
+    "GGGGGGGGGGGG.GGGGGGG.GGGGGG....G...G.GG.GGGGG.GGG.G....G....G....G....GGGGG....G....G.GGG.G....G....GGGGGGG.GGGGGGG.GGGGGGGGGGGG",
+    "GGGGGGGGGGGG...GGG...GGGGGG.GGGGG.GG.GG.GGGGG..G..G.GG.G.GGGG.GG.G.GG.GGGGG.GGGG.GG.G..G..G.GGGG.GGGGGGGGGG...GGG...GGGGGGGGGGGG",
+    "GGGGGGGGGGGG.WWW.WWW.GGGGGG....GG.GG.GG.GGGGG.G.G.G....G.G..G.GG.G.GG.GGGGG.G..G....G.G.G.G...GG....GGGGGGG.WWW.WWW.GGGGGGGGGGGG",
+    "GGGGGGGGGGGG.WeWWWeW.GGGGGGGGG.GG.GG.GG.GGGGG.GGG.G.GG.G.GG.G.GG.G.GG.GGGGG.GG.G.GG.G.GGG.G.GGGGGGG.GGGGGGG.WeWWWeW.GGGGGGGGGGGG",
+    "GGGGGGGGGGGG.WWW.WWW.GGGGGG....GG.GG....GGGGG.GGG.G.GG.G....G....G....GGGGG....G.GG.G.GGG.G....G....GGGGGGG.WWW.WWW.GGGGGGGGGGGG",
+    "GGGGGGGGGGGGG.......GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG.......GGGGGGGGGGGGG",
+  }
+};
+
+static void board_paint(uint8_t *to, int32_t x, int32_t row, int32_t which, const uint8_t colour[5])
+{
+    for (int32_t i = 0; i < 16; i++) {
+        const char c = kBoard[which][row][x + i];
+        to[i] = colour[c == 'G' ? 1 : c == 'g' ? 2 : c == 'W' ? 3 : c == 'e' ? 4 : 0];
+    }
+}
+
+static uint8_t entry_near(int32_t r, int32_t g, int32_t b, int32_t white)       /* (not one of the grass's: SuperSWOS Pitches paints those) */
+{
+    extern uint8_t _paletteIndices[];
+    int32_t best = 3, least = 1 << 30;
+    for (int32_t i = 1; i < 256; i++) {
+        uint8_t c[3];
+        int32_t grass = i == 8;
+        for (int32_t k = 0; k < 9; k++)
+            grass |= _paletteIndices[k] == i;
+        if (grass)
+            continue;
+        ModApi_PaletteColour((uint8_t)i, &c[0], &c[1], &c[2]);
+        const int32_t dr = c[0] * 255 / white - r, dg = c[1] * 255 / white - g, db = c[2] * 255 / white - b, d = dr * dr * 2 + dg * dg * 3 + db * db;
+        if (d < least) {
+            least = d;
+            best = i;
+        }
+    }
+    return (uint8_t)best;
+}
+
+/* The plain fence behind the bottom goal: three of them, which stay still -- SuperSWOS either side, Stu Magoo Games in the
+ * middle. The fence's tiles are the same ones over and over, so its 30 cells across, two down, are given tiles of their own. A
+ * photographer and two policemen stand where the middle one goes: they are moved into the plain fence beside it. */
+enum { LOW_ROW = 49, LOW_ROWS = 2, LOW_COL = 7, LOW_COLS = 30, LOW_Y = LOW_ROW * 16, LOW_X = LOW_COL * 16, LOW_W = LOW_COLS * 16, LOW_H = LOW_ROWS * 16,
+       FENCE = 800, FENCE_H = 7 };
+static uint8_t s_low[LOW_ROWS * LOW_COLS][256];
+static const uint8_t *s_lowOf[LOW_ROWS * LOW_COLS];     /* the game's own there */
+
+static uint8_t *low_at(uint8_t *p, int32_t x, int32_t y) { return p + (y - LOW_Y) * LOW_W + x - LOW_X; }
+static int32_t grass(uint8_t v)
+{
+    extern uint8_t _paletteIndices[];
+    return v == _paletteIndices[0] || v == _paletteIndices[1] || v == _paletteIndices[2];
+}
+static void low_boards(const uint8_t colour[5])
+{
+    extern uint8_t *_s_pitchFullPtrs[];
+    static uint8_t was[LOW_H * LOW_W], now[LOW_H * LOW_W];
+    enum { CLEAN = 48, HEADS = FENCE - 4 };     /* (how far along the fence there is nobody; the goal's shadow is above) */
+    static const int16_t kMove[2][3] = { { 319, 335, 248 }, { 336, 358, 572 } }, kAt[3] = { 112, 272, 432 };
+    uint8_t **cell = &_s_pitchFullPtrs[LOW_ROW * 42 + LOW_COL];
+    for (int32_t i = 0; i < LOW_ROWS * LOW_COLS; i++) {
+        uint8_t **p = &cell[i / LOW_COLS * 42 + i % LOW_COLS];
+        if (!*p)
+            return;
+        if (*p != s_low[i])
+            s_lowOf[i] = *p;                    /* (else ours from the last match, the pitch not read again) */
+        for (int32_t y = 0; y < 16; y++)
+            memcpy(&was[(i / LOW_COLS * 16 + y) * LOW_W + i % LOW_COLS * 16], s_lowOf[i] + y * 16, 16);
+    }
+    for (int32_t y = FENCE; y < FENCE + FENCE_H; y++)   /* (the game's fence: the same every four across, and no grass) */
+        for (int32_t x = 364; x < 412; x++)
+            if (*low_at(was, x, y) != *low_at(was, x - 4, y) || grass(*low_at(was, x, y)))
+                return;
+    memcpy(now, was, sizeof now);
+    for (int32_t k = 0; k < 2; k++)
+        for (int32_t y = HEADS; y < LOW_Y + LOW_H; y++)
+            for (int32_t x = kMove[k][0]; x < kMove[k][1]; x++)
+                *low_at(now, x, y) = *low_at(was, x + CLEAN, y);
+    for (int32_t k = 0; k < 3; k++)
+        for (int32_t i = 0; i < 128; i++) {
+            *low_at(now, kAt[k] + i, FENCE) = colour[3];
+            for (int32_t y = 0; y < BOARD_H; y++) {
+                const char c = kBoard[k == 1][y][i];
+                *low_at(now, kAt[k] + i, FENCE + 1 + y) = colour[c == 'G' ? 1 : c == 'g' ? 2 : c == 'W' ? 3 : c == 'e' ? 4 : 0];
+            }
+        }
+    for (int32_t k = 0; k < 2; k++)
+        for (int32_t y = HEADS; y < LOW_Y + LOW_H; y++)
+            for (int32_t x = kMove[k][0]; x < kMove[k][1]; x++) {
+                const uint8_t v = *low_at(was, x, y);
+                if (y < FENCE || y > FENCE + 9 ? !grass(v) : v != *low_at(was, x + CLEAN, y))
+                    *low_at(now, x - kMove[k][0] + kMove[k][2], y) = v;
+            }
+    for (int32_t i = 0; i < LOW_ROWS * LOW_COLS; i++) {
+        for (int32_t y = 0; y < 16; y++)
+            memcpy(s_low[i] + y * 16, &now[(i / LOW_COLS * 16 + y) * LOW_W + i % LOW_COLS * 16], 16);
+        cell[i / LOW_COLS * 42 + i % LOW_COLS] = s_low[i];
+    }
+    fprintf(stderr, "[superswos] the boards behind the bottom goal\n");
+}
+
+static int32_t s_board;                         /* a match's first frames: 1 to do */
+static void board_start(void) { s_board = 1; }
+
+static void board_make(void)
+{
+    extern uint8_t *_advert2Pointers[8], *_s_pitchFullPtrs[];
+    static uint8_t old[BOARD_H][BOARD_W];       /* the game's: 1 its letters */
+    static int32_t known;
+    uint8_t white, g, b, colour[5];
+    if (!s_board)
+        return;
+    Platform_PaletteRgb(2, &white, &g, &b);
+    if (white < 60)                             /* (still dark) */
+        return;
+    s_board = 0;
+    for (int32_t t = 0; t < 8; t++)
+        if (!_advert2Pointers[t])
+            return;
+    if (!known) {
+        for (int32_t y = 0; y < BOARD_H; y++)
+            for (int32_t x = 0; x < BOARD_W; x++)
+                known += old[y][x] = _advert2Pointers[x / 16][y * 16 + x % 16] == 3;
+        if (known < 60 || known > 400) {        /* (another's boards) */
+            known = 0;
+            return;
+        }
+    }
+    static const uint8_t kInks[5][3] = { { 26, 27, 32 }, { 255, 240, 0 }, { 196, 128, 0 }, { 244, 244, 244 }, { 0, 170, 0 } };
+    for (int32_t i = 0; i < 5; i++)
+        colour[i] = entry_near(kInks[i][0], kInks[i][1], kInks[i][2], white);
+    int32_t boards = 0;
+    for (int32_t row = 0; row < 55; row++)
+        for (int32_t col = 0; col + 8 <= 42; col++)
+            for (int32_t dy = 0; dy + BOARD_H <= 16; dy++) {
+                int32_t same = 1;
+                for (int32_t t = 0; t < 8 && same; t++) {
+                    const uint8_t *tile = _s_pitchFullPtrs[row * 42 + col + t];
+                    for (int32_t k = 0; tile && k < 5 * 16 && same; k++)
+                        same = (tile[(dy + k / 16) * 16 + k % 16] == 3) == old[k / 16][t * 16 + k % 16];
+                    same = same && tile;
+                }
+                if (!same)
+                    continue;
+                boards++;
+                for (int32_t t = 0; t < 8; t++)
+                    for (int32_t y = 0; y < BOARD_H; y++)
+                        board_paint(_s_pitchFullPtrs[row * 42 + col + t] + (dy + y) * 16, t * 16, y, 0, colour);
+            }
+    if (boards)                                 /* (its moving advert with it: board, the other side, board) */
+        for (int32_t t = 0; t < 8; t++)
+            for (int32_t y = 0; y < 3 * BOARD_H; y++)
+                board_paint(_advert2Pointers[t] + y * 16, t * 16, y % BOARD_H, y / BOARD_H == 1, colour);
+    low_boards(colour);                         /* (it knows its fence; a rematch's pitch may have ours already) */
+    fprintf(stderr, "[superswos] boards: %d (%d %d %d %d)\n", (int)boards, colour[0], colour[1], colour[2], colour[3]);
+}
+
 const ModDef ModDef_superswos = {
     .slug = SLUG,
+    .matchStart = board_start,
+    .matchFrame = board_make,
     .menuDrawBegin = draw_begin,
     .frameUnder = gold_rows,
 };

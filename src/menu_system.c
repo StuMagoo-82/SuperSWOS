@@ -4,6 +4,7 @@
  * SWOS DOS Reversed by Zlatko Karakaš (https://github.com/zlatkok)
  */
 #ifdef SWOS_SDL_BUILD
+#include "back_button.h"
 #include "living_career.h"
 #include <stdio.h>   /* SWOS_MENU_NAV_LOG */
 #include <stdlib.h>
@@ -2085,6 +2086,8 @@ void MenuProc(void)
     MenuCheckControls();
     MenuInputInjectPoint();   /* stable harness input-injection anchor — break here by SYMBOL */
 #ifdef SWOS_SDL_BUILD
+    if (InputSDL_BackInMenu() && !_seasonUpdateInProgress)
+        MenuMouse_Back();                                                /* Back Button (menu_mouse.c) */
     { extern void MenuMouse_Frame(void); MenuMouse_Frame(); }            /* the mouse (menu_mouse.c) */
     { extern void CareerAutopilot_Tick(void); CareerAutopilot_Tick(); }  /* --career-golden */
     { extern void ModMatch_TestFriendlyTick(void); ModMatch_TestFriendlyTick(); }  /* SWOS_TEST_FRIENDLY */
