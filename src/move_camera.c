@@ -280,6 +280,13 @@ target_ball_position:
 results_screen_camera_target:
     targetX = 0x150;
     targetY = 0x81;
+#ifdef SWOS_SDL_BUILD
+    {   /* (SuperSWOS's Pitch Invasion: the winners' end) */
+        extern int32_t PitchInvasion_AtBottom(void);
+        if (PitchInvasion_AtBottom())
+            targetY = 0x301;
+    }
+#endif
     _cameraXVelocity = 0;
     _cameraYVelocity = 0;
     goto offset_and_clamp_to_view;

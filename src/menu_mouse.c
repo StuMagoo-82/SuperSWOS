@@ -382,6 +382,13 @@ int32_t MenuMouse_TakeClick(void)
     return any;
 }
 
+/* Where along a bar from `x`, `w` wide, the mouse is: 0..100 in tens (the pause menu's volume). */
+int32_t MenuMouse_BarAt(int32_t x, int32_t w)
+{
+    const int32_t at = (s_lastX - _menu_draw_x_offset - x) * 10 / w + 1;
+    return at < 0 ? 0 : at > 10 ? 100 : at * 10;
+}
+
 /* A frame of a screen that draws its own boxes and reads its own controls (REPLAY / EXIT after a
  * match, src/replay_menu.c): the cursor as in a menu; the box (x, y, w, h in the menu's pixels) the
  * mouse moved onto or was clicked on, -1 for none; *clicked 1 for a left click on it. */

@@ -530,6 +530,7 @@ void PlayMissGoalSample(void)
     /* The PC game, at both callers (UpdatePlayers): PlayGoalkeeperSavedComment, PlayMissGoalSample. */
     DOS_SOUND(DOS_EV_KEEPER_SAVED, (int16_t)_penaltiesState[0] == -1);
     DOS_SOUND(DOS_EV_MISS_CROWD, 0);
+    CROWD_GASP();
     if (_trainingGame != 0)
         return;
     _sfxQueueCount = 0x0A;
@@ -605,6 +606,7 @@ void PlayGoalKickOffSample(void)
     /* The PC game (CheckIfBallOutOfPlay): PlayNearMissComment, PlayMissGoalSample. */
     DOS_SOUND(DOS_EV_NEAR_MISS, (int16_t)_penaltiesState[0] == -1);
     DOS_SOUND(DOS_EV_MISS_CROWD, 0);
+    CROWD_GASP();
     if (_trainingGame != 0)
         return;
     if (HandleKickSampleAndCrowd(3, SFX_CROWD_NEARMISS) != 0)

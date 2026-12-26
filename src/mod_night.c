@@ -60,6 +60,10 @@ typedef struct {
 
 static int32_t s_pending, s_night;
 static uint8_t s_light[LH][LW];          /* each place's light, x 180: 0.60 in the dark (108) .. 1.42 under a lamp (255) */
+/* SuperSWOS Pitches' ground has mowing, mud and a lighter green, and the light above was lost in them (Stuart, 25 Dec 2026):
+ * there the pools are brighter and the dark between them darker. x 140. */
+static uint8_t s_own[LH][LW];
+#define OWN_ONE 140.0f
 static float s_nightPal[256][3];         /* each colour as night has it, before its light */
 static int32_t s_lightMade;
 static Snap s_snap[SNAPS];
@@ -67,6 +71,7 @@ static int32_t s_snapNext;
 static uint8_t s_shade[256][256 / 8];    /* [pitch colour][drawn colour]: that colour in shadow */
 static uint8_t s_pal[256][3];
 static int32_t s_palKnown;
+static uint32_t s_colours;               /* up by one when they are read again */
 static uint8_t *s_rgba;
 static int32_t s_rgbaW, s_rgbaH;
 static GfxTexture *s_tex;
@@ -100,7 +105,19 @@ static int32_t tonight(void)
     return night;
 }
 
+extern uint32_t SuperPitches_Version(void);
 int32_t Night_Now(void) { return s_night; }
+static void light_make(void);
+/* The light of a place on the pitch: about 0.5 in the dark, 1.8 under a lamp. */
+float Night_LitAt(int32_t x, int32_t y)
+{
+    int32_t lx = x / LIGHT_STEP, ly = y / LIGHT_STEP;
+    if (!s_lightMade)
+        light_make();
+    lx = lx < 0 ? 0 : lx >= LW ? LW - 1 : lx;
+    ly = ly < 0 ? 0 : ly >= LH ? LH - 1 : ly;
+    return (float)s_own[ly][lx] / 140.0f;
+}
 
 /* ---- the light ---- */
 
@@ -113,16 +130,30 @@ static void light_make(void)
     for (int32_t y = 0; y < LH; y++)
         for (int32_t x = 0; x < LW; x++) {
             const float wx = (float)(x * LIGHT_STEP), wy = (float)(y * LIGHT_STEP);
-            float lit = 0.60f;
+            float lit = 0.60f, own = 0.46f;
             for (int32_t k = 0; k < 6; k++) {
                 const float dx = wx - at[k][0], dy = wy - at[k][1], r2 = dx * dx + dy * dy;
                 lit += 0.55f * expf(-r2 / (190.0f * 190.0f)) + 0.12f * expf(-r2 / (400.0f * 400.0f));
+                own += 1.20f * expf(-r2 / (165.0f * 165.0f)) + 0.09f * expf(-r2 / (400.0f * 400.0f));
             }
             if (lit > 1.416f)
                 lit = 1.416f;
             s_light[y][x] = (uint8_t)(lit * 180.0f + 0.5f);
+            if (own > 1.35f)                        /* (no hard edge where a pool is full) */
+                own = 1.35f + 0.45f * (1.0f - expf(-(own - 1.35f) / 0.45f));
+            s_own[y][x] = (uint8_t)(own * OWN_ONE + 0.5f);
         }
     s_lightMade = 1;
+}
+
+/* A colour of our ground under a light: blue in the dark, whiter under a lamp. */
+static void own_colour(const uint8_t rgb[3], float lit, float n[3])
+{
+    float t = (lit - 0.5f) / 1.0f;
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    n[0] = rgb[0] * (0.56f + 0.16f * t);
+    n[1] = rgb[1] * (0.69f + 0.04f * t);
+    n[2] = rgb[2] * (1.02f - 0.12f * t);
 }
 
 /* (Big Matches' picture of the pitch) a colour of the pitch as tonight's lights have it there. */
@@ -134,13 +165,13 @@ void Night_Light(int32_t x, int32_t y, uint8_t rgb[3])
         light_make();
     lx = lx < 0 ? 0 : lx >= LW ? LW - 1 : lx;
     ly = ly < 0 ? 0 : ly >= LH ? LH - 1 : ly;
-    const float lit = (float)s_light[ly][lx] / 180.0f;
+    const float lit = (float)s_own[ly][lx] / OWN_ONE;
     if (rgb[0] > 200 && rgb[1] > 200 && rgb[2] > 200)
         n[0] = n[1] = n[2] = 235;
     else {
-        n[0] = rgb[0] * 0.66f * lit;
-        n[1] = rgb[1] * 0.72f * lit;
-        n[2] = rgb[2] * 0.95f * lit;
+        own_colour(rgb, lit, n);
+        for (int32_t i = 0; i < 3; i++)
+            n[i] *= lit;
     }
     for (int32_t i = 0; i < 3; i++)
         rgb[i] = (uint8_t)(n[i] > 255 ? 255 : n[i]);
@@ -187,6 +218,7 @@ static void shade_make(void)
     for (int32_t a = 0; a < 256; a++)                   /* (the game's shadows: colour 8 over whatever is under them) */
         s_shade[a][SHADOW_COLOUR >> 3] |= (uint8_t)(1 << (SHADOW_COLOUR & 7));
     s_palKnown = 1;
+    s_colours++;
 }
 
 /* ---- the frames ---- */
@@ -247,6 +279,22 @@ static void replay_begin(int32_t first, int32_t fresh)
     keep_pitch();
 }
 
+/* The replay's spinning R, drawn into the frame at x, 14: it is the television's, not lit by the ground's lights. */
+extern uint16_t _normalReplayRunning;
+static int32_t s_markX = -99;
+void Night_ReplayMark(int32_t x) { s_markX = x; }
+
+/* This frame's ground is ours to paint, all of it (frame_under): the day's need not be. */
+int32_t Night_Paints(const uint8_t *shown)
+{
+    if (!s_night || !s_lightMade || ModApi_InMenus() || (!ModApi_InMatch() && !ModApi_InReplay()))
+        return 0;
+    for (int32_t i = 0; i < SNAPS; i++)
+        if (s_snap[i].frame == shown && s_snap[i].pix)
+            return shown != NULL;
+    return 0;
+}
+
 /* The shown frame: its pitch painted over as night has it. */
 static void frame_under(void)
 {
@@ -292,7 +340,24 @@ static void frame_under(void)
         if (!s_rgba)
             return;
     }
-    const uint8_t *hud = Platform_HudLayerBuffer();
+    /* Each place under its light, worked out once and kept: the lights do not move, and working them out for every pixel of
+     * every frame made a night match slow (Stuart, 26 Dec 2026). A place's key: its colour's number and the turn it was
+     * made in, a new one when the colours, the ground or the match change. */
+    static uint16_t key[WORLD_H][WORLD_W];
+    static uint8_t memo[WORLD_H][WORLD_W][3];
+    static uint32_t ofGround, ofColours;
+    static uint16_t turn;
+    if (!turn || ofGround != SuperPitches_Version() || ofColours != s_colours) {
+        ofGround = SuperPitches_Version();
+        ofColours = s_colours;
+        if (++turn > 255) {
+            turn = 1;
+            memset(key, 0, sizeof key);
+        }
+    }
+    const int32_t replayMark = ModApi_InReplay() && _normalReplayRunning == 0;
+    /* (an instant replay shows no names or numbers, and leaves the last ones in their layer: holes the shape of them) */
+    const uint8_t *hud = replayMark ? NULL : Platform_HudLayerBuffer();
     for (int32_t y = 0; y < h; y++) {
         const uint8_t *f = shown + (size_t)y * (size_t)stride, *p = s->pix + (size_t)y * (size_t)w;
         const uint8_t *u = hud ? hud + (size_t)y * (size_t)w : NULL;
@@ -304,9 +369,18 @@ static void frame_under(void)
             const int32_t wx0 = s->cx + x, wy0 = s->cy + y;
             /* (the crowd, the boards and what stands among them -- drawn over the pitch, animated: the night's whatever they are) */
             const int32_t stands = wy0 < 96 || wy0 > 800 || wx0 < 66 || wx0 > 606;
-            const uint8_t a = stands ? b : p[x];
-            const int32_t shadow = a != b && (s_shade[a][b >> 3] >> (b & 7) & 1);
-            if ((a == b || shadow) && !(u && u[x])) {
+            const int32_t mark = replayMark && y >= 12 && y < 44 && x >= s_markX - 2 && x < s_markX + 32 && b != p[x];
+            const uint8_t a = stands && !mark ? b : p[x];
+            const int32_t shadow = !mark && a != b && (s_shade[a][b >> 3] >> (b & 7) & 1);
+            const int32_t kept = a == b && wx0 >= 0 && wy0 >= 0 && wx0 < WORLD_W && wy0 < WORLD_H;
+            const uint16_t want = (uint16_t)(turn << 8 | a);
+            if (kept && key[wy0][wx0] == want && !(u && u[x])) {
+                const uint8_t *m = memo[wy0][wx0];
+                o[0] = m[0];
+                o[1] = m[1];
+                o[2] = m[2];
+                o[3] = 255;
+            } else if ((a == b || shadow) && !(u && u[x])) {
                 int32_t lx = (s->cx + x) / LIGHT_STEP;
                 lx = lx < 0 ? 0 : lx >= LW ? LW - 1 : lx;
                 static const uint8_t bayer[4][4] = { { 0, 8, 2, 10 }, { 12, 4, 14, 6 }, { 3, 11, 1, 9 }, { 15, 7, 13, 5 } };
@@ -324,14 +398,14 @@ static void frame_under(void)
                     float own[3];
                     uint8_t rgb[3];
                     if (SuperPitches_At(a, wx, wy, rgb)) {      /* (SuperSWOS Pitches' ground: a little lighter than ours by day) */
+                        const float mine = floorf((float)s_own[ly][lx] * (1.0f / (OWN_ONE * 0.03f)) + (float)bayer[wy & 3][wx & 3] * (1.0f / 16.0f)) * 0.03f;
+                        k = shadow ? mine * 0.5f : mine;
                         if (!shadow) {                          /* (lit as the pitch is to the boards, then going) */
                             const int32_t across = wx < 55 ? 55 - wx : wx > 626 ? wx - 626 : 0, down = wy < 97 ? 97 - wy : wy > 799 ? wy - 799 : 0;
                             const int32_t past = across > down ? across : down;
-                            k = lit * (1.0f - 0.28f * (float)(past < 14 ? past : 14) / 14.0f);
+                            k = mine * (1.0f - 0.28f * (float)(past < 14 ? past : 14) / 14.0f);
                         }
-                        own[0] = rgb[0] * 0.66f;
-                        own[1] = rgb[1] * 0.72f;
-                        own[2] = rgb[2] * 0.95f;
+                        own_colour(rgb, mine, own);
                         n = own;
                     }
                     const float vr = n[0] * k, vg = n[1] * k, vb = n[2] * k;
@@ -340,6 +414,13 @@ static void frame_under(void)
                     o[2] = (uint8_t)(vb > 255 ? 255 : vb);
                 }
                 o[3] = 255;
+                if (kept) {
+                    uint8_t *m = memo[wy0][wx0];
+                    m[0] = o[0];
+                    m[1] = o[1];
+                    m[2] = o[2];
+                    key[wy0][wx0] = want;
+                }
             } else if (u && u[x]) {
                 o[0] = o[1] = o[2] = o[3] = 0;
             } else {                    /* (a sprite, as it is: left clear, the day's grass showed round its edges, scaled up) */

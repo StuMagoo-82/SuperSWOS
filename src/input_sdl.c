@@ -1020,6 +1020,43 @@ void InputSDL_PadButtonName(int d, int bench, int b, char *out, int cap)
         snprintf(out, (size_t)cap, "BUTTON %d", b);
 }
 
+/* The pause menu's CONTROLS page (mod_tv.c): what a match button is called, `family` 0 PlayStation's, 1 Xbox's names, 2 the
+ * keyboard's; `what` 0 move, 1 kick, 2 bench. Player 1's own choices where he has made any. */
+void InputSDL_MatchControlName(int family, int what, char *out, int cap)
+{
+    static const char *const ps[] = { "CROSS", "CIRCLE", "SQUARE", "TRIANGLE", "SHARE", "PS", "OPTIONS", "L3", "R3", "L1", "R1", "UP", "DOWN", "LEFT", "RIGHT" };
+    static const char *const xb[] = { "A", "B", "X", "Y", "BACK", "GUIDE", "START", "LS", "RS", "LB", "RB", "UP", "DOWN", "LEFT", "RIGHT" };
+    const int taps = s_callBench[0] == INPUTSDL_BENCH_TAPS;
+    if (family == 2) {
+        if (what == 2)
+            snprintf(out, (size_t)cap, "%s", taps || bound_action(SDL_SCANCODE_W) >= 0 ? "3 TAPS" : "W");
+        else if (what == 1)
+            snprintf(out, (size_t)cap, "%s", s_bind[BIND_FIRE] != SDL_SCANCODE_UNKNOWN ? SDL_GetScancodeName(s_bind[BIND_FIRE]) : "CTRL/ENTER");
+        else if (s_bind[BIND_UP] == SDL_SCANCODE_UNKNOWN && s_bind[BIND_LEFT] == SDL_SCANCODE_UNKNOWN)
+            snprintf(out, (size_t)cap, "ARROWS");
+        else {
+            snprintf(out, (size_t)cap, "%s %s %s %s", SDL_GetScancodeName(s_bind[BIND_UP]), SDL_GetScancodeName(s_bind[BIND_LEFT]),
+                     SDL_GetScancodeName(s_bind[BIND_DOWN]), SDL_GetScancodeName(s_bind[BIND_RIGHT]));
+            if (strlen(out) > 9)
+                snprintf(out, (size_t)cap, "YOUR KEYS");
+        }
+    } else {
+        const int d = InputSDL_PlayerDevice(0);
+        const int b = what && d >= 0 && s_dev_gc[d] ? cfg_button(d, dev_cfg(d), what == 2) : -1;
+        if (!what)
+            snprintf(out, (size_t)cap, "STICK/D-PAD");
+        else if (what == 2 && taps)
+            snprintf(out, (size_t)cap, "3 TAPS");
+        else if (b >= 0 && b < (int)(sizeof ps / sizeof ps[0]))
+            snprintf(out, (size_t)cap, "%s", family ? xb[b] : ps[b]);
+        else
+            snprintf(out, (size_t)cap, "%s", what == 2 ? (family ? "X" : "SQUARE") : family ? "A/B" : "CROSS/CIRCLE");
+    }
+    for (char *p = out; *p; p++)
+        if (*p >= 'a' && *p <= 'z')
+            *p -= 32;
+}
+
 /* Set FIRE or BENCH; the other one, if it was that button, takes the old one's place
  * (SWOS 2020's selectButton swaps). Returns 0, 1 for a button that cannot be either. */
 int InputSDL_SetPadButton(int d, int bench, int b)

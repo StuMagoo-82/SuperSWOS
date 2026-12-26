@@ -22,6 +22,8 @@ extern const ModDef ModDef_tvmenus;     /* src/mod_menus.c (SuperSWOS: the menus
 extern const ModDef ModDef_tvgraphics;  /* src/mod_tv.c (SuperSWOS: a broadcast's score, bar and statistics) */
 extern const ModDef ModDef_starplayers; /* src/mod_star.c (SuperSWOS: the world's top ten) */
 extern const ModDef ModDef_nightmatches; /* src/mod_night.c (SuperSWOS: under the lights) */
+extern const ModDef ModDef_pitchinvasion; /* src/mod_invasion.c (SuperSWOS: the winners' supporters on the pitch) */
+extern const ModDef ModDef_livingcrowd; /* src/mod_crowd.c (SuperSWOS: the supporters follow the match) */
 extern const ModDef ModDef_derbydays;   /* src/mod_derby.c (SuperSWOS: rivals' matches) */
 extern const ModDef ModDef_weather;     /* src/mod_weather.c */
 extern const ModDef ModDef_hair;        /* src/mod_hair.c */
@@ -93,6 +95,8 @@ const ModDef *const g_builtinMods[] = {
     MOD_SDL(ModDef_nightmatches)
     MOD_SDL(ModDef_superweather)        /* (over the night's picture, under the television's score) */
     MOD_SDL(ModDef_starplayers)
+    MOD_SDL(ModDef_livingcrowd)         /* (its crowd before Derby Days' own) */
+    MOD_SDL(ModDef_pitchinvasion)
     MOD_SDL(ModDef_derbydays)
     MOD_SDL(ModDef_superpitches)        /* (after the mods that draw on the pitch: it keeps it as they left it) */
     MOD_SDL(ModDef_tvgraphics)

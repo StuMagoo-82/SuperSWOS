@@ -48,6 +48,7 @@ enum {
     TWEAK_LEAGUE_RULES_2020        = 1u << 9,   /* its fixes 4-7: Greece from October, Israel twice,
                                                  * Italy 3 down / 3 up, Scotland three times */
     TWEAK_THREE_POINTS             = 1u << 10,  /* every league 3 points for a win */
+    TWEAK_STRONG_GOALKEEPERS       = 1u << 12,  /* half of the step of TWEAK_STRONGER_GOALKEEPER_AI (SuperSWOS) */
     TWEAK_FIVE_SUBSTITUTES         = 1u << 11,  /* every league and cup: 5 substitutes from a bench of 5 */
 };
 

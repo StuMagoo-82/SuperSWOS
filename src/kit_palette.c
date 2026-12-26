@@ -38,12 +38,13 @@ extern uint16_t _pitchType;
 #define R_FIRST       0x70               /* the replay R's bank */
 #define R_LAST        0x7F
 #define PITCH_ENTRIES 9
-#define MAX_TAKEN     16
+#define MAX_TAKEN     28
 
 static uint8_t s_twin[256];              /* entry -> its twin, 0 = not given away */
 static int32_t s_built, s_given;
 static uint8_t s_taken[MAX_TAKEN];       /* the entries this match's variants hold */
 static uint8_t s_takenColour[MAX_TAKEN]; /* their kit colour byte */
+static uint8_t s_takenOwn[MAX_TAKEN]; /* 1 + which colour of ours (KitPalette_Own); 0 a kit's */
 static int32_t s_takenCount;
 
 int32_t KitPalette_Active(void)
@@ -240,7 +241,8 @@ static void put_colour(int32_t e, uint16_t rgb12)
 void KitPalette_PitchApplied(void)
 {
     for (int32_t i = 0; i < s_takenCount; i++)
-        put_colour(s_taken[i], against_grass(KitVariants_Rgb12(s_takenColour[i])));
+        if (!s_takenOwn[i])
+            put_colour(s_taken[i], against_grass(KitVariants_Rgb12(s_takenColour[i])));
 }
 
 void KitPalette_NewMatch(void)
@@ -261,7 +263,7 @@ uint16_t KitPalette_Entry(uint8_t colour)
         return 0;
     colour = KitColour_Normal(colour);
     for (int32_t i = 0; i < s_takenCount; i++)
-        if (s_takenColour[i] == colour)
+        if (!s_takenOwn[i] && s_takenColour[i] == colour)
             return s_taken[i];
     if (s_takenCount >= MAX_TAKEN)        /* (a replay's kits on top of a match's: start afresh) */
         s_takenCount = 0;
@@ -277,10 +279,46 @@ uint16_t KitPalette_Entry(uint8_t colour)
         if (used)
             continue;
         put_colour(e, against_grass(rgb12));
+        s_takenOwn[s_takenCount] = 0;
         s_taken[s_takenCount] = (uint8_t)e;
         s_takenColour[s_takenCount++] = colour;
         if (getenv("SWOS_KIT_PALETTE_DUMP"))
             fprintf(stderr, "[kit-palette] colour %02X -> entry %d (%03X)\n", colour, (int)e, rgb12);
+        return (uint16_t)e;
+    }
+    return 0;
+}
+
+/* The players' hair and stubble (player_hair.c): their colours in entries of the same pool, as they are. */
+uint16_t KitPalette_Own(uint8_t k, uint8_t r, uint8_t g, uint8_t b)
+{
+    uint8_t mapEntries[256];
+    int32_t mapCount;
+
+    if (JagGfx_Enabled())
+        return 0;
+    for (int32_t i = 0; i < s_takenCount; i++)
+        if (s_takenOwn[i] == k + 1)
+            return s_taken[i];
+    if (s_takenCount >= MAX_TAKEN)
+        return 0;
+    build();
+    mapCount = map_entries(mapEntries);
+    for (int32_t e = LAST_ENTRY; e >= FIRST_ENTRY; e--) {
+        int32_t used = 0;
+        if (!s_twin[e] || volatile_entry(e, mapEntries, mapCount))
+            continue;
+        for (int32_t i = 0; i < s_takenCount; i++)
+            used |= s_taken[i] == e;
+        if (used)
+            continue;
+        _gamePalette[e] = (uint16_t)(((r + 8) / 17) << 8 | ((g + 8) / 17) << 4 | (b + 8) / 17);
+        DosGfx_SetExtraColour(e, r, g, b);
+        s_taken[s_takenCount] = (uint8_t)e;
+        s_takenOwn[s_takenCount] = (uint8_t)(k + 1);
+        s_takenCount++;
+        if (getenv("SWOS_KIT_PALETTE_DUMP"))
+            fprintf(stderr, "[kit-palette] our colour %d -> entry %d\n", (int)k, (int)e);
         return (uint16_t)e;
     }
     return 0;

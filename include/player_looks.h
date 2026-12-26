@@ -20,7 +20,8 @@ struct TeamGame;
 struct Sprite;
 struct SpriteGraphics;
 
-enum { LOOK_NONE = 0, LOOK_RECEDING = 1, LOOK_SHAVED = 2, LOOK_WHITE = 3, LOOK_COUNT = 4 };
+enum { LOOK_NONE = 0, LOOK_RECEDING = 1, LOOK_SHAVED = 2, LOOK_WHITE = 3, LOOK_COUNT = 4,
+       LOOK_BLOND = 4, LOOK_TAIL, LOOK_LONG, LOOK_BLOND_TAIL, LOOK_BLOND_LONG, LOOK_ALL };   /* (SuperSWOS's: player_hair.h) */
 
 #define LOOKS_BIT_BALD    1
 #define LOOKS_BIT_SHAVED  2
@@ -37,6 +38,8 @@ int32_t PlayerLooks_Room(const struct PlayerFile *pf);
 /* Byte 25 as the Mod writes it, for a look (LOOK_*). */
 uint8_t PlayerLooks_Bits(int32_t look);
 int32_t PlayerLooks_FromBits(uint8_t bits);
+/* What of byte 25 a custom team keeps: the look, or the whole of what SuperSWOS's editor chose (player_hair.h). */
+uint8_t PlayerLooks_KeptBits(uint8_t bits);
 const char *PlayerLooks_Name(int32_t look);   /* "receding", "shaved", "white", "" */
 
 /* The face icon of the menus for a face (0..3) and a look: the look's own when it has one. */
@@ -58,6 +61,8 @@ void PlayerLooks_ConvertSets(int32_t team, uint16_t *colorTable);
 /* The picture a player sprite is drawn with: its look's frame, else the one it has. Its image
  * index the same way (what a replay records). The sprite itself is never changed. */
 const struct SpriteGraphics *PlayerLooks_Graphics(const struct Sprite *s, const struct SpriteGraphics *g);
+/* A team's (0, 1) set of 101 frames a player of his record is drawn from: the first image. */
+int32_t PlayerLooks_FirstImage(int32_t team, const struct PlayerFile *pf);
 int16_t PlayerLooks_Image(const struct Sprite *s, int16_t image);
 
 /* The line-up screen's little players (StadiumPlayerSpritesBeforeDraw): the look's colours in the
@@ -70,7 +75,11 @@ uint16_t PlayerLooks_LittlePlayer(int32_t look, uint16_t srcSprite, uint16_t *co
 #define LOOKS_MENU_ICON_FIRST (LOOKS_SPRITE_FIRST + 2 * LOOKS_VARIANTS * 101)
 #define LOOKS_LITTLE_FIRST    (LOOKS_MENU_ICON_FIRST + LOOKS_VARIANTS)
 #define LOOKS_LITTLE_SLOTS    8
-#define LOOKS_SPRITES_END     (LOOKS_LITTLE_FIRST + LOOKS_LITTLE_SLOTS)
+/* SuperSWOS's hair and skins (player_hair.h): every hair in the four skins, a team after the other; their icons */
+#define HAIR_SPRITE_FIRST     (LOOKS_LITTLE_FIRST + LOOKS_LITTLE_SLOTS)
+#define HAIR_VARIANTS         36                  /* LOOK_ALL * HAIR_SKINS */
+#define HAIR_ICON_FIRST       (HAIR_SPRITE_FIRST + 2 * HAIR_VARIANTS * 101)
+#define LOOKS_SPRITES_END     (HAIR_ICON_FIRST + HAIR_VARIANTS)
 
 #ifdef SWOS_SDL_BUILD
 #define LOOKS_ICON_FIRST      LOOKS_MENU_ICON_FIRST

@@ -20,6 +20,7 @@ static const struct { const char *key; uint32_t bit; uint8_t byMod; } kTweaks[] 
     { "more_fouls",               TWEAK_MORE_FOULS,               1 },
     { "ai_injury_subs",           TWEAK_AI_INJURY_SUBS,           1 },
     { "stronger_goalkeeper_ai",   TWEAK_STRONGER_GOALKEEPER_AI,   1 },   /* (SWOS 2020's) */
+    { "strong_goalkeepers",       TWEAK_STRONG_GOALKEEPERS,       1 },   /* (half of that: SuperSWOS) */
     { "unlimited_transfers",      TWEAK_UNLIMITED_TRANSFERS,      1 },   /* (SWOS 2020's) */
     { "contest_own_ratings",      TWEAK_CONTEST_OWN_RATINGS,      1 },   /* (on by default) */
     { "league_crash_fixes",       TWEAK_LEAGUE_CRASH_FIXES,       1 },   /* (SWOS 2020's, on by default) */
@@ -46,7 +47,7 @@ static int32_t built(uint32_t bit)
         return 1;
     if (SWOS_TWEAK_FIXES && (bit & TWEAKS_DEFAULT_ON))
         return 1;
-    return SWOS_TWEAK_STRONGER_GK && bit == TWEAK_STRONGER_GOALKEEPER_AI;
+    return SWOS_TWEAK_STRONGER_GK && (bit == TWEAK_STRONGER_GOALKEEPER_AI || bit == TWEAK_STRONG_GOALKEEPERS);
 }
 
 uint32_t Tweaks_Built(uint32_t mask)

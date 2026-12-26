@@ -348,6 +348,13 @@ void KitArt_Draw(int32_t part, const KitLook *look, int32_t x, int32_t y, int32_
 }
 
 /* The small picture of a design, in the middle of a box. */
+void KitArt_Box(uint8_t colour, int32_t x, int32_t y, int32_t w, int32_t h)
+{
+    for (int32_t j = 0; j < h; j++)
+        for (int32_t i = 0; i < w; i++)
+            plot(x + i, y + j, colour);
+}
+
 void KitArt_Design(uint8_t type, int32_t x, int32_t y, int32_t w, int32_t h)
 {
     KitDesign_Icon(type, x + (w - 15) / 2, y + (h - 11) / 2, kIconGrey, 2, plot);

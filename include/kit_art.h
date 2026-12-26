@@ -51,6 +51,7 @@ void KitArt_Return(void);
 void KitArt_FromTeam(const TeamFile *team, int32_t second, KitLook *out);
 void KitArt_ToTeam(const KitLook *look, int32_t second, TeamFile *team);
 
+void KitArt_Box(uint8_t colour, int32_t x, int32_t y, int32_t w, int32_t h);    /* a plain box, a menu's colour */
 void KitArt_Design(uint8_t type, int32_t x, int32_t y, int32_t w, int32_t h);   /* a design's small picture in a box */
 
 #endif /* KIT_ART_H */

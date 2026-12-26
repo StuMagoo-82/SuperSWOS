@@ -699,10 +699,14 @@ extern int _gNoAmigaSound;
 static void volumes_apply(void)
 {
     extern void AudioSDL_SetKindVolumes(int music, int chants, int commentary, int effects);
+    extern void AudioSDL_SetMasterPercent(int percent);
     PlatformInitOptions *o = O();
+    AudioSDL_SetMasterPercent(o->vol_master);
     AudioSDL_SetKindVolumes(o->vol_music, o->vol_chants, o->vol_commentary, o->vol_effects);
     save();
 }
+
+void SettingsMenus_VolumesApply(void) { volumes_apply(); }       /* (the pause menu's: mod_tv.c) */
 
 static void vol_show(int v, char *o, int32_t c) { snprintf(o, (size_t)c, "%d%%", v); }
 static void vol_change(int *v, int32_t dir)
@@ -711,6 +715,8 @@ static void vol_change(int *v, int32_t dir)
     *v = *v < 0 ? 100 : *v > 100 ? 0 : *v;
     volumes_apply();
 }
+static void vola_show(char *o, int32_t c) { vol_show(O()->vol_master, o, c); }
+static void vola_change(int32_t d) { vol_change(&O()->vol_master, d); }
 static void volm_show(char *o, int32_t c) { vol_show(O()->vol_music, o, c); }
 static void volc_show(char *o, int32_t c) { vol_show(O()->vol_chants, o, c); }
 static void volt_show(char *o, int32_t c) { vol_show(O()->vol_commentary, o, c); }
@@ -806,6 +812,7 @@ static void mono_show(char *o, int32_t c) { snprintf(o, (size_t)c, "%s", O()->au
 static void mono_change(int32_t dir) { (void)dir; O()->audio_mono = !O()->audio_mono; later(); save(); }
 
 static const Row k_audioRows[] = {
+    { "MASTER VOLUME",          vola_show,       vola_change },
     { "MUSIC VOLUME",           volm_show,       volm_change },
     { "CROWD CHANTS VOLUME",    volc_show,       volc_change },
     { "COMMENTARY VOLUME",      volt_show,       volt_change },
@@ -864,15 +871,18 @@ static void overlay_change(int32_t dir) { (void)dir; O()->replay_frame_overlay =
  * line only: online and in the rigs the original's keepers play whatever this says. */
 static void keepers_show(char *o, int32_t c)
 {
-    snprintf(o, (size_t)c, "%s", (O()->tweaks & TWEAK_STRONGER_GOALKEEPER_AI) ? "STRONGER" : "ORIGINAL");
+    snprintf(o, (size_t)c, "%s", (O()->tweaks & TWEAK_STRONGER_GOALKEEPER_AI) ? "STRONGER" :
+             (O()->tweaks & TWEAK_STRONG_GOALKEEPERS) ? "STRONG" : "ORIGINAL");
 }
 static void keepers_change(int32_t dir)
 {
-    (void)dir;
-    O()->tweaks ^= TWEAK_STRONGER_GOALKEEPER_AI;
+    const int32_t was = (O()->tweaks & TWEAK_STRONGER_GOALKEEPER_AI) ? 2 : (O()->tweaks & TWEAK_STRONG_GOALKEEPERS) ? 1 : 0;
+    const int32_t now = step(was, dir, 3);
+    O()->tweaks &= ~(uint32_t)(TWEAK_STRONGER_GOALKEEPER_AI | TWEAK_STRONG_GOALKEEPERS);
+    O()->tweaks |= now == 2 ? TWEAK_STRONGER_GOALKEEPER_AI : now == 1 ? TWEAK_STRONG_GOALKEEPERS : 0;
     Tweaks_Set(O()->tweaks);
     note(_gGameplayStyle == GAMEPLAY_DOS || _gGameplayStyle == GAMEPLAY_XBOX
-         ? "THE AMIGA STYLES' KEEPERS; OFF LINE ONLY" : "THEY REACH A STEP FURTHER; OFF LINE ONLY");
+         ? "THE AMIGA STYLES' KEEPERS; OFF LINE ONLY" : now == 2 ? "THEY REACH A STEP FURTHER; OFF LINE ONLY" : now == 1 ? "THEY REACH HALF A STEP FURTHER; OFF LINE ONLY" : "THE ORIGINAL GAME'S");
     save();
 }
 #endif
@@ -1166,7 +1176,7 @@ static const Row k_rulesRows[] = {
     { "BALL CONTEST",            contest_show,  contest_change },
 #endif
 #if SWOS_TWEAK_STRONGER_GK
-    { "STRONGER KEEPERS",        keepers_show,  keepers_change },
+    { "GOALKEEPERS",             keepers_show,  keepers_change },
 #endif
     { "CPU TACTICS",             tactics_show,  tactics_change },
 #if SWOS_TWEAK_FIXES

@@ -641,6 +641,13 @@ void GameOver(void)
     if (!_gDosGameplay && _trainingGame == 0) {
         viewY = 16;
     }
+#ifdef SWOS_SDL_BUILD
+    {   /* (SuperSWOS's Pitch Invasion: the winners' end) */
+        extern int32_t PitchInvasion_AtBottom(void);
+        if (PitchInvasion_AtBottom())
+            viewY = SIM_CAMERA_MAX_Y;
+    }
+#endif
     ReplayUpdateCameraAndSwapBuffers(viewX, viewY);
     UpdatePlanePtrsAndBlitParams();
 

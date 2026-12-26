@@ -238,7 +238,8 @@ void ApplyGameStyle(void)
     {
         const int amigaKeepers = style == GAMEPLAY_AMIGA || style == GAMEPLAY_MOON ||
                                  style == GAMEPLAY_AMIGA60;
-        const uint32_t stronger = amigaKeepers && Tweaks_On(TWEAK_STRONGER_GOALKEEPER_AI) ? 0x8000u : 0u;
+        const uint32_t stronger = !amigaKeepers ? 0u : Tweaks_On(TWEAK_STRONGER_GOALKEEPER_AI) ? 0x8000u
+                                : Tweaks_On(TWEAK_STRONG_GOALKEEPERS) ? 0x4000u : 0u;     /* (half a step: STRONG) */
         for (i = 0; i < 8; i++) {
             const uint32_t amiga = (uint32_t)(0x30000 + i * 0x8000);
             _kGoalkeeperDiveDeltas[i] = (style == GAMEPLAY_AMIGA60 ? amiga + 0x8000u
@@ -246,8 +247,8 @@ void ApplyGameStyle(void)
         }
 #ifdef SWOS_SDL_BUILD
         if (stronger)
-            fprintf(stderr, "[gameplay] stronger goalkeeper AI: the %s keepers reach from 0x%X\n",
-                    Gameplay_StyleName(style), (unsigned)_kGoalkeeperDiveDeltas[0]);
+            fprintf(stderr, "[gameplay] %s goalkeeper AI: the %s keepers reach from 0x%X\n",
+                    stronger == 0x8000u ? "stronger" : "strong", Gameplay_StyleName(style), (unsigned)_kGoalkeeperDiveDeltas[0]);
 #endif
     }
     /* (-0x8000 in SWOS 2020's styles 1-3 too: its GS_SF "sign fix" is DOS's and XBOX's.) */

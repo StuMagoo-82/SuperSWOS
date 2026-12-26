@@ -4,7 +4,7 @@
  "name": "TV Graphics",
  "version": "1.0",
  "author": "Stu Magoo Games",
- "about": "The match as modern television shows it: the clock and score always up, the result bar and the match statistics in the two clubs' colours, with charcoal and gold round them. Matches play as ever.",
+ "about": "The match as modern television shows it: the clock and score always up, the result bar and the match statistics in the two clubs' colours, with charcoal and gold round them, and a pause menu with the sound and the controls. Matches play as ever.",
  "targets": [
   "sdl"
  ],

@@ -356,6 +356,7 @@ static Puff     s_puff[PUFFS];
 static int32_t  s_nextPuff;
 static int32_t  s_size;                 /* the match's: BIG, LOCAL, 0 no derby */
 static const char *s_title;
+int32_t DerbyDays_Size(void) { return setting("crowd") ? s_size : 0; }     /* (Living Crowd) */
 static Rgb      s_colour[2];            /* the top team's smoke, the bottom team's */
 static int32_t  s_coloursKnown;
 static float    s_wind;

@@ -540,6 +540,16 @@ key_p_toggle_pause:
     if (_inSubstitutesMenu != 0)
         return;
     _paused ^= 1;
+#ifdef SWOS_SDL_BUILD
+    if (_paused != 0) {         /* (SuperSWOS, TV Graphics: the pause menu, until he resumes) */
+        extern int EscConfirm_Wanted(void);
+        extern int32_t TvPause_Run(void);
+        if (_playHighlightFlag == 0 && _normalReplayRunning == 0 && _replayState == 0 && _showingUserStats == 0 && EscConfirm_Wanted() && TvPause_Run()) {
+            _paused = 0;
+            return;
+        }
+    }
+#endif
     if (_paused != 0) {
         _overlayFlagBackup = _overlayActiveFlag;
         _overlayActiveFlag = 1;

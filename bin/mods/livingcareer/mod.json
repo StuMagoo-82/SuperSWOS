@@ -4,7 +4,7 @@
  "name": "Living Career",
  "version": "1.4",
  "author": "Stu Magoo Games; ages from OpenSWOS Career+ (benefactorr); 1996 and 1984 birth dates from Reep (CC0)",
- "about": "World 2026-27, CLASSIC CAREER (96/97) and Europe 1984-85: players age, youngsters grow with games, veterans fade and retire, and your club has a youth team to develop, promote or sell. Clubs buy and sell all over the world, and players can go out on loan or be borrowed from bigger clubs. Clubs live on real money: TV by country, wages that count. National managers see every player of their nation. Search the world's players and bid for them.",
+ "about": "World 2026-27, CLASSIC CAREER (96/97) and Europe 1984-85: players age, youngsters grow with games, veterans fade and retire, and your club has a youth team to develop, promote or loan out. Clubs buy and sell all over the world, and players can go out on loan or be borrowed from bigger clubs. Clubs live on real money: TV by country, wages that count. National managers see every player of their nation. Real players have their own hair. Search the world's players and bid for them.",
  "targets": [
   "sdl"
  ],
@@ -14,6 +14,15 @@
   {
    "key": "classic",
    "label": "Living career in 96/97 and 1984-85",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "default": "on"
+  },
+  {
+   "key": "hair",
+   "label": "Players' own hair, and the light brown skin",
    "choices": [
     "off",
     "on"

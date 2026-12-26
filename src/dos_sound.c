@@ -827,6 +827,12 @@ static void game_over(int32_t goals1, int32_t goals2)
 {
     int32_t diff = goals1 > goals2 ? goals1 - goals2 : goals2 - goals1;
 
+#ifdef SWOS_SDL_BUILD
+    extern int32_t PitchInvasion_On(void);      /* (SuperSWOS: the winners' supporters run on -- they cheer) */
+    if (!s_training && s_full && PitchInvasion_On())
+        play(VOICE_REACTION, k_dosEndGameCrowd[0], 127, 0);
+    else
+#endif
     if (!s_training && s_full)
         play(VOICE_REACTION, k_dosEndGameCrowd[goals1 == goals2 ? 2 : goals2 < goals1 ? 0 : 1], 127, 0);
     if (diff >= 3)
@@ -978,6 +984,37 @@ void DosSound_SetCommentary(int32_t on)
     s_commentary = on < 0 || on > 2 ? 2 : on;
     if (commentary_wanted())
         preload();
+}
+
+/* The pause menu's COMMENTARY (mod_tv.c): 1 on, 0 off, -1 the PC sounds are not there. */
+int32_t DosSound_CommentaryState(void)
+{
+    preload();
+    if (s_loadDone && s_loadGot != DOS_SOUND_FILES)
+        return -1;
+    return commentary_wanted();
+}
+
+/* The commentary on or off in the middle of a match: one that began without it hears of its events from here on
+ * (as the match's start does, with the Amiga's effects left as they are). Returns the setting to keep. */
+int32_t DosSound_CommentaryNow(int32_t on)
+{
+    DosSound_SetCommentary(on ? (s_style ? 2 : 1) : 0);
+    s_muteCommentary = 0;
+    if (!on)
+        AudioSDL_PcmStop(VOICE_COMMENT);
+    else if (!s_live && s_loadDone && s_loadGot == DOS_SOUND_FILES) {
+        memset(&s, 0, sizeof s);
+        s.yellowTimer = s.redTimer = s.goodPassTimer = s.deletedTimer = -1;
+        s.throwInTimer = s.cornerTimer = s.substituteTimer = s.tacticsTimer = -1;
+        for (int32_t i = 0; i < 16; i++)
+            s.last[i] = -1;
+        s.introChant = s.resultChant = -1;
+        s.rnd = (uint32_t)SDL_GetTicks() * 2654435761u + 1;
+        s_full = 0;
+        s_live = 1;
+    }
+    return s_commentary;
 }
 
 /* ---- self-test ---- */

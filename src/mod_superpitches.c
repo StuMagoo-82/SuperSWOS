@@ -72,9 +72,12 @@ static int32_t s_snapNext;
 static uint8_t s_tone[256];                     /* palette entry -> TONE_* */
 static uint32_t s_made;                         /* what g_groundCover is of (0 nothing) */
 static int32_t s_ground = -1;
+static uint32_t s_version = 1;                  /* up by one whenever a place's colour may be another */
 static int32_t s_kickOff;                       /* a match's first frame is to come */
 
 /* ---- which match ---- */
+
+extern int32_t Night_Paints(const uint8_t *shown);      /* (mod_night.c: it paints this frame's ground itself) */
 
 static uint32_t name_sum(const int8_t *name)
 {
@@ -311,7 +314,10 @@ int32_t SuperPitches_Ground(void) { return ground_now(); }
 /* The ground's map, made again when it is another one (the same two teams' the same pitch, in a replay too). */
 static void ground_ready(void)
 {
+    const int32_t before = s_ground;
     s_ground = ground_now();
+    if (s_ground != before)
+        s_version++;
     if (s_ground < 0)
         return;
     const uint32_t seed = teams_sum() >> 7;
@@ -324,6 +330,7 @@ static void ground_ready(void)
         SuperGround_Season(&s_season);
         SuperGround_Make(s_ground, seed & 0xFFFFFF, boards);
         s_made = want;
+        s_version++;
         memset(s_tone, 0, sizeof s_tone);
         for (int32_t i = 0; i < 9; i++)
             s_tone[_paletteIndices[i]] = kTone[i];
@@ -360,6 +367,7 @@ static void keep_pitch(void)
     ground_ready();
     if (!s_signed && s_ground >= 0) {           /* (the pitch is loaded and its crowd dressed) */
         s_signed = 1;
+        s_version++;
         fprintf(stderr, "[super pitches] in the stand: %s\n", SuperStand_Make(&s_sign) ? s_sign.text : "nothing");
     }
     ModApi_ScreenSize(&w, &h);
@@ -441,10 +449,43 @@ static int32_t faded(void)
     return full > 0 && g < full ? g * 256 / full : 256;
 }
 
+uint32_t SuperPitches_Version(void) { return s_version; }
+
+/* The ground's colours, each worked out once: a match shows the same places frame after frame, and working them out for
+ * every pixel of every frame was most of what a match's picture cost (26 Dec 2026). A place's key is its colour's number
+ * and the version it was made in. */
+static void ground_colour(uint8_t index, int32_t x, int32_t y, uint8_t rgb[3])
+{
+    static uint16_t key[GROUND_H][GROUND_W];
+    static uint8_t memo[GROUND_H][GROUND_W][3];
+    static uint32_t of;
+    static uint16_t turn;
+    if (x < 0 || y < 0 || x >= GROUND_W || y >= GROUND_H) {
+        SuperGround_Colour(s_ground, s_tone[index], x, y, rgb);
+        return;
+    }
+    if (of != s_version) {
+        of = s_version;
+        if (++turn > 255) {
+            turn = 1;
+            memset(key, 0, sizeof key);
+        }
+    }
+    const uint16_t want = (uint16_t)(turn << 8 | index);
+    uint8_t *m = memo[y][x];
+    if (key[y][x] != want) {
+        SuperGround_Colour(s_ground, s_tone[index], x, y, m);
+        key[y][x] = want;
+    }
+    rgb[0] = m[0];
+    rgb[1] = m[1];
+    rgb[2] = m[2];
+}
+
 static int32_t colour_at(uint8_t index, int32_t x, int32_t y, int32_t fade, uint8_t rgb[3])
 {
     if (s_tone[index])
-        SuperGround_Colour(s_ground, s_tone[index], x, y, rgb);
+        ground_colour(index, x, y, rgb);
     else if (!SuperStand_At(index, x, y, rgb))
         return 0;
     for (int32_t i = 0; i < 3 && fade < 256; i++)
@@ -488,7 +529,7 @@ static int32_t picture_colours(uint32_t *argb, int32_t pitch)
 {
     const uint8_t *shown = Platform_FrameShown();
     const Snap *s = snap_of(shown);
-    if (!s || s_ground < 0 || ModApi_InMenus() || (!ModApi_InMatch() && !ModApi_InReplay()))
+    if (!s || s_ground < 0 || Night_Paints(shown) || ModApi_InMenus() || (!ModApi_InMatch() && !ModApi_InReplay()))
         return 0;
     if (!argb)
         return 1;

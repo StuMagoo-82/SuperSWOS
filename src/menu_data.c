@@ -57,6 +57,7 @@ extern void LivingCareerLoans(void);
 extern void LivingCareerBudget(void);
 extern void LivingCareerSquadButton(void);
 extern void LivingCareerResign(void);
+extern void LivingCareerHonours(void);
 extern void BuyPlayerInit(void);
 extern void BuyPlayerMenu(void);
 extern void BuyPlayerViewSquad(void);
@@ -5925,6 +5926,13 @@ Menu_ManagementRecord _managementRecordMenu = {
     { 0, -8, 304, 8 },
     { MENU_CMD_INVISIBLE },
     { MENU_CMD_TEXT_NO_PTR, 0xF },
+    MENU_CMD_END,
+    { 214, 0, 90, 15 },
+    { MENU_CMD_INVISIBLE },
+    { MENU_CMD_NAV, 3, -1, 2, -1 },
+    { MENU_CMD_COLORS, 0xE },
+    { MENU_CMD_TEXT_NO_PTR, 0x0 },
+    { MENU_CMD_ONSELECT_FIRE, LivingCareerHonours },
     MENU_CMD_END,
     MENU_MARK_END_MENU
 };

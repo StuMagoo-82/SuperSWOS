@@ -24,6 +24,7 @@
  */
 #include "menu_look.h"
 #include "living_career.h"
+#include "season_extra.h"
 #include "mod_api.h"
 
 #if defined(SWOS_SDL_BUILD) && SWOS_WORLDS
@@ -80,6 +81,9 @@ extern uint16_t _youreSacked, _retired, _teamNoOfferAccepted, _numNewJobOffers, 
 extern uint16_t _lastNationalityCall, _seasonReview, _exitMenu;
 extern uint32_t _teamFundsAccepted;
 extern uint8_t  _seasonInformationsArray[];
+extern uint16_t _currentSeasonNumber, _gamesPlayed, _numWins, _trophySprites[];
+extern void     ManagementRecordInit(void);
+extern void    *_countriesTable[];
 extern int32_t  Career_PeekTeam(uint16_t teamId, TeamFileEx *out);
 extern int32_t  Career_ForEachClub(int32_t (*each)(const TeamFileEx *club, void *ctx), void *ctx);
 extern int16_t  IsTeamCodeOkForNationalSelector(uint16_t code);
@@ -116,6 +120,8 @@ typedef struct {
 
 typedef struct {
     int8_t   name[23];
+    uint8_t  nat, pos;                  /* (with his name, who he is: two may share one) */
+    uint8_t  up;                        /* the season up to which he, promoted from the youth team, is not sold; 0 */
     uint8_t  age, pot;
     uint16_t starts, subs;              /* this season's */
     uint16_t fit;                       /* the matches he was here and could have played */
@@ -243,6 +249,12 @@ static int32_t here(const PlayerFile *p) { return p->playerName[0] && (uint8_t)p
 static int32_t position(const PlayerFile *p) { return (p->positionAndFace & PF_POSITION_MASK) >> 5; }
 static int32_t role(int32_t pos) { return pos == 0 ? 0 : pos <= 3 ? 1 : pos <= 6 ? 2 : 3; }
 static int32_t same_name(const int8_t *a, const int8_t *b) { return strncmp((const char *)a, (const char *)b, 23) == 0; }
+/* The same man: his name, his nation, his position (none of them ever changes; two of a name differ somewhere). */
+static int32_t same_man(const PlayerFile *a, const PlayerFile *b)
+{
+    return same_name(a->playerName, b->playerName) && a->nationality == b->nationality &&
+           ((a->positionAndFace ^ b->positionAndFace) & PF_POSITION_MASK) == 0;
+}
 static int32_t is_national(int32_t file) { return file >= NATIONAL_FIRST && file <= NATIONAL_LAST; }
 
 static uint32_t fnv(uint32_t h, const uint8_t *b, int32_t n)
@@ -251,6 +263,9 @@ static uint32_t fnv(uint32_t h, const uint8_t *b, int32_t n)
         h = (h ^ b[i]) * 16777619u;
     return h;
 }
+static uint32_t name_hash(const PlayerFile *p);
+static int32_t  position(const PlayerFile *p);
+static uint32_t man_hash(const PlayerFile *p) { return mix(name_hash(p) ^ 0x4d414eu ^ (uint32_t)(position(p) + 1) << 24); }
 static uint32_t name_hash(const PlayerFile *p)
 {
     const uint8_t t[2] = { 0, (uint8_t)p->nationality };
@@ -993,6 +1008,7 @@ static void youngster_made(LcClub *c, int32_t place, int32_t oldest, int32_t asA
 }
 
 static void youngster(LcClub *c, int32_t place, int32_t oldest) { youngster_made(c, place, oldest, 0, 0); }
+static void youngster_as(LcClub *c, int32_t place, int32_t age, int32_t pot);
 
 /* The summer's great talents, among the youngsters the clubs have just brought up: as many of each nation, and in the
  * places, as the world's best players were when it began (a fifth of them by its good players, so that a smaller nation
@@ -1057,6 +1073,37 @@ static void talent_year(const LcClub *mine)
     fprintf(stderr, "[living] %d great talents come up, %d of them ready early\n", (int)made, (int)early);
 }
 
+/* 96/97's own file has some men at two clubs. Here the one too many is somebody else from a career's start: a made-up
+ * player of the position, at his club's level. (The files stay as they are: a friendly still has both.) */
+static void classic_doubles(void)
+{
+    static const struct { const char *club, *name; uint8_t nation, price; } kTwice[] = {
+        { "FLAMENGO", "BEBETO", 70, 48 },       /* (he stays at Deportivo La Coruna; Vitoria's is another Bebeto) */
+        { "MODENA", "ENRICO CHIESA", 18, 27 },          /* (Parma) */
+        { "ASCOLI", "OLIVER BIERHOFF", 13, 33 },        /* (Udinese) */
+        { "ATLETICO JUNIOR", "CARLOS VALDERRAMA", 72, 19 },     /* (Tampa Bay) */
+        { "CSKA MOSCOW", "VLADISLAV RADIMOV", 29, 19 }, /* (Zaragoza) */
+        { "LIERSE", "KJETIL REKDAL", 25, 28 },          /* (Rennes) */
+        { "RIVER PLATE", "RAMON MEDINA BELLO", 68, 20 },        /* (Yokohama's is the good one) */
+        { "BAYER LEVERKUSEN", "ZE ELIAS", 70, 27 },     /* (Corinthians' is the good one) */
+    };
+    for (int32_t i = 0; i < s_clubs && !europe84(); i++)
+        for (uint32_t d = 0; d < sizeof kTwice / sizeof kTwice[0]; d++) {
+            LcClub *c = &s_club[i];
+            if (strcmp((const char *)c->name, kTwice[d].club) != 0)
+                continue;
+            for (int32_t k = 0; k < c->n; k++) {
+                const PlayerFile *p = &c->pl[k].p;
+                if ((uint8_t)p->nationality != kTwice[d].nation || (uint8_t)p->price != kTwice[d].price ||
+                    strncmp((const char *)p->playerName, kTwice[d].name, 23) != 0)
+                    continue;
+                youngster_as(c, k, 23, clamp(c->level + 3, 3, GEM - 1));
+                fprintf(stderr, "[living] %s's second %s: %.22s instead\n", kTwice[d].club, kTwice[d].name, (const char *)c->pl[k].p.playerName);
+            }
+            c->level = (uint8_t)level_of(c, 0, 16);
+        }
+}
+
 /* 96/97's clubs have 16 men each: five youngsters more, so that injuries, loans and those who retire leave a team.
  * The first places go to the real ones of 1996 the game has not got (stars9697.txt: file|club|name|nation|position|
  * age|the best he becomes): their names, what they may become; the rest they earn. */
@@ -1097,6 +1144,7 @@ static void classic_squads(void)
         return;
     }
     const int32_t clubs = s_clubs;
+    classic_doubles();
     if (dir) {
         snprintf(path, sizeof path, "%s/%s", dir, europe84() ? "stars8485.txt" : "stars9697.txt");
         char *t = (char *)ModApi_ReadFile(path, &len);
@@ -1240,15 +1288,25 @@ int32_t LivingCareer_Seasons(const int8_t *name, int32_t *age)
     }
     return -1;
 }
+static int32_t own_is(const LcOwn *o, const PlayerFile *p)
+{
+    return o->age && same_name(o->name, p->playerName) && o->nat == (uint8_t)p->nationality && o->pos == position(p);
+}
+static void own_name(LcOwn *o, const PlayerFile *p)
+{
+    memcpy(o->name, p->playerName, sizeof o->name);
+    o->nat = (uint8_t)p->nationality;
+    o->pos = (uint8_t)position(p);
+}
 static LcOwn *own_at(int32_t slot)
 {
     const PlayerFile *p = own_player(slot);
     LcOwn *o = &s_own[slot];
-    if (o->age && same_name(o->name, p->playerName))
+    if (own_is(o, p))
         return o;
     LcOwn was = { 0 };
     for (int32_t i = 0; i < OWN && !was.age; i++)
-        if (i != slot && s_own[i].age && same_name(s_own[i].name, p->playerName))
+        if (i != slot && own_is(&s_own[i], p))
             was = s_own[i];             /* (he changed places) */
     if (!was.age) {
         const LcPlayer *l = NULL;
@@ -1257,8 +1315,7 @@ static LcOwn *own_at(int32_t slot)
         } else {                        /* (during a season: without the index) */
             for (int32_t c = 0; c < s_clubs && !l; c++)
                 for (int32_t i = 0; i < s_club[c].n && !is_national(s_club[c].file); i++)
-                    if (s_club[c].pl[i].p.nationality == p->nationality &&
-                        same_name(s_club[c].pl[i].p.playerName, p->playerName)) {
+                    if (same_man(&s_club[c].pl[i].p, p)) {
                         l = &s_club[c].pl[i];
                         break;
                     }
@@ -1273,7 +1330,7 @@ static LcOwn *own_at(int32_t slot)
             was.pot = (uint8_t)clamp((uint8_t)p->price + 2 + (int32_t)((h >> 8) % 9), 3, 45);
         }
     }
-    memcpy(was.name, p->playerName, sizeof was.name);
+    own_name(&was, p);
     *o = was;
     return o;
 }
@@ -1373,7 +1430,7 @@ static void own_year(void)
         LcPlayer l = { *now, o->age, o->pot, 1, { 0 } };
         int32_t stays = 1;
         for (int32_t k = 16; k < was.n; k++)            /* one of the club's own squad players still */
-            if (same_name(was.pl[k].p.playerName, now->playerName))
+            if (same_man(&was.pl[k].p, now))
                 l.bought = was.pl[k].bought;
         const int32_t before = (uint8_t)l.p.price, play = played(o->starts, o->subs, o->fit, 1);
         const uint8_t marks = now->positionAndFace & (PF_INFORM | PF_LOAN | PF_TRIALIST);
@@ -1544,7 +1601,7 @@ typedef struct {
 static LcYouth  s_youth[YOUTH];
 static int32_t  s_youthN;
 static uint16_t s_youthTeam = 0xFFFF;   /* whose they are */
-static LcSold   s_sold[SOLD];           /* lads who went to another club: into its squad next summer */
+static LcSold   s_sold[SOLD];           /* (before beta 27 lads were sold: into their clubs' squads next summer) */
 static int32_t  s_soldN;
 static int8_t   s_upName[23];           /* the last one promoted (the squad list's green) */
 
@@ -1604,26 +1661,6 @@ static void youth_drop(int32_t i)
 
 static void move_log(const PlayerFile *p, int32_t age, const char *from, const char *to, int32_t fromC, int32_t toC, int32_t fee);
 static uint8_t country_of(const LcClub *c);
-
-static void youth_sold(const LcYouth *y, uint16_t team, int32_t fee)
-{
-    const LcClub *to = club_of(team);
-    if (to)
-        move_log(&y->p, y->age, (const char *)_careerTeam.team.teamName, (const char *)to->name,
-                 World_FileCountry((uint8_t)(_selTeamNumber >> 8)), country_of(to), fee);
-    if (s_soldN == SOLD) {
-        memmove(s_sold, s_sold + 1, (SOLD - 1) * sizeof *s_sold);
-        s_soldN--;
-    }
-    LcSold *s = &s_sold[s_soldN++];
-    memset(s, 0, sizeof *s);
-    s->team = team;
-    s->l.p = y->p;
-    s->l.age = y->age;
-    s->l.pot = y->pot;
-    memcpy(s->l.was, y->was, WAS);
-    s->l.since = s_year;
-}
 
 /* `n` new lads of `youngest` .. `oldest` (the index made). Returns how many came. */
 static int32_t youth_come(int32_t n, int32_t youngest, int32_t oldest)
@@ -1737,25 +1774,6 @@ static int32_t curtain(int32_t from, int32_t to, int32_t age)
     return t && !f ? CURTAIN_IN : f && age < CURTAIN_AGE ? CURTAIN_OUT : from == 41 && age < YUGOSLAV_AGE ? CURTAIN_YUGOSLAV : 0;
 }
 
-/* A computer club that would have him, of this age: its team id, 0xFFFF none. `home`: of the manager's country. */
-static uint16_t buyer(int32_t worthIt, int32_t home, int32_t age)
-{
-    for (int32_t go = 0; go < 400; go++) {
-        const LcClub *c = &s_club[rnd((uint32_t)s_clubs)];
-        const uint16_t id = (uint16_t)(c->file << 8 | c->ordinal);
-        if (no_country(c->file) || c->file >= 186 || is_national(c->file) || id == _selTeamNumber || club_of(id) != c ||
-            (home && go < 300 && c->file != _selTeamNumber >> 8) ||
-            curtain(World_FileCountry((uint8_t)(_selTeamNumber >> 8)), World_FileCountry((uint8_t)c->file), age))
-            continue;
-        if (c->level >= worthIt - 9 - go / 60 && c->level <= worthIt + 3 + go / 60)
-            return id;
-    }
-    return 0xFFFF;
-}
-
-typedef struct { uint16_t team; int32_t fee; } LcOffer;
-static int32_t youth_offers(int32_t i, LcOffer o[3]);
-
 static void news_youth(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 static void news_youth(const char *fmt, ...)
 {
@@ -1771,7 +1789,7 @@ static void news_youth(const char *fmt, ...)
 /* A year in the youth team (the season over, before the new one; the index made). */
 static void youth_year(void)
 {
-    char in[400] = "", out[400] = "", last[400] = "", fee[24];
+    char in[400] = "", out[400] = "", last[400] = "";
     uint32_t kept;
     if (s_youthTeam != _selTeamNumber) {
         if (youth_ready())
@@ -1779,7 +1797,6 @@ static void youth_year(void)
         return;
     }
     youth_rng(&kept);
-    int32_t fees = 0;
     for (int32_t i = 0; i < s_youthN; ) {
         LcYouth *y = &s_youth[i];
         LcPlayer l = { y->p, y->age, y->pot, 0, { 0 } };
@@ -1790,13 +1807,7 @@ static void youth_year(void)
         y->age = l.age;
         y->pot = l.pot;
         memcpy(y->was, l.was, WAS);
-        if (y->age >= 19) {             /* too old: gone, for a little money if somebody wants him */
-            const int32_t guess = youth_guess(&y->p, y->age, y->pot);
-            const uint16_t to = guess >= 12 ? buyer(guess, 0, y->age) : 0xFFFF;
-            const int32_t fee = to == 0xFFFF ? 0 : youth_worth(&y->p, y->age, y->pot) / 4;
-            if (to != 0xFFFF)
-                youth_sold(y, to, fee);
-            fees += fee;
+        if (y->age >= 19) {             /* too old: gone */
             list_add(out, sizeof out, "%s", (const char *)y->p.playerName);
             youth_drop(i);
             continue;
@@ -1805,34 +1816,14 @@ static void youth_year(void)
             list_add(last, sizeof last, "%s", (const char *)y->p.playerName);
         i++;
     }
-    if (getenv("SWOS_LIVING_YOUTH_SELL")) {     /* (a test: every lad of 17 or more to the best offer) */
-        int32_t got = 0, sold = 0;
-        for (int32_t i = s_youthN - 1; i >= 0; i--) {
-            LcOffer o[3];
-            if (s_youth[i].age >= 17 && youth_offers(i, o) > 0) {
-                youth_sold(&s_youth[i], o[0].team, o[0].fee);
-                got += o[0].fee, sold++;
-                youth_drop(i);
-            }
-        }
-        fees += got;
-        fprintf(stderr, "[living] youth test: %d sold for %dK, level %d, bank %d\n", (int)sold, (int)got, (int)own_level(), (int)_newBalance);
-    }
     const int32_t from = s_youthN;
     youth_come(4 + (int32_t)rnd(2), 16, 16);
     for (int32_t i = from; i < s_youthN; i++)
         list_add(in, sizeof in, "%s", (const char *)s_youth[i].p.playerName);
     s_rng = kept;
-    if (fees)
-        money_in(fees);
     if (in[0])   news_youth("NEW IN THE YOUTH TEAM: %s.|", in);
-    if (out[0]) {
-        news_youth("LEFT THE YOUTH TEAM AT 19: %s.", out);
-        if (fees)
-            news_youth(" FEES: %s.", money(fee, sizeof fee, fees));
-        news_youth("|");
-    }
-    if (last[0]) news_youth("IN THEIR LAST YOUTH SEASON: %s.|", last);
+    if (out[0])  news_youth("LEFT THE YOUTH TEAM AT 19: %s.|", out);
+    if (last[0]) news_youth("IN THEIR LAST YOUTH SEASON: %s. PROMOTE THEM OR THEY LEAVE NEXT SUMMER.|", last);
 }
 
 /* The lads sold last season join their new clubs' squads. */
@@ -1857,6 +1848,7 @@ static void youth_moves(void)
 }
 
 /* A player into the manager's squad (as a B-team call-up gets there, bteam.c). 1 when he is. */
+static int32_t s_joined;                /* (his place) */
 static int32_t squad_join(const LcPlayer *l, const uint8_t hist[HIST], int32_t starts, int32_t subs, int32_t fit)
 {
     if (_careerNumPlayers >= SQUAD_FULL)
@@ -1888,7 +1880,8 @@ static int32_t squad_join(const LcPlayer *l, const uint8_t hist[HIST], int32_t s
     _careerTeam.team.playerValuesDirty = TEAM_VALUES_DIRTY;
     LcOwn *o = &s_own[slot];
     memset(o, 0, sizeof *o);
-    memcpy(o->name, p.playerName, sizeof o->name);
+    own_name(o, &p);
+    s_joined = slot;
     o->age = l->age;
     o->pot = l->pot;
     o->starts = (uint16_t)starts;
@@ -1898,6 +1891,10 @@ static int32_t squad_join(const LcPlayer *l, const uint8_t hist[HIST], int32_t s
     memcpy(o->hist, hist, HIST);
     return 1;
 }
+
+/* Up from the youth team: he is not sold in his first season here, or in the next one when half of this is gone. */
+static uint8_t first_season(void) { return (uint8_t)(s_year + (s_matches >= 20)); }
+static int32_t too_new(int32_t slot) { return own_at(slot)->up >= s_year; }
 
 /* Lad `i` into the first team squad. 1 when he is. */
 static int32_t youth_up(int32_t i)
@@ -1912,41 +1909,11 @@ static int32_t youth_up(int32_t i)
     memcpy(hist, y.hist, sizeof y.hist);
     if (!squad_join(&l, hist, 0, 0, 0))
         return 0;
+    s_own[s_joined].up = first_season();
     memcpy(s_upName, y.p.playerName, sizeof s_upName);
     youth_drop(i);
     fprintf(stderr, "[living] %s up from the youth team\n", (const char *)y.p.playerName);
     return 1;
-}
-
-/* The clubs that want lad `i` this season (the same whenever asked), best first. */
-static int32_t youth_offers(int32_t i, LcOffer o[3])
-{
-    const LcYouth *y = &s_youth[i];
-    const int32_t guess = youth_guess(&y->p, y->age, y->pot), worth = youth_worth(&y->p, y->age, y->pot);
-    const uint32_t kept = s_rng;
-    s_rng = mix(name_hash(&y->p) ^ s_seed ^ (uint32_t)_currentSeasonShowing * 7907u);
-    int32_t n = 0;
-    const int32_t want = guess < 10 ? 0 : guess < 18 ? (int32_t)rnd(2) : guess < 25 ? (int32_t)rnd(3) : 1 + (int32_t)rnd(3);
-    while (n < want) {
-        const uint16_t t = buyer(guess, n == 0, y->age);
-        if (t == 0xFFFF)
-            break;
-        int32_t fee = worth * (75 + (int32_t)rnd(51)) / 100;
-        fee = fee >= 1000 ? fee / 50 * 50 : fee >= 100 ? fee / 10 * 10 : fee >= 5 ? fee / 5 * 5 : 5;
-        int32_t k = n;
-        for (int32_t j = 0; j < n; j++)
-            if (o[j].team == t)
-                k = -1;
-        if (k < 0) {
-            break;
-        }
-        for (; k > 0 && o[k - 1].fee < fee; k--)
-            o[k] = o[k - 1];
-        o[k] = (LcOffer){ t, fee };
-        n++;
-    }
-    s_rng = kept;
-    return n;
 }
 
 /* ---- the world's transfer market ----------------------------------------------------------------------
@@ -1975,6 +1942,9 @@ typedef struct {
 
 static LcMove   s_move[MOVES];          /* the season's: the biggest, and the manager's country's */
 static int32_t  s_moves;
+enum { RECORDS = 80 };
+static LcMove   s_record[RECORDS];      /* the career's dearest, `home` the season (s_year) */
+static int32_t  s_records;
 static uint16_t s_moveN;
 static int32_t  s_weeksDue;             /* weeks of an open window not yet played out */
 static uint16_t s_weekN;
@@ -2160,6 +2130,27 @@ static int32_t snap(int32_t v)          /* (to the game's own prices) */
     return best;
 }
 
+static void move_set(LcMove *m, const PlayerFile *p, int32_t age, const char *from, const char *to, int32_t fromC, int32_t toC, int32_t fee);
+
+/* The dearest transfers of the career so far (kept from beta 27 on). */
+static void record_add(const LcMove *m)
+{
+    int32_t at = s_records;
+    if (m->fee <= 0)
+        return;
+    if (s_records == RECORDS) {
+        at = 0;
+        for (int32_t i = 1; i < RECORDS; i++)
+            if (s_record[i].fee < s_record[at].fee || (s_record[i].fee == s_record[at].fee && s_record[i].home > s_record[at].home))
+                at = i;
+        if (s_record[at].fee >= m->fee)
+            return;
+    } else
+        s_records++;
+    s_record[at] = *m;
+    s_record[at].home = s_year;
+}
+
 static void move_log(const PlayerFile *p, int32_t age, const char *from, const char *to, int32_t fromC, int32_t toC, int32_t fee)
 {
     const int32_t home = fromC == World_FileCountry((uint8_t)(_selTeamNumber >> 8)) ||
@@ -2168,6 +2159,11 @@ static void move_log(const PlayerFile *p, int32_t age, const char *from, const c
     if (getenv("SWOS_LIVING_MOVES"))    /* (a test: every one of them) */
         fprintf(stderr, "[move] %d|%d|%d|%d|%d|%.22s|%.16s|%.16s\n", (int)s_year, (int)fromC, (int)toC, (int)age, (int)fee, (const char *)p->playerName, from, to);
     s_moveN++;
+    {
+        LcMove one;
+        move_set(&one, p, age, from, to, fromC, toC, fee);
+        record_add(&one);
+    }
     for (int32_t i = 0; i < s_moves; i++)
         if (s_move[i].home == home) {
             n++;
@@ -2179,6 +2175,12 @@ static void move_log(const PlayerFile *p, int32_t age, const char *from, const c
     else if (s_move[at].fee >= fee)
         return;
     LcMove *m = &s_move[at];
+    move_set(m, p, age, from, to, fromC, toC, fee);
+    m->home = (uint8_t)home;
+}
+
+static void move_set(LcMove *m, const PlayerFile *p, int32_t age, const char *from, const char *to, int32_t fromC, int32_t toC, int32_t fee)
+{
     memset(m, 0, sizeof *m);
     memcpy(m->name, p->playerName, 22);
     snprintf(m->from, sizeof m->from, "%.16s", from);
@@ -2187,7 +2189,6 @@ static void move_log(const PlayerFile *p, int32_t age, const char *from, const c
     m->age = (uint8_t)age;
     m->now = (uint8_t)p->price;
     m->pos = (uint8_t)position(p);
-    m->home = (uint8_t)home;
     m->fromC = (uint8_t)fromC;
     m->toC = (uint8_t)toC;
     m->when = s_moveN;
@@ -2521,6 +2522,7 @@ typedef struct {
     uint16_t file;                      /* where he is: club_at(file, ordinal) */
     uint8_t  ordinal;
     uint8_t  youth, summer;             /* a youth team lad; till the summer, else January */
+    uint8_t  up;                        /* (LcOwn's) */
     uint8_t  state, shut, told;         /* LOAN_*; a closed window seen since; told that he waits */
     uint16_t starts, subs, fit;
 } LcLoan;
@@ -2564,6 +2566,15 @@ static int32_t loan_put(LcLoan *x)
     shirt_free(c, at);
     c->dirty = 1;
     squad_sort(c);
+    return 1;
+}
+
+/* Back into the manager's squad. */
+static int32_t loan_joins(const LcLoan *x)
+{
+    if (!squad_join(&x->l, x->hist, x->starts, x->subs, x->fit))
+        return 0;
+    s_own[s_joined].up = x->up;
     return 1;
 }
 
@@ -2696,7 +2707,7 @@ int32_t LivingCareer_Borrowed(const PlayerFile *p)
     if (!s_borrows || !(p->positionAndFace & PF_LOAN) || !on())
         return 0;
     for (int32_t i = 0; i < s_borrows; i++)
-        if (same_name(s_borrow[i].l.p.playerName, p->playerName))
+        if (same_man(&s_borrow[i].l.p, p))
             return 1;
     return 0;
 }
@@ -2705,7 +2716,7 @@ static int32_t borrow_slot(const LcLoan *x)             /* his place in the mana
 {
     for (int32_t i = 0; i < _careerNumPlayers; i++) {
         const int32_t s = _currentMatchPlayers[i];
-        if (s < OWN && (own_player(s)->positionAndFace & PF_LOAN) && same_name(own_player(s)->playerName, x->l.p.playerName))
+        if (s < OWN && (own_player(s)->positionAndFace & PF_LOAN) && same_man(own_player(s), &x->l.p))
             return s;
     }
     return -1;
@@ -2739,7 +2750,7 @@ static const char *borrow_bar(const LcClub *c, int32_t i, int32_t us)
     const LcPlayer *l = &c->pl[i];
     const int32_t now = (uint8_t)l->p.price, pos = position(&l->p);
     for (int32_t k = 0; k < s_loans; k++)
-        if (same_name(s_loan[k].l.p.playerName, l->p.playerName))
+        if (same_man(&s_loan[k].l.p, &l->p))
             return "HE IS YOURS, ON LOAN THERE.";
     if (c->level < us + 2)
         return "THEY ARE NOT A BIGGER CLUB THAN YOURS.|ONLY BIGGER CLUBS LEND YOU PLAYERS.";
@@ -2920,7 +2931,7 @@ static void transfers_in(void)
             continue;
         LcPlayer l = { m->player, 0, 0, 0, { 0 } };
         for (int32_t i = 0; i < OWN && !l.age; i++)     /* yours, sold */
-            if (s_own[i].age && same_name(s_own[i].name, m->player.playerName))
+            if (own_is(&s_own[i], &m->player))
                 l.age = s_own[i].age, l.pot = s_own[i].pot, l.since = s_year, sold = 1, memcpy(l.was, s_own[i].was, WAS);
         const LcPlayer *t = l.age ? NULL : find(&m->player);
         if (t) {
@@ -2980,7 +2991,7 @@ static void refresh(TeamFileEx *t, int32_t n, int32_t mid)
         for (int32_t k = 0; k < 16; k++) {
             PlayerFile p = c->pl[k].p;
             for (int32_t j = 0; j < 16; j++)
-                if (same_name(t[i].players[j].playerName, p.playerName)) {
+                if (same_man(&t[i].players[j], &p)) {
                     memcpy(p.goalStats, t[i].players[j].goalStats, 4);
                     if (mid) {          /* (during a season: his cards, his injury, his form too) */
                         p.cardsInjuries = t[i].players[j].cardsInjuries;
@@ -3152,7 +3163,7 @@ int32_t LivingCareer_Bids(void)
         const int32_t slot = _currentMatchPlayers[(first + i) % _careerNumPlayers];
         const PlayerFile *p = slot < OWN ? own_player(slot) : NULL;
         if (!p || !here(p) || (p->positionAndFace & PF_LOAN) || (uint8_t)p->form == PLAYER_FORM_TRIALIST ||
-            (position(p) == 0 && keepers < 2) || signed_now(p) || IsPlayerInjured((PlayerFile *)((uint8_t *)p - PF_OFF), -1))
+            (position(p) == 0 && keepers < 2) || signed_now(p) || too_new(slot) || IsPlayerInjured((PlayerFile *)((uint8_t *)p - PF_OFF), -1))
             continue;
         const LcOwn *o = own_at(slot);
         LcPlayer l = { *p, o->age, o->pot, 0, { 0 }, 0 };
@@ -3215,13 +3226,29 @@ static int32_t signed_now(const PlayerFile *p)
 {
     if (LivingCareer_Classic())
         for (int32_t i = 0; i < s_signeds; i++)
-            if (s_signed[i] == name_hash(p))
+            if (s_signed[i] == man_hash(p) || s_signed[i] == name_hash(p))
                 return 1;
     return 0;
 }
 
+/* The manager's lad in his first season out of the youth team: 1, and he is told. */
+static int32_t new_here(uint16_t slot)
+{
+    if (!on() || _isNationalSelector || slot >= OWN || !here(own_player(slot)) || !too_new(slot))
+        return 0;
+    if (!Mods_IsRig()) {
+        char t[200];
+        snprintf(t, sizeof t, "%.22s HAS JUST COME UP FROM THE YOUTH TEAM.|HE CANNOT BE SOLD IN HIS FIRST SEASON,|BUT YOU CAN LOAN HIM OUT.",
+                 (const char *)own_player(slot)->playerName);
+        say_ok("TRANSFERS", t);
+    }
+    return 1;
+}
+
 int32_t LivingCareer_MovedAlready(uint16_t team, uint16_t slot)
 {
+    if (team == _selTeamNumber && new_here(slot))
+        return 1;
     if (!LivingCareer_Classic() || _isNationalSelector)
         return 0;
     const LcClub *c = club_of(team);
@@ -3241,6 +3268,8 @@ int32_t LivingCareer_MovedAlready(uint16_t team, uint16_t slot)
  * Curtain forbids it. */
 int32_t LivingCareer_Barred(uint16_t team, uint16_t slot, int32_t own)
 {
+    if (own && new_here(slot))
+        return 1;
     if (!on() || _isNationalSelector || !curtain_up())
         return 0;
     const LcClub *c = club_of(team);
@@ -3275,7 +3304,7 @@ static void player_moved(const ModPlayerMove *m)
     if (!c || own >= OWN || !here(own_player(own)))
         return;
     if (!sold && s_signeds < OWN)
-        s_signed[s_signeds++] = name_hash(own_player(own));
+        s_signed[s_signeds++] = man_hash(own_player(own));
     if (!sold)
         short_off(own_player(own));
     s_findStale = 1;
@@ -3340,7 +3369,7 @@ void LivingCareer_Reset(void)
     s_upName[0] = 0;
     s_loans = s_borrows = 0;
     s_year = 1;
-    s_moves = 0;
+    s_moves = s_records = 0;
     s_moveN = s_weekN = 0;
     s_weeksDue = 0;
     /* (a career saved without the mod has none of these, and the last one's are not its) */
@@ -3508,7 +3537,7 @@ static void career_new(void)
     s_upName[0] = 0;
     s_loans = s_borrows = 0;
     s_year = 1;
-    s_moves = 0;
+    s_moves = s_records = 0;
     s_moveN = s_weekN = 0;
     s_weeksDue = 0;
     s_seed = Mods_IsRig() ? 20262027u : mix((uint32_t)time(NULL) ^ (uint32_t)SDL_GetPerformanceCounter());
@@ -3622,14 +3651,15 @@ static void loans_load(const char *json, int32_t len, const char *key, LcLoan *l
 }
 
 #define MOVE_BYTES (23 + 17 + 17 + 11)
-static void moves_load(const char *json, int32_t len)
+static int32_t moves_read(const char *json, int32_t len, const char *key, LcMove *list, int32_t most)
 {
     const char *t;
     int n;
-    if (mjson_find(json, len, "$.moves", &t, &n) != MJSON_TOK_STRING)
-        return;
-    for (t++, n -= 2; n >= MOVE_BYTES * 2 && s_moves < MOVES; n -= MOVE_BYTES * 2) {
-        LcMove *m = &s_move[s_moves++];
+    int32_t count = 0;
+    if (mjson_find(json, len, key, &t, &n) != MJSON_TOK_STRING)
+        return -1;
+    for (t++, n -= 2; n >= MOVE_BYTES * 2 && count < most; n -= MOVE_BYTES * 2) {
+        LcMove *m = &list[count++];
         uint8_t v[11];
         hex_get(&t, m->name, 23); hex_get(&t, m->from, 17); hex_get(&t, m->to, 17); hex_get(&t, v, 11);
         m->name[22] = 0;
@@ -3639,9 +3669,35 @@ static void moves_load(const char *json, int32_t len)
             m->fee = -1;                /* (a loan) */
         m->age = v[3]; m->now = v[4]; m->pos = v[5]; m->home = v[6]; m->fromC = v[7]; m->toC = v[8];
         m->when = (uint16_t)(v[9] << 8 | v[10]);
-        if (m->when > s_moveN)
-            s_moveN = m->when;
     }
+    return count;
+}
+static void moves_load(const char *json, int32_t len)
+{
+    const int32_t n = moves_read(json, len, "$.moves", s_move, MOVES), all = moves_read(json, len, "$.moves_all", s_record, RECORDS);
+    s_moves = n > 0 ? n : 0;
+    for (int32_t i = 0; i < s_moves; i++)
+        if (s_move[i].when > s_moveN)
+            s_moveN = s_move[i].when;
+    s_records = all > 0 ? all : 0;
+    for (int32_t i = 0; all < 0 && i < s_moves; i++)    /* (an older save: from this season on) */
+        record_add(&s_move[i]);
+}
+static void moves_write(ModJsonWriter *out, const char *key, const LcMove *list, int32_t n)
+{
+    ModJson_Printf(out, ",\"%s\":\"", key);
+    for (int32_t i = 0; i < n; i++) {
+        char one_[2 * MOVE_BYTES + 1];
+        const LcMove *m = &list[i];
+        const uint8_t tail[MOVE_BYTES - 57] = { (uint8_t)((uint32_t)m->fee >> 16), (uint8_t)((uint32_t)m->fee >> 8),
+            (uint8_t)m->fee, m->age, m->now, m->pos, m->home, m->fromC, m->toC, (uint8_t)(m->when >> 8), (uint8_t)m->when };
+        int32_t at = hex_put(one_, 0, m->name, 23);
+        at = hex_put(one_, at, m->from, 17);
+        at = hex_put(one_, at, m->to, 17);
+        hex_put(one_, at, tail, (int32_t)sizeof tail);
+        ModJson_Printf(out, "%s", one_);
+    }
+    ModJson_Printf(out, "\"");
 }
 
 /* The world as its files have it (base_club), for a loaded career; `names`: the clubs' names too. */
@@ -3715,6 +3771,12 @@ static void career_save(ModJsonWriter *out)
                                h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], (int)s_own[i].fit);
                 any = 1;
             }
+        ModJson_Printf(out, "],\"promoted\":[0");       /* (places, 100 on the loans', and LcOwn's `up`) */
+        for (int32_t i = 0; i < OWN + s_loans; i++) {
+            const int32_t up = i < OWN ? (s_own[i].age ? s_own[i].up : 0) : s_loan[i - OWN].up;
+            if (up >= s_year)
+                ModJson_Printf(out, ",%d,%d", (int)(i < OWN ? i : 100 + i - OWN), (int)up);
+        }
         char hex[YOUTH * YOUTH_BYTES * 2 + 1], hex2[SOLD * SOLD_BYTES * 2 + 1];
         int32_t n = 0, n2 = 0;
         hex[0] = hex2[0] = 0;
@@ -3780,19 +3842,8 @@ static void career_save(ModJsonWriter *out)
             ModJson_Printf(out, "%s", one_);
         }
         ModJson_Printf(out, "\"");
-        ModJson_Printf(out, ",\"moves\":\"");
-        for (int32_t i = 0; i < s_moves; i++) {
-            char one_[2 * MOVE_BYTES + 1];
-            const LcMove *m = &s_move[i];
-            const uint8_t tail[MOVE_BYTES - 57] = { (uint8_t)((uint32_t)m->fee >> 16), (uint8_t)((uint32_t)m->fee >> 8),
-                (uint8_t)m->fee, m->age, m->now, m->pos, m->home, m->fromC, m->toC, (uint8_t)(m->when >> 8), (uint8_t)m->when };
-            int32_t at = hex_put(one_, 0, m->name, 23);
-            at = hex_put(one_, at, m->from, 17);
-            at = hex_put(one_, at, m->to, 17);
-            hex_put(one_, at, tail, (int32_t)sizeof tail);
-            ModJson_Printf(out, "%s", one_);
-        }
-        ModJson_Printf(out, "\"");
+        moves_write(out, "moves", s_move, s_moves);
+        moves_write(out, "moves_all", s_record, s_records);
         ModJson_Printf(out, ",\"world\":\"%s\"", text);
         const int32_t nat = Nations_Save(NULL, 0);
         char *natHex = nat ? (char *)malloc(2 * (size_t)nat + 1) : NULL;
@@ -3897,7 +3948,7 @@ static void career_load(const char *json, int32_t len)
                 if (sscanf(p, "[%d,%d,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u]", &slot, &age, &pot, &st, &sb, &h,
                            &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6], &v[7], &v[8], &v[9], &v[10], &v[11], &v[12], &fit) >= 6 && slot >= 0 && slot < OWN &&
                     !_isNationalSelector && fnv(2166136261u, (const uint8_t *)own_player(slot)->playerName, 23) == h) {
-                    memcpy(s_own[slot].name, own_player(slot)->playerName, 23);
+                    own_name(&s_own[slot], own_player(slot));
                     s_own[slot].age = (uint8_t)age; s_own[slot].pot = (uint8_t)pot;
                     s_own[slot].starts = (uint16_t)st; s_own[slot].subs = (uint16_t)sb;
                     s_own[slot].fit = (uint16_t)fit;
@@ -3960,6 +4011,18 @@ static void career_load(const char *json, int32_t len)
         }
         loans_load(json, len, "$.loans", s_loan, LOANS, &s_loans);
         loans_load(json, len, "$.borrowed", s_borrow, BORROWS, &s_borrows);
+        for (int32_t i = 1; i < 2 * (OWN + LOANS); i += 2) {
+            char key[24], key2[24];
+            double at = -1, up = 0;
+            snprintf(key, sizeof key, "$.promoted[%d]", (int)i);
+            snprintf(key2, sizeof key2, "$.promoted[%d]", (int)i + 1);
+            if (!mjson_get_number(json, len, key, &at) || !mjson_get_number(json, len, key2, &up))
+                break;
+            if (at >= 0 && at < OWN)
+                s_own[(int32_t)at].up = (uint8_t)up;
+            else if (at >= 100 && at < 100 + s_loans)
+                s_loan[(int32_t)at - 100].up = (uint8_t)up;
+        }
         for (int32_t i = 0; i < s_loans + s_borrows; i++) {
             char key[24];
             double v = s_matches;
@@ -4059,7 +4122,7 @@ static int32_t s_cardSlot;              /* whose card is up */
 /* The manager's own player in this place. */
 static int32_t is_own(uint16_t team, int32_t slot, const PlayerFile *p)
 {
-    return team == _selTeamNumber && !_isNationalSelector && slot < OWN && same_name(own_player(slot)->playerName, p->playerName);
+    return team == _selTeamNumber && !_isNationalSelector && slot < OWN && same_man(own_player(slot), p);
 }
 
 /* Anybody's else record in the copy of the world: at his club, else anywhere. */
@@ -4067,11 +4130,14 @@ static const LcPlayer *seek(uint16_t team, const PlayerFile *p)
 {
     const LcClub *c = team != 0xFFFF ? club_of(team) : NULL;
     for (int32_t i = 0; c && i < c->n; i++)
+        if (same_man(&c->pl[i].p, p))
+            return &c->pl[i];
+    for (int32_t i = 0; c && i < c->n; i++)
         if (same_name(c->pl[i].p.playerName, p->playerName))
             return &c->pl[i];
     for (int32_t k = 0; k < s_clubs; k++)               /* (a list that does not say whose he is) */
         for (int32_t i = 0; i < s_club[k].n; i++)
-            if (s_club[k].pl[i].p.nationality == p->nationality && same_name(s_club[k].pl[i].p.playerName, p->playerName))
+            if (same_man(&s_club[k].pl[i].p, p))
                 return &s_club[k].pl[i];
     return NULL;
 }
@@ -4274,7 +4340,7 @@ static int32_t loans_step(void)
             continue;
         }
         for (int32_t k = 0; k < _careerNumPlayers; k++)     /* (bought back meanwhile) */
-            twice |= _currentMatchPlayers[k] < OWN && same_name(own_player(_currentMatchPlayers[k])->playerName, x->l.p.playerName);
+            twice |= _currentMatchPlayers[k] < OWN && same_man(own_player(_currentMatchPlayers[k]), &x->l.p);
         if (!twice && x->youth && x->l.age <= 18 && s_youthTeam == _selTeamNumber && s_youthN < YOUTH) {
             LcYouth *y = &s_youth[s_youthN++];
             memset(y, 0, sizeof *y);
@@ -4283,7 +4349,7 @@ static int32_t loans_step(void)
             y->pot = x->l.pot;
             memcpy(y->was, x->l.was, WAS);
             memcpy(y->hist, x->hist, sizeof y->hist);
-        } else if (!twice && !squad_join(&x->l, x->hist, x->starts, x->subs, x->fit)) {
+        } else if (!twice && !loan_joins(x)) {
             if (!x->told && strlen(t) + 110 < sizeof t)
                 snprintf(t + strlen(t), sizeof t - strlen(t), "NO ROOM FOR %s: YOUR SQUAD HAS 30. HE WAITS ON THE LOANS SCREEN.|",
                          (const char *)x->l.p.playerName);
@@ -4681,7 +4747,7 @@ static void board_sells(void)
     for (int32_t i = 0; i < _careerNumPlayers; i++) {
         const int32_t s = _currentMatchPlayers[i];
         const PlayerFile *p = s < OWN ? own_player(s) : NULL;
-        if (!p || !here(p) || (p->positionAndFace & PF_LOAN) || (uint8_t)p->form == PLAYER_FORM_TRIALIST || (position(p) == 0 && keepers < 3) || signed_now(p))
+        if (!p || !here(p) || (p->positionAndFace & PF_LOAN) || (uint8_t)p->form == PLAYER_FORM_TRIALIST || (position(p) == 0 && keepers < 3) || signed_now(p) || too_new(s))
             continue;
         const LcPlayer l = { *p, own_at(s)->age, own_at(s)->pot, 0, { 0 }, 0 };
         int32_t f = 0;
@@ -4730,7 +4796,7 @@ static int32_t econ_step(void)
 
 static const char *loan_bar(int32_t slot);
 static LcLoan *loan_squad(int32_t slot, const LcLoanOffer *o, int32_t summer);
-static LcLoan *loan_lad(int32_t i, const LcLoanOffer *o);
+static LcLoan *loan_lad(int32_t i, const LcLoanOffer *o, int32_t up);
 static void borrow_list(void);
 static int32_t borrow_take(LcClub *c, int32_t i, int32_t summer);
 static LcRow s_can[14];
@@ -4775,7 +4841,7 @@ static void test_loan(void)
     if (s_loans == on_ && youth_ready() && s_youthN && s_youth[0].age >= 17) {
         LcPlayer l = { s_youth[0].p, s_youth[0].age, s_youth[0].pot, 1, { 0 }, 0 };
         if (loan_offers(&l, o))
-            loan_lad(0, o);
+            loan_lad(0, o, s_youth[0].age >= 18);
     }
 }
 
@@ -5223,40 +5289,6 @@ static void lad_up(void)
     SetExitMenuFlag();
 }
 
-static void lad_sell(void)
-{
-    LcOffer o[3];
-    static char club[3][32];
-    const char *b[4];
-    char t[420], m[24];
-    const LcYouth y = s_youth[s_lad];
-    const int32_t n = youth_offers(s_lad, o);
-    if (!n) {
-        snprintf(t, sizeof t, "NO CLUB WANTS %s THIS SEASON.", (const char *)y.p.playerName);
-        say_ok("NO OFFERS", t);
-        return;
-    }
-    size_t at = (size_t)snprintf(t, sizeof t, "OFFERS FOR %s, AGE %d:|", (const char *)y.p.playerName, (int)y.age);
-    for (int32_t i = 0; i < n; i++) {
-        const TeamFileEx *team = GetTeamPointer(o[i].team);
-        snprintf(club[i], sizeof club[i], "%.19s", team ? (const char *)team->team.teamName : "A CLUB");
-        at += (size_t)snprintf(t + at, sizeof t - at, "%s: %s|", club[i], money(m, sizeof m, o[i].fee));
-        b[i] = club[i];
-    }
-    b[n] = "KEEP HIM";
-    const int32_t k = ModApi_ShowDialog("SELL HIM", t, b, n + 1, n);
-    if (k < 0 || k >= n)
-        return;
-    youth_sold(&y, o[k].team, o[k].fee);
-    money_in(o[k].fee);
-    youth_drop(s_lad);
-    fprintf(stderr, "[living] youth: %s sold to %04x for %dK\n", (const char *)y.p.playerName, (unsigned)o[k].team, (int)o[k].fee);
-    snprintf(t, sizeof t, "%s JOINS %s FOR %s.", (const char *)y.p.playerName, club[k], money(m, sizeof m, o[k].fee));
-    feed_lines(FEED_MOVE, t);
-    say_ok("SOLD", t);
-    SetExitMenuFlag();
-}
-
 static void lad_out(void)
 {
     static const char *const ask[] = { "RELEASE HIM", "KEEP HIM" };
@@ -5305,7 +5337,7 @@ static void youth_init(void)
         snprintf(t[i], sizeof t[i], "%.22s", (const char *)s_youth[i].p.playerName);
         ModApi_MenuText(Y_ROW + i, t[i]);
         ModApi_MenuColour(Y_ROW + i, s_youth[i].age >= 18 ? 11 : 13);
-        look(Y_ROW + i, &s_youth[i].p, s_youth[i].age >= 18, 0);
+        look(Y_ROW + i, &s_youth[i].p, 0, 0);
         ModApi_MenuNav(Y_ROW + i, i ? Y_ROW + i - 1 : -1, i + 1 < s_youthN ? Y_ROW + i + 1 : Y_EXIT);
     }
     if (ModApi_MenuCurrentEntry() >= Y_ROW + s_youthN && ModApi_MenuCurrentEntry() < Y_EXIT)
@@ -5339,6 +5371,8 @@ static void youth_draw(void)
             ModApi_DrawText(x + kX[1], ry, YELLOW, t, 1);
         }
         snprintf(t, sizeof t, "%d", (int)l->age);
+        if (l->age >= 18 && MenuLook_On())
+            MenuLook_Fill(x + kX[2] - 3, ry - 2, 17, 10, 0xC02634, 0xC02634, 0);     /* (red: gold is for the stars) */
         ModApi_DrawText(x + kX[2], ry, WHITE, t, 1);
         snprintf(t, sizeof t, "%d", now);
         ModApi_DrawText(x + kX[3], ry, now > before ? GREEN : now < before ? RED : WHITE, t, 1);
@@ -5346,7 +5380,7 @@ static void youth_draw(void)
         ModApi_DrawText(x + kX[5], ry, guess >= level + 2 || guess >= 40 ? YELLOW : WHITE, youth_word(guess, level), 1);
     }
     char t[96];
-    snprintf(t, sizeof t, "FIRST TEAM AVERAGE %d - %s: LAST YOUTH SEASON", (int)level, MenuLook_On() ? "DARKER" : "DARK BLUE");
+    snprintf(t, sizeof t, "FIRST TEAM AVERAGE %d - %s: LAST YOUTH SEASON", (int)level, MenuLook_On() ? "RED AGE" : "DARK BLUE");
     ModApi_DrawText(x + 152 - ModApi_TextWidth(t, 1) / 2, y + YOUTH * Y_STEP + 1, WHITE, t, 1);
 }
 
@@ -5626,18 +5660,21 @@ static LcLoan *loan_squad(int32_t slot, const LcLoanOffer *o, int32_t summer)
     x->starts = was->starts;            /* (his games here count on) */
     x->subs = was->subs;
     x->fit = was->fit;
+    x->up = was->up;
     RemovePlayerFromTeam((uint16_t)slot);
     static const LcOwn nobody;
     s_own[slot] = nobody;
     return x;
 }
 
-static LcLoan *loan_lad(int32_t i, const LcLoanOffer *o)
+/* (`up`: promoted first: he comes back to the first team) */
+static LcLoan *loan_lad(int32_t i, const LcLoanOffer *o, int32_t up)
 {
     const LcYouth y = s_youth[i];
     LcPlayer l = { y.p, y.age, y.pot, 1, { 0 }, 0 };
     memcpy(l.was, y.was, WAS);
-    LcLoan *x = loan_new(&l, y.hist, (int32_t)sizeof y.hist, o, 1, 1);
+    LcLoan *x = loan_new(&l, y.hist, (int32_t)sizeof y.hist, o, !up, 1);
+    x->up = up ? first_season() : 0;
     youth_drop(i);
     return x;
 }
@@ -5690,9 +5727,19 @@ static void lad_loan(void)
     if (s_lad >= s_youthN)
         return;
     LcPlayer l = { s_youth[s_lad].p, s_youth[s_lad].age, s_youth[s_lad].pot, 1, { 0 }, 0 };
+    const int32_t last = l.age >= 18;
+    if (last) {
+        static const char *const k[] = { "PROMOTE AND LOAN", "KEEP HIM" };
+        char t[260];
+        snprintf(t, sizeof t, "THE LAST YOUTH SEASON OF %s.|PROMOTE HIM AND LOAN HIM OUT: AFTER THE LOAN|HE IS IN YOUR FIRST TEAM SQUAD.", (const char *)l.p.playerName);
+        if (ModApi_ShowDialog("LAST YOUTH SEASON", t, k, 2, 0) != 0)
+            return;
+    }
     if (!loan_ask(&l, 1, &o, &summer))
         return;
-    loan_said(loan_lad(s_lad, &o));
+    if (s_lad >= s_youthN || !same_man(&l.p, &s_youth[s_lad].p))
+        return;
+    loan_said(loan_lad(s_lad, &o, last));
     SetExitMenuFlag();
 }
 
@@ -5787,7 +5834,7 @@ static void loans_ask(void)
         if (a == 1)
             loan_drop(i);
         else if (a == 0 && (_careerNumPlayers < SQUAD_FULL || make_room(name)) &&
-                 squad_join(&x->l, x->hist, x->starts, x->subs, x->fit))
+                 loan_joins(x))
             loan_drop(i);
         return;
     }
@@ -5835,7 +5882,7 @@ static int32_t borrow_take(LcClub *c, int32_t i, int32_t summer)
     x->summer = (uint8_t)summer;
     for (int32_t k = 0; k < _careerNumPlayers; k++) {
         const int32_t s = _currentMatchPlayers[k];
-        if (s < OWN && same_name(own_player(s)->playerName, l.p.playerName))
+        if (s < OWN && same_man(own_player(s), &l.p))
             own_player(s)->positionAndFace |= PF_LOAN;
     }
     move_log(&l.p, l.age, (const char *)c->name, (const char *)_careerTeam.team.teamName, country_of(c),
@@ -5857,8 +5904,8 @@ static int32_t borrow_ask(uint16_t team, const PlayerFile *p)
         return 0;
     const char *bar = borrow_bar(c, i, own_level());
     for (int32_t k = 0; k < _careerNumPlayers && !bar; k++)
-        if (_currentMatchPlayers[k] < OWN && same_name(own_player(_currentMatchPlayers[k])->playerName, p->playerName))
-            bar = "YOU HAVE A PLAYER OF THAT NAME.";
+        if (_currentMatchPlayers[k] < OWN && same_man(own_player(_currentMatchPlayers[k]), p))
+            bar = "YOU HAVE HIM ALREADY.";
     if (bar) {
         snprintf(t, sizeof t, "YOU CANNOT BORROW %s.|%s", name, bar);
         say_ok("LOANS", t);
@@ -6156,19 +6203,22 @@ void LivingCareerLoans(void)
 
 /* ---- WORLD TRANSFERS ----------------------------------------------------------------------------------- */
 enum { T_ROWS = 8 };
-static int32_t s_tView, s_tPage;        /* 0 the biggest, 1 the manager's country's, 2 the latest */
+static int32_t s_tView, s_tPage;        /* this season's: 0 the biggest, 1 the manager's country's, 2 the latest; 3 the biggest of all time */
+static const LcMove *t_moves(void) { return s_tView == 3 ? s_record : s_move; }
 
 static int moves_cmp(const void *a, const void *b)
 {
-    const LcMove *x = &s_move[*(const int32_t *)a], *y = &s_move[*(const int32_t *)b];
+    const LcMove *x = &t_moves()[*(const int32_t *)a], *y = &t_moves()[*(const int32_t *)b];
     if (s_tView != 2 && x->fee != y->fee)
         return x->fee > y->fee ? -1 : 1;
+    if (s_tView == 3 && x->home != y->home)
+        return (int)y->home - (int)x->home;
     return (int)y->when - (int)x->when;
 }
 static int32_t moves_list(int32_t *list)
 {
     int32_t n = 0;
-    for (int32_t i = 0; i < s_moves; i++)
+    for (int32_t i = 0; i < (s_tView == 3 ? s_records : s_moves); i++)
         if (s_tView != 1 || s_move[i].home)
             list[n++] = i;
     qsort(list, (size_t)n, sizeof *list, moves_cmp);
@@ -6177,7 +6227,7 @@ static int32_t moves_list(int32_t *list)
 
 static void world_init(void)
 {
-    static const char *const k[] = { "SHOWING: BIGGEST FEES", "SHOWING: MY COUNTRY", "SHOWING: LATEST" };
+    static const char *const k[] = { "THIS SEASON: BIGGEST FEES", "THIS SEASON: MY COUNTRY", "THIS SEASON: LATEST", "ALL TIME: BIGGEST FEES" };
     int32_t list[MOVES];
     const int32_t n = moves_list(list);
     ModApi_MenuText(1, k[s_tView]);
@@ -6190,7 +6240,7 @@ static void world_init(void)
 static void world_turn(int32_t by) { s_tPage += by; world_init(); DrawMenu(); }
 static void world_prev(void) { if (s_tPage > 0) world_turn(-1); }
 static void world_next(void) { world_turn(1); }
-static void world_view(void) { s_tView = (s_tView + 1) % 3; s_tPage = 0; world_init(); DrawMenu(); }
+static void world_view(void) { s_tView = (s_tView + 1) % 4; s_tPage = 0; world_init(); DrawMenu(); }
 
 static const char *country_name(int32_t c)
 {
@@ -6207,13 +6257,13 @@ static void world_draw(void)
     ModApi_MenuEntryRect(0, &hx, &y, &hw, NULL);
     x = hx + hw / 2 - 152;
     if (!n) {
-        const char *t = "NO TRANSFERS YET THIS SEASON.";
+        const char *t = s_tView == 3 ? "NO TRANSFERS YET." : "NO TRANSFERS YET THIS SEASON.";
         ModApi_DrawText(x + 152 - ModApi_TextWidth(t, 1) / 2, y + 50, WHITE, t, 1);
         return;
     }
     const char *us = (const char *)_careerTeam.team.teamName;
     for (int32_t i = 0; i < T_ROWS && s_tPage * T_ROWS + i < n; i++) {
-        const LcMove *m = &s_move[list[s_tPage * T_ROWS + i]];
+        const LcMove *m = &t_moves()[list[s_tPage * T_ROWS + i]];
         const int32_t ry = y + 22 + i * 19, ours = !strncmp(m->from, us, 16) || !strncmp(m->to, us, 16);
         char t[96], f[24];
         const int32_t tv = MenuLook_On();
@@ -6231,6 +6281,11 @@ static void world_draw(void)
         ModApi_DrawText(x + 174, ry, WHITE, kPos[m->pos & 7], 1);
         snprintf(t, sizeof t, "OVERALL %d", (int)m->now);
         ModApi_DrawText(x + 194, ry, WHITE, t, 1);
+        if (s_tView == 3) {             /* (the season) */
+            const int32_t y1 = (World_FirstYear() ? World_FirstYear() : 1996) + m->home - 1;
+            snprintf(t, sizeof t, "%02d/%02d", (int)(y1 % 100), (int)((y1 + 1) % 100));
+            ModApi_DrawText(x + 300 - ModApi_TextWidth(t, 1), ry + 8, WHITE, t, 1);
+        }
         const char *fee = m->fee > 0 ? money(f, sizeof f, m->fee) : m->fee < 0 ? "LOAN" : "SWAP";
         ModApi_DrawText(x + 300 - ModApi_TextWidth(fee, 1), ry, YELLOW, fee, 1);
         const char *a = country_name(m->fromC), *b = country_name(m->toC);
@@ -6238,7 +6293,7 @@ static void world_draw(void)
             snprintf(t, sizeof t, "%s TO %s (%.14s)", m->from, m->to, a);
         else
             snprintf(t, sizeof t, "%s (%.14s) TO %s (%.14s)", m->from, a, m->to, b);
-        if (ModApi_TextWidth(t, 1) > 290)
+        if (ModApi_TextWidth(t, 1) > (s_tView == 3 ? 262 : 290))
             snprintf(t, sizeof t, "%s TO %s", m->from, m->to);
         ModApi_DrawText(x + (tv ? 3 : 11), ry + 8, ours ? (tv ? YELLOW : GREEN) : tv ? DIM : 13, t, 1);
     }
@@ -6251,6 +6306,33 @@ void LivingCareerWorld(void)
     const uint16_t lent = green_lent();
     ModApi_ShowMenu(SLUG "/worldMenu");
     green_back(lent);
+}
+
+/* CAREER's first page: the manager's name and nation as he gave them last time, kept in the settings once he changes the
+ * game's own. `keep`: the career starts, what is there is the next one's. */
+void LivingCareer_ManagerName(int32_t keep)
+{
+    extern uint8_t  _managerNameBuffer[], _managerSurnameBuffer[], _plNationality;
+    extern uint16_t _mrOrMs;
+    static char had[40];
+    char now[40];
+    if (!Mods_IsOn(SLUG) || Mods_IsRig())
+        return;
+    if (!keep) {
+        const char *k = ModApi_Setting(SLUG, "manager", "");
+        int nation = 0, ms = 0;
+        char first[9] = "", last[13] = "";
+        if (sscanf(k, "%d,%d,%8[^,],%12[^,]", &nation, &ms, first, last) == 4) {
+            snprintf((char *)_managerNameBuffer, 9, "%s", first);
+            snprintf((char *)_managerSurnameBuffer, 13, "%s", last);
+            _plNationality = (uint8_t)nation;
+            _mrOrMs = (uint16_t)(ms != 0);
+        }
+    }
+    snprintf(now, sizeof now, "%d,%d,%.8s,%.12s", (int)_plNationality, _mrOrMs != 0, (const char *)_managerNameBuffer, (const char *)_managerSurnameBuffer);
+    if (keep && strcmp(now, had) != 0 && _managerNameBuffer[0] && _managerSurnameBuffer[0])
+        ModApi_SetSetting(SLUG, "manager", now);
+    snprintf(had, sizeof had, "%s", now);
 }
 
 /* ---- the career's main screen ---------------------------------------------------------------------------
@@ -6407,6 +6489,18 @@ static void news_scan(void)
         }
         if (n)
             feed(FEED_BAN, "COACH: %s NEED%s GAMES OR %s WILL FALL BEHIND.", who, n == 1 ? "S" : "", n == 1 ? "HE" : "THEY");
+    }
+    {   /* (the spring: who leaves the youth team in the summer, told once) */
+        const int32_t m = CareerMarket_Week() % 96 / 8;
+        int32_t told = 0;
+        char who[110] = "";
+        for (int32_t i = 0; i < s_feeds; i++)
+            told |= s_feed[i].year == s_year && strncmp(s_feed[i].text, "LAST CHANCE", 11) == 0;
+        for (int32_t i = 0; i < s_youthN && s_youthTeam == _selTeamNumber && !told && s_matches >= 15 && m >= 2 && m <= 4; i++)
+            if (s_youth[i].age >= 18 && strlen(who) + 26 < sizeof who)
+                snprintf(who + strlen(who), sizeof who - strlen(who), "%s%.22s", who[0] ? ", " : "", (const char *)s_youth[i].p.playerName);
+        if (who[0])
+            feed(FEED_BAN, "LAST CHANCE TO PROMOTE FROM THE YOUTH TEAM: %s.", who);
     }
     s_wasMatches = s_matches;
     uint8_t seen[OWN] = { 0 };
@@ -6790,7 +6884,7 @@ static int32_t nat_slot(uint16_t team, const PlayerFile *p)     /* his place in 
     const uint16_t *look = (const uint16_t *)_careerUnavailablePlayerLookupTable;
     for (int32_t i = 0; i < 20; i++)
         if (look[2 * i] == team && here(own_player(i)) && same_name(own_player(i)->playerName, p->playerName) &&
-            own_player(i)->nationality == p->nationality)
+            own_player(i)->nationality == p->nationality && position(own_player(i)) == position(p))
             return i;
     return -1;
 }
@@ -6799,16 +6893,18 @@ static int32_t nat_slot(uint16_t team, const PlayerFile *p)     /* his place in 
 static int32_t nat_place(uint16_t team, const PlayerFile *p)
 {
     const TeamFileEx *t = team == 0xFFFF ? NULL : GetTeamPointer(team);
-    for (int32_t i = 0; t && i < 16; i++)
-        if (same_name(t->players[i].playerName, p->playerName))
-            return i;
-    for (int32_t i = 0; t && i < SQX_MAX; i++) {
-        uint16_t at = 0;
-        const PlayerFile *x = SquadExtras_BenchPlayer(team, i, &at);
-        if (!x)
-            break;
-        if (same_name(x->playerName, p->playerName))
-            return at;
+    for (int32_t exact = 1; exact >= 0; exact--) {      /* (him, or else whoever has his name) */
+        for (int32_t i = 0; t && i < 16; i++)
+            if (exact ? same_man(&t->players[i], p) : same_name(t->players[i].playerName, p->playerName))
+                return i;
+        for (int32_t i = 0; t && i < SQX_MAX; i++) {
+            uint16_t at = 0;
+            const PlayerFile *x = SquadExtras_BenchPlayer(team, i, &at);
+            if (!x)
+                break;
+            if (exact ? same_man(x, p) : same_name(x->playerName, p->playerName))
+                return at;
+        }
     }
     return -1;
 }
@@ -7251,9 +7347,9 @@ static int32_t value_of(const PlayerFile *p)            /* as the game's lists v
 
 static int32_t short_at(const PlayerFile *p)
 {
-    const uint32_t h = name_hash(p);
+    const uint32_t h = man_hash(p), old = name_hash(p);
     for (int32_t i = 0; i < s_shorts; i++)
-        if (s_short[i] == h)
+        if (s_short[i] == h || s_short[i] == old)
             return i;
     return -1;
 }
@@ -7388,7 +7484,7 @@ static void find_make(void)
                 continue;
             int32_t out = 0;            /* (the manager's own, on loan there) */
             for (int32_t j = 0; j < s_loans && !out; j++)
-                out = same_name(s_loan[j].l.p.playerName, c->pl[i].p.playerName);
+                out = same_man(&s_loan[j].l.p, &c->pl[i].p);
             if (!out)
                 s_find[s_finds++] = (LcPoolRef){ (int16_t)k, (uint8_t)i };
         }
@@ -7850,14 +7946,14 @@ static void card_bid(void)
         return;
     const LcRow row = s_card[s_shown];
     for (int32_t i = 0; i < s_loans; i++)
-        if (same_name(s_loan[i].l.p.playerName, row.p.playerName)) {
+        if (same_man(&s_loan[i].l.p, &row.p)) {
             say_ok("TRANSFERS", "HE IS YOURS, ON LOAN THERE.");
             return;
         }
     /* (borrowed a moment ago, his club has him in its list till the main screen: bought too, he was in the squad twice) */
     for (int32_t k = 0; k < _careerNumPlayers; k++)
-        if (_currentMatchPlayers[k] < OWN && same_name(own_player(_currentMatchPlayers[k])->playerName, row.p.playerName)) {
-            say_ok("TRANSFERS", LivingCareer_Borrowed(own_player(_currentMatchPlayers[k])) ? "HE IS WITH YOU ALREADY, ON LOAN." : "YOU HAVE A PLAYER OF THAT NAME.");
+        if (_currentMatchPlayers[k] < OWN && same_man(own_player(_currentMatchPlayers[k]), &row.p)) {
+            say_ok("TRANSFERS", LivingCareer_Borrowed(own_player(_currentMatchPlayers[k])) ? "HE IS WITH YOU ALREADY, ON LOAN." : "YOU HAVE HIM ALREADY.");
             return;
         }
     const int32_t place = nat_place(row.team, &row.p);
@@ -7887,7 +7983,7 @@ static void card_short(void)
     if (k >= 0)
         s_short[k] = s_short[--s_shorts];
     else if (s_shorts < SHORTS)
-        s_short[s_shorts++] = name_hash(&s_card[s_shown].p);
+        s_short[s_shorts++] = man_hash(&s_card[s_shown].p);
     else {
         say_ok("SHORTLIST", "40 PLAYERS ARE THE MOST.");
         return;
@@ -7968,8 +8064,8 @@ void LivingCareer_HubInit(void)
     static const struct { int8_t i, col, row, colour, left, right, up, down; } k[] = {
         { 7, 0, 0, -1, -1, 10, 0, 8 },           { 10, 1, 0, -1, 7, H_FIXTURES, -1, H_SQUAD },
         { H_FIXTURES, 2, 0, 5, 10, -1, -1, H_YOUTH },
-        { 8, 0, 1, 12, -1, H_SQUAD, 7, 4 },       { H_SQUAD, 1, 1, 12, 8, H_YOUTH, 10, H_WORLD },
-        { H_YOUTH, 2, 1, 12, H_SQUAD, -1, H_FIXTURES, H_NEWS },
+        { 8, 0, 1, 14, -1, H_SQUAD, 7, 4 },       { H_SQUAD, 1, 1, 14, 8, H_YOUTH, 10, H_WORLD },
+        { H_YOUTH, 2, 1, 14, H_SQUAD, -1, H_FIXTURES, H_NEWS },
         { 4, 0, 2, -1, -1, H_WORLD, 8, 11 },      { H_WORLD, 1, 2, 8, 4, H_NEWS, H_SQUAD, 12 },
         { H_NEWS, 2, 2, 13, H_WORLD, -1, H_YOUTH, 6 },
         { 11, 0, 3, 5, -1, 12, 4, 5 },            { 12, 1, 3, 4, 11, 6, H_WORLD, H_LOANS },
@@ -8648,10 +8744,21 @@ void LivingCareer_RecordPage(void)
     snprintf(t, sizeof t, "REPUTATION: %s", rep_word());
     _menuEntries[24].fg = (uintptr_t)t;
     _menuEntries[24].isInvisible = 0;
+    static char won[32];
+    if (_gamesPlayed) {                                 /* (how many of them won) */
+        snprintf(won, sizeof won, "CAREER TOTAL: %d%% WON", (int)(((int32_t)_numWins * 100 + _gamesPlayed / 2) / _gamesPlayed));
+        _menuEntries[15].fg = (uintptr_t)won;
+    }
+    if (((const Menu *)_currentMenu)->numEntries > 25) {
+        _menuEntries[25].y = _menuEntries[3].y;
+        _menuEntries[25].fg = (uintptr_t)"HONOURS";
+        _menuEntries[25].isInvisible = 0;
+        ModApi_MenuNav4(3, -1, 25, 2, -1);
+    }
     if (s_byName && !_youreSacked && _teamNoOfferAccepted == 0xFFFF && !last_season()) {
         _menuEntries[23].isInvisible = 0;
         _menuEntries[23].fg = (uintptr_t)"RESIGN";
-        ModApi_MenuNav4(3, 23, -1, 2, -1);
+        ModApi_MenuNav4(3, 23, 25, 2, -1);
         ModApi_MenuNav4(23, -1, 3, 2, -1);
     }
 }
@@ -8670,6 +8777,303 @@ void LivingCareerResign(void)
         return;
     s_resign = 1;
     SetExitMenuFlag();
+}
+
+/* ---- HONOURS (MANAGEMENT RECORD's button): what every season's record remembers, added up -- the trophies, the
+ * clubs, the records. Only read, never kept: it is there for a career begun before it too. ---- */
+
+enum { HON_KINDS = 48, HON_CLUBS = 40, HON_ICONS = 8, HON_PREV = 1, HON_NEXT, HON_EXIT, HON_ICON, HON_TOP = 30, HON_END = 202 };
+typedef struct { char name[SEASON_EXTRA_NAME]; int8_t order, sprite; uint8_t country, n; uint64_t in; } HonTrophy;   /* (country: a home one's; in: its seasons' bits) */
+typedef struct { uint16_t id; char name[18]; int16_t from, to, games, wins, trophies; } HonClub;
+static HonTrophy s_hon[HON_KINDS];
+static HonClub s_honClub[HON_CLUBS];
+static int32_t s_hons, s_honClubs, s_honPage, s_honPages, s_honBest, s_honBestN, s_honWins, s_honScorer, s_honAbroad;
+
+static const SeasonInformations *season_at(int32_t i) { return &((const SeasonInformations *)_seasonInformationsArray)[i]; }
+static int32_t seasons_shown(void) { return _currentSeasonShowing < CAREER_MAX_SEASONS ? _currentSeasonShowing + 1 : CAREER_MAX_SEASONS; }
+
+/* A season's line (0 the league, 1 .. 3 the cups, then the extra ones) won: its trophy's picture (_trophySprites),
+ * -1 not won. The league's while it is still played reads as its place: the flags say when it is won. */
+static int32_t line_won(const SeasonInformations *s, int32_t i, const char **name, int32_t *order)
+{
+    extern int32_t SuperCup_RecordKind(const char *line);
+    extern int32_t WorldPlayoff_IsTitleLine(uint8_t country, const char *line);
+    extern int32_t Career_IsTourName(const uint8_t *name);
+    const uint8_t *const line[4] = { s->leagueStrPtr, s->strPtr1, s->strPtr2, s->strPtr3 };
+    const int8_t code[4] = { s->comp1Result, s->comp2Result, s->comp3Result, s->comp4Result };
+    const SeasonExtraLine *x = i < 4 ? NULL : SeasonExtra_Get(SeasonExtra_Index(s), i - 4);
+    const char *ln = i < 4 ? (const char *)line[i] : x ? x->name : NULL;
+    const uint32_t f = s->trophyFlags;
+    if (!ln || !ln[0] || (i < 4 ? code[i] : x->code) != 1 || !strncmp(ln, "FRIENDL", 7) || !strncmp(ln, "INVITATION", 10) ||
+        Career_IsTourName((const uint8_t *)ln))
+        return -1;
+    *name = ln;
+    if (i == 0) {
+        for (int32_t b = 0; b < 7; b++)
+            if (f >> b & 1 && (b < 2 || b > 4)) {       /* (a national team's finals; a league, the top one or a lower) */
+                *order = b < 2 ? b : b == 5 ? 2 : 10;
+                return b;
+            }
+        return -1;
+    }
+    const int32_t super = SuperCup_RecordKind(ln);
+    if (super) {
+        *order = super == 1 ? 9 : 8;
+        return super == 1 ? 8 : 1;
+    }
+    if (WorldPlayoff_IsTitleLine(World_FileCountry((uint8_t)(s->clubNo >> 8)), ln)) {
+        *order = 2;
+        return 5;
+    }
+    if (i == 1 || i == 2) {
+        *order = 5 + i;
+        return 6 + i;
+    }
+    for (int32_t b = 2; b < 5; b++)
+        if (f >> b & 1) {
+            *order = 1 + b;
+            return b;
+        }
+    *order = 5;
+    return 4;
+}
+
+static void honours_read(void)
+{
+    const int32_t n = seasons_shown();
+    int32_t bestWins = -1, goals = 0, mostWins = 0;
+    s_hons = s_honClubs = s_honBestN = s_honAbroad = 0;
+    s_honBest = s_honWins = s_honScorer = -1;
+    for (int32_t i = 0; i < n; i++) {
+        const SeasonInformations *s = season_at(i);
+        int32_t won = 0, order = 0;
+        if (!s->clubName[0])
+            continue;
+        for (int32_t k = 0; k < 4 + SEASON_EXTRA_LINES; k++) {
+            const char *name = NULL;
+            const int32_t sprite = line_won(s, k, &name, &order);
+            int32_t at = 0;
+            if (sprite < 0)
+                continue;
+            won++;
+            const uint8_t country = sprite >= 5 ? World_FileCountry((uint8_t)(s->clubNo >> 8)) : 0;   /* (many a country's cup is just CUP) */
+            while (at < s_hons && (s_hon[at].country != country || strncmp(s_hon[at].name, name, sizeof s_hon[at].name - 1)))
+                at++;
+            if (at == HON_KINDS)
+                continue;
+            HonTrophy *h = &s_hon[at];
+            if (at == s_hons) {
+                memset(h, 0, sizeof *h);
+                snprintf(h->name, sizeof h->name, "%s", name);
+                h->order = (int8_t)order;
+                h->sprite = (int8_t)sprite;
+                h->country = country;
+                for (int32_t k2 = 0; k2 < s_hons; k2++)
+                    s_honAbroad |= country && s_hon[k2].country && s_hon[k2].country != country;
+                s_hons++;
+            }
+            h->n++;
+            h->in |= 1ull << i;
+        }
+        HonClub *c = s_honClubs ? &s_honClub[s_honClubs - 1] : NULL;
+        if (!c || c->id != s->clubNo) {
+            if (s_honClubs == HON_CLUBS)
+                continue;
+            c = &s_honClub[s_honClubs++];
+            memset(c, 0, sizeof *c);
+            c->id = s->clubNo;
+            c->from = (int16_t)i;
+            snprintf(c->name, sizeof c->name, "%.17s", (const char *)s->clubName);
+        }
+        c->to = (int16_t)i;
+        c->games = (int16_t)(c->games + s->totalGames);
+        c->wins = (int16_t)(c->wins + s->totalWins);
+        c->trophies = (int16_t)(c->trophies + won);
+        if (won && (won > s_honBestN || (won == s_honBestN && s->totalWins > bestWins))) {
+            s_honBest = i;
+            s_honBestN = won;
+            bestWins = s->totalWins;
+        }
+        if (s->totalWins > mostWins) {
+            s_honWins = i;
+            mostWins = s->totalWins;
+        }
+        if (s->bestScorerName[0] && s->bestScorerNumGoals > goals) {
+            s_honScorer = i;
+            goals = s->bestScorerNumGoals;
+        }
+    }
+    for (int32_t i = 1; i < s_hons; i++)                /* (the greatest first; of a kind, the one won more) */
+        for (int32_t k = i; k > 0 && (s_hon[k].order < s_hon[k - 1].order || (s_hon[k].order == s_hon[k - 1].order && s_hon[k].n > s_hon[k - 1].n)); k--) {
+            const HonTrophy h = s_hon[k];
+            s_hon[k] = s_hon[k - 1];
+            s_hon[k - 1] = h;
+        }
+}
+
+static void season_word(int32_t i, char out[8])
+{
+    const int32_t y = World_FirstYear() + i;
+    snprintf(out, 8, "%02d/%02d", (int)(y % 100), (int)((y + 1) % 100));
+}
+
+/* The page, line by line. `draw` 0: only where the trophies' pictures stand and how many pages there are. */
+static int32_t s_honAt, s_honY, s_honIcons, s_honX0, s_honY0;      /* (X0, Y0: where the menu's own 0, 0 is) */
+static int32_t honours_room(int32_t high)               /* the next lines' top, -1 on another page */
+{
+    if (s_honY + high > HON_END) {
+        s_honAt++;
+        s_honY = HON_TOP;
+    }
+    const int32_t y = s_honY;
+    s_honY += high;
+    return s_honAt == s_honPage ? y : -1;
+}
+
+static void hon_text(int32_t x, int32_t y, int32_t colour, const char *t) { ModApi_DrawText(s_honX0 + x, s_honY0 + y, colour, t, 1); }
+static void hon_right(int32_t x, int32_t y, int32_t colour, const char *t) { hon_text(x - ModApi_TextWidth(t, 1), y, colour, t); }
+
+static void honours_lay(int32_t draw)
+{
+    enum { ACROSS = 8 };
+    char t[96], a[8], b[8];
+    int32_t y;
+    s_honAt = s_honIcons = 0;
+    s_honY = HON_TOP;
+    y = honours_room(s_hons ? 11 : 20);
+    if (draw && y >= 0) {
+        hon_text(0, y, YELLOW, "TROPHIES");
+        if (!s_hons)
+            hon_text(0, y + 9, WHITE, "NONE YET");
+    }
+    for (int32_t i = 0; i < s_hons; i++) {
+        const HonTrophy *h = &s_hon[i];
+        y = honours_room(10 + 8 * ((h->n + ACROSS - 1) / ACROSS) + 3);
+        if (y < 0)
+            continue;
+        if (!draw) {
+            if (s_honIcons < HON_ICONS) {
+                MenuEntry *e = &_menuEntries[HON_ICON + s_honIcons++];
+                e->fgWord = _trophySprites[h->sprite];
+                e->y = (uint16_t)(s_honY0 + y + 1);
+                e->isInvisible = 0;
+            }
+            continue;
+        }
+        const char *land = h->country && s_honAbroad ? (const char *)_countriesTable[h->country] : NULL;
+        snprintf(t, sizeof t, "%.31s (%.24s)", h->name, land ? land + 1 : "");
+        if (!land || ModApi_TextWidth(t, 1) > 250)
+            snprintf(t, sizeof t, "%.31s", h->name);
+        hon_text(26, y, WHITE, t);
+        snprintf(t, sizeof t, "X%d", h->n);
+        hon_right(304, y, YELLOW, t);
+        int32_t k = 0;
+        for (int32_t s = 0; s < CAREER_MAX_SEASONS; s++)
+            if (h->in >> s & 1) {
+                season_word(s, a);
+                hon_text(26 + k % ACROSS * 34, y + 9 + k / ACROSS * 8, 13, a);
+                k++;
+            }
+    }
+    y = honours_room(6);
+    y = honours_room(19);
+    if (draw && y >= 0) {
+        hon_text(0, y, YELLOW, "CLUBS");
+        hon_text(120, y, YELLOW, "SEASONS");
+        hon_right(240, y, YELLOW, "TROPHIES");
+        hon_right(304, y, YELLOW, "WON");
+    }
+    s_honY -= 8;
+    for (int32_t i = 0; i < s_honClubs; i++) {
+        const HonClub *c = &s_honClub[i];
+        y = honours_room(8);
+        if (!draw || y < 0)
+            continue;
+        season_word(c->from, a);
+        season_word(c->to, b);
+        hon_text(0, y, i == s_honClubs - 1 ? GREEN : WHITE, c->name);
+        snprintf(t, sizeof t, c->from == c->to ? "%s" : "%s - %s", a, b);
+        hon_text(120, y, WHITE, t);
+        snprintf(t, sizeof t, c->trophies ? "%d" : "-", c->trophies);
+        hon_right(240, y, WHITE, t);
+        snprintf(t, sizeof t, c->games ? "%d%%" : "-", c->games ? (c->wins * 100 + c->games / 2) / c->games : 0);
+        hon_right(304, y, WHITE, t);
+    }
+    y = honours_room(6);
+    y = honours_room(37);
+    if (draw && y >= 0) {
+        hon_text(0, y, YELLOW, "RECORDS");
+        static const char *const kWhat[3] = { "BEST SEASON", "MOST WINS", "TOP SCORER" };
+        const int32_t in[3] = { s_honBest, s_honWins, s_honScorer };
+        for (int32_t i = 0; i < 3; i++) {
+            hon_text(0, y + 11 + i * 8, WHITE, kWhat[i]);
+            if (in[i] < 0) {
+                hon_text(120, y + 11 + i * 8, WHITE, "-");
+                continue;
+            }
+            const SeasonInformations *s = season_at(in[i]);
+            season_word(in[i], a);
+            if (i == 0)
+                snprintf(t, sizeof t, "%d TROPH%s", (int)s_honBestN, s_honBestN == 1 ? "Y" : "IES");
+            else if (i == 1)
+                snprintf(t, sizeof t, "%d OF %d", s->totalWins, s->totalGames);
+            else
+                snprintf(t, sizeof t, "%.22s %d", !strcmp((const char *)s->bestScorerName, "SEVERAL") ? "SEVERAL PLAYERS" : (const char *)s->bestScorerName,
+                         s->bestScorerNumGoals);
+            hon_text(120, y + 11 + i * 8, WHITE, t);
+            hon_right(304, y + 11 + i * 8, 13, a);
+        }
+    }
+    s_honPages = s_honAt + 1;
+}
+
+static void honours_init(void)
+{
+    ModApi_MenuEntryRect(HON_PREV, &s_honX0, &s_honY0, NULL, NULL);
+    s_honY0 -= 206;                                     /* (PREVIOUS: at 0, 206 of the page) */
+    for (int32_t i = 0; i < HON_ICONS; i++)
+        _menuEntries[HON_ICON + i].isInvisible = 1;
+    honours_lay(0);
+    ModApi_MenuVisible(HON_PREV, s_honPage > 0);
+    ModApi_MenuVisible(HON_NEXT, s_honPage + 1 < s_honPages);
+    if (_menuEntries[ModApi_MenuCurrentEntry()].isInvisible)
+        ModApi_MenuSelect(HON_EXIT);
+}
+
+static void honours_draw(void)
+{
+    char t[80];
+    const int32_t l = rep_level(s_j.rep);
+    if (l + 1 < R_LEVELS)
+        snprintf(t, sizeof t, "REPUTATION: %s, %d%% OF THE WAY TO %s", kRepName[l],
+                 (int)((s_j.rep - kRepFrom[l]) * 100 / (kRepFrom[l + 1] - kRepFrom[l])), kRepName[l + 1]);
+    else
+        snprintf(t, sizeof t, "REPUTATION: %s", kRepName[l]);
+    hon_text(152 - ModApi_TextWidth(t, 1) / 2, 18, WHITE, t);
+    honours_lay(1);
+}
+
+static void honours_turn(int32_t by)
+{
+    s_honPage = clamp(s_honPage + by, 0, s_honPages - 1);
+    honours_init();
+    DrawMenu();
+}
+static void honours_prev(void) { honours_turn(-1); }
+static void honours_next(void) { honours_turn(1); }
+
+__attribute__((used, externally_visible))
+void LivingCareerHonours(void)
+{
+    const uint16_t season = _currentSeasonNumber;
+    honours_read();
+    s_honPage = 0;
+    const uint16_t lent = green_lent();
+    ModApi_ShowMenu(SLUG "/honoursMenu");
+    green_back(lent);
+    ManagementRecordInit();                             /* (the record behind it, made anew) */
+    _currentSeasonNumber = season;
+    DrawMenu();
 }
 
 /* He goes: the rest as for a sacked man, but for what is said of it. */
@@ -8734,6 +9138,7 @@ void LivingCareer_CareerOverPage(void)
 }
 
 static const ModHandler kHandlers[] = {
+    { "honoursInit", honours_init }, { "honoursDraw", honours_draw }, { "honoursPrev", honours_prev }, { "honoursNext", honours_next },
     { "nationsInit", nations_init }, { "nationsDraw", nations_draw }, { "nationsPrev", nations_prev },
     { "nationsNext", nations_next }, { "nationsTab", nations_tab }, { "nationsOpen", nations_open },
     { "cardInit", card_init_menu }, { "cardDraw", card_draw }, { "cardPrev", card_prev }, { "cardNext", card_next },
@@ -8753,7 +9158,7 @@ static const ModHandler kHandlers[] = {
     { "allInit", all_init }, { "allDraw", all_draw }, { "allPick", all_pick },
     { "youthInit", youth_init }, { "youthDraw", youth_draw }, { "youthPick", youth_pick },
     { "ladInit", lad_init }, { "ladDraw", lad_draw }, { "ladPrev", lad_prev }, { "ladNext", lad_next },
-    { "ladUp", lad_up }, { "ladSell", lad_sell }, { "ladOut", lad_out },
+    { "ladUp", lad_up }, { "ladOut", lad_out },
 };
 static void card_init(void)
 {
@@ -8955,6 +9360,7 @@ int32_t LivingCareer_Borrowed(const PlayerFile *p) { (void)p; return 0; }
 const ModDef ModDef_livingcareer = { .slug = "livingcareer" };
 __attribute__((used, externally_visible)) void LivingCareerYouthButton(void) {}
 __attribute__((used, externally_visible)) void LivingCareerResign(void) {}
+__attribute__((used, externally_visible)) void LivingCareerHonours(void) {}
 __attribute__((used, externally_visible)) void LivingCareerSquadButton(void) {}
 __attribute__((used, externally_visible)) void LivingCareerFixtures(void) {}
 __attribute__((used, externally_visible)) void LivingCareerNews(void) {}

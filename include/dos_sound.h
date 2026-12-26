@@ -98,4 +98,12 @@ int32_t DosSound_SelfTest(void);
 #define DOS_SOUND(event, arg)   ((void)0)
 #endif
 
+/* (SuperSWOS, src/mod_crowd.c) The supporters start at a near miss: a picture only. */
+#ifdef SWOS_SDL_BUILD
+void LivingCrowd_Gasp(void);
+#define CROWD_GASP()   LivingCrowd_Gasp()
+#else
+#define CROWD_GASP()   ((void)0)
+#endif
+
 #endif /* DOS_SOUND_H */

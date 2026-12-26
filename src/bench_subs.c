@@ -508,6 +508,12 @@ static void aiCheckInjuredSubs(void)
         _refState || _injuriesForever || _statsTimer ||
         _gameStatePl == ST_GAME_IN_PROGRESS || _whichCard || _playingPenalties ||
         (_gameState >= ST_STARTING_GAME && _gameState <= ST_GAME_ENDED)) return;
+    /* Only with the ball out of play: a throw-in, a corner, a goal kick, or before the kick-off after a goal. (Not with
+     * it in a goalkeeper's hands, nor at the free kick the man was hurt for: Stuart, 25 Dec 2026.) */
+    if (!(_gameState == ST_PLAYERS_TO_INITIAL_POSITIONS || _gameState == ST_GOAL_OUT_LEFT || _gameState == ST_GOAL_OUT_RIGHT ||
+          _gameState == ST_CORNER_LEFT || _gameState == ST_CORNER_RIGHT ||
+          (_gameState >= ST_THROW_IN_FORWARD_RIGHT && _gameState <= ST_THROW_IN_BACK_LEFT)))
+        return;
     /* (the sides change ends at half time: a team's own side is the one that has its men,
      * not the one it began on) */
     if (_topTeamPtr)

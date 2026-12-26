@@ -491,6 +491,40 @@
           "flags": "0xF"
         }
       ]
+    },
+    {
+      "kind": "entry",
+      "coords": {
+        "x": 214,
+        "y": 0,
+        "w": 90,
+        "h": 15
+      },
+      "commands": [
+        {
+          "op": "invisible"
+        },
+        {
+          "op": "nav",
+          "left": 3,
+          "right": -1,
+          "up": 2,
+          "down": -1
+        },
+        {
+          "op": "colors",
+          "frame_color": 0,
+          "background_color": 14
+        },
+        {
+          "op": "text_no_ptr",
+          "flags": "0x0"
+        },
+        {
+          "op": "onselect_fire",
+          "func": "LivingCareerHonours"
+        }
+      ]
     }
   ]
 }

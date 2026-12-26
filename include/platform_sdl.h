@@ -137,6 +137,7 @@ typedef struct {
     int                    replay_auto_save; /* 1 = keep a dated .SRP of every match, not only LATEST.SRP */
     int                    replay_frame_overlay; /* 1 = the viewer's frame box shows at first (I toggles it) */
     int                    vol_music, vol_chants, vol_commentary, vol_effects;  /* 0..100 ([audio] *_volume) */
+    int                    vol_master;       /* 0..100, over all of them ([audio] master_volume) */
     int                    replay_half_speed;    /* 1 = recordings start at half speed in the viewer */
     char                   matchmaker[80];   /* [netplay] matchmaker: the server MULTIPLAYER logs in to,
                                               * "host" or "host:port". Typed on the login menu and saved

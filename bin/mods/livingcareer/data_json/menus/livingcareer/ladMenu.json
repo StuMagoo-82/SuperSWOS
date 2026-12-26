@@ -7,7 +7,7 @@
  "onInit": "livingcareer.ladInit",
  "onReturn": "livingcareer.ladInit",
  "onDraw": "livingcareer.ladDraw",
- "defaultEntry": 5,
+ "defaultEntry": 4,
  "items": [
   {
    "kind": "entry",
@@ -35,7 +35,7 @@
    "coords": {
     "x": 2,
     "y": 177,
-    "w": 72,
+    "w": 98,
     "h": 15
    },
    "commands": [
@@ -52,9 +52,9 @@
     {
      "op": "nav",
      "left": -1,
-     "right": 7,
+     "right": 6,
      "up": -1,
-     "down": 4
+     "down": 3
     },
     {
      "op": "onselect_fire",
@@ -65,41 +65,9 @@
   {
    "kind": "entry",
    "coords": {
-    "x": 154,
+    "x": 204,
     "y": 177,
-    "w": 72,
-    "h": 15
-   },
-   "commands": [
-    {
-     "op": "text",
-     "flags": "0x0",
-     "literal": "SELL"
-    },
-    {
-     "op": "colors",
-     "frame_color": 0,
-     "background_color": 14
-    },
-    {
-     "op": "nav",
-     "left": 7,
-     "right": 3,
-     "up": -1,
-     "down": 5
-    },
-    {
-     "op": "onselect_fire",
-     "func": "livingcareer.ladSell"
-    }
-   ]
-  },
-  {
-   "kind": "entry",
-   "coords": {
-    "x": 230,
-    "y": 177,
-    "w": 72,
+    "w": 98,
     "h": 15
    },
    "commands": [
@@ -115,10 +83,10 @@
     },
     {
      "op": "nav",
-     "left": 2,
+     "left": 6,
      "right": -1,
      "up": -1,
-     "down": 5
+     "down": 4
     },
     {
      "op": "onselect_fire",
@@ -148,9 +116,9 @@
     {
      "op": "nav",
      "left": -1,
-     "right": 5,
+     "right": 4,
      "up": 1,
-     "down": 6
+     "down": 5
     },
     {
      "op": "onselect_fire",
@@ -179,10 +147,10 @@
     },
     {
      "op": "nav",
-     "left": 4,
+     "left": 3,
      "right": -1,
-     "up": 3,
-     "down": 6
+     "up": 2,
+     "down": 5
     },
     {
      "op": "onselect_fire",
@@ -213,7 +181,7 @@
      "op": "nav",
      "left": -1,
      "right": -1,
-     "up": 5,
+     "up": 4,
      "down": -1
     },
     {
@@ -225,9 +193,9 @@
   {
    "kind": "entry",
    "coords": {
-    "x": 78,
+    "x": 103,
     "y": 177,
-    "w": 72,
+    "w": 98,
     "h": 15
    },
    "commands": [
@@ -246,7 +214,7 @@
      "left": 1,
      "right": 2,
      "up": -1,
-     "down": 4
+     "down": 3
     },
     {
      "op": "onselect_fire",

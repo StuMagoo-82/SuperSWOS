@@ -26,4 +26,6 @@ uint16_t LeagueZones_RowColour(int32_t place);
 /* The legend: up to 6 boxes, each its colour and label (after LeagueZones_Begin gave 1). */
 int32_t  LeagueZones_Legend(uint16_t *colour, const char **label, int32_t max);
 
+uint32_t LeagueZones_Plate(uint16_t colour);         /* TV Menus: 0xRRGGBB */
+
 #endif

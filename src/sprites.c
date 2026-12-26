@@ -2133,7 +2133,17 @@ void DrawQueuedSprites(void)
         /* A player is drawn with his look's frame (player_looks.c: the drawing only, the sprite
          * is as it was). */
         if (a4->teamNumber == 1 || a4->teamNumber == 2)
-            a0 = (SpriteGraphics *)PlayerLooks_Graphics(a4, a0);
+        {
+            const SpriteGraphics *own = PlayerLooks_Graphics(a4, a0);
+#ifdef SWOS_SDL_BUILD
+            if (own != a0) {        /* (hair that needed room beside the head: the frame moved in its columns) */
+                extern void HighlightLook_Last(int16_t image);
+                HighlightLook_Last(own->ordinal);
+                d1 = (int16_t)(d1 - (own->centerX - a0->centerX));
+            }
+#endif
+            a0 = (SpriteGraphics *)own;
+        }
 
 #ifdef SWOS_SDL_BUILD
         /* SWOS_REPLAY_TRACE (src/replay_v2.c): what the live match drew, to compare a

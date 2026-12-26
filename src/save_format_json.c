@@ -20,6 +20,7 @@
 #include "superswos_poland.h"
 #include "kit_variants.h"
 #include "player_looks.h"
+#include "player_hair.h"
 #include "save_format_json.h"
 #include "mjson.h"
 #include "game_types.h"
@@ -2815,8 +2816,9 @@ static void jb_player(JB *j, const uint8_t *p)
     /* (22: byte 25, the name's terminator, is also the SWOS 96/97 Mod's look -- "looks", next --
      *  when the name is shorter; jb_key_str clears what follows the name up to its length) */
     jb_key_str  (j, "player_name", p, offsetof(PlayerFile, playerName), 22);                         jb_c(j, ',');
-    if (p[offsetof(PlayerFile, playerName) + 21] == 0 && (p[offsetof(PlayerFile, playerName) + 22] & LOOKS_BITS)) {
-        jb_key_ulong(j, "looks", (uint32_t)(p[offsetof(PlayerFile, playerName) + 22] & LOOKS_BITS));  jb_c(j, ',');
+    if (p[offsetof(PlayerFile, playerName) + 21] == 0 && (p[offsetof(PlayerFile, playerName) + 22] & (LOOKS_BITS | HAIR_HAND_BIT))) {
+        const uint8_t b = p[offsetof(PlayerFile, playerName) + 22];     /* (chosen by hand: player_hair.h's bits too) */
+        jb_key_ulong(j, "looks", (uint32_t)(b & HAIR_HAND_BIT ? b : b & LOOKS_BITS));  jb_c(j, ',');
     }
     {
         const uint8_t pf = p[offsetof(PlayerFile, positionAndFace)];

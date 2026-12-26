@@ -24,6 +24,9 @@
 #include "gfx.h"
 #include "platform_sdl.h"
 #include "world.h"
+#include "kit_art.h"
+#include "kit_patterns.h"
+#include "kit_variants.h"
 #include <stdio.h>
 
 #include <stdlib.h>
@@ -54,7 +57,7 @@ static const Rgb kLook[16] = {
 };
 static const Rgb kPlace[4] = { { 206, 134, 12 }, { 32, 92, 200 }, { 24, 138, 70 }, { 196, 40, 48 } };   /* G D M A */
 
-enum { NONE, CLUB, PLAYER, CELL, HEAD, GOLD, PLAIN, ROW };          /* a tag's kind */
+enum { NONE, CLUB, PLAYER, CELL, HEAD, GOLD, PLAIN, ROW, CHIP };          /* a tag's kind */
 enum { CUT_L = 1, CUT_R = 2, SLASH = 4, ACROSS = 8, LINES = 16, WHITES = 32, SLASHES = 64, PINK = 128, FLAT = 256, UNDER = 512, BARE = 1024, TIGHT = 2048, INK = 4096 };
 
 typedef struct { const MenuEntry *e, *to; uint16_t bg; uint8_t kind, flags; Rgb c; } Tag;
@@ -69,6 +72,15 @@ typedef struct { int16_t x, y, w, h; uint8_t colour; const uint8_t *px; } Pic;
 enum { PICS = 48 };
 static Pic s_pic[PICS];
 static int32_t s_pics;
+enum { PITCH_W = 132, PITCH_H = 125, SHIRT_W = 11, SHIRT_H = 9 };
+static struct {
+    const MenuEntry *e;
+    MenuEntryFn menu;
+    TeamFileEx *left, *right;
+    int32_t leftIsTop, side, formation, stale, x, y, going;    /* (going: another menu begins; ours stays up until it is drawn) */
+    char name[11][16];
+    Rgb px[PITCH_H][PITCH_W];
+} s_line;
 static struct { int32_t x, y, w, h, cutL, cutR, tight; uint64_t ms; } s_sel;
 
 int32_t MenuLook_On(void)
@@ -340,6 +352,7 @@ void MenuLook_NewMenu(void)
 {
     s_ties = 0;
     s_contest.e = NULL;
+    s_line.going = 1;
     s_tags = 0;                         /* (the shapes stay while the last menu does: draw_begin) */
     s_sel.ms = 0;
 }
@@ -560,6 +573,11 @@ int32_t MenuLook_Box(const MenuEntry *e, int32_t colour)
         add(x, y, w, h, colour, FLAT, kCell[1], kCell[1]);
         return 1;
     }
+    if (t && t->kind == CHIP) {
+        const Rgb k = t->flags ? (Rgb){ 200, 150, 38 } : (Rgb){ 52, 55, 66 };
+        add(x, y, w, h, colour, 0, mix(k, kWhite, 20), mix(k, kBlack, 40));
+        return 1;
+    }
     if (t && t->kind == HEAD) {
         add(x, y, w, h, colour, UNDER | FLAT, kDark, kDark);
         return 1;
@@ -743,6 +761,206 @@ static void pic_draw(int32_t x, int32_t y, int32_t w, int32_t h, int32_t colour,
         }
 }
 
+/* ---- the line-up screen's pitch ----
+ *
+ * Shirts in the kit the side will wear and small names under them, Stuart's choice of three (24 Dec 2026). The game's own
+ * picture stays in the frame, its names left out, and ours is put where the picture still shows: a box over it stays over. */
+
+
+/* A shirt's middle and its top, on a pitch 115 lines deep; the players in the tactics' order. */
+static const uint8_t kSpot[12][11][2] = {
+    { { 66, 2 }, { 17, 31 }, { 45, 22 }, { 87, 22 }, { 115, 31 }, { 17, 62 }, { 46, 53 }, { 86, 53 }, { 115, 62 }, { 45, 91 }, { 87, 91 } },       /* 4-4-2 */
+    { { 66, 2 }, { 15, 46 }, { 66, 21 }, { 94, 29 }, { 117, 46 }, { 38, 60 }, { 38, 29 }, { 66, 49 }, { 94, 60 }, { 66, 73 }, { 66, 94 } },       /* 5-4-1 */
+    { { 66, 2 }, { 17, 31 }, { 45, 22 }, { 87, 22 }, { 115, 31 }, { 15, 66 }, { 66, 47 }, { 92, 58 }, { 117, 66 }, { 40, 58 }, { 66, 93 } },      /* 4-5-1 */
+    { { 66, 2 }, { 15, 46 }, { 66, 21 }, { 94, 29 }, { 117, 46 }, { 24, 65 }, { 38, 29 }, { 66, 65 }, { 108, 65 }, { 45, 92 }, { 87, 92 } },      /* 5-3-2 */
+    { { 66, 2 }, { 36, 29 }, { 66, 21 }, { 88, 49 }, { 96, 29 }, { 15, 60 }, { 44, 49 }, { 66, 69 }, { 117, 60 }, { 42, 93 }, { 90, 93 } },       /* 3-5-2 */
+    { { 66, 2 }, { 17, 31 }, { 45, 22 }, { 87, 22 }, { 115, 31 }, { 24, 58 }, { 66, 53 }, { 100, 84 }, { 108, 58 }, { 32, 84 }, { 66, 93 } },     /* 4-3-3 */
+    { { 66, 2 }, { 17, 31 }, { 45, 22 }, { 87, 22 }, { 115, 31 }, { 15, 78 }, { 45, 55 }, { 87, 55 }, { 117, 78 }, { 45, 93 }, { 87, 93 } },      /* 4-2-4 */
+    { { 66, 2 }, { 36, 29 }, { 66, 21 }, { 45, 53 }, { 96, 29 }, { 15, 62 }, { 87, 53 }, { 100, 84 }, { 117, 62 }, { 32, 84 }, { 66, 93 } },      /* 3-4-3 */
+    { { 66, 2 }, { 20, 32 }, { 66, 20 }, { 66, 38 }, { 112, 32 }, { 15, 66 }, { 45, 58 }, { 87, 58 }, { 117, 66 }, { 45, 92 }, { 87, 92 } },      /* SWEEP */
+    { { 66, 2 }, { 15, 46 }, { 66, 21 }, { 94, 29 }, { 117, 46 }, { 26, 85 }, { 38, 29 }, { 87, 62 }, { 106, 85 }, { 45, 62 }, { 66, 93 } },      /* 5-2-3 */
+    { { 66, 2 }, { 36, 29 }, { 66, 21 }, { 45, 51 }, { 96, 29 }, { 15, 80 }, { 87, 51 }, { 66, 71 }, { 117, 80 }, { 44, 93 }, { 88, 93 } },       /* ATTACK */
+    { { 66, 2 }, { 38, 39 }, { 47, 21 }, { 85, 21 }, { 94, 39 }, { 13, 31 }, { 45, 58 }, { 87, 58 }, { 119, 31 }, { 66, 77 }, { 66, 95 } },       /* DEFEND */
+};
+
+/* 3 x 5 letters: width, then the rows. */
+static const struct { char c; uint8_t w, row[5]; } kSmall[] = {
+    { 'A', 3, { 2, 5, 7, 5, 5 } }, { 'B', 3, { 6, 5, 6, 5, 6 } }, { 'C', 3, { 3, 4, 4, 4, 3 } }, { 'D', 3, { 6, 5, 5, 5, 6 } }, { 'E', 3, { 7, 4, 6, 4, 7 } }, { 'F', 3, { 7, 4, 6, 4, 4 } },
+    { 'G', 3, { 3, 4, 5, 5, 3 } }, { 'H', 3, { 5, 5, 7, 5, 5 } }, { 'I', 1, { 1, 1, 1, 1, 1 } }, { 'J', 3, { 1, 1, 1, 5, 2 } }, { 'K', 3, { 5, 5, 6, 5, 5 } }, { 'L', 3, { 4, 4, 4, 4, 7 } },
+    { 'O', 3, { 2, 5, 5, 5, 2 } }, { 'P', 3, { 6, 5, 6, 4, 4 } }, { 'Q', 3, { 2, 5, 5, 6, 3 } }, { 'R', 3, { 6, 5, 6, 5, 5 } }, { 'S', 3, { 3, 4, 2, 1, 6 } }, { 'T', 3, { 7, 2, 2, 2, 2 } },
+    { 'U', 3, { 5, 5, 5, 5, 7 } }, { 'V', 3, { 5, 5, 5, 5, 2 } }, { 'X', 3, { 5, 5, 2, 5, 5 } }, { 'Y', 3, { 5, 5, 2, 2, 2 } }, { 'Z', 3, { 7, 1, 2, 4, 7 } }, { '1', 2, { 1, 3, 1, 1, 1 } },
+    { '2', 3, { 6, 1, 2, 4, 7 } }, { '3', 3, { 6, 1, 2, 1, 6 } }, { '4', 3, { 5, 5, 7, 1, 1 } }, { '5', 3, { 7, 4, 6, 1, 6 } }, { '6', 3, { 3, 4, 6, 5, 2 } }, { '7', 3, { 7, 1, 2, 4, 4 } },
+    { '8', 3, { 2, 5, 2, 5, 2 } }, { '9', 3, { 2, 5, 3, 1, 6 } }, { '0', 3, { 2, 5, 5, 5, 2 } }, { '\'', 1, { 1, 1, 0, 0, 0 } }, { '.', 1, { 0, 0, 0, 0, 1 } }, { '-', 3, { 0, 0, 7, 0, 0 } },
+    { ' ', 3, { 0, 0, 0, 0, 0 } }, { 'M', 5, { 17, 27, 21, 17, 17 } }, { 'N', 4, { 9, 13, 11, 9, 9 } }, { 'W', 5, { 17, 17, 21, 27, 17 } }
+};
+static int32_t small_glyph(char c)
+{
+    for (uint32_t i = 0; i < sizeof kSmall / sizeof kSmall[0]; i++)
+        if (kSmall[i].c == c)
+            return (int32_t)i;
+    return -1;
+}
+static void pitch_put(int32_t x, int32_t y, Rgb c)
+{
+    if (x >= 0 && y >= 0 && x < PITCH_W && y < PITCH_H)
+        s_line.px[y][x] = c;
+}
+static void small_text(int32_t x, int32_t y, const char *s, Rgb c)
+{
+    for (; *s; s++) {
+        const int32_t g = small_glyph(*s);
+        for (int32_t r = 0; r < 5 && g >= 0; r++)
+            for (int32_t k = 0; k < kSmall[g].w; k++)
+                if (kSmall[g].row[r] >> (kSmall[g].w - 1 - k) & 1)
+                    pitch_put(x + k, y + r, c);
+        x += g >= 0 ? kSmall[g].w + 1 : 3;
+    }
+}
+static int32_t small_width(const char *s)
+{
+    int32_t w = -1;
+    for (; *s; s++)
+        w += small_glyph(*s) >= 0 ? kSmall[small_glyph(*s)].w + 1 : 3;
+    return w > 0 ? w : 0;
+}
+
+static void shirt_put(int32_t x, int32_t y, uint8_t type, Rgb one, Rgb two)
+{
+    static const char *const kShirt[SHIRT_H] = { "..bbb.bbb..", ".ssbbbbbss.", "sssbbbbbsss", "sssbbbbbsss", "ss.bbbbb.ss", "...bbbbb...", "...bbbbb...", "...bbbbb...", "...bbbbb..." };
+    /* (seen on the grass: a dark shirt, or a green one, in a pale line) */
+    const int32_t dim = (light(one) + (type ? light(two) : light(one))) / 2, green = one.g > one.r + 40 && one.g > one.b + 30;
+    const Rgb edge = dim < 96 || (green && dim < 130 && !type) ? (Rgb){ 226, 228, 232 } : (Rgb){ 14, 22, 14 };
+    for (int32_t r = -1; r <= SHIRT_H; r++)
+        for (int32_t c = -1; c <= SHIRT_W; c++) {
+#define THERE(i, j) ((i) >= 0 && (i) < SHIRT_W && (j) >= 0 && (j) < SHIRT_H && kShirt[j][i] != '.')
+            if (THERE(c, r)) {
+                const int32_t sleeve = kShirt[r][c] == 's';
+                int32_t second;
+                if (KitPattern_Ext(type) == KIT_CHECKS)
+                    second = (c / 2 + r / 2) & 1;
+                else if (KitPattern_Base(type) == 2 && !KitPattern_Ext(type))
+                    second = c / 2 & 1;
+                else if (KitPattern_Base(type) == 3 && !KitPattern_Ext(type))
+                    second = (r / 2) & 1;
+                else
+                    second = KitDesign_Second(type, c - 3, r, 5, SHIRT_H, sleeve);
+                const Rgb k = second ? two : one;
+                pitch_put(x + c, y + r, c > 7 ? mix(k, kBlack, 44) : k);
+            } else if (THERE(c - 1, r) || THERE(c + 1, r) || THERE(c, r - 1) || THERE(c, r + 1))
+                pitch_put(x + c, y + r, edge);
+        }
+}
+
+static void line_build(int32_t h)
+{
+    extern void Uniform_Shown(TeamFileEx *left, TeamFileEx *right, int32_t leftIsTop, int32_t side, KitLook *out);
+    static const Rgb kGrass[2] = { { 62, 122, 40 }, { 51, 107, 33 } }, kPaint = { 150, 184, 134 }, kKeeper = { 238, 196, 40 }, kShadow = { 8, 14, 8 };
+    KitLook kit;
+    uint32_t seed = 3;
+    for (int32_t y = 0; y < PITCH_H; y++)
+        for (int32_t x = 0; x < PITCH_W; x++) {
+            Rgb c = kGrass[y / 10 & 1];
+            seed = seed * 1664525u + 1013904223u;
+            const int32_t n = (seed >> 24) % 6;
+            s_line.px[y][x] = n == 0 ? mix(c, kWhite, 5) : n == 1 ? mix(c, kBlack, 9) : c;
+        }
+    for (int32_t x = 2; x < PITCH_W - 2; x++)
+        pitch_put(x, 2, kPaint), pitch_put(x, h - 3, kPaint), pitch_put(x, h / 2, kPaint);
+    for (int32_t y = 2; y < h - 2; y++)
+        pitch_put(2, y, kPaint), pitch_put(PITCH_W - 3, y, kPaint);
+    for (int32_t t = 0; t < 2; t++) {
+#define END(y) (t ? h - 1 - (y) : (y))
+        for (int32_t x = 34; x <= 97; x++)
+            pitch_put(x, END(20), kPaint);
+        for (int32_t x = 49; x <= 82; x++)
+            pitch_put(x, END(8), kPaint);
+        for (int32_t y = 2; y <= 20; y++)
+            pitch_put(34, END(y), kPaint), pitch_put(97, END(y), kPaint);
+        for (int32_t y = 2; y <= 8; y++)
+            pitch_put(49, END(y), kPaint), pitch_put(82, END(y), kPaint);
+        static const uint8_t arc[10] = { 6, 6, 6, 5, 5, 5, 4, 3, 2, 1 };       /* (its depth from the middle out) */
+        for (int32_t x = 0; x < 10; x++)
+            for (int32_t d = x < 9 ? arc[x + 1] + (arc[x + 1] < arc[x]) : 1; d <= arc[x]; d++)
+                pitch_put(65 - x, END(20 + d), kPaint), pitch_put(66 + x, END(20 + d), kPaint);
+    }
+    for (int32_t y = -15; y <= 15; y++)
+        for (int32_t x = -15; x <= 15; x++)
+            if (x * x + y * y <= 15 * 15 + 7 && x * x + y * y > 14 * 14 + 7)
+                pitch_put(PITCH_W / 2 + x, h / 2 + y, kPaint);
+    Uniform_Shown(s_line.left, s_line.right, s_line.leftIsTop, s_line.side, &kit);
+    const Rgb one = kit_rgb(kit.stripes), two = kit_rgb(kit.basic);
+    const uint8_t (*spot)[2] = kSpot[s_line.formation >= 0 && s_line.formation < 12 ? s_line.formation : 0];
+    for (int32_t i = 0; i < 11; i++)
+        shirt_put(spot[i][0] - SHIRT_W / 2, spot[i][1] * h / 115, i ? kit.type : 0, i ? one : kKeeper, i ? two : kKeeper);
+    for (int32_t i = 0; i < 11; i++) {
+        const int32_t w = small_width(s_line.name[i]), y = spot[i][1] * h / 115 + SHIRT_H + 2;
+        int32_t x = spot[i][0] - w / 2;
+        x = x < 2 ? 2 : x > PITCH_W - 3 - w ? PITCH_W - 3 - w : x;
+        for (int32_t d = 1; d < 4; d++)                         /* (their shadow) */
+            small_text(x + (d & 1), y + (d >> 1), s_line.name[i], kShadow);
+        small_text(x, y, s_line.name[i], (Rgb){ 250, 250, 250 });
+    }
+}
+
+void MenuLook_LineUp(const MenuEntry *pitch, TeamFileEx *left, TeamFileEx *right, int32_t leftIsTop, int32_t side, int32_t formation, const char names[11][16])
+{
+    s_line.e = MenuLook_On() ? pitch : NULL;
+    s_line.menu = (MenuEntryFn)((const Menu *)_currentMenu)->onInit;
+    s_line.left = left;
+    s_line.right = right;
+    s_line.leftIsTop = leftIsTop;
+    s_line.side = side;
+    s_line.formation = formation;
+    s_line.stale = 1;
+    s_line.going = 0;
+    memcpy(s_line.name, names, sizeof s_line.name);
+}
+void MenuLook_Chip(const MenuEntry *e, int32_t chosen) { tag(e, CHIP, kDark, chosen != 0); }
+
+static void line_draw(void)
+{
+    const MenuEntry *e = s_line.e;
+    extern int32_t ModApi_SpritePixels(int32_t index, const uint8_t **pix, int32_t *stride, int32_t *w, int32_t *h);
+    const uint8_t *pix;
+    int32_t stride, w, h;
+    if (!e || (!s_line.going && (s_line.menu != (MenuEntryFn)((const Menu *)_currentMenu)->onInit || e->isInvisible || e->fgWord != 225)) || !ModApi_SpritePixels(225, &pix, &stride, &w, &h))
+        return;
+    if (h > PITCH_H)
+        h = PITCH_H;
+    if (w > PITCH_W)
+        w = PITCH_W;
+    int32_t full = h;
+    for (; h > 60; h--) {                       /* (the PC's picture: ten lines of nothing at its foot) */
+        int32_t any = 0;
+        for (int32_t x = 0; x < w && !any; x++)
+            any = pix[(h - 1) * stride + x] != 0;
+        if (any)
+            break;
+    }
+    if (!s_line.going) {
+        s_line.x = e->x;
+        s_line.y = e->y;
+        if (s_line.stale)
+            line_build(h);
+        s_line.stale = 0;
+    }
+    const int32_t x0 = s_line.x + _menu_draw_x_offset, y0 = s_line.y;
+    for (int32_t y = 0; y < full && y < h; y++)
+        for (int32_t x = 0; x < w; x++) {
+            const uint8_t p = pix[y * stride + x];
+            if (p ? at(x0 + x, y0 + y) == p : bare(x0 + x, y0 + y))
+                put(x0 + x, y0 + y, s_line.px[y][x]);
+        }
+    for (int32_t x = -1; x <= w; x++)
+        for (int32_t t = 0; t < 2; t++)
+            if (bare(x0 + x, t ? y0 + h : y0 - 1))
+                put(x0 + x, t ? y0 + h : y0 - 1, (Rgb){ 60, 62, 70 });
+    for (int32_t y = 0; y < h; y++)
+        for (int32_t t = 0; t < 2; t++)
+            if (bare(t ? x0 + w : x0 - 1, y0 + y))
+                put(t ? x0 + w : x0 - 1, y0 + y, (Rgb){ 60, 62, 70 });
+}
+
 /* A competition's title: its country's flag, or the trophy, either side of its name. */
 static void contest_draw(void)
 {
@@ -810,6 +1028,7 @@ static void menus_present(void)
         for (int32_t i = 0; i < s_shapes; i++)
             if ((s_shape[i].flags & INK ? 3 : !(s_shape[i].flags & BARE) ? 2 : s_shape[i].flags & FLAT ? 0 : 1) == pass)
                 shape_draw(&s_shape[i]);
+    line_draw();
     pics_draw();
     selected_draw();
     Gfx_UpdateTexture(s_tex, s_px, w * 4);
@@ -831,6 +1050,9 @@ static void draw_begin(void)
     if (!s_begun)
         s_shapes = s_pics = 0;
     s_begun = 0;
+    if (s_line.going)
+        s_line.e = NULL;
+    s_line.stale = 1;                   /* (another kit chosen, perhaps) */
     ties_begin();
     for (int32_t i = 0; i < s_tags; i++) {
         const MenuEntry *e = s_tag[i].e, *to = s_tag[i].to;

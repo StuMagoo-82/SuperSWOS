@@ -956,6 +956,7 @@ skip_goal_collision:
          * goalTypeScored), then PlayMissGoalSample. */
         DOS_SOUND(DOS_EV_WOODWORK, dosPostSide);
         DOS_SOUND(DOS_EV_MISS_CROWD, 0);
+        CROWD_GASP();
         PlaySample3IfNotTraining();
         {
             uint16_t spd = (uint16_t)ball->speed;

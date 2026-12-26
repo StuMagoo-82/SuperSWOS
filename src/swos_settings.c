@@ -268,10 +268,11 @@ static int handler(void *user, const char *section,
             else if (eqi(value, "pc") || eqi(value, "dos")) opts->sound_style = 1;
         }
         else if (eqi(name, "music_volume") || eqi(name, "chants_volume") || eqi(name, "commentary_volume") ||
-                 eqi(name, "effects_volume")) {
+                 eqi(name, "effects_volume") || eqi(name, "master_volume")) {
             int v = atoi(value);
             v = v < 0 ? 0 : v > 100 ? 100 : v;
             if (eqi(name, "music_volume")) opts->vol_music = v;
+            else if (eqi(name, "master_volume")) opts->vol_master = v;
             else if (eqi(name, "chants_volume")) opts->vol_chants = v;
             else if (eqi(name, "commentary_volume")) opts->vol_commentary = v;
             else opts->vol_effects = v;
@@ -784,11 +785,14 @@ static int settings_build(const PlatformInitOptions *opts, IniEntry *items, char
         "; copy of each (MMDDHHMM.SRP), so a match is not overwritten by the next one.",
         opts->replay_auto_save ? "true" : "false" };
     {
-        static char vols[4][8];
+        static char vols[5][8];
         snprintf(vols[0], sizeof vols[0], "%d", opts->vol_music);
         snprintf(vols[1], sizeof vols[1], "%d", opts->vol_chants);
         snprintf(vols[2], sizeof vols[2], "%d", opts->vol_commentary);
         snprintf(vols[3], sizeof vols[3], "%d", opts->vol_effects);
+        snprintf(vols[4], sizeof vols[4], "%d", opts->vol_master);
+        SETTING(n) = (IniEntry){ "audio", "master_volume",
+            "; master_volume: 0..100, over all the sound (SuperSWOS: the pause menu's MASTER VOLUME).", vols[4] };
         SETTING(n) = (IniEntry){ "audio", "music_volume",
             "; music_volume, chants_volume, commentary_volume, effects_volume: 0..100 (SWOS 2020's\n"
             "; AUDIO OPTIONS) -- the menus' music, the crowd (its noise, cheers and chants), the\n"
@@ -1042,6 +1046,9 @@ static int settings_build(const PlatformInitOptions *opts, IniEntry *items, char
         "; gameplay styles with the Amiga's keepers (amiga, amiga60, moon) they reach one step\n"
         "; further for a shot (dos and xbox keep theirs). Off line only; GAMEPLAY OPTIONS' STRONGER KEEPERS.",
         (opts->tweaks & TWEAK_STRONGER_GOALKEEPER_AI) ? "true" : "false" };
+    SETTING(n) = (IniEntry){ "tweaks", "strong_goalkeepers",
+        "; strong_goalkeepers: true | false -- half of that step (STRONG in RULES; stronger_goalkeeper_ai wins).",
+        (opts->tweaks & TWEAK_STRONG_GOALKEEPERS) ? "true" : "false" };
 #endif
 #if SWOS_TWEAKS
     SETTING(n) = (IniEntry){ "tweaks", "unlimited_transfers",

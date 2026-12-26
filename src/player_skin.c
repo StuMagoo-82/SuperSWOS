@@ -8,6 +8,7 @@
  * online, everybody is as his record has him.
  */
 #include "player_skin.h"
+#include "player_hair.h"
 #include "game_types.h"
 
 #ifdef SWOS_SDL_BUILD
@@ -90,6 +91,10 @@ uint16_t PlayerSkin_Face(const struct PlayerFile *pf)
     const int32_t world = (int32_t)World_Current();
     if (!Mods_IsOn("livingcareer") || NetplayLobby_IsOpen() || (world == WORLD_9697 && TeamDb_SeasonYear()))
         return face;
+    if (PlayerHair_ByHand(pf))              /* (chosen in the team editor) */
+        return face;
+    if (PlayerHair_Brown(pf))
+        return 2;
     if (world != s_world)
         lines_read(world);
     if (s_count == 0)

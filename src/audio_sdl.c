@@ -108,6 +108,7 @@ static int      s_pcm_master = 64;   /* 0..64: the match's fades */
  * the ball and whistle (the effects). The crowd is all of it, as in SWOS 2020 (its sfx.cpp): the
  * noise in the background, the cheers and the sighs with the chants. Until 2026-12-13 only the
  * chants: the rest went with the effects and stayed loud at 0% (SWOS United 759f8367). */
+static int      s_vol_all = 256;        /* [audio] master_volume: over all of it */
 static int      s_vol_music = 256, s_vol_chants = 256, s_vol_comment = 256, s_vol_fx = 256;
 static uint8_t  s_crowdCh[RJP1_NUM_CHANNELS] = { 0, 0, 1, 0 };   /* what an Amiga channel plays is the crowd's (2: the chants') */
 
@@ -460,6 +461,10 @@ void AudioSDL_Tick(void)
         if (s_ovl_pos >= s_ovl_len) s_ovl_pos = -1;   /* finished */
     }
 
+    if (s_vol_all != 256)               /* (MASTER VOLUME: everything above) */
+        for (int i = 0; i < samples_per_tick; i++)
+            s_out_buf[i] = (int16_t)(s_out_buf[i] * s_vol_all / 256);
+
     /* Enqueue inside the lock so a concurrent caller's queue re-check sees the
      * new size. SDL_QueueAudio is internally locked; nesting s_mtx is safe. */
     SDL_QueueAudio(s_audio_dev, s_out_buf, out_bytes);
@@ -546,6 +551,11 @@ void AudioSDL_SetKindVolumes(int music, int chants, int commentary, int effects)
     apply_player_gains_locked();
     SDL_UnlockMutex(s_mtx);
 #undef PCT
+}
+
+void AudioSDL_SetMasterPercent(int percent)
+{
+    s_vol_all = percent < 0 ? 0 : percent > 100 ? 256 : percent * 256 / 100;       /* (one int, read once a tick) */
 }
 
 int AudioSDL_StartSong(const uint8_t *song_data, int song_size,

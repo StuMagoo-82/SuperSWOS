@@ -318,6 +318,9 @@ void ChooseTeamAndStartCareer(void)
 {
     /* A new career: a world's pooled files as shipped (team_pool.c), also in the picker;
      * its cups' first season (world_cups.c). */
+#ifdef SWOS_SDL_BUILD
+    { extern void LivingCareer_ManagerName(int32_t keep); LivingCareer_ManagerName(1); }
+#endif
     TeamPool_Reset();
     WorldCups_Reset();
     CupD_Reset();

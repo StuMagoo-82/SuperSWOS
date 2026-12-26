@@ -1,0 +1,13 @@
+{
+ "uuid": "a94c1e07-6b52-5d3e-8f1a-37d2c5e8b690",
+ "id": "pitchinvasion",
+ "name": "Pitch Invasion",
+ "version": "1.0",
+ "author": "Stu Magoo Games",
+ "about": "Win a title, a cup final or promotion on the pitch and your fans run on at the final whistle. Matches play as ever.",
+ "targets": [
+  "sdl"
+ ],
+ "changes": "cosmetic",
+ "default": true
+}

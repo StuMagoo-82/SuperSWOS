@@ -12,6 +12,7 @@
 #include "squad_extras.h"
 #include "long_bench.h"
 #include "player_looks.h"
+#include "player_hair.h"
 #include "shirt_edit.h"
 #include "bteam.h"
 #include "swos_fixed_team_name.h"   /* SWOS_TeamNameCopy: a 17-byte name may have no NUL */
@@ -1014,6 +1015,10 @@ void StadiumPlayerSpritesBeforeDraw(TeamGame *team, uint16_t playerIndex)
         _stadiumMenuLittlePlayerSpriteCopy.srcSprite = PlayerLooks_LittlePlayer(
             PlayerLooks_InMatch(team, &team->players[playerIndex]),
             (uint16_t)_stadiumMenuLittlePlayerSpriteCopy.srcSprite, _stadiumMenuLittlePlayerSpriteCopy.colTable);
+#ifdef SWOS_SDL_BUILD
+    if (PlayerHair_InMatchBrown(team, &team->players[playerIndex]))
+        PlayerHair_LittleTable(LOOK_NONE, 1, _stadiumMenuLittlePlayerSpriteCopy.colTable);
+#endif
 }
 
 /* ================================================================
@@ -3235,6 +3240,16 @@ void CommonMenuExit(void)
         _menuEntries[15].upEntry = (int8_t)(modes ? 16 : 13);   /* CREDITS up: MODES or LOAD OLD */
         _menuEntries[13].downEntry = (int8_t)(modes ? 16 : 15); /* LOAD OLD down: MODES or CREDITS */
     }
+#ifdef SWOS_SDL_BUILD
+    /* SuperSWOS: no SAVE DISK FILING (entry 5). There is no disk to format; deleting is on the LOAD OLD COMPETITION
+     * screen, and asks first (src/file_io.c LoadOrDelete). */
+    if (Mods_IsOn("superswos") && _menuEntries[5].onSelect == (MenuEntryFn)(void (*)(void))SaveDiskFilingMenu) {
+        _menuEntries[5].isInvisible = 1;
+        _menuEntries[4].downEntry = 14;
+        if (_menuEntries[10].leftEntry == 5)
+            _menuEntries[10].leftEntry = 4;
+    }
+#endif
 #if defined(SWOS_SDL_BUILD) && SWOS_WORLDS
     /* WORLD (entry 17): the world played from the next start, as OPTIONS -> WORLD (the Mod
      * 4.1's main-menu selector); never on the Amiga (its world is its drawer's data/WORLD). */
@@ -4880,7 +4895,12 @@ void LoadOldCompetitionMenu(void)
         return;
     }
 
+#ifdef SWOS_SDL_BUILD
+    extern int16_t LoadOrDelete(uint8_t *title);
+    if (LoadOrDelete(_aLoadOldCompeti) != 0)
+#else
     if (GetFilenameAndExtension(0, _aLoadOldCompeti, _aLoadOldCompeti) != 0)
+#endif
         goto fail;
 
     {
@@ -5808,6 +5828,9 @@ __attribute__((used, externally_visible))
 void CareerMenuInit(void)
 {
     SetDefaultNameAndSurname();
+#ifdef SWOS_SDL_BUILD
+    { extern void LivingCareer_ManagerName(int32_t keep); LivingCareer_ManagerName(0); }  /* (the one he gave last time) */
+#endif
     /* (a new career's length: career_params.json's, not a career loaded before it) */
     _careerParams.num_seasons = _careerYearsDefault;
     CareerMenuFinish();

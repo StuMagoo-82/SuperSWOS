@@ -1,0 +1,274 @@
+{
+ "name": "honoursMenu",
+ "comment": "LIVING CAREER's HONOURS: a manager's trophies, clubs and records.",
+ "menu_flags": {
+  "dos_redraw": true
+ },
+ "onInit": "livingcareer.honoursInit",
+ "onReturn": "livingcareer.honoursInit",
+ "onDraw": "livingcareer.honoursDraw",
+ "defaultEntry": 3,
+ "items": [
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 32,
+    "y": 0,
+    "w": 240,
+    "h": 14
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "HONOURS"
+    },
+    {
+     "op": "colors",
+     "frame_color": 1,
+     "background_color": 7
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 206,
+    "w": 96,
+    "h": 14
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "PREVIOUS"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": -1,
+     "right": 2,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.honoursPrev"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 104,
+    "y": 206,
+    "w": 96,
+    "h": 14
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "NEXT"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 13
+    },
+    {
+     "op": "nav",
+     "left": 1,
+     "right": 3,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "livingcareer.honoursNext"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 208,
+    "y": 206,
+    "w": 96,
+    "h": 14
+   },
+   "commands": [
+    {
+     "op": "text",
+     "flags": "0x0",
+     "literal": "EXIT"
+    },
+    {
+     "op": "colors",
+     "frame_color": 0,
+     "background_color": 12
+    },
+    {
+     "op": "nav",
+     "left": 2,
+     "right": -1,
+     "up": -1,
+     "down": -1
+    },
+    {
+     "op": "onselect_fire",
+     "func": "SetExitMenuFlag"
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 30,
+    "w": 20,
+    "h": 12
+   },
+   "commands": [
+    {
+     "op": "invisible"
+    },
+    {
+     "op": "sprite_fg",
+     "index": 0
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 30,
+    "w": 20,
+    "h": 12
+   },
+   "commands": [
+    {
+     "op": "invisible"
+    },
+    {
+     "op": "sprite_fg",
+     "index": 0
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 30,
+    "w": 20,
+    "h": 12
+   },
+   "commands": [
+    {
+     "op": "invisible"
+    },
+    {
+     "op": "sprite_fg",
+     "index": 0
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 30,
+    "w": 20,
+    "h": 12
+   },
+   "commands": [
+    {
+     "op": "invisible"
+    },
+    {
+     "op": "sprite_fg",
+     "index": 0
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 30,
+    "w": 20,
+    "h": 12
+   },
+   "commands": [
+    {
+     "op": "invisible"
+    },
+    {
+     "op": "sprite_fg",
+     "index": 0
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 30,
+    "w": 20,
+    "h": 12
+   },
+   "commands": [
+    {
+     "op": "invisible"
+    },
+    {
+     "op": "sprite_fg",
+     "index": 0
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 30,
+    "w": 20,
+    "h": 12
+   },
+   "commands": [
+    {
+     "op": "invisible"
+    },
+    {
+     "op": "sprite_fg",
+     "index": 0
+    }
+   ]
+  },
+  {
+   "kind": "entry",
+   "coords": {
+    "x": 0,
+    "y": 30,
+    "w": 20,
+    "h": 12
+   },
+   "commands": [
+    {
+     "op": "invisible"
+    },
+    {
+     "op": "sprite_fg",
+     "index": 0
+    }
+   ]
+  }
+ ]
+}

@@ -352,6 +352,16 @@ uint8_t *LongBench_Record(const TeamFileEx *team, int8_t playerIndex)
     }
 }
 
+/* The man in a place of a match's team, from his club's file. (Not PlayerInfo.fullName: InitInGameTeamStructure writes
+ * those in the line-ups screen's order, which in ATTACK, 3-5-2 and others is not the places': Weah's name was Ambrosini's.) */
+const PlayerFile *LongBench_Man(const TeamGame *tg, const PlayerInfo *pi)
+{
+    extern TeamFile *_gameTeam1, *_gameTeam2;
+    const TeamFile *team = tg == &_topTeamInGame ? _gameTeam1 : _gameTeam2;
+    const uint8_t *r = team ? LongBench_Record((const TeamFileEx *)team, pi->playerIndex) : NULL;
+    return r ? (const PlayerFile *)(r + PF_OFF) : NULL;
+}
+
 void LongBench_SaveKickOff(void)
 {
     memcpy(s_kickoff, g_lbExtra, sizeof s_kickoff);

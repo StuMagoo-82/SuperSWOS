@@ -30,6 +30,7 @@ extern TeamGame *_topTeamPtr, *_bottomTeamPtr;
 extern TeamGame _topTeamInGame, _bottomTeamInGame;
 extern TeamGeneralInfo _topTeamData, _bottomTeamData;
 extern Sprite _team1CurPlayerNumSprite, _team2CurPlayerNumSprite;
+extern const PlayerFile *LongBench_Man(const TeamGame *tg, const PlayerInfo *pi);
 extern int32_t Career_ForEachClub(int32_t (*each)(const TeamFileEx *club, void *ctx), void *ctx);
 extern int32_t LivingCareer_EachPlayer(int32_t floor, void (*each)(const PlayerFile *, const char *, void *), void *ctx);
 extern void    LivingCareer_EachFilePlayer(int32_t floor, void (*each)(const PlayerFile *, const char *, void *), void *ctx);
@@ -154,7 +155,7 @@ int32_t StarPlayers_Names(char (*name)[23], int32_t max)
 /* ---- the match ---- */
 
 static uint8_t s_is[2][11];             /* [team 1, team 2][his place on the pitch] */
-static char    s_name[2][11][24];       /* whose it was found for: a substitute takes the place, not the star */
+static int16_t s_whose[2][11];          /* whose it was found for (his place in the club's file, and 1): a substitute takes the place, not the star */
 static int32_t s_known;
 static const Sprite *s_holder;          /* on the ball last */
 static uint16_t s_heldAt;
@@ -168,15 +169,15 @@ static void match_start(void)
     s_ats = 0;
 }
 
-static int32_t star_of(const TeamGame *t, const PlayerInfo *p)
+static int32_t star_of(const TeamGame *t, const PlayerFile *p)
 {
     if (getenv("SWOS_STAR_TEST"))
         return 1;
     for (int32_t i = 0; i < s_others; i++)
-        if (strncmp(s_other[i].name, (const char *)p->fullName, 22) == 0 && strncmp(s_other[i].club, (const char *)t->teamName, 16) == 0)
+        if (strncmp(s_other[i].name, (const char *)p->playerName, 22) == 0 && strncmp(s_other[i].club, (const char *)t->teamName, 16) == 0)
             return 0;
     for (int32_t i = 0; i < s_stars; i++)
-        if (strncmp(s_star[i].name, (const char *)p->fullName, 22) == 0)
+        if (strncmp(s_star[i].name, (const char *)p->playerName, 22) == 0)
             return 1;
     return 0;
 }
@@ -195,24 +196,25 @@ static void teams_read(void)
             if (r > 180 && g > 110 && b < 90)
                 fprintf(stderr, "[stars] colour %d: %d %d %d\n", (int)i, r, g, b);
         }
-    memset(s_name, 0, sizeof s_name);
+    memset(s_whose, 0, sizeof s_whose);
     memset(s_is, 0, sizeof s_is);
     s_known = 1;
 }
 
-/* Who is in each place now: the substitutes and the places swapped from the bench come with their own names. */
+/* Who is in each place now: the substitutes and the places swapped from the bench come with their own numbers in the club's file. */
 static void places_read(void)
 {
     for (int32_t t = 0; t < 2; t++) {
         const TeamGame *g = t ? &_bottomTeamInGame : &_topTeamInGame;    /* (_topTeamPtr is the team as it kicked off) */
         for (int32_t i = 0; i < 11; i++) {
             const PlayerInfo *p = &g->players[i];
-            if (s_name[t][i][0] && strncmp(s_name[t][i], (const char *)p->fullName, 22) == 0)
+            if (s_whose[t][i] == p->playerIndex + 1)
                 continue;
-            snprintf(s_name[t][i], sizeof s_name[t][i], "%.22s", (const char *)p->fullName);
-            s_is[t][i] = (uint8_t)star_of(g, p);
+            const PlayerFile *man = LongBench_Man(g, p);
+            s_whose[t][i] = (int16_t)(p->playerIndex + 1);
+            s_is[t][i] = (uint8_t)(man && star_of(g, man));
             if (s_is[t][i] && !getenv("SWOS_STAR_TEST"))
-                fprintf(stderr, "[stars] in this match: %.22s (%.17s)\n", s_name[t][i], (const char *)g->teamName);
+                fprintf(stderr, "[stars] in this match: %.22s (%.17s), place %d\n", (const char *)man->playerName, (const char *)g->teamName, (int)i + 1);
         }
     }
 }

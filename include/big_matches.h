@@ -8,6 +8,8 @@
 
 #ifdef SWOS_SDL_BUILD
 int32_t BigMatches_Final(void);         /* the match is a cup's only final */
+int32_t BigMatches_WonNow(void);        /* at the final whistle: the side (0 the top team, 1 the bottom) that has just won a
+                                         * cup final, the title or promotion, one a player's; -1 none */
 int32_t BigMatches_LineUps(void);       /* the line-ups screen made ready (menus.c): 1 it is drawn here */
 int32_t BigMatches_Hold(int32_t frames);        /* how long it stays */
 int32_t BigMatches_Skip(void);          /* 1: a press, on to the match */

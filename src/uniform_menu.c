@@ -290,6 +290,27 @@ static void refresh(void)
     }
 }
 
+/* The kit `side` (0 left, 1 right) of a match about to start would wear as things stand, as this screen shows it (the
+ * line-up's shirts: mod_menus.c). Nothing of the match is changed. */
+void Uniform_Shown(TeamFileEx *left, TeamFileEx *right, int32_t leftIsTop, int32_t side, KitLook *out)
+{
+    uint8_t alike[4];
+    const __typeof__(s_menu) keepMenu = s_menu;
+    memcpy(alike, _teamKitsSimilarity, sizeof alike);
+    memset(&s_menu, 0, sizeof s_menu);
+    s_menu.team[kLeft] = left;
+    s_menu.team[kRight] = s_online == 0 ? NULL : right;           /* (NULL: nobody to clash with) */
+    s_menu.leftIsTop = s_online >= 0 ? s_onlineTop : leftIsTop;
+    if (side == kRight && !s_menu.team[kRight] && right)
+        KitArt_FromTeam(&right->team, 0, out);
+    else {
+        refresh();
+        *out = s_menu.shown[side && right ? kRight : kLeft];
+    }
+    s_menu = keepMenu;
+    memcpy(_teamKitsSimilarity, alike, sizeof alike);
+}
+
 /* A side's kit is being changed: from here on it is that side's choice. */
 static KitLook *choose(int32_t side)
 {

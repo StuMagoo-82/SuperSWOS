@@ -15,6 +15,7 @@
 #include "panic.h"
 #include "endian_helpers.h"
 #include "display.h"    /* WIDE_MARGIN — centre the replay overlay in widescreen (0 on Amiga) */
+#include <string.h>
 #include "dos_mode.h"   /* _gDosView — the overlay's DOS positions */
 
 /* ---- Sprite constants ---- */
@@ -651,6 +652,35 @@ static uint8_t *ring_back(uint8_t *p, uint32_t bytes)
     return _goalBasePtr + off;
 }
 
+#ifdef SWOS_SDL_BUILD
+/* ---- a replay's looks (player_looks.c, player_hair.c) ----
+ * A highlight's sprite number is 11 bits, too few for the looks' frames: beside the ring, and beside each scene saved
+ * from it, the frame a player was drawn with goes along here, with the entry it belongs to -- so a scene loaded from a
+ * file, or anything written over, is drawn as it always was. Drawing only. */
+extern uint8_t *_spriteGraphicsPtr;
+typedef struct { uint32_t entry; int16_t look; } LookBeside;
+static LookBeside s_ringLook[GOAL_RING_BYTES / 4], s_sceneLook[HIL_MAX_SCENES * HIL_SCENE_LONGS];
+static int32_t s_lastEntry = -1;
+
+static LookBeside *look_beside(const uint8_t *p)
+{
+    extern char _goalBase[];
+    const uint8_t *ring = (const uint8_t *)_goalBase;
+    if (p >= ring && p < ring + GOAL_RING_BYTES)
+        return &s_ringLook[(p - ring) / 4];
+    if (p >= _hilStartOfGoalsBuffer && p < _hilStartOfGoalsBuffer + (size_t)HIL_MAX_SCENES * HIL_SCENE_BYTES)
+        return &s_sceneLook[(p - _hilStartOfGoalsBuffer) / 4];
+    return NULL;
+}
+
+/* The sprite just recorded was drawn with this frame. */
+void HighlightLook_Last(int16_t image)
+{
+    if (s_lastEntry >= 0)
+        s_ringLook[s_lastEntry].look = image;
+}
+#endif
+
 /* ============================================================
  * SaveHighlightScene
  * Saves current replay ring buffer segment to the hil goals buffer.
@@ -673,6 +703,9 @@ void SaveHighlightScene(void)
                 *dst++ = *src++;
             }
         }
+#ifdef SWOS_SDL_BUILD
+        memmove(s_sceneLook, s_sceneLook + HIL_SCENE_LONGS, (HIL_MAX_SCENES - 1) * HIL_SCENE_LONGS * sizeof *s_sceneLook);
+#endif
         _numScenesInHilFile--;
     }
 
@@ -699,6 +732,14 @@ void SaveHighlightScene(void)
                                    (uint32_t)_numScenesInHilFile * HIL_SCENE_BYTES);
     uint16_t i;
     for (i = 0; i < HIL_SCENE_LONGS; i++) {
+#ifdef SWOS_SDL_BUILD
+        {
+            LookBeside *to = look_beside((const uint8_t *)dest);
+            const LookBeside *of = look_beside(p);
+            if (to && of)
+                *to = *of;
+        }
+#endif
         *dest++ = *(uint32_t *)p;
         p += 4;
         if (p == _nextGoalPtr)
@@ -736,6 +777,16 @@ void SaveCoordinatesForHighlights(int16_t spriteIndexOrMarker, uint16_t x, uint1
         packed |= (y & 0x3FF);
         packed &= ~(1u << 31);  /* bclr #31 */
         BE_WRITE_U32(a1, packed);
+#ifdef SWOS_SDL_BUILD
+        {
+            LookBeside *b = look_beside(a1);
+            s_lastEntry = b && b >= s_ringLook && b < s_ringLook + GOAL_RING_BYTES / 4 ? (int32_t)(b - s_ringLook) : -1;
+            if (b) {
+                b->entry = packed;
+                b->look = 0;
+            }
+        }
+#endif
         a1 += 4;
         if (a1 == _nextGoalPtr)
             a1 = _goalBasePtr;
@@ -875,6 +926,11 @@ void DrawReplayFrame(void)
 
 sprite_decode:
     /* loc_10C494: sprite data processing */
+#ifdef SWOS_SDL_BUILD
+    ;
+    const LookBeside *beside = look_beside(a0 - 4);
+    const int16_t ownLook = beside && beside->look > 0 && beside->entry == d0 ? beside->look : 0;
+#endif
     a0 = wrapPointerFwd(a0);
     {
         /* Unpack: bits 20-31 = index, bits 10-19 = x (signed 10-bit),
@@ -957,6 +1013,15 @@ sprite_decode:
             }
         }
 #endif
+#ifdef SWOS_SDL_BUILD
+        if (sprIdx != 0xFFFFFFFFu && ownLook) {     /* (his own hair and skin, as he was drawn) */
+            SpriteGraphics **tab = (SpriteGraphics **)_spriteGraphicsPtr;
+            if (tab[ownLook] && tab[sprIdx]) {
+                sx -= tab[ownLook]->centerX - tab[sprIdx]->centerX;
+                sprIdx = (uint32_t)ownLook;
+            }
+        }
+#endif
         if (sprIdx != 0xFFFFFFFFu)
             DarkenRectangle((uint16_t)sprIdx, (uint16_t)(int16_t)sx,
                               (uint16_t)(int16_t)sy);
@@ -1010,6 +1075,9 @@ after_decode:
     if (_normalReplayRunning == 0) {
         uint16_t frame = (_currentGameTick >> 1) & 0x1F;
         DarkenRectangle(SPR_REPLAY_FRAME_00 + frame, (uint16_t)(0xB + overlayMargin), 0xE);
+#ifdef SWOS_SDL_BUILD
+        { extern void Night_ReplayMark(int32_t x); Night_ReplayMark(0xB + overlayMargin + _menu_draw_x_offset); }
+#endif
     }
 
     /* Show score overlay during normal replay (same playfield-relative offset).

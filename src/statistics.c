@@ -479,6 +479,13 @@ check_show_stats_flag:
     /* Stats timer management */
     if (_statsTimer == 0)
         return;
+#ifdef SWOS_SDL_BUILD
+    {   /* (SuperSWOS's Pitch Invasion: they are seen first) */
+        extern int32_t PitchInvasion_Holds(void);
+        if (_statsTimer == 32000 && !_showingUserStats && PitchInvasion_Holds())
+            return;
+    }
+#endif
 
     if ((int16_t)_statsTimer < 0)
     {

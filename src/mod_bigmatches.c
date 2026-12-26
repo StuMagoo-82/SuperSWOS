@@ -21,6 +21,8 @@
 #include "menu_look.h"
 #include "menu_system.h"
 #include "mod_api.h"
+#include "player_looks.h"
+#include "player_skin.h"
 #include "mods.h"
 #include "platform_sdl.h"
 #include "sfx_ids.h"
@@ -34,6 +36,7 @@
 #define SLUG "bigmatches"
 enum { CAREER = 4 };
 
+extern const PlayerFile *LongBench_Man(const TeamGame *tg, const PlayerInfo *pi);
 extern DIYCompetitionEx _diyCompetitionStart;
 extern TeamGame   _topTeamInGame, _bottomTeamInGame;
 extern TeamFile  *_gameTeam1, *_gameTeam2;
@@ -679,18 +682,20 @@ static struct {
     uint8_t *ground;
     Man man[CAST];
     int32_t men;
-    char captain[24], line[64];
+    char captain[24], line[64], name[18];
+    uint16_t team;
     uint8_t rgb[3], other[3];
 } s_won;
 static int32_t s_title;                         /* a league match played: is the title won, once the day's other results are in? */
 
-static void man_ready(Man *o, int32_t first, int32_t face)
+static void man_ready(Man *o, int32_t first, const PlayerFile *pf)
 {
+    const int32_t set = PlayerLooks_FirstImage(first != 227, pf);     /* (his own hair and skin) */
     memset(o, 0, sizeof *o);
     for (int32_t k = 0; k < POSES; k++) {
         const uint8_t *pix;
         int32_t stride, w, h;
-        if (!ModApi_SpritePixels(first + face * 101 + kPose[k], &pix, &stride, &w, &h))
+        if (!ModApi_SpritePixels(set + kPose[k], &pix, &stride, &w, &h))
             continue;
         h = h > CAST_H ? CAST_H : h;
         w = w > CAST_W ? CAST_W : w;
@@ -707,21 +712,42 @@ static void man_ready(Man *o, int32_t first, int32_t face)
     }
 }
 
+/* A DIY or preset competition's cup, or a season's: the team kept is a player's -- of two players', the one that won. */
+static int32_t players_side(const TeamGame *g)
+{
+    extern TeamGeneralInfo _topTeamData, _bottomTeamData;
+    extern TeamGame *_winningTeamPtr;
+    const TeamGeneralInfo *who[2] = { &_topTeamData, &_bottomTeamData };
+    int32_t mine = 0, others = 0;
+    for (int32_t i = 0; i < 2; i++) {
+        const int32_t man = who[i]->playerNumber || who[i]->playerCoachNumber;
+        if (who[i]->inGameTeamPtr == g)
+            mine = man;
+        else
+            others = man;
+    }
+    return mine && (!others || !_winningTeamPtr || _winningTeamPtr == g);
+}
+
 static void keep(void)
 {
     s_won.ready = 0;
-    if (!on() || _gameType != CAREER || !ModApi_SettingInt(SLUG, "trophy", 1) || (Mods_IsRig() && !testing()))
+    if (!on() || _gameType == 0 || (_gameType != CAREER && _diyCompetitionStart.base.competitionType != 1) || !ModApi_SettingInt(SLUG, "trophy", 1) || (Mods_IsRig() && !testing()))
         return;
     const TeamGame *g = NULL;
     int32_t first = 0;
     ModMatchTeam t;
     for (int32_t s = 0; s < 2 && !g; s++)
-        if (ModApi_MatchTeam(s, &t) && t.team == _selTeamNumber) {
+        if (ModApi_MatchTeam(s, &t)) {
             g = strncmp(t.name, (const char *)_topTeamInGame.teamName, 16) == 0 ? &_topTeamInGame : &_bottomTeamInGame;
             first = g == &_topTeamInGame ? 227 : 530;
+            if (_gameType == CAREER ? t.team != _selTeamNumber : !players_side(g))
+                g = NULL;
         }
     if (!g)
         return;
+    s_won.team = t.team;
+    snprintf(s_won.name, sizeof s_won.name, "%.17s", t.name);
     int32_t w, h;
     ModApi_ScreenSize(&w, &h);
     free(s_won.ground);
@@ -748,19 +774,26 @@ static void keep(void)
     s_won.men = 0;
     for (int32_t i = 0; i < 11; i++) {          /* (who has been here longest, of those who finished it) */
         int32_t age = 0;
-        const int32_t n = LivingCareer_Seasons(g->players[i].fullName, &age);
+        const PlayerFile *man = LongBench_Man(g, &g->players[i]);      /* (fullName's order is not the places') */
+        const int32_t n = man && _gameType == CAREER ? LivingCareer_Seasons(man->playerName, &age) : 0;
+        if (man && _gameType != CAREER)
+            age = (uint8_t)man->price;          /* (no years to go by: their best player) */
         if (n > best || (n == best && age > bestAge)) {
             best = n;
             bestAge = age;
             captain = i;
         }
     }
-    snprintf(s_won.captain, sizeof s_won.captain, "%.22s", (const char *)g->players[captain].fullName);
-    man_ready(&s_won.man[0], first, (uint8_t)g->players[captain].face2 % 3);
+    const PlayerFile *lifts = LongBench_Man(g, &g->players[captain]);
+    snprintf(s_won.captain, sizeof s_won.captain, "%.22s", lifts ? (const char *)lifts->playerName : "");
+    man_ready(&s_won.man[0], first, lifts);
     s_won.men = 1;
     for (int32_t i = 1; i < 16 && s_won.men < CAST; i++)
-        if (i != captain && g->players[i].fullName[0])
-            man_ready(&s_won.man[s_won.men++], first, (uint8_t)g->players[i].face2 % 3);
+        if (i != captain) {
+            const PlayerFile *man = LongBench_Man(g, &g->players[i]);
+            if (man && man->playerName[0])
+                man_ready(&s_won.man[s_won.men++], first, man);
+        }
     const uint8_t *kit = TeamColors_Worn(g);
     if (kit) {
         uint8_t rgb[2][3];
@@ -950,9 +983,11 @@ static int32_t recent(void) { return s_won.ready && ModApi_Ticks() - s_won.when 
 void BigMatches_CupDecided(const TeamFileEx *a, const TeamFileEx *b, int32_t played, uint16_t winner)
 {
     char words[80], under[64], name[40];
-    if (_gameType != CAREER || !on() || !played || winner != _selTeamNumber || (a != &_careerTeam && b != &_careerTeam) || _isNationalSelector || !recent())
+    if (!on() || !played || !recent() || winner != s_won.team)
         return;
-    const char *of = champions_of(), *us = (const char *)_careerTeam.team.teamName;
+    if (_gameType == CAREER && (winner != _selTeamNumber || (a != &_careerTeam && b != &_careerTeam) || _isNationalSelector))
+        return;
+    const char *of = _gameType == CAREER ? champions_of() : NULL, *us = _gameType == CAREER ? (const char *)_careerTeam.team.teamName : s_won.name;
     snprintf(name, sizeof name, "%.35s", (const char *)_diyCompetitionStart.base.competitionName);
     if (of)
         snprintf(words, sizeof words, "%.17s ARE CHAMPIONS OF %s", us, of);
@@ -977,6 +1012,44 @@ static void title_moment(const DIYCompetitionEx *c)
     snprintf(under, sizeof under, "%.35s", (const char *)c->base.competitionName);
     s_title = 0;
     moment(words, under);
+}
+
+/* (Pitch Invasion) Won with this match, whatever the others do: the table is still as it was before it. The mod on or off. */
+int32_t BigMatches_WonNow(void)
+{
+    extern TeamGame *_winningTeamPtr;
+    extern TeamGeneralInfo _topTeamData, _bottomTeamData;
+    const TeamGeneralInfo *who[2] = { &_topTeamData, &_bottomTeamData };
+    if (getenv("SWOS_INVASION_TEST"))
+        return _winningTeamPtr ? _winningTeamPtr == &_bottomTeamInGame : -1;
+    if (_trainingGame || !_gameTeam1 || !_gameTeam2)
+        return -1;
+    if (BigMatches_Final()) {
+        for (int32_t i = 0; i < 2 && _winningTeamPtr; i++)
+            if (who[i]->inGameTeamPtr == _winningTeamPtr && (who[i]->playerNumber || who[i]->playerCoachNumber))
+                return _winningTeamPtr == &_bottomTeamInGame;
+        return -1;
+    }
+    const DIYCompetitionEx *c = &_diyCompetitionStart;
+    const uint16_t a = id_of(_gameTeam1), b = id_of(_gameTeam2);
+    const TeamGame *me = NULL;
+    ModMatchTeam m;
+    Table t;
+    int32_t maybe, up, down;
+    if (_gameType != CAREER || _isNationalSelector || (a != _selTeamNumber && b != _selTeamNumber) ||
+        *(const uint16_t *)&c->base.compSlot != 0 || !table_of(c, _selTeamNumber, &t) || !league_rules(c, &maybe, &up, &down) ||
+        t.row[t.me].played >= t.total)
+        return -1;
+    for (int32_t s = 0; s < 2 && !me; s++)
+        if (ModApi_MatchTeam(s, &m) && m.team == _selTeamNumber)
+            me = strncmp(m.name, (const char *)_topTeamInGame.teamName, 16) == 0 ? &_topTeamInGame : &_bottomTeamInGame;
+    if (!me || (_winningTeamPtr && _winningTeamPtr != me))
+        return -1;
+    const Table now = after(&t, row_of(c, a == _selTeamNumber ? b : a, t.n), _winningTeamPtr ? t.win : 1, _winningTeamPtr ? 0 : 1);
+    const int32_t before = could_catch(&t), left = could_catch(&now);
+    if ((before > 0 && left == 0) || (up > 0 && before >= up && left < up))
+        return me == &_bottomTeamInGame;
+    return -1;
 }
 
 static int32_t s_hadTitle;                      /* (it was won before this match) */

@@ -1,0 +1,13 @@
+{
+ "uuid": "5e2b7c94-1d38-5a6f-9c47-b80e3f61d2a5",
+ "id": "livingcrowd",
+ "name": "Living Crowd",
+ "version": "1.0",
+ "author": "Stu Magoo Games",
+ "about": "The fans get up as an attack builds, gasp at a near miss and leap when their team scores. Matches play as ever.",
+ "targets": [
+  "sdl"
+ ],
+ "changes": "cosmetic",
+ "default": true
+}

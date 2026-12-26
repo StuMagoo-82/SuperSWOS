@@ -525,6 +525,7 @@ void SetUpTacticsButtons(void) {
         }
         e->bgColor = c;
         e->isDisabled = (_showingCpuTeams || _viewingOpponentTeam) ? 1 : 0;
+        MenuLook_Chip(e, i == curTact);
     }
 }
 
@@ -577,6 +578,22 @@ void SetPlayerSurnamesOnSidePitch(void) {
             maxY = 0;                       /* (fits: the original's depths) */
     }
     int16_t i;
+#ifdef SWOS_SDL_BUILD
+    if (MenuLook_On() && _menuEntries[56].fgWord == 225) {      /* (SuperSWOS, TV Menus: the names under shirts, by mod_menus.c) */
+        char names[11][16];
+        for (i = 0; i <= 10; i++, entry++) {
+            const PlayerFile *p = (const PlayerFile *)(GetPlayerAtIndex(tNum, (uint16_t)i) + 76);
+            snprintf(names[i], sizeof names[i], "%s", (const char *)ExtractSurname((uint8_t *)p->playerName, 0x400A));
+            *(uint8_t *)entry->fg = 0;
+        }
+        extern int32_t g_playMatchNoUniform;
+        if (g_playMatchNoUniform || _trainingGame || !_playMatchTeam2Ptr)       /* (no opponent to clash with: its first kit) */
+            MenuLook_LineUp(&_menuEntries[56], team, NULL, 1, 0, fIdx, names);
+        else
+            MenuLook_LineUp(&_menuEntries[56], _playMatchTeam1Ptr, _playMatchTeam2Ptr, _isFirstPlayerChoosingTeam != 0, _viewingOpponentTeam != 0, fIdx, names);
+        return;
+    }
+#endif
     for (i = 0; i <= 10; i++, entry++) {
         entry->x = *pos++ + 196;
         {

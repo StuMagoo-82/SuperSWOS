@@ -10,6 +10,7 @@
  *
  * Drawing only: nothing here is seen by the match, and it draws no random numbers.
  */
+#include "stoppage.h"
 #include "mod_hooks.h"
 
 #ifdef SWOS_SDL_BUILD
@@ -23,6 +24,7 @@
 #include "platform_sdl.h"
 #include "match_step.h"
 #include "tv_graphics.h"
+#include "swos_settings.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -50,6 +52,7 @@ typedef struct {
     GfxTexture *tex;
     int32_t     tw, th, fresh;
 } Layer;
+static Layer s_pause;                   /* the pause menu */
 static Layer s_hud, s_stats, s_bench;   /* the score and the bar; the statistics; the bench's lists */
 static Layer *s_l;                      /* the one being drawn */
 
@@ -336,6 +339,13 @@ static void score_draw(int32_t left, int32_t right, const Rgb col[2])
             slant(x - all - 36, y, x - all - 2, y + H, kGold, 245);
             text(x - all - 19 + mid, ty, "BENCH", kDark, 0, 0, 1);
         }
+    }
+    if (Stoppage_ClockPlus()) {         /* (the added minutes, under the clock) */
+        const int32_t up = at == BOTTOM_LEFT || at == BOTTOM_RIGHT, py = up ? y - 11 : y + H + 2, px = x - all + (up ? 5 : -1);
+        char p[8];
+        snprintf(p, sizeof p, "+%d", (int)Stoppage_ClockPlus());
+        slant(px, py, px + TIME, py + 10, kGold, 245);
+        text(px + TIME / 2 + 1, py + 2, p, kDark, 0, 0, 1);
     }
     box(x - all + H / 2 + 2, y + H, x + 2, y + H + 1, kGold, 255);     /* (a green club stands off the grass by it) */
 }
@@ -653,6 +663,240 @@ void TvGraphics_Bench(const TvBench *b)
             bench_frame(x, y + i * step, B_WIDE, step - 1, b->row[i].picked ? kGold : kWhite);
 }
 
+/* ---- the pause menu ----
+ *
+ * P (a pad's START) in a match, offline: RESUME, CONTROLS and AUDIO, as Stuart chose (24 Dec 2026). The match holds as for
+ * the game's own pause (game_loop.c key_p_toggle_pause), which stays the pause with this mod off, in replays and online. */
+
+enum { PAUSE_MENU, PAUSE_CONTROLS, PAUSE_AUDIO };
+static const Rgb kBlue = { 44, 84, 178 }, kRed = { 150, 34, 48 }, kGreen = { 36, 130, 62 }, kGrey = { 78, 82, 94 };
+static int32_t s_boxes;
+static int16_t s_box[8][4];             /* what the mouse can take, in the rows' order */
+
+static void plate(int32_t x, int32_t y, int32_t w, int32_t h, Rgb c, const char *t, int32_t chosen)
+{
+    for (int32_t j = 0; j < h; j++) {
+        const int32_t k = 300 - 108 * (j / 4 * 4) / h, o = (h - 1 - j) / 3;
+        const Rgb line = { (uint8_t)(c.r * k / 256 > 255 ? 255 : c.r * k / 256), (uint8_t)(c.g * k / 256), (uint8_t)(c.b * k / 256 > 255 ? 255 : c.b * k / 256) };
+        const int32_t edge = chosen && (j == 0 || j == h - 1);
+        box(x + o, y + j, x + w + o, y + j + 1, edge ? kWhite : line, 255);
+        if (!edge)
+            box(x + w - 3 + o, y + j, x + w + o, y + j + 1, kGold, 255);
+        if (chosen) {
+            put(x + o, y + j, kWhite, 255);
+            put(x + w - 1 + o, y + j, kWhite, 255);
+        }
+    }
+    text(x + w / 2 + h / 6, y + (h - 6) / 2 + 1, t, kWhite, 0, 0, 1);
+}
+static void take(int32_t x, int32_t y, int32_t w, int32_t h)
+{
+    if (s_boxes < 8) {
+        const int16_t b[4] = { (int16_t)x, (int16_t)y, (int16_t)w, (int16_t)h };
+        memcpy(s_box[s_boxes++], b, sizeof b);
+    }
+}
+static void pause_panel(int32_t w, int32_t h, const char *title, int32_t *x, int32_t *y)
+{
+    *x = (s_pause.w - w) / 2;
+    *y = (s_pause.h - h) / 2;
+    box(*x, *y, *x + w, *y + h, kDark, 226);
+    box(*x, *y, *x + w, *y + 1, kGold, 255);
+    box(*x, *y + h - 1, *x + w, *y + h, kGold, 255);
+    for (int32_t j = 0; j < 15; j++) {
+        box(*x + 10 + (14 - j) / 3, *y + 7 + j, *x + w - 14 + (14 - j) / 3, *y + 8 + j, (Rgb){ 46, 48, 57 }, 255);
+        box(*x + w - 17 + (14 - j) / 3, *y + 7 + j, *x + w - 14 + (14 - j) / 3, *y + 8 + j, kGold, 255);
+    }
+    text(*x + w / 2, *y + 12, title, kGold, 0, 0, 1);
+}
+
+static void pause_draw(int32_t page, int32_t row)
+{
+    extern PlatformInitOptions *g_arcadeOpts;
+    int32_t x, y;
+    if (!layer_begin(&s_pause))
+        return;
+    s_boxes = 0;
+    if (page == PAUSE_MENU) {
+        static const char *const t[3] = { "RESUME", "CONTROLS", "AUDIO" };
+        pause_panel(164, 112, "PAUSED", &x, &y);
+        for (int32_t i = 0; i < 3; i++) {
+            plate(x + 24, y + 31 + i * 21, 112, 15, i ? kBlue : kGreen, t[i], row == i);
+            take(x + 24, y + 31 + i * 21, 116, 15);
+        }
+        text(x + 82, y + 99, "R / TRIANGLE / Y: SEE THE PITCH", (Rgb){ 150, 154, 166 }, 0, 0, 1);
+    } else if (page == PAUSE_AUDIO) {
+        extern int32_t DosSound_CommentaryState(void);
+        const PlatformInitOptions *o = g_arcadeOpts;
+        const int32_t master = o ? o->vol_master : 100, crowd = o && o->vol_chants > 0;
+        const int32_t talk = DosSound_CommentaryState(), on = talk > 0 && o && o->vol_commentary > 0;
+        pause_panel(236, 126, "AUDIO", &x, &y);
+        text(x + 16, y + 38, "MASTER VOLUME", row == 0 ? kGold : kWhite, 0, -1, 1);
+        for (int32_t i = 0; i < 10; i++)
+            slant(x + 118 + i * 8, y + 36, x + 124 + i * 8, y + 45, i * 10 < master ? kGreen : kGrey, 255);
+        char p[8];
+        snprintf(p, sizeof p, "%d%%", (int)master);
+        text(x + 226, y + 38, p, kWhite, 0, 1, 1);
+        take(x + 10, y + 33, 216, 14);
+        text(x + 16, y + 59, "CROWD", row == 1 ? kGold : kWhite, 0, -1, 1);
+        plate(x + 118, y + 55, 46, 13, crowd ? kGreen : kGrey, crowd ? "ON" : "OFF", row == 1);
+        take(x + 10, y + 55, 216, 13);
+        text(x + 16, y + 78, "COMMENTARY", row == 2 ? kGold : kWhite, 0, -1, 1);
+        plate(x + 118, y + 74, talk < 0 ? 96 : 46, 13, on ? kGreen : kGrey, talk < 0 ? "NOT INSTALLED" : on ? "ON" : "OFF", row == 2);
+        take(x + 10, y + 74, 216, 13);
+        plate(x + 88, y + 101, 60, 14, kRed, "BACK", row == 3);
+        take(x + 88, y + 101, 64, 14);
+    } else {
+        extern void InputSDL_MatchControlName(int family, int what, char *out, int cap);
+        static const int16_t cols[4] = { 14, 94, 176, 252 };
+        static const char *const head[4] = { "", "PLAYSTATION", "XBOX", "KEYBOARD" };
+        static const char *const rows[7][4] = {
+            { "MOVE" }, { "KICK" }, { "BENCH" },
+            { "REPLAY", "TRIANGLE", "Y", "R" }, { "PAUSE", "OPTIONS", "START", "P" },
+            { "MATCH STATS", "SHARE", "BACK", "S" }, { "QUIT MATCH", "HOLD OPTIONS", "HOLD START", "ESC" },
+        };
+        pause_panel(336, 170, "CONTROLS", &x, &y);
+        for (int32_t c = 1; c < 4; c++)
+            text(x + cols[c], y + 28, head[c], kGold, 0, -1, 1);
+        for (int32_t i = 0; i < 7; i++) {
+            const int32_t ry = y + 38 + i * 14;
+            box(x + 8, ry, x + 328, ry + 13, i & 1 ? (Rgb){ 38, 40, 47 } : (Rgb){ 52, 55, 65 }, 255);
+            text(x + cols[0], ry + 4, rows[i][0], (Rgb){ 176, 180, 190 }, 0, -1, 1);
+            for (int32_t c = 1; c < 4; c++) {
+                char own[24];
+                if (i < 3)
+                    InputSDL_MatchControlName(c - 1, i, own, sizeof own);
+                text(x + cols[c], ry + 4, i < 3 ? own : rows[i][c], kWhite, 0, -1, 1);
+            }
+        }
+        plate(x + 136, y + 146, 60, 14, kRed, "BACK", 1);
+        take(x + 136, y + 146, 64, 14);
+    }
+}
+
+/* The menu, until he resumes. 0: not this mod's (off, or no picture to draw on). */
+int32_t TvPause_Run(void)
+{
+    extern PlatformInitOptions *g_arcadeOpts;
+    extern volatile uint16_t _fire, _currentKey;
+    extern int16_t _menuControlsDirection;
+    extern void Platform_KeepFrameFresh(void), MenuCheckControls(void), PlayEnqueuedSamples(void), SettingsMenus_VolumesApply(void);
+    extern int Platform_VBlank(void);
+    extern int32_t InputSDL_BackInMenu(void), MenuMouse_Boxes(const int16_t (*box)[4], int32_t count, int32_t *clicked);
+    extern int32_t MenuMouse_BarAt(int32_t x, int32_t w);
+    extern uint16_t _quitToDos;
+    extern int32_t DosSound_CommentaryNow(int32_t on), DosSound_CommentaryState(void);
+    static int32_t s_crowdWas = 100;
+    static const int32_t kRows[3] = { 3, 1, 4 };
+    int32_t page = PAUSE_MENU, row = 0, hidden = 0, armed = 0, held = -1, since = 0, done = 0, key = 1;
+    if (!TvGraphics_On() || !ModApi_InMatch() || ModApi_InReplay() || !g_arcadeOpts)
+        return 0;
+    PlatformInitOptions *o = g_arcadeOpts;
+    while (!done && _quitToDos == 0) {
+        if (hidden)
+            s_pause.ms = 0;
+        else
+            pause_draw(page, row);
+        Platform_KeepFrameFresh();
+        Platform_VBlank();
+        MenuCheckControls();
+        PlayEnqueuedSamples();
+        const uint16_t k = _currentKey, pressed = k != key ? k : 0;     /* (a key once, however long it is down) */
+        key = k;
+        const int32_t back = InputSDL_BackInMenu();
+        int32_t dir = _menuControlsDirection, take_it = 0;
+        if (dir != held) {
+            held = dir;
+            since = 0;
+        } else if (++since < 20 || since % 5)
+            dir = -1;
+        if (!armed) {                   /* (what he was holding as he paused is not for the menu) */
+            armed = !_fire && _menuControlsDirection < 0;
+            dir = -1;
+        } else if (_fire) {
+            take_it = armed == 1;
+            armed = 2;
+        } else
+            armed = 1;
+        if (hidden) {
+            if (pressed || back || take_it || dir >= 0)
+                hidden = 0;
+            continue;
+        }
+        if (pressed == 'R' && page == PAUSE_MENU) {
+            hidden = 1;
+            continue;
+        }
+        if (pressed == 'P')
+            break;
+        if (back || pressed == 0x1B) {
+            if (page == PAUSE_MENU)
+                break;
+            row = page == PAUSE_CONTROLS ? 1 : 2;
+            page = PAUSE_MENU;
+            continue;
+        }
+        int32_t clicked = 0;
+        const int32_t hit = MenuMouse_Boxes((const int16_t (*)[4])s_box, s_boxes, &clicked);
+        if (hit >= 0)
+            row = hit;
+        if (dir == 0)
+            row = (row + kRows[page] - 1) % kRows[page];
+        else if (dir == 4)
+            row = (row + 1) % kRows[page];
+        const int32_t side = dir == 2 ? 1 : dir == 6 ? -1 : 0;
+        take_it |= clicked;
+        if (page == PAUSE_MENU) {
+            if (take_it) {
+                if (!row)
+                    break;
+                page = row;
+                row = 0;
+            }
+        } else if (page == PAUSE_CONTROLS) {
+            if (take_it) {
+                page = PAUSE_MENU;
+                row = 1;
+            }
+        } else if (row == 3) {
+            if (take_it) {
+                page = PAUSE_MENU;
+                row = 2;
+            }
+        } else if (row == 0) {
+            const int32_t was = o->vol_master;
+            if (clicked)                /* (a click on the bar: to there) */
+                o->vol_master = MenuMouse_BarAt(s_box[0][0] + 108, 80);
+            else if (side)
+                o->vol_master += side * 10;
+            o->vol_master = o->vol_master < 0 ? 0 : o->vol_master > 100 ? 100 : o->vol_master;
+            if (o->vol_master != was)
+                SettingsMenus_VolumesApply();
+        } else if (take_it || side) {
+            if (row == 1) {
+                if (o->vol_chants > 0) {
+                    s_crowdWas = o->vol_chants;
+                    o->vol_chants = 0;
+                } else
+                    o->vol_chants = s_crowdWas;
+            } else if (DosSound_CommentaryState() >= 0) {
+                const int32_t on = !(DosSound_CommentaryState() > 0 && o->vol_commentary > 0);
+                if (on && o->vol_commentary <= 0)
+                    o->vol_commentary = 100;
+                o->commentary = DosSound_CommentaryNow(on);
+            }
+            SettingsMenus_VolumesApply();
+        }
+    }
+    s_pause.ms = 0;
+    do {                                /* (the button that chose RESUME, let go: no kick) */
+        Platform_KeepFrameFresh();
+        Platform_VBlank();
+        MenuCheckControls();
+    } while (_fire && _quitToDos == 0);
+    return 1;
+}
+
 /* ---- the hooks ---- */
 
 static int32_t tv_sprite(const Sprite *s, const SpriteGraphics *gfx, int16_t *x, int16_t *y)
@@ -679,7 +923,7 @@ static int32_t tv_sprite(const Sprite *s, const SpriteGraphics *gfx, int16_t *x,
             return 1;
         if (kind == MODSPRITE_PLAYER_NAME && corner() == TOP_LEFT) {    /* (under the score) */
             extern int _gDosView;
-            *y = (int16_t)(*y + 17 + (_gDosView ? 14 : 0));
+            *y = (int16_t)(*y + 17 + (_gDosView ? 14 : 0) + (Stoppage_ClockPlus() > 0 ? 7 : 0));      /* (and its added time) */
         }
     }
     return 0;
@@ -753,6 +997,7 @@ static void tv_present(void)
     layer_present(&s_hud);
     layer_present(&s_stats);
     layer_present(&s_bench);
+    layer_present(&s_pause);
 }
 
 const ModDef ModDef_tvgraphics = {

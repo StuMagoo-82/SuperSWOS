@@ -1896,6 +1896,13 @@ typedef struct Menu_ManagementRecord
   MenuCmd_Invisible entry24_invisible;
   MenuCmd_TextNoPtr entry24_text;
   MenuCommand entry24_end;
+  MenuCoords16 entry25_rc;                       /* (HONOURS) */
+  MenuCmd_Invisible entry25_invisible;
+  MenuCmd_Nav entry25_nav;
+  MenuCmd_Colors entry25_colors;
+  MenuCmd_TextNoPtr entry25_text;
+  MenuCmd_OnSelect entry25_onSelect;
+  MenuCommand entry25_end;
   MenuMark markEndMenu;
 } Menu_ManagementRecord;
 #pragma pack(pop)

@@ -57,7 +57,13 @@ void MenuLook_Fill(int32_t x, int32_t y, int32_t w, int32_t h, uint32_t a, uint3
 uint32_t MenuLook_Place(const PlayerFile *p);
 uint32_t MenuLook_PlaceOf(int32_t position);
 void MenuLook_Text(int32_t x, int32_t y, int32_t w, int32_t h, int32_t colour);
+/* The line-up screen's pitch (its picture's entry): grass, and each player's shirt in the kit he will wear, by formation
+ * (0 to 11, _sidePitchSurnamePositionsTable's). MenuLook_Chip: a formation's button; the chosen one gold. */
+void MenuLook_LineUp(const MenuEntry *pitch, TeamFileEx *left, TeamFileEx *right, int32_t leftIsTop, int32_t side, int32_t formation, const char names[11][16]);
+void MenuLook_Chip(const MenuEntry *e, int32_t chosen);
 #else
+#define MenuLook_LineUp(p, l, r, t, s, f, n) ((void)0)
+#define MenuLook_Chip(e, c) ((void)0)
 #define MenuLook_Fill(x, y, w, h, a, b, s) ((void)0)
 #define MenuLook_Place(p) 0
 #define MenuLook_PlaceOf(p) 0

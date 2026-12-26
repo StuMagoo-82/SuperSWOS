@@ -15,6 +15,8 @@ void     KitPalette_NewMatch(void);
 uint16_t KitPalette_Entry(uint8_t colour);
 /* The pitch condition's colours are in: a variant too like the grass is drawn a little lighter or darker. */
 void     KitPalette_PitchApplied(void);
+/* A colour of ours in a match (k: which), an entry of the same pool; 0 = none to give. */
+uint16_t KitPalette_Own(uint8_t k, uint8_t r, uint8_t g, uint8_t b);
 int32_t  KitPalette_SelfTest(void);
 
 #endif

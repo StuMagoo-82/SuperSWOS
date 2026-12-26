@@ -31,6 +31,7 @@
 
 extern int32_t Mods_IsOn(const char *id);
 extern int32_t Night_Now(void);
+extern float   Night_LitAt(int32_t x, int32_t y);
 
 enum { NONE, SNOW, STORM, RAIN, DRIZZLE, FOG, CLOUDS, KINDS };
 static const char *const kName[KINDS] = { "none", "snow", "thunderstorm", "rain", "drizzle", "fog", "cloud shadows" };
@@ -82,7 +83,7 @@ static int32_t choose(int32_t dice, int32_t chance)
     const char *own = ModApi_Setting(SLUG, "kind", "as it comes"), *often = ModApi_Setting(SLUG, "often", "now and then");
     for (int32_t k = SNOW; k < KINDS; k++)
         if (strcmp(own, kName[k]) == 0)
-            return k;
+            return k == CLOUDS && Night_Now() ? NONE : k;    /* (no sun, no shadows of clouds) */
     int32_t ground = SuperPitches_Ground(), sum = 0;
     if (ground < 0) {
         ground = ModApi_PitchType();
@@ -302,7 +303,8 @@ static void veil(int32_t fog)
     }
     bx += (gx - bx) * 0.06f;
     by += (gy - by) * 0.06f;
-    const float night = Night_Now() ? 0.62f : 1.0f, go = s_t * s_wind;
+    const int32_t dark = Night_Now();
+    const float go = s_t * s_wind;
     for (int32_t y = 0; y < h; y++)
         for (int32_t x = 0; x < w; x++) {
             const float sx = (float)(x * STEP), sy = (float)(y * STEP), wx = sx + s_cx, wy = sy + s_cy;
@@ -312,6 +314,12 @@ static void veil(int32_t fog)
                 const float n = drift(wx - go * 9, wy + s_t * 2, 130, 61) * 0.7f + haze(wx - go * 15, wy, 44, 65) * 0.3f;
                 const float dx = sx - bx, dy = (sy - by) * 1.25f, d = clampf((sqrtf(dx * dx + dy * dy) - 45) / 130, 0, 1);
                 a = clampf(0.22f + (n - 0.3f) * 0.75f, 0.10f, 0.62f) * (0.30f + 0.70f * d * d * (3 - 2 * d));
+                float night = 1;
+                if (dark) {                 /* (the fog has the light of its place: bright by a lamp, thin and dark away from them) */
+                    const float t = clampf((Night_LitAt((int32_t)wx, (int32_t)wy) - 0.5f) / 1.1f, 0, 1);
+                    night = 0.36f + 0.46f * t;
+                    a *= 0.62f + 0.24f * t;
+                }
                 o[0] = (uint8_t)(208 * night);
                 o[1] = (uint8_t)(214 * night);
                 o[2] = (uint8_t)(220 * night);

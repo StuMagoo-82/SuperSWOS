@@ -41,6 +41,7 @@
 #include "team_packs.h"
 #include "world_packs.h"
 #include "player_looks.h"
+#include "player_hair.h"
 #include "shirt_edit.h"
 #include "project_identity.h"   /* PROJECT_TEAM_FORMAT */
 #include "endian_helpers.h"
@@ -244,8 +245,8 @@ static int32_t is_custom(const TeamFileEx *team, int32_t kits)
         if (strncmp((const char *)p->playerName, (const char *)q->playerName, sizeof p->playerName) != 0 ||
             p->nationality != q->nationality ||
             (p->positionAndFace & PF_FACE_MASK) != (q->positionAndFace & PF_FACE_MASK) ||
-            PlayerLooks_FromBits(PlayerLooks_Room(p) ? (uint8_t)p->playerName[22] : 0) !=
-                PlayerLooks_FromBits(PlayerLooks_Room(q) ? (uint8_t)q->playerName[22] : 0))
+            PlayerLooks_KeptBits(PlayerLooks_Room(p) ? (uint8_t)p->playerName[22] : 0) !=
+                PlayerLooks_KeptBits(PlayerLooks_Room(q) ? (uint8_t)q->playerName[22] : 0))
             return 1;
     }
     if ((a->andWith0xFE & SHIRT_NUMBERS_KEPT) != (b->andWith0xFE & SHIRT_NUMBERS_KEPT))
@@ -370,7 +371,7 @@ int32_t CustomTeam_FromTeam(const TeamFileEx *team, CustomTeam *out)
                                                                        : (uint8_t)his->nationality;
         p->shirtNumber = theirs->shirtNumber >= 1 && theirs->shirtNumber <= kMaxShirtNumber
                        ? theirs->shirtNumber : his->shirtNumber;
-        p->looks = PlayerLooks_Bits(PlayerLooks_FromBits(PlayerLooks_Room(theirs) ? (uint8_t)theirs->playerName[22] : 0));
+        p->looks = PlayerLooks_KeptBits(PlayerLooks_Room(theirs) ? (uint8_t)theirs->playerName[22] : 0);
     }
     out->numbersKept = (team->team.andWith0xFE & SHIRT_NUMBERS_KEPT) != 0;
     return 1;
@@ -465,7 +466,8 @@ int32_t CustomTeam_Resolve(const CustomTeam *custom, TeamFileEx *out)
             p->nationality = (int8_t)c->nationality;
         if (c->shirtNumber >= 1 && c->shirtNumber <= kMaxShirtNumber)
             p->shirtNumber = c->shirtNumber;
-        PlayerLooks_Set(p, PlayerLooks_FromBits(c->looks));   /* (none for a 22-letter name) */
+        if (PlayerLooks_Set(p, PlayerLooks_FromBits(c->looks)) && (c->looks & HAIR_HAND_BIT))   /* (none for a 22-letter name) */
+            p->playerName[22] = (int8_t)c->looks;
     }
     if (custom->numbersKept)
         out->team.andWith0xFE |= SHIRT_NUMBERS_KEPT;
@@ -709,7 +711,7 @@ static int32_t read_json(const char *json, int32_t length, CustomTeam *out)
         snprintf(path, sizeof path, "$.players[%d].shirt_number", (int)i);
         p->shirtNumber = (int8_t)json_int(json, length, path, 1, kMaxShirtNumber, p->shirtNumber);
         snprintf(path, sizeof path, "$.players[%d].looks", (int)i);
-        p->looks = PlayerLooks_Bits(PlayerLooks_FromBits((uint8_t)json_int(json, length, path, 0, LOOKS_BITS, p->looks)));
+        p->looks = PlayerLooks_KeptBits((uint8_t)json_int(json, length, path, 0, 255, p->looks));
     }
     return 1;
 }

@@ -11,6 +11,7 @@
 #include "game_types.h"
 #include "mods.h"
 #include "player_face3.h"
+#include "player_looks.h"
 
 #include "swos_io.h"
 #include "world.h"
@@ -126,7 +127,7 @@ int32_t ModApi_MatchTeam(int32_t side, ModMatchTeam *out)
 /* A sprite's pixels as the game has them now: palette indices, 0 clear. */
 int32_t ModApi_SpritePixels(int32_t index, const uint8_t **pix, int32_t *stride, int32_t *w, int32_t *h)
 {
-    const SpriteGraphics *g = _spriteGraphicsPtr && index >= 0 && index < 1310 ? ((SpriteGraphics **)_spriteGraphicsPtr)[index] : NULL;
+    const SpriteGraphics *g = _spriteGraphicsPtr && index >= 0 && index < SPRITE_TABLE_SLOTS ? ((SpriteGraphics **)_spriteGraphicsPtr)[index] : NULL;
     if (!g || !g->sprData || g->pixWidth <= 0 || g->nlines <= 0 || g->wquads <= 0)
         return 0;
     *pix = g->sprData;
@@ -198,7 +199,8 @@ int32_t ModApi_ReplayPlayerFeet(uint16_t image, int16_t left, int16_t top, int16
 {
     /* the outfield sets: each team's three faces of 101 frames (227..832), and face 3's */
     const int face3 = image >= FACE3_SPRITE_FIRST && image < FACE3_SPRITE_FIRST + 2 * 101;
-    if (!(image >= 227 && image < 227 + 6 * 101) && !face3)
+    const int looks = (image >= LOOKS_SPRITE_FIRST && image < LOOKS_MENU_ICON_FIRST) || (image >= HAIR_SPRITE_FIRST && image < HAIR_ICON_FIRST);
+    if (!(image >= 227 && image < 227 + 6 * 101) && !face3 && !looks)
         return 0;
     const SpriteGraphics *g = _spriteGraphicsPtr ? ((SpriteGraphics **)_spriteGraphicsPtr)[image] : NULL;
     if (!g)

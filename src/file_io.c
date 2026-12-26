@@ -21,6 +21,8 @@
 #include "menu_system.h"
 #include "string_utils.h"
 #include "asset_loader.h"
+#include "mods.h"
+#include "menu_dialog.h"
 #include "input_text.h"
 #include "endian_helpers.h"
 
@@ -1218,6 +1220,75 @@ int16_t GetFilenameAndExtension(uint32_t preferredExt, uint8_t *defaultFilename,
     return 1; /* no selection */
 }
 
+#ifdef SWOS_SDL_BUILD
+/* ---- SuperSWOS: deleting a save on the LOAD OLD COMPETITION screen (the main menu has no SAVE DISK FILING) ---- */
+static int32_t s_deleteButton, s_deleteChosen;
+
+static void delete_selected(MenuEntry *e)
+{
+    (void)e;
+    s_deleteChosen = 1;
+    _selectedFilename[0] = 0;
+    SetExitMenuFlag();
+}
+
+/* DELETE, beside ABORT (SelectFilesInit) */
+static void delete_button(void)
+{
+    extern uint8_t _currentMenu[];
+    Menu *menu = (Menu *)_currentMenu;
+    if (!s_deleteButton || _savingFile != 0 || _numMatchedFiles == 0 || menu->numEntries >= 100)
+        return;
+    const int32_t at = menu->numEntries++;
+    MenuEntry *e = &_menuEntries[at];
+    *e = _menuEntries[50];
+    e->ordinal = (uint16_t)at;
+    e->x = (uint16_t)(_menuEntries[50].x - _menuEntries[50].dwWidth - 8);
+    e->bgColor = 12;
+    e->fg = (uintptr_t)"DELETE...";
+    e->onSelect = delete_selected;
+    e->rightEntry = 50;
+    e->leftEntry = 15;
+    _menuEntries[50].leftEntry = (int8_t)at;
+}
+
+/* A save to load: 0 and _selectedFilename, or 1. DELETE there picks one to delete, asks -- NO first -- and comes back. */
+int16_t LoadOrDelete(uint8_t *title)
+{
+    for (;;) {
+        s_deleteButton = Mods_IsOn("superswos");
+        s_deleteChosen = 0;
+        const int16_t none = GetFilenameAndExtension(0, title, title);
+        s_deleteButton = 0;
+        if (!s_deleteChosen)
+            return none;
+        if (GetFilenameAndExtension(0, (uint8_t *)"", (uint8_t *)"DELETE: CHOOSE A SAVE") != 0)
+            continue;
+        static const char *const answers[] = { "NO", "YES, DELETE IT" };
+        char text[160], name[72];
+        snprintf(name, sizeof name, "%s", (const char *)_selectedFilename);
+        char *dot = strrchr(name, '.');
+        if (dot)
+            *dot = 0;
+        static const struct { uint32_t ext; const char *what; } kind[] = {
+            { 0x2E434152u, "CAREER" }, { 0x2E534541u, "SEASON" }, { 0x2E444959u, "COMPETITION" }, { 0x2E505245u, "COMPETITION" },
+            { 0x2E544143u, "TACTICS" }, { 0x2E48494Cu, "HIGHLIGHTS" }, { 0x2E52504Cu, "REPLAY" }, { 0x2E535250u, "REPLAY" },
+        };
+        const char *what = "SAVE";
+        for (size_t i = 0; i < sizeof kind / sizeof kind[0]; i++)
+            if (kind[i].ext == _extension)
+                what = kind[i].what;
+        snprintf(text, sizeof text, "DELETE THE %s %s?|IT CANNOT BE BROUGHT BACK.", what, name);
+        if (MenuDialog_Show("DELETE A SAVE", text, answers, 2, 0) == 1) {
+            const int16_t result = CAssetSys_Dispatch(ASSET_OP_INIT_SOURCE2, 0, (void *)_selectedFilename, (void *)0);
+            if (result != 0)
+                ShowFsErrorByCode((uint16_t)result);
+        }
+        _selectedFilename[0] = 0;
+    }
+}
+#endif
+
 /* ---- Chunk 140: File Selection Helpers ---- */
 
 /* Extern: string copy utility */
@@ -1673,6 +1744,9 @@ void SelectFilesInit(void)
 
     /* Fall through to OnReturn */
     SelectFilesOnReturn();
+#ifdef SWOS_SDL_BUILD
+    delete_button();
+#endif
 }
 
 /* The list's order: by extension, then the game's own name order (its bubble sort, below) --

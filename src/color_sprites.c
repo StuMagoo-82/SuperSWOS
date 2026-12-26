@@ -10,6 +10,7 @@
 #include "player_face3.h"
 #include "shirt_numbers.h"
 #include "player_looks.h"
+#include "player_hair.h"
 #include "color_sprites.h"
 #include "team_colors.h"   /* SHIRT_* kit-pattern constants */
 #include "game_types.h"
@@ -577,6 +578,10 @@ void ConvertColorsAndTextSprites(TeamGame *team1, TeamGame *team2)
         int8_t face = (int8_t)_goalieFaces.team1Faces[0];
         if (face >= 0)
             ConvertColorTableToSkinColor((uint16_t)(uint8_t)face, _team1PlayersColorTable);
+#ifdef SWOS_SDL_BUILD
+        if (face == 2)
+            PlayerHair_KeeperTable(team1, _team1PlayersColorTable);     /* (his light brown: player_hair.c) */
+#endif
     }
     convertSpriteRange(833, 891, _team1PlayersColorTable);
 
@@ -629,6 +634,10 @@ void ConvertColorsAndTextSprites(TeamGame *team1, TeamGame *team2)
         int8_t face = (int8_t)_goalieFaces.team2Faces[0];
         if (face >= 0)
             ConvertColorTableToSkinColor((uint16_t)(uint8_t)face, _team2PlayersColorTable);
+#ifdef SWOS_SDL_BUILD
+        if (face == 2)
+            PlayerHair_KeeperTable(team2, _team2PlayersColorTable);
+#endif
     }
     convertSpriteRange(949, 1007, _team2PlayersColorTable);
 

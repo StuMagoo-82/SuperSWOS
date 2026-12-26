@@ -76,6 +76,7 @@ static struct {
 } s_pm;
 
 static int32_t PitchMap_Active(void)    { return s_pm.map != NULL && s_pm.baked; }
+int32_t PitchMap_Drawn(void)            { return PitchMap_Active(); }   /* (Living Crowd: a map has its own stands) */
 
 /* ---- the layers over the players (stage 2: depth "above" -- the example's clouds) ----
  * Drawn over the finished frame (frameDrawn, gfx.h: either presenter, blended at the layer's

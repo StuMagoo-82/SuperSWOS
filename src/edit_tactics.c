@@ -51,6 +51,7 @@
 #include "player_face3.h"
 #include "shirt_numbers.h"
 #include "player_looks.h"
+#include "player_hair.h"
 #include "shirt_edit.h"
 #include "edit_tactics.h"
 #include "menu_load_json.h"
@@ -2502,6 +2503,36 @@ static void mark_designs(int32_t kit)
         _menuEntries[design_entry(kit, i)].bgColor = i == worn ? 10 : 9;
 }
 
+static PlayerFile *skin_player(const MenuEntry *e)
+{
+    const int32_t i = e->ordinal - (s_editOwn + 2 * kEditMore);
+    return i >= 0 && i < 16 ? &_selectedTeams->players[i] : NULL;
+}
+
+static void skin_draw(MenuEntry *e)
+{
+    const PlayerFile *pf = skin_player(e);
+    if (pf)
+        KitArt_Box(PlayerHair_MenuSkin(pf), e->x + 2, e->y + 1, e->dwWidth - 4, e->dwHeight - 2);
+}
+
+static void skin_next(MenuEntry *e)
+{
+    PlayerFile *pf = skin_player(e);
+    if (!pf)
+        return;
+    if (PlayerLooks_Room(pf))
+        PlayerHair_NextSkin(pf);
+    else {                              /* (a 22-letter name has no room for more than the four faces) */
+        const uint8_t face = (pf->positionAndFace & PF_FACE_MASK) >> PF_FACE_SHIFT;
+        pf->positionAndFace = (uint8_t)((pf->positionAndFace & ~PF_FACE_MASK) | ((face < 2 ? 2 : 0) << PF_FACE_SHIFT));
+    }
+    MenuEntry *f = &_menuEntries[23 + (pf - _selectedTeams->players)];
+    f->fgWord = (uint16_t)PlayerLooks_PlayerMenuIcon(pf);
+    CallDrawMenuItem(f);
+    CallDrawMenuItem(e);
+}
+
 static void designs_lay_out(void)
 {
     extern uint8_t _currentMenu[];
@@ -2533,6 +2564,26 @@ static void designs_lay_out(void)
     }
     _menuEntries[21].upEntry = (int8_t)design_entry(1, 4);
     menu->numEntries = s_editOwn + 2 * kEditMore;
+    if (!PlayerHair_On())
+        return;
+    /* SuperSWOS's hair and skins: the face changes the hair, and beside it his skin has a square of its own */
+    for (int32_t i = 0; i < 16; i++) {
+        const int32_t at = menu->numEntries;
+        MenuEntry *face = &_menuEntries[23 + i], *e = &_menuEntries[at];
+        *e = *face;
+        e->ordinal = (uint16_t)at;
+        e->x = (uint16_t)(face->x - 12);
+        e->content = 0;
+        e->beforeDraw = NULL;
+        e->afterDrawCb = skin_draw;
+        e->onSelect = skin_next;
+        e->leftEntry = -1;
+        e->rightEntry = (int8_t)(23 + i);
+        e->upEntry = (int8_t)(i ? at - 1 : 0);
+        e->downEntry = (int8_t)(i < 15 ? at + 1 : face->downEntry);
+        face->leftEntry = (int8_t)at;
+        menu->numEntries++;
+    }
 }
 #endif
 
@@ -2880,6 +2931,12 @@ void EditTeamsChangePlayerFace(MenuEntry *entry)
     /* The SWOS 96/97 Mod 4.1's ten looks (Marco; its edteam.py): white, ginger, black, dark blond,
      * then receding, shaved and white hair, each light and dark (player_looks.c). A 22-letter
      * name has no room for a look (byte 25 is its end): the four faces. */
+    if (PlayerLooks_Room(pf) && PlayerHair_On()) {      /* (SuperSWOS's: his skin has its own button) */
+        PlayerHair_NextHair(pf);
+        entry->fgWord = (uint16_t)PlayerLooks_PlayerMenuIcon(pf);
+        CallDrawMenuItem(entry);
+        return;
+    }
     if (PlayerLooks_Room(pf)) {
         const int32_t look = PlayerLooks_FromBits((uint8_t)pf->playerName[22]);
         int32_t at = look == LOOK_NONE ? (int32_t)faceIdx : 4 + (look - 1) * 2 + (faceIdx >= 2);

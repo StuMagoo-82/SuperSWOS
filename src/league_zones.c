@@ -16,6 +16,11 @@
 #include "uefa_access.h"
 #include "uefa_coef.h"
 #include "world.h"
+#include "mods.h"
+#include "world_cups.h"
+#include "world_europe.h"
+#include "league_playoffs.h"
+#include "menu_look.h"
 
 extern DIYCompetitionEx _diyCompetitionStart;
 extern uint8_t *_currentCompetitionPtr;
@@ -152,8 +157,9 @@ static int32_t division_shown(const uint8_t *league)
     const CompetitionLeague *lg = (const CompetitionLeague *)league;
     int32_t best = -1;
     size_t bestLen = 0;
-    for (int32_t d = 0; names && d < lg->header.divisionsCount; d++) {
-        const char *n = names[d * 2];
+    for (int32_t d = 0; (names || MenuLook_On()) && d < lg->header.divisionsCount && d < (names ? LEAGUE_MAX_DIVISIONS : 4); d++) {
+        extern void *_divisionStringTable[];
+        const char *n = names ? names[d * 2] : (const char *)_divisionStringTable[d];   /* (a league with no names of its own) */
         const size_t nl = n ? strlen(n) : 0;
         if ((const uint8_t *)n == _diyCompetitionStart.base.namePtr)
             return d;
@@ -165,10 +171,88 @@ static int32_t division_shown(const uint8_t *league)
     return best;
 }
 
+/* ---- 96/97 and 1984-85 (SuperSWOS): no file, what the game itself does at the season's end ----
+ *
+ * The manager's own country. Its champions play the European Cup, the league's next clubs the UEFA Cup: in 96/97 as many as
+ * the game's list has for his country (Career_PrepareEuropeanCupQualificationState never leaves one of its out), one less
+ * where a League Cup's winner takes the first (qualifyTeamsForUefaCup); in 1984-85 the world's own places. A cup winner or
+ * a holder among them moves the last place down, as in any league. Up and down as DesignDIYLeagueUpdatePromotionRelegation
+ * has them, or the country's own rules. */
+static ZoneTable s_own;
+static int32_t   s_ownEu;               /* 1: 1984's names, 2: 1996's */
+static const ZoneTable *own_zones(uint16_t clubs)
+{
+    extern void *_countriesTable[], *_competitionsTable[];
+    const DIYCompetition *c = &_diyCompetitionStart.base;
+    const uint8_t id = (uint8_t)((const Competition *)_currentCompetitionPtr)->teamNumber;   /* (the country) */
+    const int32_t d = division_shown(_currentCompetitionPtr), old = World_Current() == WORLD_8485;
+    int32_t up, upPo, down, downPo, n, champions = 0, uefa = 0;
+    ZoneTable *z = &s_own;
+    if (d < 0 || c->hasGroups || clubs < 4)
+        return NULL;
+    memset(z, 0, sizeof *z);
+    memset(s_eu, 0, sizeof s_eu);
+    z->compId = (uint8_t)c->field_2E;
+    z->division = (uint8_t)d;
+    up = d > 0 ? c->roundComplete : 0;
+    upPo = d > 0 ? c->competitionFinished : 0;
+    down = c->currentRoundIndex;
+    downPo = c->numRounds;
+    const LeaguePlayoffs *p = World_LeaguePlayoffs(&n);
+    for (int32_t i = 0; p && i < n; i++)
+        if (p[i].country == id && d < p[i].divisions) {
+            up = d > 0 ? p[i].promoted[d] : 0;
+            down = p[i].relegated[d];
+            upPo = downPo = 0;
+        }
+    if (up < 0 || upPo < 0 || down < 0 || downPo < 0 || up + upPo + down + downPo > clubs)
+        return NULL;
+    if (d == 0 && !*(const uint8_t *)_countriesTable[id]) {
+        if (old) {
+            const uint8_t *places = WorldEurope_Places(id);
+            champions = places ? places[0] : 0;
+            uefa = places ? places[2] : 0;
+        } else {
+            void **t = (void **)_competitionsTable[id];
+            const uint8_t *b = (const uint8_t *)&_euroCupQualSeedBucketBlock;
+            champions = 1;
+            for (; *b != 0xFF; b++)
+                uefa += *b == id;
+            if (uefa && t[2] != (void *)(uintptr_t)-1 && t[3] != (void *)(uintptr_t)-1 && WorldCups_LeagueCupEurope((const uint8_t *)t[3]))
+                uefa--;
+        }
+        for (int32_t i = 0; i < champions + uefa && i < EU_PLACES; i++)
+            s_eu[i] = i < champions ? 0x0D : 0x0E;
+        s_euOn = champions + uefa > 0;
+        s_ownEu = old ? 1 : 2;
+    }
+    const struct { int32_t first, many; uint8_t colour; const char *word; } k[4] = {
+        { 1, up, 0x0D, "UP" }, { up + 1, upPo, 0x0E, "P.OFF" }, { clubs - down - downPo + 1, downPo, 0x0C, "P.OUT" }, { clubs - down + 1, down, 0x02, "DOWN" },
+    };
+    for (int32_t i = 0; i < 4; i++)
+        if (k[i].many > 0) {
+            z->range[z->nRanges][0] = (uint8_t)k[i].first;
+            z->range[z->nRanges][1] = (uint8_t)(k[i].first + k[i].many - 1);
+            z->range[z->nRanges++][2] = k[i].colour;
+            z->legCol[z->nLegend] = k[i].colour;
+            snprintf(z->legLab[z->nLegend++], sizeof z->legLab[0], "%s", k[i].word);
+        }
+    return z->nRanges || s_euOn ? z : NULL;
+}
+
 int32_t LeagueZones_Begin(uint16_t mostPlayed, uint16_t perGroup)
 {
+    const int32_t ours = MenuLook_On() && _gameType == 4 && _currentCompetitionPtr;
+    s_ownEu = 0;
     s_cur = NULL;
     s_euOn = 0;
+    if (ours && (World_Current() == WORLD_9697 || World_Current() == WORLD_8485)) {
+        extern int32_t LivingCareer_Classic(void);
+        if (!mostPlayed || !LivingCareer_Classic() || comp_id(_currentCompetitionPtr) != (uint8_t)_diyCompetitionStart.base.field_2E)
+            return 0;
+        s_cur = own_zones(perGroup);
+        return s_cur != NULL;
+    }
     if (_gameType != 4 || World_Current() == WORLD_9697 || !_currentCompetitionPtr)
         return 0;
     load();
@@ -178,7 +262,7 @@ int32_t LeagueZones_Begin(uint16_t mostPlayed, uint16_t perGroup)
     /* from mid-season: the leaders half way through the season's matches */
     const int32_t rounds = _diyCompetitionStart.base.playEachTeam > 0 ? _diyCompetitionStart.base.playEachTeam : 1;
     const int32_t season = (int32_t)(perGroup > 1 ? perGroup - 1 : 1) * rounds;
-    if (2 * (int32_t)mostPlayed < season)
+    if (ours ? !mostPlayed : 2 * (int32_t)mostPlayed < season)      /* (TV Menus: from the first match) */
         return 0;
     const int32_t d = division_shown(_currentCompetitionPtr);
     for (int32_t i = 0; i < s_n && d >= 0; i++)
@@ -221,13 +305,27 @@ uint16_t LeagueZones_RowColour(int32_t place)
     return 0;
 }
 
+/* TV Menus: a zone's colour as the place's plate has it (of the menu colour LeagueZones_RowColour gave). */
+uint32_t LeagueZones_Plate(uint16_t colour)
+{
+    switch (colour) {
+    case 13: return 0x2F6FDE;           /* the best way up */
+    case 14: return 0x1E9A48;           /* the next */
+    case 11: return 0x149AA8;
+    case 1:  return 0x7C8292;           /* a play-off */
+    case 6:  return 0xD07818;           /* a play-out */
+    default: return 0xBE2834;           /* down */
+    }
+}
+
 int32_t LeagueZones_Legend(uint16_t *colour, const char **label, int32_t max)
 {
     int32_t n = 0;
     if (!s_cur)
         return 0;
     if (s_euOn) {                       /* (its European colours first, in place order, one box each) */
-        static const char *const kEu[3] = { "CL", "EL", "CONF" };
+        static const char *const kNames[3][3] = { { "CL", "EL", "CONF" }, { "E.CUP", "UEFA", "" }, { "E.CUP", "UEFA", "" } };
+        const char *const *kEu = kNames[s_ownEu];
         uint8_t seen = 0;
         for (int32_t p = 0; p < EU_PLACES && n < max; p++) {
             const int32_t k = s_eu[p] == 0x0D ? 0 : s_eu[p] == 0x0E ? 1 : s_eu[p] == 0x08 ? 2 : -1;

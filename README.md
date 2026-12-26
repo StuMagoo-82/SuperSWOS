@@ -34,12 +34,15 @@ It installs in a folder of its own with its own saves and settings. Your OpenSWO
 - Loans both ways, world transfers, and a player search with filters and a shortlist
 - Club money that makes sense for big and small clubs
 - News, injuries, bans and the chairman's view
+- Honours: every trophy you have won and when, the clubs you have managed and your records
 - World 2026-27: transfer windows, a world ranking, and qualifying for every confederation
 - Europe 1984-85: an optional Iron Curtain transfer rule
 - Five new shirt designs, and kits that stay yours in a career
 - Computer teams that bring on a substitute for an injured player
+- Living Crowd: the fans get up as an attack builds and leap when their team scores
+- Pitch Invasion: win the title, a cup final or promotion and your fans run on to the pitch
 - Derby Days: over 300 real rivalries with flares, coloured smoke and a louder crowd
-- Big Matches: a screen before each match with form, league places and what is at stake, and a trophy lift when you win one
+- Big Matches: a screen before each match with form, league places and what is at stake, and a trophy lift when you win one, in careers and in any other cup
 - Pitches with a look of their own that wear through the season, and weather: snow, storms, rain and fog
 - Night matches under the floodlights
 - TV-style scoreboard and menus in the clubs' colours
@@ -65,7 +68,7 @@ As OpenSWOS: see [docs/BUILDING.md](docs/BUILDING.md), and get the submodules fi
 
 This repository is the OpenSWOS source at commit `81e57b12` with the SuperSWOS changes on top. The
 main ones are `src/living_career.c` (career mode), `src/internationals.c` (national teams),
-`src/kit_patterns.c` (shirts), `src/mod_derby.c` (derbies) and their folders in `bin/mods`.
+`src/kit_patterns.c` (shirts), `src/mod_derby.c` (derbies), `src/mod_crowd.c` (the crowd), `src/mod_invasion.c` (the fans on the pitch) and their folders in `bin/mods`.
 OpenSWOS's own read me is [README-OpenSWOS.md](README-OpenSWOS.md).
 
 ## Credits

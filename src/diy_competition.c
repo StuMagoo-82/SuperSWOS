@@ -7489,6 +7489,7 @@ extern uint16_t _highlightedLeagueTeamId;
 /* The table screen's shape: the league's groups and clubs a group, or a split league's pages
  * (more than 22 clubs: its zones, league_split.c). */
 static uint8_t s_splitHead;    /* a split league's group headings: 0 none, 1 a line each, 2 and an empty line */
+static int32_t  s_head16Clear;  /* its background left out while the zones' key is on its line (TV Menus) */
 static uint16_t s_head16Bg;    /* entry 16's colour as the menu has it: a group heading's */
 
 static uint16_t table_groups(void)
@@ -7788,6 +7789,10 @@ void DIYLeagueTournament16BeforeDraw(MenuEntry *entry)
                 most = row->gamesPlayed;
         }
         zones = LeagueZones_Begin(most, numTeamsPerGroup);
+        if (s_head16Clear && entry->ordinal == 16) {
+            s_head16Clear = 0;
+            entry->background = ENTRY_FRAME_AND_BACK_COLOR;
+        }
         if (zones && entry->ordinal == 16) {
             /* the legend: a box a colour the table uses, on the line under the title (zones.py zn_leg) */
             uint16_t col[6];
@@ -7806,6 +7811,16 @@ void DIYLeagueTournament16BeforeDraw(MenuEntry *entry)
              *  drawn after, with its own background -- covered the first box's left part, CONC's C:
              *  Playa, 2026-12-05) */
             int16_t bx = entry->x;
+            if (MenuLook_On() && h < 8) {       /* (TV Menus, a full table: on the headings' own line, left of them) */
+                y = _menuEntries[24].y;
+                h = 8;
+                bx = _menuEntries[31].x;
+                DrawMenuItemBackgroundMasked((uint16_t)bx, (uint16_t)y, (uint16_t)(_menuEntries[24].x - bx), (uint16_t)h);
+                if (entry->background == ENTRY_FRAME_AND_BACK_COLOR) {
+                    s_head16Clear = 1;          /* (entry 16's own empty background would wipe it) */
+                    entry->background = NO_BACKGROUND;
+                }
+            }
             for (int32_t b = 0; b < n && h >= 5; b++) {
                 MenuEntry box = _menuEntries[24];
                 /* (a box as wide as its label, at least 30: a label wider than the box was cut at its
@@ -7824,6 +7839,12 @@ void DIYLeagueTournament16BeforeDraw(MenuEntry *entry)
                 box.dwHeight = (uint16_t)h;
                 box.bgColor = (uint16_t)((box.bgColor & 0xFFF0) | col[b]);
                 box.fg = (uintptr_t)lab[b];
+                if (MenuLook_On()) {    /* (a small plate and its word) */
+                    const uint32_t plate = LeagueZones_Plate(col[b]);
+                    MenuLook_Fill(box.x, box.y + 1, 7, h - 2, plate, plate, 0);
+                    DrawMenuText((uint16_t)(box.x + 10), (uint16_t)(box.y + 1), 2, (uint8_t *)lab[b], (uint8_t *)_charTables[0]);
+                    bx = (int16_t)(box.x + sw + (s_head16Clear ? 16 : 20));
+                } else
                 DrawMultipleItems(1, &box);
             }
         }
@@ -8050,6 +8071,10 @@ void DIYLeagueTournament16BeforeDraw(MenuEntry *entry)
             for (int32_t k = 2; k < 9; k++)
                 MenuLook_Cell(&a5[k]);
             MenuLook_Strip(a5[0].x, d2, a5[8].x + a5[8].dwWidth - a5[0].x, d4, d5, mine);
+            if (zones && MenuLook_On() && LeagueZones_RowColour(d5)) {      /* (where the place leads) */
+                const uint32_t plate = LeagueZones_Plate(LeagueZones_RowColour(d5));
+                MenuLook_Fill(a5[0].x, d2, a5[0].dwWidth, d4, plate, plate, 0);
+            }
         }
         /* Draw fixture rows (9 items starting at entry 31) */
         DrawMultipleItems(9, &_menuEntries[31]);
