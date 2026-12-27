@@ -6,7 +6,7 @@ SuperSWOS keeps *Sensible World of Soccer* playing the way it always has, and gi
 world that keeps moving: players age, youngsters come through, and clubs buy and sell sensibly. It
 works in SWOS 96/97, World 2026-27 and Europe 1984-85.
 
-It is an unofficial, free, open source fan project. It is a beta, so expect a few bugs.
+It is an unofficial, free, open source fan project.
 
 ## What you need
 
@@ -37,23 +37,44 @@ It installs in a folder of its own with its own saves and settings. Your OpenSWO
 - Honours: every trophy you have won and when, the clubs you have managed and your records
 - World 2026-27: transfer windows, a world ranking, and qualifying for every confederation
 - Europe 1984-85: an optional Iron Curtain transfer rule
-- Five new shirt designs, and kits that stay yours in a career
+- Edit World: your own names, kits, skin and hair for the world's teams and players, in every new game
+- Ten new shirt designs, and kits that stay yours in a career
 - Computer teams that bring on a substitute for an injured player
 - Living Crowd: the fans get up as an attack builds and leap when their team scores
 - Pitch Invasion: win the title, a cup final or promotion and your fans run on to the pitch
+- Angry Fans: boos and rubbish after a home defeat when the board has warned you, and a protest when your job is on the line
 - Derby Days: over 300 real rivalries with flares, coloured smoke and a louder crowd
 - Big Matches: a screen before each match with form, league places and what is at stake, and a trophy lift when you win one, in careers and in any other cup
 - Pitches with a look of their own that wear through the season, and weather: snow, storms, rain and fog
 - Night matches under the floodlights
 - TV-style scoreboard and menus in the clubs' colours
 
-Each part is a mod, and can be turned off under **OPTIONS, MODS**.
+Nearly every part is a mod, and can be turned off under **OPTIONS, MODS**. The
+[mods guide](packaging/superswos/MODS%20GUIDE.txt) says what each one does and lists its settings. It is in every
+computer download too.
 
-## Linux, Steam Deck and Mac
+## Linux, Steam Deck, Mac and Android
 
-The **Releases** page also has test versions for Linux (Steam Deck too) and the Mac. They are the same game, but
-have had much less testing than the Windows one. Each has its own read me. If you try one, please open an issue
+The **Releases** page also has test versions for Linux (Steam Deck too), the Mac and Android. They are the same game, but
+have had much less testing than the Windows one. The Linux and Mac ones have their own read me. If you try one, please open an issue
 and say how it went, good or bad.
+
+### Android (test version)
+
+You need Android 8 or newer on a 64-bit phone or tablet, and a Windows, Mac or Linux computer with OpenSWOS already set up,
+once, to copy the game files from.
+
+1. Download the `.apk` on the phone or tablet and open it. Allow the install if Android asks.
+2. On the computer, open **OpenSWOS Setup**, choose **phone** and leave that screen open. Both must be on the same Wi-Fi.
+   Don't use its QR code: that is for OpenSWOS's own app.
+3. Start SuperSWOS on the phone or tablet and tap **Copy from my computer**.
+
+If that doesn't work, connect it by USB and copy your `assets` folder into
+`Android/data/com.stumagoogames.superswos/files`.
+
+In the menus, tap a button to choose it. In a match there is a stick and a fire button on the screen.
+
+**Don't uninstall it to update.** Install the new version over the old one: uninstalling deletes your saves and the game files.
 
 ## Found a bug?
 

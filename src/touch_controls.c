@@ -16,6 +16,10 @@
  * whose built-in pad may not even be a "controller" to SDL (2026-11-03). NEVER still answers a touch
  * where the controls would be -- a phone with nothing else to steer by is not locked out of the menu
  * that would put them back.
+ *
+ * SuperSWOS: in the menus the stick and FIRE would hide the buttons, so there a tap chooses what is under the finger
+ * (menu_mouse.c), a finger slid moves the highlight, and only BACK and a small FIRE are drawn, at the right edge. EDIT
+ * TACTICS' pitch and the matches have the whole set.
  */
 #include "gfx.h"
 #include <SDL.h>
@@ -29,18 +33,24 @@
 extern void InputSDL_TouchControls(int32_t dirs, int32_t fire);
 extern void InputSDL_TouchKey(int32_t akey);
 
+extern int32_t MenuMouse_InMenu(void), MenuMouse_StickWanted(void), InputSDL_TouchBack(int32_t menu);
+extern void MenuMouse_Tap(int32_t wx, int32_t wy);
+
 enum { KEY_P = 0x19, KEY_ESC = 0x45 };          /* (raw Amiga scancodes) */
 #define DEADZONE 0.28f                          /* (of the stick's radius) */
 
 static SDL_FingerID s_stickFinger = -1, s_fireFinger[4] = { -1, -1, -1, -1 };
 static int   s_dirs, s_fire, s_sent = -1, s_hidden, s_keyDown[3];
 static int   s_mode = TOUCH_CONTROLS_AUTO;      /* [input] touch_controls */
+static SDL_FingerID s_menuFinger = -1;          /* (a menu's: a tap until it has slid) */
+static int   s_menuSlid;
 static float s_knobX, s_knobY;                  /* (the knob's offset, in output pixels) */
 
 /* The layout, in output pixels, from the output's size (the web page's, in proportion: its
  * 150 px stick and 112 px FIRE on a 360 px tall landscape phone). */
 typedef struct { float x, y, r; } Circle;
 typedef struct { float x, y, w, h; } Box;
+static Circle s_menuFrom;                       /* (where that finger landed: its stick) */
 static void layout(int w, int h, Circle *stick, Circle *fire, Box *pause, Box *esc, Box *chat)
 {
     const float u = (float)h / 360.0f;
@@ -49,6 +59,14 @@ static void layout(int w, int h, Circle *stick, Circle *fire, Box *pause, Box *e
     esc->w = 52 * u; esc->h = 32 * u; esc->x = w - 32 * u - esc->w; esc->y = h - 172 * u - esc->h;
     *pause = *esc; pause->w = 64 * u; pause->x = esc->x - 10 * u - pause->w;
     *chat = *esc; chat->x = pause->x - 10 * u - chat->w;     /* (only in an online match) */
+}
+
+/* A menu's two: BACK and a small FIRE, one over the other in the margin at the right. */
+static void menu_layout(int w, int h, Box *esc, Circle *fire)
+{
+    const float u = (float)h / 360.0f;
+    esc->w = 52 * u; esc->h = 36 * u; esc->x = w - 8 * u - esc->w; esc->y = h * 0.5f - 26 * u - esc->h;
+    fire->r = 26 * u; fire->x = w - 8 * u - fire->r; fire->y = h * 0.5f + 20 * u;
 }
 
 static void send(void)
@@ -92,6 +110,7 @@ static int in_box(const Box *b, float x, float y)
 
 static void release_all(void)
 {
+    s_menuFinger = -1;
     s_stickFinger = -1;
     for (int i = 0; i < 4; i++) s_fireFinger[i] = -1;
     s_dirs = 0; s_fire = 0; s_knobX = s_knobY = 0;
@@ -117,7 +136,7 @@ int TouchControls_Mode(void)
 
 void TouchControls_ReleaseAll(void)
 {
-    if (s_stickFinger != -1 || s_fire || s_keyDown[0] || s_keyDown[1] || s_keyDown[2])
+    if (s_menuFinger != -1 || s_stickFinger != -1 || s_fire || s_keyDown[0] || s_keyDown[1] || s_keyDown[2])
         release_all();
 }
 
@@ -137,10 +156,53 @@ void TouchControls_HandleEvent(const SDL_Event *e, int w, int h)
     layout(w, h, &stick, &fire, &pause, &esc, &chat);
     const float x = e->tfinger.x * w, y = e->tfinger.y * h;
     const SDL_FingerID id = e->tfinger.fingerId;
+    if (e->type == SDL_FINGERDOWN && !MenuMouse_StickWanted()) {
+        Box back;
+        Circle press;
+        s_hidden = 0;
+        menu_layout(w, h, &back, &press);
+        if (in_box(&back, x, y)) { s_keyDown[1] = 1; if (!InputSDL_TouchBack(MenuMouse_InMenu())) InputSDL_TouchKey(KEY_ESC); return; }
+        if (hypotf(x - press.x, y - press.y) <= press.r) {
+            if (s_fireFinger[0] == -1) s_fireFinger[0] = id;
+            s_fire = 1;
+            send();
+            return;
+        }
+        if (s_menuFinger == -1) {
+            s_menuFinger = id;
+            s_menuSlid = 0;
+            s_menuFrom = stick;
+            s_menuFrom.x = x;
+            s_menuFrom.y = y;
+        }
+        return;
+    }
+    if (id == s_menuFinger) {
+        if (e->type == SDL_FINGERMOTION) {
+            set_stick(&s_menuFrom, x, y);
+            s_menuSlid |= s_dirs != 0;
+        } else {
+            int ww = w, wh = h;
+            SDL_Window *const win = SDL_GetWindowFromID(e->tfinger.windowID);
+            if (win) SDL_GetWindowSize(win, &ww, &wh);
+            s_menuFinger = -1;
+            s_dirs = 0; s_knobX = s_knobY = 0;
+            send();
+            if (s_menuSlid)
+                return;
+            if (MenuMouse_InMenu())
+                MenuMouse_Tap((int32_t)(e->tfinger.x * ww), (int32_t)(e->tfinger.y * wh));
+            else {                                          /* (a page: the line-ups, the intro -- on with it) */
+                s_fire = 1; send();
+                s_fire = 0; send();
+            }
+        }
+        return;
+    }
     if (e->type == SDL_FINGERDOWN) {
         s_hidden = 0;
         if (in_box(&pause, x, y)) { s_keyDown[0] = 1; InputSDL_TouchKey(KEY_P); return; }
-        if (in_box(&esc, x, y))   { s_keyDown[1] = 1; InputSDL_TouchKey(KEY_ESC); return; }
+        if (in_box(&esc, x, y))   { s_keyDown[1] = 1; if (!InputSDL_TouchBack(0)) InputSDL_TouchKey(KEY_ESC); return; }
         if (MatchChat_Active() && in_box(&chat, x, y)) { s_keyDown[2] = 1; MatchChat_ToggleInput(); return; }
         if (y < h * 0.40f)
             return;                                     /* (the zones: the lower 60 %, as the page's) */
@@ -233,17 +295,23 @@ void TouchControls_Draw(void)
 
     const SDL_Color faint = { 255, 255, 255, 26 }, edge = { 255, 255, 255, 89 }, knob = { 255, 255, 255, 89 },
                     fireUp = { 255, 255, 255, 36 }, fireDown = { 255, 255, 255, 102 };
+    const int menu = !MenuMouse_StickWanted();
+    if (menu)
+        menu_layout(w, h, &esc, &fire);
+    else {
     disc(stick.x, stick.y, stick.r, faint);
     ring(stick.x, stick.y, stick.r, 2 * u, edge);
     disc(stick.x + s_knobX, stick.y + s_knobY, 31 * u, knob);
     ring(stick.x + s_knobX, stick.y + s_knobY, 31 * u, 2 * u, edge);
+    }
     disc(fire.x, fire.y, fire.r, s_fire ? fireDown : fireUp);
     ring(fire.x, fire.y, fire.r, 2 * u, edge);
-    box(&pause, s_keyDown[0], u);
+    if (!menu)
+        box(&pause, s_keyDown[0], u);
     box(&esc, s_keyDown[1], u);
     /* their marks: PAUSE two bars, ESC a cross */
     const SDL_Color mark = { 255, 255, 255, 191 };
-    {
+    if (!menu) {
         const float bh = pause.h * 0.5f, bw = 4 * u, cx = pause.x + pause.w / 2, cy = pause.y + pause.h / 2;
         SDL_FRect b1 = { cx - 2 * bw, cy - bh / 2, bw, bh }, b2 = { cx + bw, cy - bh / 2, bw, bh };
         Gfx_FillRect(&b1, mark);

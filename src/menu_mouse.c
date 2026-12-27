@@ -25,7 +25,11 @@
 #include <ctype.h>
 
 #define MOUSE_IDLE_MS   3000u       /* the cursor goes after this long still */
+#ifdef SWOS_MOBILE_BUILD
+#define MOUSE_STALE_MS  700u        /* (a slow phone's menu frames are far apart) */
+#else
 #define MOUSE_STALE_MS  250u        /* a click older than this (made outside a menu) is dropped */
+#endif
 
 extern volatile uint16_t _shortFire, _fire;
 extern uint8_t  _pl1Fire;
@@ -42,6 +46,55 @@ static Uint32 s_eventAt;                              /* when the last of them c
 static int    s_lastX = -1, s_lastY = -1;             /* the picture's pixel the mouse was on */
 static Uint32 s_movedAt;
 static Uint32 s_lastFrame;
+
+#ifdef SWOS_MOBILE_BUILD
+/* SuperSWOS: a finger's tap in a menu is a click where it landed (touch_controls.c finds the taps). The place stays the
+ * pointer's until a real mouse moves. */
+static int s_tapped, s_tapX, s_tapY, s_mouseX, s_mouseY;
+
+/* EDIT TACTICS: its pitch is played with the stick and FIRE. */
+static int32_t MenuMouse_InTactics(void)
+{
+    extern void EditTacticsInit(void);
+    return (uintptr_t)((const Menu *)_currentMenu)->onInit == (uintptr_t)EditTacticsInit;
+}
+
+/* The stick and FIRE are wanted: a match (not its pause menu or its REPLAY / EXIT boxes), and EDIT TACTICS. */
+int32_t MenuMouse_StickWanted(void)
+{
+    extern int32_t GameLoop_Active(void), MenuMouse_InMenu(void);
+    return GameLoop_Active() ? !MenuMouse_InMenu() : MenuMouse_InTactics();
+}
+
+int32_t MenuMouse_InMenu(void)
+{
+    return s_lastFrame != 0 && SDL_GetTicks() - s_lastFrame <= MOUSE_STALE_MS && !MenuMouse_InTactics();
+}
+
+void MenuMouse_Tap(int32_t wx, int32_t wy)
+{
+    s_tapped = 1;
+    s_tapX = wx;
+    s_tapY = wy;
+    SDL_GetMouseState(&s_mouseX, &s_mouseY);
+    s_left++;
+    s_eventAt = SDL_GetTicks();
+}
+
+static void pointer_at(int *wx, int *wy)
+{
+    SDL_GetMouseState(wx, wy);
+    if (s_tapped && *wx == s_mouseX && *wy == s_mouseY) {
+        *wx = s_tapX;
+        *wy = s_tapY;
+    } else
+        s_tapped = 0;
+}
+#define POINTER_SHOWN (!s_tapped)
+#else
+#define pointer_at SDL_GetMouseState
+#define POINTER_SHOWN 1
+#endif
 
 /* From the event pump (platform_sdl.c), on the main thread: kept for the next menu frame. */
 void MenuMouse_Event(const SDL_Event *e)
@@ -302,7 +355,7 @@ void MenuMouse_Frame(void)
         left = s_testLeft; right = s_testRight;
         s_testLeft = s_testRight = 0;
     } else {
-        SDL_GetMouseState(&wx, &wy);
+        pointer_at(&wx, &wy);
         onPicture = Platform_MouseToPicture(wx, wy, &x, &y) == 0;
     }
     const int moved = onPicture && (x != s_lastX || y != s_lastY) && (s_lastX >= 0 || s_test);
@@ -312,7 +365,7 @@ void MenuMouse_Frame(void)
     }
     if (moved || left || right || wheel)
         s_movedAt = now;
-    Platform_ShowMouseCursor(s_movedAt != 0 && now - s_movedAt < MOUSE_IDLE_MS);
+    Platform_ShowMouseCursor(POINTER_SHOWN && s_movedAt != 0 && now - s_movedAt < MOUSE_IDLE_MS);
 
     /* A view waiting for fire on an entry with no size, whose fire returns -- the squad's GOALS/CLUBS
      * view (SelectGoals selects entry 11, 0x0) and PLAY MATCH's view of the opponent (entry 11,
@@ -349,7 +402,10 @@ void MenuMouse_Frame(void)
         return;                     /* (a player's head on a squad screen: his card) */
     if (left && onPicture) {
         const int32_t i = entry_at(x, y);
-        if (i >= 0) {
+        extern int32_t EditTeams_KitClick(int32_t ordinal, int32_t x);
+        if (i >= 0 && EditTeams_KitClick(i, x - _menu_draw_x_offset))
+            select_entry(i);
+        else if (i >= 0) {
             select_entry(i);
             _shortFire = 1;     /* the press */
             _fire = 1;
@@ -402,7 +458,7 @@ int32_t MenuMouse_Boxes(const int16_t (*box)[4], int32_t count, int32_t *clicked
     if (now - s_lastFrame > MOUSE_STALE_MS || now - s_eventAt > MOUSE_STALE_MS)
         left = 0;                   /* (a click made in the match is not this screen's) */
     s_lastFrame = now;
-    SDL_GetMouseState(&wx, &wy);
+    pointer_at(&wx, &wy);
     const int onPicture = Platform_MouseToPicture(wx, wy, &x, &y) == 0;
     const int moved = onPicture && (x != s_lastX || y != s_lastY) && s_lastX >= 0;
     if (onPicture) {
@@ -411,7 +467,7 @@ int32_t MenuMouse_Boxes(const int16_t (*box)[4], int32_t count, int32_t *clicked
     }
     if (moved || left)
         s_movedAt = now;
-    Platform_ShowMouseCursor(s_movedAt != 0 && now - s_movedAt < MOUSE_IDLE_MS);
+    Platform_ShowMouseCursor(POINTER_SHOWN && s_movedAt != 0 && now - s_movedAt < MOUSE_IDLE_MS);
     *clicked = 0;
     if (!onPicture || (!moved && !left))
         return -1;
@@ -428,5 +484,8 @@ void MenuMouse_InMatch(void)
 {
     s_left = s_right = s_wheel = 0;
     s_movedAt = 0;
+#ifdef SWOS_MOBILE_BUILD
+    s_lastFrame = 0;                /* (the match's controls again, at once) */
+#endif
     Platform_ShowMouseCursor(0);
 }

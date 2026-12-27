@@ -5,8 +5,9 @@ set -euo pipefail
 cd "$(dirname "$0")/../../.."
 SDL=2.32.10
 SDL_SHA=4a7ac31640d70214e848f994be8a12849c0f97918a7e6c2e27a40036166d1a7f
-V=$(sed -n 's/^#define PROJECT_SHOWN_VERSION *"\([^"]*\)".*/\1/p' include/project_identity.h)     # 1.0 BETA 25
-NUM=${V%% *}; BETA=${V##* }; NAME="SuperSWOS-$NUM-beta$BETA-Mac-test"
+V=$(sed -n 's/^#define PROJECT_SHOWN_VERSION *"\([^"]*\)".*/\1/p' include/project_identity.h)     # 1.0, or 1.1 BETA 2
+NUM=${V%% *}; BETA=; case "$V" in *BETA*) BETA=${V##* };; esac
+NAME="SuperSWOS-$NUM${BETA:+-beta$BETA}-Mac-test"
 FW="$HOME/Library/Frameworks"
 if [ ! -d "$FW/SDL2.framework" ] && [ ! -d /Library/Frameworks/SDL2.framework ]; then
     T=$(mktemp -d)
@@ -27,7 +28,7 @@ plutil -replace CFBundleName               -string SuperSWOS "$P"
 plutil -replace CFBundleDisplayName        -string SuperSWOS "$P"
 plutil -replace CFBundleIdentifier         -string com.stumagoogames.superswos "$P"
 plutil -replace CFBundleShortVersionString -string "$NUM" "$P"
-plutil -replace CFBundleVersion            -string "$NUM.$BETA" "$P"
+plutil -replace CFBundleVersion            -string "$NUM.${BETA:-100}" "$P"          # (a finished version counts above its betas)
 cp packaging/superswos/macos/SuperSWOS.icns "$APP/Contents/Resources/SWOS.icns"
 cp LICENSE "$APP/Contents/Resources/LICENSE.txt"
 strip -S "$APP/Contents/MacOS/SWOS"
@@ -43,7 +44,7 @@ codesign --force --sign - "$APP"
 codesign --verify --deep --strict "$APP"
 
 ditto "$APP" "dist/$NAME/SuperSWOS.app"
-cp LICENSE "dist/$NAME/LICENSE.txt"; cp "packaging/superswos/macos/READ ME FIRST.txt" "dist/$NAME/"
+cp LICENSE "dist/$NAME/LICENSE.txt"; cp "packaging/superswos/macos/READ ME FIRST.txt" "packaging/superswos/MODS GUIDE.txt" "dist/$NAME/"
 printf 'The complete source of this version:\nhttps://github.com/%s/tree/%s\n' "${GITHUB_REPOSITORY:-StuMagoo-82/SuperSWOS}" "$(git rev-parse HEAD)" > "dist/$NAME/SOURCE CODE.txt"
 ditto -c -k --keepParent "dist/$NAME" "dist/$NAME.zip"       # (ditto keeps the framework's links)
 ls -l "dist/$NAME.zip"

@@ -22,7 +22,9 @@ extern const ModDef ModDef_tvmenus;     /* src/mod_menus.c (SuperSWOS: the menus
 extern const ModDef ModDef_tvgraphics;  /* src/mod_tv.c (SuperSWOS: a broadcast's score, bar and statistics) */
 extern const ModDef ModDef_starplayers; /* src/mod_star.c (SuperSWOS: the world's top ten) */
 extern const ModDef ModDef_nightmatches; /* src/mod_night.c (SuperSWOS: under the lights) */
+extern const ModDef ModDef_angryfans;    /* src/mod_invasion.c (SuperSWOS: the supporters of a side in trouble) */
 extern const ModDef ModDef_pitchinvasion; /* src/mod_invasion.c (SuperSWOS: the winners' supporters on the pitch) */
+extern const ModDef ModDef_editworld;   /* src/world_edit.c (SuperSWOS: the player's own names, kits and looks) */
 extern const ModDef ModDef_livingcrowd; /* src/mod_crowd.c (SuperSWOS: the supporters follow the match) */
 extern const ModDef ModDef_derbydays;   /* src/mod_derby.c (SuperSWOS: rivals' matches) */
 extern const ModDef ModDef_weather;     /* src/mod_weather.c */
@@ -97,6 +99,7 @@ const ModDef *const g_builtinMods[] = {
     MOD_SDL(ModDef_starplayers)
     MOD_SDL(ModDef_livingcrowd)         /* (its crowd before Derby Days' own) */
     MOD_SDL(ModDef_pitchinvasion)
+    MOD_SDL(ModDef_angryfans)
     MOD_SDL(ModDef_derbydays)
     MOD_SDL(ModDef_superpitches)        /* (after the mods that draw on the pitch: it keeps it as they left it) */
     MOD_SDL(ModDef_tvgraphics)
@@ -104,6 +107,7 @@ const ModDef *const g_builtinMods[] = {
     MOD_SDL(ModDef_tvmenus)
     MOD_SDL(ModDef_bigmatches)
     MOD_SDL(ModDef_backbutton)
+    MOD_SDL(ModDef_editworld)           /* (its career's edits before the living career reads its world) */
 #ifdef FORK_MODS
     FORK_MOD_LIST                       /* "&ModDef_<slug>," a fork's mods */
 #endif

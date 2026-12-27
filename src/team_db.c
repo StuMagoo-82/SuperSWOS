@@ -30,6 +30,7 @@
 #include <string.h>
 
 #include "team_db.h"
+#include "world_edit.h"
 #include "world.h"
 #include "endian_helpers.h"
 #include "swos_io.h"
@@ -157,6 +158,17 @@ static struct Country *country_in(int32_t of9697, int32_t country)
 
     if (country < 0 || country >= kCountries || country == kOwnCustoms)
         return NULL;
+#ifdef SWOS_SDL_BUILD
+    {   /* (EDIT WORLD changed what the files give: read again) */
+        static uint32_t s_key;
+        const uint32_t key = WorldEdit_Key();
+        if (key != s_key) {
+            s_key = key;
+            for (i = 0; i < kCountries; i++)
+                TeamDb_ForgetCountry(i);
+        }
+    }
+#endif
     if (db == 1 && s_heldWorld != played) {     /* another world now: its files, not the last one's */
         for (i = 0; i < kCountries; i++) {
             free(s_country[1][i].entries);

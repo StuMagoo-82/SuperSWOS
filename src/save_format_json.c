@@ -17,6 +17,7 @@
  * See SAVE_FORMAT_JSON.md for the migration history.
  */
 
+#include "world_edit.h"
 #include "superswos_poland.h"
 #include "kit_variants.h"
 #include "player_looks.h"
@@ -4339,6 +4340,7 @@ int DataJson_LoadTeamFileForCountry(int countryNum, unsigned char *teamFileBuf, 
 #endif
     for (int t = 0; t < n; t++)   /* (a pack's kits too: purple as its variant, kit_variants.h) */
         KitVariants_NormaliseTeam((struct TeamFile *)(teamFileBuf + 2 + (size_t)t * sizeof(TeamFileEx)));
+    WorldEdit_Teams((struct TeamFileEx *)(teamFileBuf + 2), n);   /* (EDIT WORLD's: world_edit.c) */
     *(unsigned short *)teamFileBuf = (unsigned short)n;   /* host-native count header */
     {
         /* Announce ONCE so a test run can confirm the JSON path is live (not a
@@ -4388,6 +4390,8 @@ int32_t DataJson_LoadFileExtras(int32_t file, const char *pool, PlayerFile *out,
                         load_player_file_body(xa + vo2, vl2, (uint8_t *)p);
                     }
             }
+            if (!pool)
+                WorldEdit_Extras(file, team, &out[team * perClub], n);
             counts[team++] = (uint8_t)n;
         }
     }
@@ -4429,6 +4433,7 @@ int32_t DataJson_LoadTeamExtras(int32_t file, int32_t ordinal, PlayerFile *out, 
         }
     }
     free(jj);
+    WorldEdit_Extras(file, ordinal, out, n);
     return n;
 }
 

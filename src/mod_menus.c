@@ -843,7 +843,7 @@ static void shirt_put(int32_t x, int32_t y, uint8_t type, Rgb one, Rgb two)
                 else if (KitPattern_Base(type) == 3 && !KitPattern_Ext(type))
                     second = (r / 2) & 1;
                 else
-                    second = KitDesign_Second(type, c - 3, r, 5, SHIRT_H, sleeve);
+                    second = KitDesign_Second(type, c - 3, r, 5, SHIRT_H, !sleeve ? 0 : r == 4 ? KIT_CUFF : KIT_SLEEVE);
                 const Rgb k = second ? two : one;
                 pitch_put(x + c, y + r, c > 7 ? mix(k, kBlack, 44) : k);
             } else if (THERE(c - 1, r) || THERE(c + 1, r) || THERE(c, r - 1) || THERE(c, r + 1))

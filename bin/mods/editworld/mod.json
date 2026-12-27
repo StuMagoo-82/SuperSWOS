@@ -1,0 +1,13 @@
+{
+ "uuid": "8c1f64d2-3a97-5e0b-b6d8-41f7a2c95e30",
+ "id": "editworld",
+ "name": "Edit World",
+ "version": "1.0",
+ "author": "Stu Magoo Games",
+ "about": "EDIT WORLD on the main menu: names, kits, skin and hair for every team, in every new game. Turn it off for the world as it was.",
+ "targets": [
+  "sdl"
+ ],
+ "changes": "cosmetic",
+ "default": true
+}

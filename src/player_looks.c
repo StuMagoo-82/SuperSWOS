@@ -53,6 +53,8 @@ int32_t PlayerLooks_Room(const PlayerFile *pf)
 
 int32_t PlayerLooks_FromBits(uint8_t bits)
 {
+    if ((bits & HAIR_HAND_BIT) && (bits & HAIR_BITS) >> HAIR_SHIFT == HAIR_MORE)
+        return LOOK_NONE;               /* (SuperSWOS's further hair: the three bits are its own) */
     if (bits & LOOKS_BIT_BALD)
         return (bits & LOOKS_BIT_SHAVED) ? LOOK_SHAVED : LOOK_RECEDING;
     return (bits & LOOKS_BIT_WHITE) ? LOOK_WHITE : LOOK_NONE;
@@ -244,6 +246,16 @@ static void apply_look(uint8_t *px, int32_t nl, int32_t f, int32_t look, int32_t
         whiten(px, nl * W, 0);
 }
 
+/* SuperSWOS's (look_preview.c): a look on a raw frame, as hair_sets below puts it on a match's. */
+void PlayerLooks_OnFrame(uint8_t *px, int32_t nl, int32_t f, int32_t look, int32_t skin, int32_t *shift)
+{
+    const int32_t style = PlayerHair_Style(look), shape = style == HAIR_PONYTAIL ? HAIR_TAIL : style == HAIR_LONGER ? HAIR_LONG : 0;
+    if (look == LOOK_RECEDING)
+        apply_look(px, nl, f, look, skin >= 2);
+    else if (shape)
+        PlayerHair_Shape(px, nl, f, shape, shift);
+}
+
 /* bald.c bald_icon's receding shape over an icon (menu colours, hair 3 in the top three rows) */
 static void icon_receding(uint8_t *px, int32_t nl)
 {
@@ -304,7 +316,7 @@ static uint8_t        (*s_pix)[LOOKS_VARIANTS][SET][HMAX * W];    /* [2] (180 KB
 static SpriteGraphics s_hdr[2][LOOKS_VARIANTS][SET];
 static uint8_t        s_ready[2];
 
-/* SuperSWOS's hair and skins (player_hair.h): every hair in the four skins, 2.8 MB, made only with the mod on. All of
+/* SuperSWOS's hair and skins (player_hair.h): every hair in the four skins, 5.3 MB, made only with the mod on. All of
  * them, whoever plays, as the looks: a replay finds its frames. */
 static uint8_t        (*s_hairPix)[HAIR_VARIANTS][SET][HMAX * W];
 static SpriteGraphics (*s_hairHdr)[HAIR_VARIANTS][SET];
@@ -323,7 +335,7 @@ static void hair_sets(int32_t t, const uint16_t *colorTable)
         return;
     for (int32_t v = 0; v < HAIR_VARIANTS; v++) {
         const int32_t look = v / HAIR_SKINS, skin = v % HAIR_SKINS;
-        const int32_t shape = look == LOOK_TAIL || look == LOOK_BLOND_TAIL ? HAIR_TAIL : look == LOOK_LONG || look == LOOK_BLOND_LONG ? HAIR_LONG : 0;
+        const int32_t style = PlayerHair_Style(look), shape = style == HAIR_PONYTAIL ? HAIR_TAIL : style == HAIR_LONGER ? HAIR_LONG : 0;
         uint16_t tab[HAIR_RAW_SHINE + 1];
         memcpy(tab, colorTable, 16 * sizeof tab[0]);
         PlayerHair_SkinTable(skin, tab);
@@ -334,7 +346,7 @@ static void hair_sets(int32_t t, const uint16_t *colorTable)
             const int32_t nl = s_rawHdr[t][f].nlines;
             int32_t shift = 0;
             memcpy(px, s_raw[t][f], (size_t)nl * W);
-            if (look == LOOK_RECEDING || look == LOOK_WHITE)
+            if (look == LOOK_RECEDING)          /* (white is a colour here, with the whole of its hair) */
                 apply_look(px, nl, f, look, skin >= 2);
             else if (shape)
                 PlayerHair_Shape(px, nl, f, shape, &shift);
@@ -345,7 +357,7 @@ static void hair_sets(int32_t t, const uint16_t *colorTable)
             h->centerX += shift;
             h->pixWidth = (int16_t)(h->pixWidth + shift > W ? W : h->pixWidth + shift);
             h->sprData = px;
-            h->ordinal = (int16_t)(HAIR_SPRITE_FIRST + (t * HAIR_VARIANTS + v) * SET + f);
+            h->ordinal = (int16_t)(HAIR_IMAGE(t, v) + f);
             table()[h->ordinal] = h;
         }
     }
@@ -411,7 +423,7 @@ extern uint16_t  _useIndividualPlayerSkinColor;
 
 static int32_t own_set(int32_t t, int32_t look, int32_t skin)
 {
-    return HAIR_SPRITE_FIRST + (t * HAIR_VARIANTS + look * HAIR_SKINS + skin) * SET;
+    return HAIR_IMAGE(t, look * HAIR_SKINS + skin);
 }
 
 int32_t PlayerLooks_FirstImage(int32_t t, const PlayerFile *pf)
@@ -449,7 +461,7 @@ int16_t PlayerLooks_Image(const Sprite *s, int16_t image)
         f = image - f3;
     else
         return image;
-    if (s_hairReady[t] && (brown || look == LOOK_SHAVED || look >= LOOK_COUNT)) {
+    if (s_hairReady[t] && (brown || look == LOOK_SHAVED || look == LOOK_WHITE || look >= LOOK_COUNT)) {
         const int32_t skin = brown ? HAIR_BROWN : pi->face & 3;
         const int32_t hair = look == LOOK_NONE && pi->blond ? LOOK_BLOND : look;
         return (int16_t)(own_set(t, hair, skin) + f);
@@ -480,7 +492,7 @@ static void dump_sets(void)
     memset(img, 40, (size_t)w * h * 3);
     for (int32_t r = 0; r < kRows; r++)
         for (int32_t c = 0; c < kCols; c++) {
-            const int32_t idx = r < 2 ? kSetBase[0] + r * 2 * SET + c : (r < 2 + LOOKS_VARIANTS ? LOOKS_SPRITE_FIRST + (r - 2) * SET : HAIR_SPRITE_FIRST + (r - 2 - LOOKS_VARIANTS) * SET) + c;
+            const int32_t idx = r < 2 ? kSetBase[0] + r * 2 * SET + c : (r < 2 + LOOKS_VARIANTS ? LOOKS_SPRITE_FIRST + (r - 2) * SET : HAIR_IMAGE(0, r - 2 - LOOKS_VARIANTS)) + c;
             const SpriteGraphics *g = table()[idx];
             if (!g || !g->sprData)
                 continue;
@@ -869,7 +881,7 @@ int16_t PlayerLooks_PlayerMenuIcon(const PlayerFile *pf)
     const uint16_t face = PlayerSkin_Face(pf);
 #ifdef SWOS_SDL_BUILD
     const int32_t look = PlayerLooks_Of(pf), brown = PlayerHair_Brown(pf);
-    if (brown || look >= LOOK_COUNT || (look == LOOK_SHAVED && PlayerHair_On()))
+    if (brown || look >= LOOK_COUNT || ((look == LOOK_SHAVED || look == LOOK_WHITE) && PlayerHair_On()))
         return hair_icon(face, look == LOOK_NONE && face == 3 ? LOOK_BLOND : look, brown);
 #endif
     return PlayerLooks_MenuIcon(face, PlayerLooks_Of(pf));

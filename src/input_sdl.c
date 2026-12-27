@@ -2131,6 +2131,17 @@ static void back_press(int place, int player)
     if (place)
         s_backAt[place - 1][player] = SDL_GetTicks() | 1u;
 }
+#ifdef SWOS_MOBILE_BUILD
+/* The touch controls' X where it means back: a menu (Back Button on or off: a phone has no other way) or the bench. 0 elsewhere. */
+int32_t InputSDL_TouchBack(int32_t menu)
+{
+    const int place = menu ? BACK_MENU : back_place();
+    if (place != BACK_MENU && place != BACK_BENCH)
+        return 0;
+    back_press(place, 0);
+    return 1;
+}
+#endif
 /* Each frame, before the pads are read. */
 static void back_poll(int split)
 {

@@ -813,6 +813,9 @@ int main(int argc, char **argv)
     opts.win_scale  = WIN_SCALE;
     opts.fullscreen = PLATFORM_FULLSCREEN_NONE;
     opts.renderer   = PLATFORM_RENDERER_ACCEL;
+#ifdef SWOS_ANDROID_BUILD
+    opts.renderer   = PLATFORM_RENDERER_SDL;      /* (SuperSWOS: the GPU presenter's picture was black on Android 9's emulator; SDL's was not) */
+#endif
     opts.vsync      = 0;          /* default off — opt-in only */
     opts.subpixel_scroll = 1;     /* default on — smooth sub-pixel scrolling */
     opts.scaling_smooth  = 1;     /* default on — even pixels at a non-integer scale */

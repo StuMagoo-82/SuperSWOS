@@ -13,6 +13,7 @@
 #ifdef SWOS_SDL_BUILD
 
 #include "mod_api.h"
+#include "world_edit.h"
 #include "mods.h"
 #include "game_types.h"
 #include "play_match_menu.h"
@@ -110,7 +111,8 @@ static void stars_find(void)
     static Star filed[STARS];
     static int32_t files;
     const int32_t career = _gameType == GAME_TYPE_CAREER;
-    if (!career && files && strcmp(world, World_Tag()) == 0) {
+    static uint32_t key;                        /* (EDIT WORLD's changes) */
+    if (!career && files && strcmp(world, World_Tag()) == 0 && key == WorldEdit_Key()) {
         memcpy(s_star, filed, sizeof s_star);
         s_stars = files;
         return;
@@ -135,6 +137,7 @@ static void stars_find(void)
     each_player(0, namesakes, NULL);
     if (!career) {
         snprintf(world, sizeof world, "%s", World_Tag());
+        key = WorldEdit_Key();
         memcpy(filed, s_star, sizeof filed);
         files = s_stars;
     } else

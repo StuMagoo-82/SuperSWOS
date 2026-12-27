@@ -30,9 +30,10 @@
 #define PHONE_COPY_PORT      38630      /* TCP (the HTTP: the next free of 10, else any) and UDP.
                                          * Not 44620-48715: WSL2 in mirrored mode holds those on
                                          * Windows, unlisted by netsh. */
-#define PHONE_COPY_ASK       PROJECT_NAME_UPPER "-ASSETS?"
-#define PHONE_COPY_HERE      PROJECT_NAME_UPPER "-ASSETS!"
-#define PHONE_COPY_LIST      PROJECT_NAME_UPPER "-ASSETS 1"
+/* (SuperSWOS: OpenSWOS Setup sends the files, and answers to its own name only) */
+#define PHONE_COPY_ASK       "OPENSWOS-ASSETS?"
+#define PHONE_COPY_HERE      "OPENSWOS-ASSETS!"
+#define PHONE_COPY_LIST      "OPENSWOS-ASSETS 1"
 #define PHONE_COPY_KEY_LEN   12         /* letters and digits */
 
 #endif

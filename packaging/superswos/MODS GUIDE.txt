@@ -1,0 +1,269 @@
+SuperSWOS MODS GUIDE
+What everything we added does, and where to find it
+
+WHERE THE MODS ARE
+From the main menu: OPTIONS, then MODS (the bottom row).
+- The GOLD rows are SuperSWOS's own mods. They are at the top of the list. This guide is about those.
+- The other rows came with OpenSWOS.
+- There are more than fit on the screen. Use the red arrows, or keep moving down.
+
+ON OR OFF:       press fire on the blue ON / OFF box beside a mod.
+ITS SETTINGS:    press fire on the mod's NAME. Its own page opens. Press fire on a blue box to change it.
+Most turn on or off at once. For Living Career, Big Matches, Derby Days and New Kits, and their settings, the game
+starts again by itself when you leave the MODS screen. (On Android, close it and open it again.)
+
+Every mod here starts ON. "Starts as" below is what each setting is before you change anything.
+"Only for show" means it never changes how a match is played or who wins.
+
+
+THE LIST, IN THE ORDER YOU SEE IT
+ 1. Living Career         10. SuperSWOS Weather
+ 2. Edit World            11. Night Matches
+ 3. TV Menus              12. Derby Days
+ 4. TV Graphics           13. Living Crowd
+ 5. Big Matches           14. Pitch Invasion
+ 6. Back Button           15. Angry Fans
+ 7. Several Subs          16. New Kits
+ 8. Bulging Nets          17. Star Players
+ 9. SuperSWOS Pitches     18. Period Prices
+
+
+============================================================
+1. LIVING CAREER
+============================================================
+The big one: career mode itself. It is best left on in a career you started with it.
+
+What is inside it, all on together:
+- Ageing: players improve, peak, fade and retire. Young ones need to play to get better.
+- Youth team: YOUTH TEAM on the career screen. Promote, loan out or release your youngsters.
+- Transfers: computer clubs buy and sell all over the world and fill their weakest positions.
+- Loans: send players out, or borrow them from other clubs.
+- Player search, with filters and a shortlist.
+- Club money: income and wages that suit the size of the club, with warnings before trouble.
+- Job offers and reputation, from UNKNOWN to LEGEND.
+- Honours: click your manager's name on the career screen, then HONOURS.
+- News: results, transfers, injuries, bans and what the chairman thinks.
+- National teams: a world ranking and qualifying for every confederation (World 2026-27).
+- Poland's second and third divisions (World 2026-27).
+- Age and appearances on the squad screens.
+- The right skin and hair colours for hundreds of real players.
+
+Its settings (press fire on the name LIVING CAREER):
+- LIVING CAREER IN 96/97 AND 1984-85   off / on.   Starts as ON.
+    Off gives those two worlds their original career. World 2026-27 keeps the new one.
+- OWN HAIR AND LIGHT BROWN SKIN        off / on.   Starts as ON.
+    Long hair, ponytails, shaved heads and blonds, and the skin tone between light and dark.
+- IRON CURTAIN RULE (1984-85 ONLY)     off / on.   Starts as OFF.
+    Limits transfers out of Eastern Europe, as it was then.
+- TRANSFER WINDOWS (2026-27 ONLY)      off / on.   Starts as ON.
+    Off lets you buy and sell at any time of the season.
+- COMPUTER TEAMS' INJURY SUBS          off / on.   Starts as ON.
+    Computer teams bring on a substitute for an injured player. In every kind of match, not only careers.
+
+
+============================================================
+2. EDIT WORLD
+============================================================
+Adds EDIT WORLD to the main menu. Change any team's name and kits, and its players' names, skin and hair.
+Your changes are in every new game. Careers you have already started stay as they are.
+RESTORE, in the editor, puts a team back.
+Off: the world is as it was, and the button goes. Your changes are kept for when you turn it on again.
+No settings.
+
+
+============================================================
+3. TV MENUS
+============================================================
+The look of the menus: slanted buttons with gold trim. Only for show. No settings.
+Inside it:
+- League tables in the clubs' colours, with the places for Europe, promotion and relegation marked.
+- Players in the colour of their position: keepers gold, defenders blue, midfielders green, attackers red.
+- Your team's shirts on the pitch of the line-up screen.
+- Country flags on leagues and cups, and trophies on the continental cups.
+- Green and red money on the bank and budget pages.
+
+
+============================================================
+4. TV GRAPHICS
+============================================================
+The look of a match on modern TV. Only for show.
+Inside it:
+- The clock and score, always on the screen.
+- The result bar and match statistics in the two clubs' colours.
+- Added time, as a gold +2 under the clock (not in SWOS 96/97, which has none).
+- The pause menu: press P, or START on a controller (OPTIONS on PlayStation), in a match.
+  It has RESUME, CONTROLS and AUDIO.
+
+Its setting:
+- CLOCK AND SCORE   top-left / top-right / bottom-left / bottom-right / off.   Starts as TOP-LEFT.
+
+
+============================================================
+5. BIG MATCHES
+============================================================
+Makes the build-up and the big wins feel special. Only for show.
+
+Its settings:
+- PRE-MATCH SCREEN   off / on.   Starts as ON.
+    The screen before every match: flags, league places, last five results, top scorers and line-ups. A bar
+    says what is at stake when something is. It needs TV MENUS to be on too.
+- TROPHY MOMENT      off / on.   Starts as ON.
+    Your team lifts the trophy when you win a final or a career's title that you played yourself.
+
+
+============================================================
+6. BACK BUTTON
+============================================================
+Circle on PlayStation or B on Xbox goes back a screen in the menus. So do Escape and Backspace.
+On the bench it goes back a step too. In play that button is still fire. No settings.
+
+
+============================================================
+7. SEVERAL SUBS
+============================================================
+The bench stays open after a substitution, so you can make all of them in one visit.
+Off: it closes after each one, as in the original. No settings.
+
+
+============================================================
+8. BULGING NETS
+============================================================
+The net bulges when the ball hits it, more for a harder shot. Only for show.
+
+Its setting:
+- BULGE   small / normal / big.   Starts as NORMAL.
+
+
+============================================================
+9. SUPERSWOS PITCHES
+============================================================
+New looks for all seven kinds of pitch, with each club's own mowing pattern. Only for show.
+
+Its settings:
+- LOOK                           as played / winter / muddy / wet / soft / normal / dry / hard.   Starts as AS PLAYED.
+    Shows one look all the time. The ball still behaves as the real pitch says.
+- WEAR THROUGH THE SEASON        off / on.   Starts as ON.
+    Fresh in August, worst after New Year. Big clubs keep theirs better.
+- FRIENDLY PITCHES               fresh / light / worn / bare.   Starts as LIGHT.
+    How worn the pitch is in a friendly.
+- HOME TEAM'S NAME IN THE STAND  off / on.   Starts as ON.
+- ORANGE BALL IN WINTER          off / on.   Starts as ON.
+
+
+============================================================
+10. SUPERSWOS WEATHER
+============================================================
+Snow, storms, rain, drizzle, fog and cloud shadows. Only for show.
+
+Its settings:
+- WEATHER             as it comes / snow / thunderstorm / rain / drizzle / fog / cloud shadows.
+                      Starts as AS IT COMES.
+- HOW OFTEN           now and then / often / every match.   Starts as NOW AND THEN.
+- LIGHTNING FLASHES   off / on.   Starts as ON. Turn this off if flashing lights bother you.
+- THUNDER             off / on.   Starts as ON. The sound.
+
+There is another mod called just WEATHER further down the list. That one is OpenSWOS's own, and starts off.
+
+
+============================================================
+11. NIGHT MATCHES
+============================================================
+Matches under the floodlights. Only for show.
+
+Its setting:
+- NIGHT MATCHES   europe and cups / every match.   Starts as EUROPE AND CUPS.
+    EUROPE AND CUPS is a career's European ties, cup replays and league cup matches.
+    EVERY MATCH is every match, friendlies too.
+
+
+============================================================
+12. DERBY DAYS
+============================================================
+Over 300 real rivalries feel like derbies, and a career keeps your record against each rival. Only for show.
+
+Its settings:
+- SMOKE                        full / light / off.   Starts as FULL.
+- FLARES THROWN ON THE PITCH   off / on.   Starts as ON.
+- LOUDER, LIVELIER CROWD       off / on.   Starts as ON.
+
+You can add your own derbies: see GOOD TO KNOW in the Windows READ ME FIRST.
+
+
+============================================================
+13. LIVING CROWD
+============================================================
+The fans get up as an attack builds, react to a near miss, and leap when their team scores.
+Only for show. No settings.
+
+
+============================================================
+14. PITCH INVASION
+============================================================
+Win the title, a cup final or promotion on the pitch and your fans run on at the final whistle.
+Any button moves on. Only for show. No settings.
+
+
+============================================================
+15. ANGRY FANS
+============================================================
+Careers only. Once the board has warned you about the league, losing at home brings boos and rubbish on to the
+pitch. When you are on your last few matches, the fans come on with signs.
+Only for show: it never changes your job. No settings.
+
+
+============================================================
+16. NEW KITS
+============================================================
+Ten more shirt designs, worn by the clubs and countries they belong to. Only for show.
+Chest band, centre stripe, sash, halves, checks, collar and cuffs, thin stripe, cross, diagonal halves, and
+top and bottom halves.
+
+Its setting:
+- YOUR CAREER CLUB KEEPS ITS NEW KIT   off / on.   Starts as ON.
+    The kit you give your own club on the UNIFORM screen stays for the career.
+
+
+============================================================
+17. STAR PLAYERS
+============================================================
+A gold star over the world's ten best players. Only for show.
+
+Its setting:
+- STAR SHOWN   on the ball / always.   Starts as ON THE BALL.
+
+
+============================================================
+18. PERIOD PRICES
+============================================================
+Money as it was at the time: hundreds of millions in 2026-27, far less in 1984-85. SWOS 96/97 keeps its own.
+Only the figures change, not what you can afford.
+
+Its settings:
+- WORLD 2026-27    classic / period.   Starts as PERIOD.
+- EUROPE 1984-85   classic / period.   Starts as PERIOD.
+
+
+============================================================
+THINGS WE ADDED THAT ARE NOT GOLD MODS
+============================================================
+- Logo and boards:   The SuperSWOS logo and our advertising boards behind the goals are always on.
+- Deleting saves:    LOAD OLD COMPETITION, then DELETE. Always on.
+- Goalkeepers:       OPTIONS, SETTINGS, RULES. ORIGINAL, STRONG or STRONGER. Starts as ORIGINAL.
+                     STRONG is the one we added.
+- Bench button:      X on Xbox, Square on PlayStation, W on the keyboard (Q for player 2).
+                     To change it: OPTIONS, SETTINGS, CONTROLS, P1 CONTROLLER SETUP.
+- Menu backgrounds:  OPTIONS, MODS, press fire on the name MENU BACKGROUNDS, then PICTURE.
+                     Charcoal and Gold, Green, and Navy and Gold are ours. The mod is OpenSWOS's.
+- New shirt designs, hair and skin in the custom team editor:  EDIT CUSTOM TEAMS on the main menu.
+
+
+============================================================
+WANT IT CLOSER TO THE ORIGINAL SWOS?
+============================================================
+The original look:       turn off TV Menus, TV Graphics, SuperSWOS Pitches, SuperSWOS Weather, Night Matches,
+                         Living Crowd and New Kits.
+The original careers:    Living Career, then LIVING CAREER IN 96/97 AND 1984-85: OFF, before you start one.
+The original matches:    nothing to do, apart from Several Subs and Living Career's COMPUTER TEAMS' INJURY SUBS.
+                         Everything else we added to a match is only for show.
+
+SuperSWOS, by Stu Magoo Games

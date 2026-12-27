@@ -130,7 +130,9 @@ int32_t PlayerHair_Of(const PlayerFile *pf)
         return LOOK_NONE;
     if (PlayerHair_ByHand(pf)) {
         const int32_t h = ((uint8_t)pf->playerName[22] & HAIR_BITS) >> HAIR_SHIFT;
-        if (h && LOOK_BLOND - 1 + h < LOOK_ALL)
+        if (h == HAIR_MORE)
+            return LOOK_BROWN + ((uint8_t)pf->playerName[22] & LOOKS_BITS);
+        if (h && LOOK_BLOND - 1 + h < LOOK_BROWN)
             return LOOK_BLOND - 1 + h;
     }
     const Line *l = listed(pf);
@@ -153,7 +155,9 @@ int32_t PlayerHair_Brown(const PlayerFile *pf)
 static void write_down(PlayerFile *pf, int32_t face, int32_t brown, int32_t look)
 {
     uint8_t b = HAIR_HAND_BIT;
-    if (look >= LOOK_BLOND)
+    if (look >= LOOK_BROWN)
+        b |= (uint8_t)(HAIR_MORE << HAIR_SHIFT | (look - LOOK_BROWN));
+    else if (look >= LOOK_BLOND)
         b |= (uint8_t)((look - LOOK_BLOND + 1) << HAIR_SHIFT);
     else
         b |= PlayerLooks_Bits(look);
@@ -169,45 +173,77 @@ static int32_t face_now(const PlayerFile *pf)
     return PlayerSkin_Face(pf);
 }
 
-/* Light, light brown, dark; his hair as it was (a fair face's becomes blond, and back). */
-void PlayerHair_NextSkin(PlayerFile *pf)
+/* His looks as they are now, by hand, in `to` (the same man; his name there may be another): no list is needed for them. */
+void PlayerHair_Keep(const PlayerFile *from, PlayerFile *to)
 {
-    int32_t face = face_now(pf), look = PlayerLooks_Of(pf), brown = PlayerHair_Brown(pf);
-    if (face == 3 && look == LOOK_NONE)
-        look = LOOK_BLOND;
-    if (face < 2) {
-        face = 2;
-        brown = 1;
-    } else if (brown) {
-        face = 2;
-        brown = 0;
-    } else
-        face = 0;
-    write_down(pf, face, brown, look);
+    if (PlayerHair_On() && PlayerLooks_Room(to))
+        write_down(to, face_now(from), PlayerHair_Brown(from), PlayerLooks_Of(from));
 }
 
-/* Dark, fair (a light face's), blond, shaved, a ponytail, long, both blond, white. (Receding stays for who has it.) */
-void PlayerHair_NextHair(PlayerFile *pf)
+/* ---- a look's style and its colour ---- */
+
+static const uint8_t kHalves[LOOK_ALL][2] = {
+    { HAIR_SHORT, HAIR_BLACK }, { HAIR_RECEDING, HAIR_BLACK }, { HAIR_SHAVED, HAIR_BLACK }, { HAIR_SHORT, HAIR_WHITE },
+    { HAIR_SHORT, HAIR_BLOND }, { HAIR_PONYTAIL, HAIR_BLACK }, { HAIR_LONGER, HAIR_BLACK }, { HAIR_PONYTAIL, HAIR_BLOND }, { HAIR_LONGER, HAIR_BLOND },
+    { HAIR_SHORT, HAIR_CBROWN }, { HAIR_PONYTAIL, HAIR_CBROWN }, { HAIR_LONGER, HAIR_CBROWN },
+    { HAIR_SHORT, HAIR_FAIR }, { HAIR_PONYTAIL, HAIR_FAIR }, { HAIR_LONGER, HAIR_FAIR }, { HAIR_PONYTAIL, HAIR_WHITE }, { HAIR_LONGER, HAIR_WHITE },
+};
+
+int32_t PlayerHair_Style(int32_t look) { return look > 0 && look < LOOK_ALL ? kHalves[look][0] : HAIR_SHORT; }
+int32_t PlayerHair_Colour(int32_t look, int32_t face)
 {
-    static const int8_t kNext[] = { LOOK_NONE, LOOK_BLOND, LOOK_SHAVED, LOOK_TAIL, LOOK_LONG, LOOK_BLOND_TAIL, LOOK_BLOND_LONG, LOOK_WHITE };
-    enum { N = sizeof kNext };
-    int32_t face = face_now(pf), look = PlayerLooks_Of(pf), at = 0;
-    const int32_t brown = PlayerHair_Brown(pf);
+    const int32_t c = look > 0 && look < LOOK_ALL ? kHalves[look][1] : HAIR_BLACK;
+    return c == HAIR_BLACK && face == 1 ? HAIR_FAIR : c;
+}
+
+/* skin: 0 light, 1 light brown, 2 dark. (Fair on a light one is his face 1, as the game has it.) */
+static void put_together(PlayerFile *pf, int32_t skin, int32_t style, int32_t colour)
+{
+    const int32_t face = skin ? 2 : colour == HAIR_FAIR, want = face == 1 ? HAIR_BLACK : colour;
+    for (int32_t i = 0; i < LOOK_ALL; i++)
+        if (kHalves[i][0] == style && (kHalves[i][1] == want || style >= HAIR_SHAVED)) {
+            write_down(pf, face, skin == 1, i);
+            return;
+        }
+}
+
+typedef struct { int32_t skin, style, colour; } Parts;
+static Parts parts_of(const PlayerFile *pf)
+{
+    int32_t face = face_now(pf), look = PlayerLooks_Of(pf);
     if (face == 3 && look == LOOK_NONE)
         look = LOOK_BLOND;
-    if (face == 3)
-        face = 2;
-    if (look == LOOK_NONE && face == 0) {
-        write_down(pf, 1, brown, LOOK_NONE);
-        return;
-    }
-    for (int32_t i = 0; i < N; i++)
-        if (kNext[i] == look)
-            at = i;
-    at = (at + 1) % N;
-    if (face == 1)
-        face = 0;
-    write_down(pf, face, brown, kNext[at]);
+    const Parts p = { PlayerHair_Brown(pf) ? 1 : face >= 2 ? 2 : 0, PlayerHair_Style(look), PlayerHair_Colour(look, face) };
+    return p;
+}
+
+/* Light, light brown, dark; his hair as it was. */
+void PlayerHair_NextSkin(PlayerFile *pf)
+{
+    const Parts p = parts_of(pf);
+    put_together(pf, (p.skin + 1) % 3, p.style, p.colour);
+}
+
+/* Short, a ponytail, long, shaved. (Receding stays for who has it.) The colour comes back after the shaved one. */
+static const PlayerFile *s_shavedWho;
+static int32_t s_shavedColour;
+void PlayerHair_NextHair(PlayerFile *pf)
+{
+    Parts p = parts_of(pf);
+    if (p.style == HAIR_LONGER) {
+        s_shavedWho = pf;
+        s_shavedColour = p.colour;
+    } else if (p.style == HAIR_SHAVED && s_shavedWho == pf)
+        p.colour = s_shavedColour;
+    put_together(pf, p.skin, p.style >= HAIR_SHAVED ? HAIR_SHORT : p.style + 1, p.colour);
+}
+
+/* Black, brown, fair, blond, white. */
+void PlayerHair_NextColour(PlayerFile *pf)
+{
+    const Parts p = parts_of(pf);
+    if (p.style < HAIR_SHAVED)
+        put_together(pf, p.skin, p.style, (p.colour + 1) % HAIR_COLOURS);
 }
 
 /* ---- colours ---- */
@@ -226,10 +262,11 @@ void PlayerHair_SkinTable(int32_t skin, uint16_t *table)
 }
 
 /* The match palette's own entries for them (kit_palette.c: entries the pitch does without). */
-enum { GLINT, BLOND_HIGH, BLOND, BLOND_LOW, STUBBLE, STUBBLE_LOW, STUBBLE_BROWN, STUBBLE_BROWN_LOW, STUBBLE_DARK, STUBBLE_DARK_LOW, COLOURS };
+enum { GLINT, BLOND_HIGH, BLOND, BLOND_LOW, STUBBLE, STUBBLE_LOW, STUBBLE_BROWN, STUBBLE_BROWN_LOW, STUBBLE_DARK, STUBBLE_DARK_LOW,
+       BROWN_HIGH, BROWN, BROWN_LOW, COLOURS };
 static const uint8_t kRgb[COLOURS][3] = {
-    { 56, 44, 40 }, { 240, 206, 118 }, { 224, 180, 84 }, { 176, 126, 50 }, { 190, 92, 36 }, { 146, 66, 24 },
-    { 128, 52, 14 }, { 92, 36, 10 }, { 66, 26, 8 }, { 42, 16, 4 },
+    { 56, 44, 40 }, { 240, 206, 118 }, { 224, 180, 84 }, { 176, 126, 50 }, { 235, 110, 30 }, { 200, 82, 12 },
+    { 170, 66, 8 }, { 122, 44, 6 }, { 66, 26, 8 }, { 42, 16, 4 }, { 124, 74, 36 }, { 92, 50, 22 }, { 62, 32, 14 },
 };
 
 static uint16_t colour(int32_t k, uint16_t instead)
@@ -240,7 +277,20 @@ static uint16_t colour(int32_t k, uint16_t instead)
 
 void PlayerHair_Colours(int32_t style, int32_t skin, uint16_t *table)
 {
-    if (style == LOOK_BLOND || style == LOOK_BLOND_TAIL || style == LOOK_BLOND_LONG) {
+    const int32_t c = PlayerHair_Colour(style, 0);
+    if (c == HAIR_WHITE) {                          /* (its darkest shade grey) */
+        table[13] = table[9] = table[HAIR_RAW_SHINE] = 2;
+        table[12] = 1;
+    } else if (c == HAIR_FAIR) {                    /* (a light face 1's three) */
+        table[13] = table[HAIR_RAW_SHINE] = 6;
+        table[9] = 5;
+        table[12] = 4;
+    } else if (c == HAIR_CBROWN) {
+        table[13] = colour(BROWN_HIGH, 4);
+        table[9] = colour(BROWN, 4);
+        table[12] = colour(BROWN_LOW, 3);
+        table[HAIR_RAW_SHINE] = table[13];
+    } else if (c == HAIR_BLOND) {
         table[13] = colour(BLOND_HIGH, 15);
         table[9] = colour(BLOND, 15);
         table[12] = colour(BLOND_LOW, 6);
@@ -256,6 +306,42 @@ void PlayerHair_Colours(int32_t style, int32_t skin, uint16_t *table)
         table[HAIR_RAW_SHINE] = table[13];
 }
 
+void PlayerHair_Rgb(int32_t style, int32_t skin, uint8_t out[HAIR_RAW_SHINE + 1][3])
+{
+    extern uint16_t _gamePalette[];
+    uint16_t tab[HAIR_RAW_SHINE + 1];
+    int32_t own[HAIR_RAW_SHINE + 1];
+    for (int32_t i = 0; i <= HAIR_RAW_SHINE; i++) {
+        tab[i] = (uint16_t)(i == HAIR_RAW_SHINE ? 13 : i);
+        own[i] = -1;
+    }
+    PlayerHair_SkinTable(skin, tab);
+    tab[HAIR_RAW_SHINE] = tab[13];
+    const int32_t c = PlayerHair_Colour(style, 0);
+    if (c == HAIR_WHITE) {
+        tab[13] = tab[9] = tab[HAIR_RAW_SHINE] = 2;
+        tab[12] = 1;
+    } else if (c == HAIR_FAIR) {
+        tab[13] = tab[HAIR_RAW_SHINE] = 6;
+        tab[9] = 5;
+        tab[12] = 4;
+    } else if (c == HAIR_CBROWN)
+        own[13] = own[HAIR_RAW_SHINE] = BROWN_HIGH, own[9] = BROWN, own[12] = BROWN_LOW;
+    else if (c == HAIR_BLOND)
+        own[13] = own[HAIR_RAW_SHINE] = BLOND_HIGH, own[9] = BLOND, own[12] = BLOND_LOW;
+    else if (style == LOOK_SHAVED) {
+        own[13] = own[9] = own[HAIR_RAW_SHINE] = skin < 2 ? STUBBLE : skin == HAIR_BROWN ? STUBBLE_BROWN : STUBBLE_DARK;
+        own[12] = own[9] + 1;
+    } else if ((style == LOOK_TAIL || style == LOOK_LONG) && skin != 1)
+        own[HAIR_RAW_SHINE] = GLINT;
+    for (int32_t i = 0; i <= HAIR_RAW_SHINE; i++) {
+        const uint16_t v = _gamePalette[tab[i] & 15];
+        out[i][0] = own[i] >= 0 ? kRgb[own[i]][0] : (uint8_t)((v >> 8 & 15) * 17);
+        out[i][1] = own[i] >= 0 ? kRgb[own[i]][1] : (uint8_t)((v >> 4 & 15) * 17);
+        out[i][2] = own[i] >= 0 ? kRgb[own[i]][2] : (uint8_t)((v & 15) * 17);
+    }
+}
+
 void PlayerHair_KeeperTable(const TeamGame *team, uint16_t *table)
 {
     if (team && team->players[0].face == 2 && PlayerHair_InMatchBrown(team, &team->players[0]))
@@ -269,6 +355,8 @@ static uint8_t menu_colour(int32_t r, int32_t g, int32_t b)
     extern uint16_t _menuPalette[];
     int32_t best = 0, least = 1 << 30;
     for (int32_t i = 1; i < 256; i++) {
+        if (i >= HAIR_MENU_FIRST && i <= HAIR_MENU_LAST)            /* (the editor's own, which change) */
+            continue;
         const int32_t dr = ((_menuPalette[i] >> 8) & 15) * 17 - r, dg = ((_menuPalette[i] >> 4) & 15) * 17 - g, db = (_menuPalette[i] & 15) * 17 - b;
         const int32_t d = 3 * dr * dr + 4 * dg * dg + 2 * db * db;
         if (d < least) {
@@ -284,6 +372,27 @@ static const uint8_t kMenuSkin[HAIR_SKINS][3][3] = {     /* (as the icons have t
     { { 255, 119, 17 }, { 170, 68, 0 }, { 102, 34, 17 } }, { { 255, 119, 17 }, { 170, 68, 0 }, { 102, 34, 17 } },
     { { 170, 68, 0 }, { 102, 34, 17 }, { 0, 0, 17 } }, { { 208, 96, 8 }, { 136, 51, 0 }, { 102, 34, 17 } },
 };
+
+static const uint8_t kMenuHair[HAIR_COLOURS][2][3] = {
+    { { 0, 0, 17 }, { 0, 0, 17 } }, { { 112, 64, 28 }, { 76, 40, 16 } }, { { 204, 85, 17 }, { 170, 60, 0 } },
+    { { 234, 190, 50 }, { 180, 130, 50 } }, { { 255, 255, 255 }, { 170, 170, 180 } },
+};
+static uint8_t menu_hair(int32_t c, int32_t low) { return menu_colour(kMenuHair[c][low][0], kMenuHair[c][low][1], kMenuHair[c][low][2]); }
+
+/* The five colours in entries of the menus' palette nothing else draws in (the editor's). */
+void PlayerHair_MenuColours(void)
+{
+    extern uint16_t _menuPalette[];
+    for (int32_t i = 0; i < HAIR_COLOURS; i++)
+        _menuPalette[HAIR_MENU_FIRST + i] = (uint16_t)(((kMenuHair[i][0][0] + 8) / 17) << 8 | ((kMenuHair[i][0][1] + 8) / 17) << 4 | (kMenuHair[i][0][2] + 8) / 17);
+}
+
+/* The editor's square of his hair's colour. */
+uint8_t PlayerHair_MenuHair(const PlayerFile *pf)
+{
+    const Parts p = parts_of(pf);
+    return p.style >= HAIR_SHAVED ? 0 : (uint8_t)(HAIR_MENU_FIRST + p.colour);
+}
 
 void PlayerHair_Icon(uint8_t *px, int32_t nl, int32_t style, int32_t skin)
 {
@@ -302,10 +411,10 @@ void PlayerHair_Icon(uint8_t *px, int32_t nl, int32_t style, int32_t skin)
             hair[y * W + x] = (uint8_t)(in && (y < 2 || (y == 2 && (x < lo + 2 || x > hi - 2)) || (y == 3 && (x == lo || x == hi))));
         }
     }
-    const int32_t blond = style == LOOK_BLOND || style == LOOK_BLOND_TAIL || style == LOOK_BLOND_LONG;
-    const uint8_t b0 = blond ? menu_colour(234, 190, 50) : 0, b1 = blond ? menu_colour(180, 130, 50) : 0;
-    const uint8_t s0 = style == LOOK_SHAVED ? menu_colour(kMenuSkin[skin][1][0] + (kMenuSkin[skin][0][0] - kMenuSkin[skin][1][0]) / 3,
-                                                          kMenuSkin[skin][1][1] + (kMenuSkin[skin][0][1] - kMenuSkin[skin][1][1]) / 3, 20) : 0;
+    const int32_t c = PlayerHair_Colour(style, 0), blond = c != HAIR_BLACK;         /* (any colour of ours) */
+    const uint8_t b0 = blond ? menu_hair(c, 0) : 0, b1 = blond ? menu_hair(c, 1) : 0;
+    const uint8_t s0 = style == LOOK_SHAVED ? menu_colour(kMenuSkin[skin][1][0] + (kMenuSkin[skin][0][0] - kMenuSkin[skin][1][0]) * (skin == 2 ? 4 : 9) / 12,
+                                                          kMenuSkin[skin][1][1] + (kMenuSkin[skin][0][1] - kMenuSkin[skin][1][1]) * (skin == 2 ? 4 : 9) / 12, 20) : 0;
     const uint8_t t0 = menu_colour(kMenuSkin[HAIR_BROWN][0][0], kMenuSkin[HAIR_BROWN][0][1], kMenuSkin[HAIR_BROWN][0][2]);
     const uint8_t t1 = menu_colour(kMenuSkin[HAIR_BROWN][1][0], kMenuSkin[HAIR_BROWN][1][1], kMenuSkin[HAIR_BROWN][1][2]);
     for (int32_t i = 0; i < nl * W; i++) {
@@ -317,7 +426,7 @@ void PlayerHair_Icon(uint8_t *px, int32_t nl, int32_t style, int32_t skin)
         } else if (skin == HAIR_BROWN)              /* (from the dark face: 5 its skin, 4 the shade) */
             px[i] = was[i] == 5 ? t0 : was[i] == 4 ? t1 : was[i] == 3 && i / W > 4 ? 4 : was[i];
     }
-    const int32_t tail = style == LOOK_TAIL || style == LOOK_BLOND_TAIL, lng = style == LOOK_LONG || style == LOOK_BLOND_LONG;
+    const int32_t tail = PlayerHair_Style(style) == HAIR_PONYTAIL, lng = PlayerHair_Style(style) == HAIR_LONGER;
     if (tail || lng) {
         const uint8_t h = blond ? b1 : was[1 * W + 4];
         for (int32_t y = 2; y < nl; y++) {
@@ -338,9 +447,10 @@ void PlayerHair_LittleTable(int32_t style, int32_t brown, uint16_t *table)
         table[5] = menu_colour(kMenuSkin[HAIR_BROWN][1][0], kMenuSkin[HAIR_BROWN][1][1], kMenuSkin[HAIR_BROWN][1][2]);
         table[4] = 4;
     }
-    if (style == LOOK_BLOND || style == LOOK_BLOND_TAIL || style == LOOK_BLOND_LONG) {
-        table[13] = table[9] = menu_colour(234, 190, 50);
-        table[12] = menu_colour(180, 130, 50);
+    const int32_t c = PlayerHair_Colour(style, 0);
+    if (c != HAIR_BLACK) {
+        table[13] = table[9] = menu_hair(c, 0);
+        table[12] = menu_hair(c, 1);
     }
 }
 

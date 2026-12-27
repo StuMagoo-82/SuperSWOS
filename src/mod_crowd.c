@@ -115,6 +115,13 @@ void LivingCrowd_Party(int32_t bottomEnd)
     s_party = bottomEnd + 1;
 }
 
+/* (Angry Fans) A defeat too many: the other end's are the glad ones. */
+void LivingCrowd_Angry(int32_t bottomEnd)
+{
+    if (mod_on())
+        goal(s_live, !bottomEnd, COLS / 2);
+}
+
 static void match_start(void)
 {
     s_party = 0;

@@ -21,7 +21,9 @@ struct Sprite;
 struct SpriteGraphics;
 
 enum { LOOK_NONE = 0, LOOK_RECEDING = 1, LOOK_SHAVED = 2, LOOK_WHITE = 3, LOOK_COUNT = 4,
-       LOOK_BLOND = 4, LOOK_TAIL, LOOK_LONG, LOOK_BLOND_TAIL, LOOK_BLOND_LONG, LOOK_ALL };   /* (SuperSWOS's: player_hair.h) */
+       LOOK_BLOND = 4, LOOK_TAIL, LOOK_LONG, LOOK_BLOND_TAIL, LOOK_BLOND_LONG,       /* (SuperSWOS's: player_hair.h) */
+       LOOK_BROWN, LOOK_BROWN_TAIL, LOOK_BROWN_LONG, LOOK_FAIR, LOOK_FAIR_TAIL, LOOK_FAIR_LONG,        /* (fair: a dark face's) */
+       LOOK_WHITE_TAIL, LOOK_WHITE_LONG, LOOK_ALL };
 
 #define LOOKS_BIT_BALD    1
 #define LOOKS_BIT_SHAVED  2
@@ -77,9 +79,14 @@ uint16_t PlayerLooks_LittlePlayer(int32_t look, uint16_t srcSprite, uint16_t *co
 #define LOOKS_LITTLE_SLOTS    8
 /* SuperSWOS's hair and skins (player_hair.h): every hair in the four skins, a team after the other; their icons */
 #define HAIR_SPRITE_FIRST     (LOOKS_LITTLE_FIRST + LOOKS_LITTLE_SLOTS)
-#define HAIR_VARIANTS         36                  /* LOOK_ALL * HAIR_SKINS */
-#define HAIR_ICON_FIRST       (HAIR_SPRITE_FIRST + 2 * HAIR_VARIANTS * 101)
-#define LOOKS_SPRITES_END     (HAIR_ICON_FIRST + HAIR_VARIANTS)
+#define HAIR_VARIANTS         68                  /* LOOK_ALL * HAIR_SKINS */
+#define HAIR_FIRST_VARIANTS   36                  /* (beta 26's and 27's: a replay holds their images, which stay; the rest come after) */
+#define HAIR_ICON_FIRST       (HAIR_SPRITE_FIRST + 2 * HAIR_FIRST_VARIANTS * 101)
+#define HAIR_MORE_FIRST       (HAIR_ICON_FIRST + HAIR_VARIANTS)
+#define LOOKS_SPRITES_END     (HAIR_MORE_FIRST + 2 * (HAIR_VARIANTS - HAIR_FIRST_VARIANTS) * 101)
+/* A variant's (hair * HAIR_SKINS + skin) first image, for a team (0, 1). */
+#define HAIR_IMAGE(t, v)      ((v) < HAIR_FIRST_VARIANTS ? HAIR_SPRITE_FIRST + ((t) * HAIR_FIRST_VARIANTS + (v)) * 101 \
+                               : HAIR_MORE_FIRST + ((t) * (HAIR_VARIANTS - HAIR_FIRST_VARIANTS) + (v) - HAIR_FIRST_VARIANTS) * 101)
 
 #ifdef SWOS_SDL_BUILD
 #define LOOKS_ICON_FIRST      LOOKS_MENU_ICON_FIRST

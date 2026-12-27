@@ -375,7 +375,7 @@ static MenuEntry *entry_of(int32_t side, int32_t leftOrdinal)
 
 /* ---- drawing: each kit box is an ordinary entry, drawn on by its after-draw hook ---- */
 
-/* The designs past the original's four are entries behind the menu's own: five a side. */
+/* The designs past the original's four are entries behind the menu's own: ten a side. */
 enum { kMoreFirst = SelectUniformMenu_HelpMsg + 1, kMore = KIT_DESIGNS - 4 };
 static int32_t side_at(int32_t at) { return at >= kMoreFirst ? at >= kMoreFirst + kMore : at >= SelectUniformMenu_RightShirtType0; }
 static int32_t side_of(const MenuEntry *e) { return side_at(e->ordinal); }
@@ -402,15 +402,9 @@ static void draw_socks(MenuEntry *e)  { draw_part(e, KIT_ART_SOCKS); }
 
 static void draw_icon(MenuEntry *e)
 {
-    KitLook icon = s_menu.shown[side_of(e)];
-    if (e->ordinal >= kMoreFirst || !KitArt_Jaguar()) {
-        const int32_t i = e->ordinal >= kMoreFirst ? (e->ordinal - kMoreFirst) % kMore + 4
-                                                   : (e->ordinal - SelectUniformMenu_LeftShirtType0) % kSideEntries;
-        KitArt_Design(KitDesign_Type(i), e->x, e->y, e->dwWidth, e->dwHeight);
-        return;
-    }
-    icon.type = (uint8_t)((e->ordinal - SelectUniformMenu_LeftShirtType0) % kSideEntries);
-    KitArt_Draw(KIT_ART_ICON, &icon, e->x, e->y, e->dwWidth, e->dwHeight);
+    const int32_t i = e->ordinal >= kMoreFirst ? (e->ordinal - kMoreFirst) % kMore + 4
+                                               : (e->ordinal - SelectUniformMenu_LeftShirtType0) % kSideEntries;
+    KitArt_Design(KitDesign_Type(i), e->x, e->y, e->dwWidth, e->dwHeight);
 }
 
 static void box(MenuEntry *e, MenuEntryFn draw)
@@ -428,7 +422,6 @@ static void box(MenuEntry *e, MenuEntryFn draw)
  * its icons 4. Everything below the shirt moves down by what is above it. */
 static void lay_out(void)
 {
-    static const int16_t k_iconY[4] = { -8, -3, 2, 7 };     /* 24 px apart, not 19 */
     int32_t side, i;
 
     if (s_menu.laidOut)
@@ -444,18 +437,30 @@ static void lay_out(void)
         box(shorts, draw_shorts);
         box(socks, draw_socks);
         shirt->controlMask = shorts->controlMask = socks->controlMask = kFireCombos;
-        for (i = 0; i < KIT_DESIGNS; i++)
-            box(CalcMenuEntryAddress((uint16_t)design_entry(side, i)), draw_icon);
+        /* the designs, three columns of five: each side's own first ones nearest its kit */
+        const int16_t left = (int16_t)(entry_of(side, SelectUniformMenu_LeftStripesColor_Dec)->x + (side ? 74 : -66));
+        const int16_t top = entry_of(side, SelectUniformMenu_LeftShirtType0)->y;
+        for (i = 0; i < KIT_DESIGNS; i++) {
+            static const int8_t kBeside[5] = { 0, 1, 2, 3, 3 };             /* the row of buttons level with it */
+            MenuEntry *e = CalcMenuEntryAddress((uint16_t)design_entry(side, i));
+            const int32_t col = i / 5, row = i % 5, next = i + 5 < KIT_DESIGNS ? i + 5 : col < 2 ? KIT_DESIGNS - 1 : -1;
+            const int32_t kit = SelectUniformMenu_LeftStripesColor_Dec + (side ? 4 : 0) + kBeside[row] + side * kSideEntries;
+            const int32_t out = next < 0 ? -1 : design_entry(side, next), in = col ? design_entry(side, i - 5) : kit;
+            e->x = (int16_t)(left + (side ? col : 2 - col) * 19);
+            e->y = (int16_t)(top + row * 19);
+            e->dwWidth = 18;
+            e->dwHeight = 18;
+            e->upEntry = (int8_t)(row ? design_entry(side, i - 1) : -1);
+            e->downEntry = (int8_t)(row < 4 && i + 1 < KIT_DESIGNS ? design_entry(side, i + 1) : SelectUniformMenu_Ok);
+            e->leftEntry = (int8_t)(side ? in : out);
+            e->rightEntry = (int8_t)(side ? out : in);
+            box(e, draw_icon);
+        }
 
         if (KitArt_Jaguar()) {
             shirt->y -= 12;     shirt->dwHeight += 12;
             shorts->y += 0;     shorts->dwHeight += 7;
             socks->y += 7;      socks->dwHeight += 10;
-            for (i = 0; i < 4; i++) {
-                MenuEntry *icon = entry_of(side, SelectUniformMenu_LeftShirtType0 + i);
-                icon->y += k_iconY[i];
-                icon->dwHeight += 4;
-            }
             for (i = SelectUniformMenu_LeftStripesColor_Dec; i <= SelectUniformMenu_LeftSocksColor_Inc; i++) {
                 static const int16_t k_rowY[4] = { -8, -3, 3, 14 };
                 entry_of(side, i)->y += k_rowY[(i - SelectUniformMenu_LeftStripesColor_Dec) % 4];
@@ -633,6 +638,11 @@ static void type5(void) { shirt_type(5); }
 static void type6(void) { shirt_type(6); }
 static void type7(void) { shirt_type(7); }
 static void type8(void) { shirt_type(8); }
+static void type9(void) { shirt_type(9); }
+static void type10(void) { shirt_type(10); }
+static void type11(void) { shirt_type(11); }
+static void type12(void) { shirt_type(12); }
+static void type13(void) { shirt_type(13); }
 static void stripesDec(void) { change(kStripes, -1); }
 static void stripesInc(void) { change(kStripes, 1); }
 static void basicDec(void)   { change(kBasic, -1); }
@@ -724,6 +734,11 @@ static const MenuSymbol k_handlers[] = {
     BOTH("ShirtType6_onSelect", type6),
     BOTH("ShirtType7_onSelect", type7),
     BOTH("ShirtType8_onSelect", type8),
+    BOTH("ShirtType9_onSelect", type9),
+    BOTH("ShirtType10_onSelect", type10),
+    BOTH("ShirtType11_onSelect", type11),
+    BOTH("ShirtType12_onSelect", type12),
+    BOTH("ShirtType13_onSelect", type13),
     BOTH("StripesColor_Dec_onSelect", stripesDec),
     BOTH("StripesColor_Inc_onSelect", stripesInc),
     BOTH("BasicColor_Dec_onSelect", basicDec),

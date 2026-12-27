@@ -1,0 +1,13 @@
+{
+ "uuid": "36e057bc-47de-4710-8def-dd3ecf3982bf",
+ "id": "angryfans",
+ "name": "Angry Fans",
+ "version": "1.0",
+ "author": "Stu Magoo Games",
+ "about": "In a career, lose at home after the board has warned you about the league and your fans boo and throw rubbish on. On your last 3 matches, they come on with signs. Matches and your job are as ever.",
+ "targets": [
+  "sdl"
+ ],
+ "changes": "cosmetic",
+ "default": true
+}

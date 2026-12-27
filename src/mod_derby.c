@@ -23,6 +23,7 @@
 #ifdef SWOS_SDL_BUILD
 
 #include "mod_api.h"
+#include "world_edit.h"
 #include "tv_graphics.h"
 #include "game_types.h"
 #include "gfx.h"
@@ -166,8 +167,8 @@ static int32_t derby(uint16_t idA, const char *nameA, uint16_t idB, const char *
     if (!mod_on())
         return 0;
     rivals_read();
-    snprintf(a, sizeof a, "%.17s", nameA);
-    snprintf(b, sizeof b, "%.17s", nameB);
+    snprintf(a, sizeof a, "%.17s", WorldEdit_RealName(idA, nameA));     /* (rivals still, whatever EDIT WORLD calls them) */
+    snprintf(b, sizeof b, "%.17s", WorldEdit_RealName(idB, nameB));
     const int32_t fa = World_FileCountry((uint8_t)(idA >> 8)), fb = World_FileCountry((uint8_t)(idB >> 8));
     snprintf(file, sizeof file, "%d", (int)fa);
     for (int32_t i = 0; i < s_rivalsN && fa == fb; i++) {

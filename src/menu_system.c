@@ -2099,6 +2099,7 @@ void MenuProc(void)
         if (ShirtEdit_Frame())
             return;
     }
+    { extern int32_t EditTeams_MenuFrame(void); EditTeams_MenuFrame(); }     /* (a player's looks, big: edit_tactics.c) */
     if (LivingCareer_MenuFrame())   /* a player's card was shown (living_career.c) */
         return;
 

@@ -1,7 +1,7 @@
-SuperSWOS 1.0 beta 27 for Linux and Steam Deck - TEST VERSION
+SuperSWOS 1.0 for Linux and Steam Deck - TEST VERSION
 An unofficial career mode expansion of OpenSWOS, by Stu Magoo Games
 
-This is the same game as the Windows beta 27, but it has not been played on a real Steam Deck yet.
+This is the same game as the Windows version, but it has not been played on a real Steam Deck yet.
 Please tell Stu Magoo Games how it goes, good or bad.
 
 WHAT YOU NEED
@@ -42,6 +42,8 @@ GOOD TO KNOW
   bounce when their team scores. Derbies and cup finals get more of it. It is only for show.
 - Pitch Invasion: win the title, a cup final or promotion on the pitch and your fans run on at the final
   whistle. Any button moves on. It is only for show, and OPTIONS, MODS turns it off.
+- Angry Fans: once the board has warned you about the league, a home defeat brings boos and rubbish on to the
+  pitch. With your job on the line, the fans come on with signs.
 - Night Matches: European ties, cup replays and league cup matches are played under the lights,
   with light from the four corners and both sides of halfway. The players stay bright. It is only for show.
   OPTIONS, MODS, Night Matches can make every match a night match, or turn it off.
@@ -60,7 +62,12 @@ GOOD TO KNOW
   too, between the light and the dark. Goalkeepers have the skin but not the hair. OPTIONS, MODS, Living Career
   turns both off. To add a player or change one, see the looks files in
   mods/livingcareer, in this folder.
-- EDIT CUSTOM TEAMS: the square beside each player changes his skin, and his face changes his hair.
+- EDIT WORLD, on the main menu: give any club or national team its own names, home and away kits, and give players
+  their own names, skin and hair. Your changes are in every new game. Careers you have already started stay as they
+  are, and so do skills and positions. RESTORE puts a team back. OPTIONS, MODS, Edit World turns it all off.
+  Put the cursor on a player's hair or skin and he is shown big, as he looks in a match.
+- In EDIT WORLD and EDIT CUSTOM TEAMS, the first square beside a player changes his skin, his face changes his
+  hairstyle, and the next square changes his hair colour: black, brown, fair, blond or white.
 - To delete a save, choose LOAD OLD COMPETITION, then DELETE. It asks before it deletes. SAVE DISK FILING has gone
   from the main menu, as there is no disk to format.
 - Leagues and cups have their country's flag, continental cups a trophy and each club's flag.
@@ -106,7 +113,7 @@ GOOD TO KNOW
 - Star Players: a gold star over the world's ten best players when they have the ball.
 - It has its own saves and settings. The first time it starts, it copies in what you have in
   OpenSWOS. The originals are never changed.
-- To turn any part off, or change it: OPTIONS, then MODS.
+- To turn any part off, or change it: OPTIONS, then MODS. MODS GUIDE.txt lists every mod and its settings.
 - There is no online play. Use OpenSWOS for that.
 - You can bring a career over from Windows: copy the files from save-superswos in Documents\SWOS to
   .swos/save-superswos in your home folder.

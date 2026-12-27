@@ -42,6 +42,7 @@
  */
 
 #ifdef SWOS_SDL_BUILD
+#include "world_edit.h"
 #include "player_skin.h"
 #include "menu_look.h"
 #include "kit_art.h"
@@ -52,6 +53,8 @@
 #include "shirt_numbers.h"
 #include "player_looks.h"
 #include "player_hair.h"
+#include "look_preview.h"
+#include "display.h"
 #include "shirt_edit.h"
 #include "edit_tactics.h"
 #include "menu_load_json.h"
@@ -2470,8 +2473,8 @@ static void SecondaryKitColorConversionC(void)
 }
 
 #ifdef SWOS_SDL_BUILD
-/* Nine designs a kit (kit_patterns.h) where the original has four: its four buttons made smaller, five more added
- * behind the menu's own entries, two columns of five. */
+/* Fourteen designs a kit (kit_patterns.h) where the original has four: its four buttons made smaller, ten more added
+ * behind the menu's own entries, three columns of five. */
 enum { kEditMore = KIT_DESIGNS - 4 };
 static int32_t s_editOwn;              /* the menu's own entries: ours come after them */
 
@@ -2509,6 +2512,12 @@ static PlayerFile *skin_player(const MenuEntry *e)
     return i >= 0 && i < 16 ? &_selectedTeams->players[i] : NULL;
 }
 
+static PlayerFile *colour_player(const MenuEntry *e)
+{
+    const int32_t i = e->ordinal - (s_editOwn + 2 * kEditMore + 16);
+    return i >= 0 && i < 16 ? &_selectedTeams->players[i] : NULL;
+}
+
 static void skin_draw(MenuEntry *e)
 {
     const PlayerFile *pf = skin_player(e);
@@ -2533,6 +2542,46 @@ static void skin_next(MenuEntry *e)
     CallDrawMenuItem(e);
 }
 
+static int32_t s_lookPanel, s_lookShown = -1;       /* its entry; whose looks it shows, -1 it is away */
+static uint32_t s_lookKey;
+
+static void panel_draw(MenuEntry *e)
+{
+    if (s_lookShown >= 0)
+        LookPreview_Draw(_selectedTeams, s_lookShown, e->x, e->y, e->dwWidth, e->dwHeight);
+}
+
+static void panel_left(MenuEntry *e)                /* (there for the mouse to find it) */
+{
+    (void)e;
+}
+
+/* The square of his hair's colour, right of his face. */
+static void colour_draw(MenuEntry *e)
+{
+    const PlayerFile *pf = colour_player(e);
+    const uint8_t c = pf ? PlayerHair_MenuHair(pf) : 0;
+    if (c)
+        KitArt_Box(c, e->x + 2, e->y + 1, e->dwWidth - 4, e->dwHeight - 2);
+    else if (pf)                        /* (a shaved head: none) */
+        KitArt_Box(1, e->x + 3, e->y + 4, e->dwWidth - 6, 1);
+}
+
+static void colour_next(MenuEntry *e)
+{
+    PlayerFile *pf = colour_player(e);
+    if (!pf)
+        return;
+    if (PlayerLooks_Room(pf))
+        PlayerHair_NextColour(pf);
+    else                                /* (a 22-letter name: the face's own two) */
+        pf->positionAndFace ^= 1 << PF_FACE_SHIFT;
+    MenuEntry *f = &_menuEntries[23 + (pf - _selectedTeams->players)];
+    f->fgWord = (uint16_t)PlayerLooks_PlayerMenuIcon(pf);
+    CallDrawMenuItem(f);
+    CallDrawMenuItem(e);
+}
+
 static void designs_lay_out(void)
 {
     extern uint8_t _currentMenu[];
@@ -2547,16 +2596,18 @@ static void designs_lay_out(void)
             MenuEntry *e = &_menuEntries[at];
             *e = first;
             e->ordinal = (uint16_t)at;
-            e->x = (uint16_t)(first.x - 1 + col * 17);
+            const int32_t across = col < 2 && i + 5 < KIT_DESIGNS ? i + 5 : col < 2 ? KIT_DESIGNS - 1 : -1;
+            const int32_t under = row < 4 && i + 1 < KIT_DESIGNS ? i + 1 : -1;
+            e->x = (uint16_t)(first.x - 12 + col * 17);
             e->y = (uint16_t)(first.y + row * 15);
             e->dwWidth = 16;
             e->dwHeight = 14;
             e->content = 0;
             e->afterDrawCb = design_draw;
             e->leftEntry = (int8_t)(col ? design_entry(kit, i - 5) : (kit ? 9 : 5) + (row < 2 ? 0 : row < 4 ? 1 : 2));
-            e->rightEntry = (int8_t)(col ? -1 : design_entry(kit, row < 4 ? i + 5 : 8));
-            e->upEntry = (int8_t)(row ? design_entry(kit, i - 1) : kit ? design_entry(0, col ? 8 : 4) : 0);
-            e->downEntry = (int8_t)(row < (col ? 3 : 4) ? design_entry(kit, i + 1) : kit ? 21 : design_entry(1, col ? 5 : 0));
+            e->rightEntry = (int8_t)(across < 0 ? -1 : design_entry(kit, across));
+            e->upEntry = (int8_t)(row ? design_entry(kit, i - 1) : kit ? design_entry(0, col < 2 ? col * 5 + 4 : KIT_DESIGNS - 1) : 0);
+            e->downEntry = (int8_t)(under >= 0 ? design_entry(kit, under) : kit ? 21 : design_entry(1, col * 5));
         }
         _menuEntries[5 + kit * 4].afterDrawCb = shirt_draw;
         _menuEntries[6 + kit * 4].rightEntry = (int8_t)design_entry(kit, 2);
@@ -2566,12 +2617,14 @@ static void designs_lay_out(void)
     menu->numEntries = s_editOwn + 2 * kEditMore;
     if (!PlayerHair_On())
         return;
-    /* SuperSWOS's hair and skins: the face changes the hair, and beside it his skin has a square of its own */
+    /* SuperSWOS's hair and skins: a square of his skin, his face (the hair's style), a square of the hair's colour; his
+     * number and name make room */
     for (int32_t i = 0; i < 16; i++) {
         const int32_t at = menu->numEntries;
         MenuEntry *face = &_menuEntries[23 + i], *e = &_menuEntries[at];
         *e = *face;
         e->ordinal = (uint16_t)at;
+        face->x = (uint16_t)(face->x - 3);
         e->x = (uint16_t)(face->x - 12);
         e->content = 0;
         e->beforeDraw = NULL;
@@ -2584,6 +2637,74 @@ static void designs_lay_out(void)
         face->leftEntry = (int8_t)at;
         menu->numEntries++;
     }
+    for (int32_t i = 0; i < 16; i++) {
+        const int32_t at = menu->numEntries;
+        MenuEntry *face = &_menuEntries[23 + i], *name = &_menuEntries[39 + i], *e = &_menuEntries[at];
+        *e = _menuEntries[face->leftEntry];
+        e->ordinal = (uint16_t)at;
+        e->x = (uint16_t)(face->x + 12);
+        e->afterDrawCb = colour_draw;
+        e->onSelect = colour_next;
+        e->leftEntry = (int8_t)(23 + i);
+        e->rightEntry = (int8_t)(39 + i);
+        e->upEntry = (int8_t)(i ? at - 1 : 0);
+        e->downEntry = (int8_t)(i < 15 ? at + 1 : face->downEntry);
+        face->rightEntry = (int8_t)at;
+        name->leftEntry = (int8_t)at;
+        name->x = (uint16_t)(name->x + 9);
+        name->dwWidth = (uint16_t)(name->dwWidth - 9);
+        menu->numEntries++;
+    }
+    _menuEntries[55].x = (uint16_t)(_menuEntries[55].x + 9);            /* (his number) */
+    {
+        extern uint16_t _menuPalette[];
+        PlayerHair_MenuColours();
+        WriteCopperPalette(_menuPalette);
+    }
+    /* his looks big, over the kits, while the cursor is on them (EditTeams_MenuFrame) */
+    s_lookPanel = menu->numEntries++;
+    MenuEntry *panel = &_menuEntries[s_lookPanel];
+    const MenuEntry *right = &_menuEntries[design_entry(0, KIT_DESIGNS - 1)], *socks = &_menuEntries[11];
+    *panel = _menuEntries[4];
+    panel->ordinal = (uint16_t)s_lookPanel;
+    panel->x = (uint16_t)(_menuEntries[5].x - 13);
+    panel->y = (uint16_t)(_menuEntries[4].y - 4);
+    panel->dwWidth = (uint16_t)(right->x + right->dwWidth - panel->x);
+    panel->dwHeight = (uint16_t)(socks->y + socks->dwHeight - panel->y);
+    panel->background = 0;
+    panel->content = 0;
+    panel->fg = 0;
+    panel->onSelect = panel_left;
+    panel->afterDrawCb = panel_draw;
+    panel->isInvisible = 1;
+    s_lookShown = -1;
+}
+
+/* Every frame of a menu (menu_system.c): the panel comes, goes, or is drawn again. 1: the whole menu was. */
+int32_t EditTeams_MenuFrame(void)
+{
+    extern uint8_t _currentMenu[];
+    const Menu *menu = (const Menu *)_currentMenu;
+    if (menu->onInit != (MenuVoidFn)EditTeamsInit || s_lookPanel <= 0 || _menuEntries[s_lookPanel].afterDrawCb != panel_draw)
+        return 0;
+    if (menu->selectedEntry && menu->selectedEntry->ordinal == s_lookPanel)     /* (the mouse on it: to his name, and the kits are back) */
+        SetCurrentEntry((uint16_t)(39 + (s_lookShown > 0 ? s_lookShown : 0)));
+    const MenuEntry *e = menu->selectedEntry;
+    const int32_t at = e ? e->ordinal : -1, skins = s_editOwn + 2 * kEditMore;
+    int32_t who = at >= 23 && at < 39 ? at - 23 : at >= skins && at < skins + 32 ? (at - skins) & 15 : -1;
+    if (who >= 0 && !_selectedTeams->players[who].playerName[0])
+        who = -1;
+    const uint32_t key = who < 0 ? 0 : LookPreview_Key(_selectedTeams, who);
+    if (who == s_lookShown && key == s_lookKey)
+        return 0;
+    if ((who >= 0) != (s_lookShown >= 0))
+        for (int32_t i = 4; i < s_editOwn + 2 * kEditMore; i = i == 19 ? s_editOwn : i + 1)
+            _menuEntries[i].isInvisible = who >= 0;
+    _menuEntries[s_lookPanel].isInvisible = who < 0;
+    s_lookShown = who;
+    s_lookKey = key;
+    DrawMenu();
+    return 1;
 }
 #endif
 
@@ -2645,11 +2766,36 @@ void EditTeamsFinish(void)
     /* nullsub_16 was called here in asm — it's just rts, so omitted */
 }
 
+#ifdef SWOS_SDL_BUILD
+/* A click on a kit on the EDIT TEAM screen: its next colour, as fire with right held; a shirt's right half, its second
+ * (fire with down). 0: not on one (menu_mouse.c). */
+int32_t EditTeams_KitClick(int32_t ordinal, int32_t x)
+{
+    extern uint8_t _currentMenu[];
+    static void (*const change[2][3])(void) = {
+        { EditTeamsChangeShirtsPrimary, EditTeamsChangeShortsPrimary, EditTeamsChangeSocksPrimary },
+        { EditTeamsChangeShirtsSecondary, EditTeamsChangeShortsSecondary, EditTeamsChangeSocksSecondary },
+    };
+    if (((const Menu *)_currentMenu)->onInit != (MenuVoidFn)EditTeamsInit || ordinal < 5 || ordinal > 11 || ordinal == 8)
+        return 0;
+    const MenuEntry *e = &_menuEntries[ordinal];
+    const int32_t part = (ordinal - 5) & 3;
+    _controlMask = part == 0 && x >= e->x + e->dwWidth / 2 ? 0x201 : 0x81;
+    change[ordinal > 8][part]();
+    _controlMask = 0;
+    return 1;
+}
+#endif
+
 /* EditTeamsUndo — restore team from original, reinit menu */
 __attribute__((used, externally_visible))
 void EditTeamsUndo(void)
 {
 #ifdef SWOS_SDL_BUILD
+    if (WorldEdit_Editing()) {
+        WorldEdit_Undo();
+        return;
+    }
     /* A custom team for online play (src/custom_team.c): this button is LINEUP there,
      * the team screen a match shows, as in SWOS 2020's custom team editor. */
     if (CustomTeam_Editing()) {
@@ -2670,6 +2816,10 @@ void EditTeamsUndo(void)
 __attribute__((used, externally_visible))
 void EditTeamsOK(void)
 {
+#ifdef SWOS_SDL_BUILD
+    if (WorldEdit_Editing())
+        WorldEdit_BeforeOK();
+#endif
     uint16_t *src = (uint16_t *)_editTeamsSelectedTeam;
     uint16_t *cmp = (uint16_t *)&_selTeamsPtr;
 
@@ -2903,7 +3053,7 @@ void EditTeamsSelectSecondaryShirtType(MenuEntry *entry)
 __attribute__((used, externally_visible))
 void EditTeamsChangePlayerName(MenuEntry *entry)
 {
-    InputText(23, (uint8_t *)entry);
+    InputText(WorldEdit_Editing() ? 22 : 23, (uint8_t *)entry);     /* (21 letters leave room for his looks) */
 }
 
 /* EditTeamsSelectTeamName — edit team name via text input */
@@ -3005,6 +3155,9 @@ void InitEditTeamsMenu(void)
         nameEntry->fg = (uintptr_t)(uint8_t *)pf->playerName;
         nameEntry = (MenuEntry *)((uint8_t *)nameEntry + MENUENTRY_STRIDE);
     }
+#ifdef SWOS_SDL_BUILD
+    WorldEdit_LayOut();
+#endif
 }
 
 /* EditTeamsPlayersBeforeDraw — set up per-player overlay entries before draw */

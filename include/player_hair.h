@@ -26,7 +26,8 @@ int32_t PlayerHair_Shape(uint8_t *px, int32_t nl, int32_t frame, int32_t shape, 
 
 /* ---- who has what ---- */
 #define HAIR_SHIFT      3
-#define HAIR_BITS       (7 << HAIR_SHIFT)               /* LOOK_BLOND.. less LOOK_BLOND - 1 */
+#define HAIR_BITS       (7 << HAIR_SHIFT)               /* LOOK_BLOND.. less LOOK_BLOND - 1; HAIR_MORE: LOOK_BROWN + the looks' three bits */
+#define HAIR_MORE       6
 #define HAIR_BROWN_BIT  0x40
 #define HAIR_HAND_BIT   0x80
 
@@ -37,9 +38,16 @@ int32_t PlayerHair_ListsApply(void);
 int32_t PlayerHair_Of(const struct PlayerFile *pf);
 int32_t PlayerHair_Brown(const struct PlayerFile *pf);
 int32_t PlayerHair_ByHand(const struct PlayerFile *pf);
-/* The team editor: the next skin (light, light brown, dark), the next hair. */
+/* A look's two halves. (A light face 1's black hair is fair; shaved and receding heads have no colour of their own.) */
+enum { HAIR_SHORT, HAIR_PONYTAIL, HAIR_LONGER, HAIR_SHAVED, HAIR_RECEDING };
+enum { HAIR_BLACK, HAIR_CBROWN, HAIR_FAIR, HAIR_BLOND, HAIR_WHITE, HAIR_COLOURS };
+int32_t PlayerHair_Style(int32_t look);
+int32_t PlayerHair_Colour(int32_t look, int32_t face);
+/* The team editor: the next skin (light, light brown, dark), the next style, the next colour. */
+void    PlayerHair_NextColour(struct PlayerFile *pf);
 void    PlayerHair_NextSkin(struct PlayerFile *pf);
 void    PlayerHair_NextHair(struct PlayerFile *pf);
+void    PlayerHair_Keep(const struct PlayerFile *from, struct PlayerFile *to);
 
 /* ---- drawing ---- */
 #define HAIR_SKINS      4                               /* faces 0, 1, 2; 3 the light brown */
@@ -53,7 +61,13 @@ void    PlayerHair_KeeperTable(const struct TeamGame *team, uint16_t *table);
 /* A menu face icon (8 x 8, 16 wide) of a face, reshaped and coloured. */
 void    PlayerHair_Icon(uint8_t *px, int32_t nl, int32_t style, int32_t skin);
 void    PlayerHair_LittleTable(int32_t style, int32_t brown, uint16_t *table);
+/* A raw frame's colours (1..HAIR_RAW_SHINE) with a hair and a skin, red green blue, as in a match. */
+void    PlayerHair_Rgb(int32_t style, int32_t skin, uint8_t out[HAIR_RAW_SHINE + 1][3]);
+void    PlayerLooks_OnFrame(uint8_t *px, int32_t nl, int32_t f, int32_t look, int32_t skin, int32_t *shift);
 /* The skin's colour in the menus, for the editor's swatch. */
 uint8_t PlayerHair_MenuSkin(const struct PlayerFile *pf);
+enum { HAIR_MENU_FIRST = 226, HAIR_MENU_LAST = 248 };   /* (five hair colours, then look_preview.c's) */
+void    PlayerHair_MenuColours(void);
+uint8_t PlayerHair_MenuHair(const struct PlayerFile *pf);       /* 0: none to choose */
 
 #endif

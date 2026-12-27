@@ -22,7 +22,7 @@
   },
   {
    "key": "hair",
-   "label": "Players' own hair, and the light brown skin",
+   "label": "Own hair and light brown skin",
    "choices": [
     "off",
     "on"
@@ -49,7 +49,7 @@
   },
   {
    "key": "ai_subs",
-   "label": "Computer teams replace injured players",
+   "label": "Computer teams' injury subs",
    "choices": [
     "off",
     "on"

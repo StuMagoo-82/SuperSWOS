@@ -18,6 +18,7 @@
  *     starts one, and from there has the PC game's own fade and length.
  */
 #include "dos_sound.h"
+#include "sfx_ids.h"
 
 #ifdef SWOS_SDL_BUILD
 
@@ -845,6 +846,20 @@ static void game_over(int32_t goals1, int32_t goals2)
         comment_custom(C_END_GAME_SO_CLOSE);
     else if (goals1 + goals2 >= 4)
         comment_file(C_END_GAME_SENSATIONAL, k_dos_sensationalGameSamplesTable, 7);
+}
+
+/* (Angry Fans) The end of the match's own boos, at the whistle; on the Amiga's sound its crowd in uproar. */
+void DosSound_Boo(int32_t volume)
+{
+#ifdef SWOS_SDL_BUILD
+    extern void AudioSDL_TriggerSfxByWaveId(int channel, int wave_id);
+    if (DosSound_Live())
+        play(VOICE_REACTION, k_dosEndGameCrowd[1], volume, 0);
+    else
+        AudioSDL_TriggerSfxByWaveId(0, SFX_CROWD_REFEREE_CARD);
+#else
+    (void)volume;
+#endif
 }
 
 void DosSound_Event(uint8_t event, uint16_t arg)

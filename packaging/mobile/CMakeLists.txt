@@ -14,6 +14,7 @@ endif()
 set(REPO ${CMAKE_CURRENT_SOURCE_DIR}/../..)
 get_filename_component(REPO ${REPO} ABSOLUTE)
 
+option(SWOS_NETPLAY "online play (SuperSWOS has none: the Makefile's NETPLAY)" OFF)
 option(SWOS_TEST_RULES "a tester build (the Makefile's SWOS_TEST_RULES)" ON)
 
 # The build stamp (include/swos_build.h: the commit, -dirty), as both makefiles write it.
@@ -67,7 +68,10 @@ list(LENGTH SHADERCC_SOURCES SHADERCC_COUNT)
 if(SHADERCC_COUNT LESS 40)
     message(FATAL_ERROR "read ${SHADERCC_COUNT} shader-compiler sources out of the Makefile: has its SHADERCC list moved?")
 endif()
-set(ALL_SOURCES ${GAME_SOURCES} ${GGPO_SOURCES} ${ENET_SOURCES} ${SHADERCC_SOURCES} ${REPO}/src/netplay_netem_install.cpp)
+set(ALL_SOURCES ${GAME_SOURCES} ${SHADERCC_SOURCES})
+if(SWOS_NETPLAY)
+    list(APPEND ALL_SOURCES ${GGPO_SOURCES} ${ENET_SOURCES} ${REPO}/src/netplay_netem_install.cpp)
+endif()
 # A fork of OpenSWOS (docs/FORKING.md) puts what only it builds in fork.cmake beside the Makefile's
 # fork.mk: it may append to FORK_SOURCES and FORK_INCLUDES. OpenSWOS has none.
 set(FORK_SOURCES "")
@@ -92,7 +96,8 @@ target_include_directories(${GAME} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:${GGPO_DIR}
 target_compile_definitions(${GAME} PRIVATE
     COMPETITION_DATA_C=1 TACTICS_DATA_C=1 FIXTURE_DATA_C=1 SIMULATION_DATA_C=1 PLAYER_DATA_C=1
     RENDER_DATA_C=1 PALETTE_DATA_C=1 STRINGS_DATA_C=1 GENERAL_DATA_C=1
-    SWOS_WORLDS=1 SWOS_ONLINE_CLIENT=0 SWOS_SAVE_FORMAT_JSON=1 SWOS_NETPLAY=1
+    SWOS_WORLDS=1 SWOS_ONLINE_CLIENT=0 SWOS_SAVE_FORMAT_JSON=1
+    $<$<BOOL:${SWOS_NETPLAY}>:SWOS_NETPLAY=1>
     $<$<BOOL:${SWOS_TEST_RULES}>:SWOS_TEST_RULES=1>
     $<$<COMPILE_LANGUAGE:C,OBJC>:SWOS_SHADERCC=1>)
 target_include_directories(${GAME} PRIVATE ${REPO}/third_party/glslang ${REPO}/third_party/SPIRV-Cross)

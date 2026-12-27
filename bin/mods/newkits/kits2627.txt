@@ -2,6 +2,8 @@
 #   country number | TEAM NAME | 1 first kit, 2 second kit | design | colour one | colour two | shorts | socks
 # Designs: band (colour two is the band), centre (colour one is the stripe), sash (colour two is the sash),
 #          halves (colour one is the half on the player's right, on your left when he faces you), checks.
+#          trim (colour two is the collar and cuffs), thin (colour two is the stripe), cross (colour two is the cross),
+#          diagonal (colour two is the half over his heart), tops (colour two is the bottom half).
 # The old ones too: plain, sleeves (colour two), stripes, hoops.
 # Colours: grey white black orange red blue burgundy light-blue green yellow, and their shades (silver, dark-red,
 #          navy, royal-blue, sky-blue, dark-green, emerald, gold, purple, pink ...). - leaves the shorts or socks alone.
@@ -19,11 +21,12 @@
 33|MOTHERWELL|1|band|gold|dark-red|dark-red|gold
 13|PARIS-SG|1|centre|red|blue|blue|blue
 13|LYON|1|centre|blue|white|white|white
-13|MONACO|1|halves|red|white|red|red
+13|MONACO|1|diagonal|white|red|red|red
 14|VFB STUTTGART|1|band|white|red|white|white
 14|STUTTGART II|1|band|white|red|white|white
 20|GENOA|1|halves|red|navy|navy|navy
 20|CAGLIARI|1|halves|red|navy|navy|navy
+20|PARMA|1|cross|white|black|white|white
 20|SAMPDORIA|1|band|royal-blue|white|white|royal-blue
 6|SLAVIA PRAGUE|1|halves|red|white|white|red
 31|SPARTAK MOSCOW|1|band|red|white|white|red

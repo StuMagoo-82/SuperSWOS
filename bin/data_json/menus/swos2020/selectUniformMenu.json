@@ -1327,6 +1327,146 @@
     },
     {
       "kind": "entry",
+      "name": "LeftShirtType9",
+      "coords": {
+        "x": 3,
+        "y": 132,
+        "w": 24,
+        "h": 18
+      },
+      "commands": [
+        {
+          "op": "text",
+          "flags": "0x0",
+          "literal": ""
+        },
+        {
+          "op": "nav",
+          "left": -1,
+          "right": 6,
+          "up": 42,
+          "down": 37
+        },
+        {
+          "op": "onselect_fire",
+          "func": "LeftShirtType9_onSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "LeftShirtType10",
+      "coords": {
+        "x": 3,
+        "y": 132,
+        "w": 24,
+        "h": 18
+      },
+      "commands": [
+        {
+          "op": "text",
+          "flags": "0x0",
+          "literal": ""
+        },
+        {
+          "op": "nav",
+          "left": -1,
+          "right": 6,
+          "up": 42,
+          "down": 37
+        },
+        {
+          "op": "onselect_fire",
+          "func": "LeftShirtType10_onSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "LeftShirtType11",
+      "coords": {
+        "x": 3,
+        "y": 132,
+        "w": 24,
+        "h": 18
+      },
+      "commands": [
+        {
+          "op": "text",
+          "flags": "0x0",
+          "literal": ""
+        },
+        {
+          "op": "nav",
+          "left": -1,
+          "right": 6,
+          "up": 42,
+          "down": 37
+        },
+        {
+          "op": "onselect_fire",
+          "func": "LeftShirtType11_onSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "LeftShirtType12",
+      "coords": {
+        "x": 3,
+        "y": 132,
+        "w": 24,
+        "h": 18
+      },
+      "commands": [
+        {
+          "op": "text",
+          "flags": "0x0",
+          "literal": ""
+        },
+        {
+          "op": "nav",
+          "left": -1,
+          "right": 6,
+          "up": 42,
+          "down": 37
+        },
+        {
+          "op": "onselect_fire",
+          "func": "LeftShirtType12_onSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "LeftShirtType13",
+      "coords": {
+        "x": 3,
+        "y": 132,
+        "w": 24,
+        "h": 18
+      },
+      "commands": [
+        {
+          "op": "text",
+          "flags": "0x0",
+          "literal": ""
+        },
+        {
+          "op": "nav",
+          "left": -1,
+          "right": 6,
+          "up": 42,
+          "down": 37
+        },
+        {
+          "op": "onselect_fire",
+          "func": "LeftShirtType13_onSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
       "name": "RightShirtType4",
       "coords": {
         "x": 279,
@@ -1462,6 +1602,146 @@
         {
           "op": "onselect_fire",
           "func": "RightShirtType8_onSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "RightShirtType9",
+      "coords": {
+        "x": 279,
+        "y": 132,
+        "w": 24,
+        "h": 18
+      },
+      "commands": [
+        {
+          "op": "text",
+          "flags": "0x0",
+          "literal": ""
+        },
+        {
+          "op": "nav",
+          "left": 23,
+          "right": -1,
+          "up": 47,
+          "down": 37
+        },
+        {
+          "op": "onselect_fire",
+          "func": "RightShirtType9_onSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "RightShirtType10",
+      "coords": {
+        "x": 279,
+        "y": 132,
+        "w": 24,
+        "h": 18
+      },
+      "commands": [
+        {
+          "op": "text",
+          "flags": "0x0",
+          "literal": ""
+        },
+        {
+          "op": "nav",
+          "left": 23,
+          "right": -1,
+          "up": 47,
+          "down": 37
+        },
+        {
+          "op": "onselect_fire",
+          "func": "RightShirtType10_onSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "RightShirtType11",
+      "coords": {
+        "x": 279,
+        "y": 132,
+        "w": 24,
+        "h": 18
+      },
+      "commands": [
+        {
+          "op": "text",
+          "flags": "0x0",
+          "literal": ""
+        },
+        {
+          "op": "nav",
+          "left": 23,
+          "right": -1,
+          "up": 47,
+          "down": 37
+        },
+        {
+          "op": "onselect_fire",
+          "func": "RightShirtType11_onSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "RightShirtType12",
+      "coords": {
+        "x": 279,
+        "y": 132,
+        "w": 24,
+        "h": 18
+      },
+      "commands": [
+        {
+          "op": "text",
+          "flags": "0x0",
+          "literal": ""
+        },
+        {
+          "op": "nav",
+          "left": 23,
+          "right": -1,
+          "up": 47,
+          "down": 37
+        },
+        {
+          "op": "onselect_fire",
+          "func": "RightShirtType12_onSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "RightShirtType13",
+      "coords": {
+        "x": 279,
+        "y": 132,
+        "w": 24,
+        "h": 18
+      },
+      "commands": [
+        {
+          "op": "text",
+          "flags": "0x0",
+          "literal": ""
+        },
+        {
+          "op": "nav",
+          "left": 23,
+          "right": -1,
+          "up": 47,
+          "down": 37
+        },
+        {
+          "op": "onselect_fire",
+          "func": "RightShirtType13_onSelect"
         }
       ]
     }

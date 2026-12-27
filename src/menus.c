@@ -4,6 +4,7 @@
  * SWOS Amiga C/68000 Reversed by Ben Baker (https://github.com/benbaker76)
  * SWOS DOS Reversed by Zlatko Karakaš (https://github.com/zlatkok)
  */
+#include "world_edit.h"
 #include "menu_look.h"
 #include "big_matches.h"
 #include "living_career.h"
@@ -464,6 +465,7 @@ void InitCareerVariables(uint16_t gameTypeParam)
     _newRandomSeedCopy = (uint8_t)(_currentTick & 0xFF);
 #endif
     _gameType = gameTypeParam;
+    WorldEdit_NewGame();
     _contestStarted = 0;
     _teamsLoaded = 0;
     _careerAutoAdvanceInProgress = 0;
@@ -3244,10 +3246,15 @@ void CommonMenuExit(void)
     /* SuperSWOS: no SAVE DISK FILING (entry 5). There is no disk to format; deleting is on the LOAD OLD COMPETITION
      * screen, and asks first (src/file_io.c LoadOrDelete). */
     if (Mods_IsOn("superswos") && _menuEntries[5].onSelect == (MenuEntryFn)(void (*)(void))SaveDiskFilingMenu) {
-        _menuEntries[5].isInvisible = 1;
-        _menuEntries[4].downEntry = 14;
-        if (_menuEntries[10].leftEntry == 5)
-            _menuEntries[10].leftEntry = 4;
+        if (Mods_IsOn("editworld")) {               /* (EDIT WORLD in its place: world_edit.c) */
+            _menuEntries[5].fg = (uintptr_t)"EDIT WORLD";
+            _menuEntries[5].onSelect = (MenuEntryFn)(void (*)(void))WorldEdit_Menu;
+        } else {
+            _menuEntries[5].isInvisible = 1;
+            _menuEntries[4].downEntry = 14;
+            if (_menuEntries[10].leftEntry == 5)
+                _menuEntries[10].leftEntry = 4;
+        }
     }
 #endif
 #if defined(SWOS_SDL_BUILD) && SWOS_WORLDS

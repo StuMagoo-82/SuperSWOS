@@ -19,7 +19,7 @@
 /* (SuperSWOS: a career mode expansion of OpenSWOS, by Stu Magoo Games. Unofficial.) */
 #define PROJECT_NAME            "SuperSWOS"
 #define PROJECT_NAME_UPPER      "SUPERSWOS"         /* (the game's menus: capitals) */
-#define PROJECT_SHOWN_VERSION   "1.0 BETA 27"        /* (under the main menu; before the build) */
+#define PROJECT_SHOWN_VERSION   "1.0"                       /* (under the main menu; before the build) */
 /* Where it lives (the setup's About window). */
 #define PROJECT_URL             "github.com/benbaker76/OpenSWOS"
 /* Its data setup (tools/swosdata): the window, and what messages tell the player to run. */
@@ -52,7 +52,7 @@
 /* The phone apps (packaging/android, packaging/mobile/CMakeLists.txt; docs/MOBILE.md): the Android
  * application id and the iOS bundle id -- an app's identity in its store and on the phone, so a
  * fork's own apps install beside OpenSWOS's. Read from here by the mobile build. */
-#define PROJECT_APP_ID          "net.openswos.game"
+#define PROJECT_APP_ID          "com.stumagoogames.superswos"   /* (its own: an app beside OpenSWOS's) */
 
 /* The data setup's Mac bundle id (tools/swosdata/CMakeLists.txt): kept as it was first shipped, so
  * macOS keeps the folder permissions a player gave it. A fork gives its own (e.g. PROJECT_APP_ID

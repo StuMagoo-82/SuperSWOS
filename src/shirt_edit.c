@@ -21,6 +21,7 @@
  * Runs in MenuProc after the controls are read: while the box is lit, the controls are this
  * editor's, and the menu sees none of them. Both targets.
  */
+#include "world_edit.h"
 #include "shirt_edit.h"
 #include "living_career.h"
 #include "game_types.h"
@@ -78,7 +79,7 @@ static int32_t screen(const Menu *menu)
     if (!menu)
         return SCREEN_NONE;
     if (menu->onInit == (MenuVoidFn)EditTeamsInit)
-        return SCREEN_EDITOR;
+        return WorldEdit_Editing() ? SCREEN_NONE : SCREEN_EDITOR;     /* (EDIT WORLD leaves the numbers alone) */
     if (menu->onInit == (MenuVoidFn)SquadInit && _gameType == 4 && _isSquadViewMode == 0 &&
         (TeamFileEx *)_squadTeamFilePtr == &_careerTeam)
         return SCREEN_SQUAD;

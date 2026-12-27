@@ -25,6 +25,7 @@
 #include "menu_look.h"
 #include "living_career.h"
 #include "season_extra.h"
+#include "world_edit.h"
 #include "mod_api.h"
 
 #if defined(SWOS_SDL_BUILD) && SWOS_WORLDS
@@ -215,7 +216,7 @@ static int32_t on(void)
 /* A classic career that lives: 96/97 or 1984-85 with its players' ages, squads past 16, one move a season. */
 int32_t LivingCareer_Classic(void) { return on() && classic_world(); }
 
-uint32_t LivingCareer_Generation(void) { return on() ? s_generation : 0; }
+uint32_t LivingCareer_Generation(void) { return (on() ? s_generation : 0) + WorldEdit_Key() * 0x100000u; }   /* (the edited world's too) */
 
 static void changed(void)
 {
@@ -530,7 +531,7 @@ static int32_t signed_now(const PlayerFile *p);
 
 /* Every club as the world's files have it. */
 static void base_begin(void), base_end(void), base_club(int32_t file, const TeamFileEx *t);
-static int32_t world_first(void)
+static int32_t world_as_filed(void)
 {
     uint8_t    *buf = (uint8_t *)malloc(2 + 256 * sizeof(TeamFileEx));
     PlayerFile *ex = (PlayerFile *)malloc(256 * SQX_MAX * sizeof *ex);
@@ -577,6 +578,23 @@ static int32_t world_first(void)
     fprintf(stderr, "[living] %d clubs read from the world's files (%u ms)\n", (int)s_clubs,
             (unsigned)(SDL_GetTicks() - t0));
     return s_clubs > 0;
+}
+
+/* The same with the player's edits (EDIT WORLD), laid over it once ages and the rest have been found by the real names. */
+static int32_t world_first(void)
+{
+    WorldEdit_Suspend(1);
+    const int32_t ready = world_as_filed();
+    WorldEdit_Suspend(0);
+    for (int32_t i = 0; WorldEdit_Key() && i < s_clubs; i++) {
+        LcClub *c = &s_club[i];
+        if (c->file >= LC_POOL_FILE)
+            continue;
+        WorldEdit_TeamName(c->file, c->ordinal, c->name);
+        for (int32_t k = 0; k < c->n; k++)
+            WorldEdit_Player(c->file, c->ordinal, &c->pl[k].p);
+    }
+    return ready;
 }
 
 /* ---- finding a player --------------------------------------------------------------------- */
@@ -3703,6 +3721,7 @@ static void moves_write(ModJsonWriter *out, const char *key, const LcMove *list,
 /* The world as its files have it (base_club), for a loaded career; `names`: the clubs' names too. */
 static void files_read(int32_t names)
 {
+    WorldEdit_Suspend(1);
     base_begin();
     uint8_t *buf = (uint8_t *)malloc(2 + 256 * sizeof(TeamFileEx));
     int32_t pools = 0;
@@ -3721,6 +3740,7 @@ static void files_read(int32_t names)
     }
     free(buf);
     base_end();
+    WorldEdit_Suspend(0);
 }
 
 static void career_save(ModJsonWriter *out)

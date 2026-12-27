@@ -4,6 +4,7 @@
  * SWOS Amiga C/68000 Reversed by Ben Baker (https://github.com/benbaker76)
  * SWOS DOS Reversed by Zlatko Karakaš (https://github.com/zlatkok)
  */
+#include "world_edit.h"
 #include "menu_look.h"
 #include "internationals.h"
 #include "kit_variants.h"
@@ -3256,7 +3257,7 @@ void ChooseTeamsInit(void)
 #else
         const int32_t worlds = 0;
 #endif
-        const int32_t packs = TeamPacks_Count() > 0 || worlds;
+        const int32_t packs = (TeamPacks_Count() > 0 || worlds) && !WorldEdit_Choosing();
         extern char _aTeamPacks[];
         if (packs)
             _menuEntries[5].fg = (uintptr_t)(TeamPacks_Count() > 0 ? _aTeamPacks : "OTHER WORLDS");

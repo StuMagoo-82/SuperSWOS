@@ -291,9 +291,12 @@ void KitArt_Draw(int32_t part, const KitLook *look, int32_t x, int32_t y, int32_
                 for (int32_t col = 0; col < spr->pixWidth; col++) {
                     const uint8_t c = spr->sprData[row * spr->wquads * 16 + col];
                     const int32_t in = col >= 11 && col < 31 && c != 7 && c != 12 && c != 13 && c != 15;
+                    int32_t cuff = 0;                   /* (of the sleeve, what the coloured sleeves leave alone) */
+                    for (i = 0; i < 8 && !in; i++)
+                        cuff |= _shirtsIndexTable[i] / 2 == c && _shirtTypesTable[8 + i] != 2;
                     if (c)
                         plot(x + col, y + row, (uint8_t)(c >= 16 || !((first >> c) & 1) ? c
-                             : KitDesign_Second(look->type, col - 11, row, 20, 28, !in) ? basic : stripes));
+                             : KitDesign_Second(look->type, col - 11, row, 20, 28, in ? 0 : cuff ? KIT_CUFF : KIT_SLEEVE) ? basic : stripes));
                 }
             break;
         }
