@@ -29,6 +29,30 @@ public class OpenSWOSActivity extends SDLActivity {
         return link;
     }
 
+    // A small text file over https, for the game's "a new version is out" (src/update_notice.c, over
+    // JNI, on a thread of its own): what it says, or null.
+    public static String fetchSmall(String url) {
+        java.net.HttpURLConnection c = null;
+        try {
+            c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+            c.setConnectTimeout(8000);
+            c.setReadTimeout(8000);
+            if (c.getResponseCode() != 200)
+                return null;
+            byte[] b = new byte[512];
+            int n = 0, got;
+            java.io.InputStream in = c.getInputStream();
+            while (n < b.length && (got = in.read(b, n, b.length - n)) > 0)
+                n += got;
+            return new String(b, 0, n, "US-ASCII").replace('\0', ' ');
+        } catch (Exception e) {
+            return null;
+        } finally {
+            if (c != null)
+                c.disconnect();
+        }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         keep(getIntent());

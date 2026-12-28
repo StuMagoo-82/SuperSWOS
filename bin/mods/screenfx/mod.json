@@ -1,0 +1,36 @@
+{
+ "uuid": "7c1f0d52-83ae-5b6d-9e14-2a6bd9f0c731",
+ "id": "screenfx",
+ "name": "Screen FX",
+ "version": "1.0",
+ "author": "Stu Magoo Games",
+ "about": "Scan lines, an old TV, or black and white",
+ "targets": [
+  "sdl"
+ ],
+ "changes": "cosmetic",
+ "default": false,
+ "settings": [
+  {
+   "key": "effect",
+   "label": "Effect",
+   "choices": [
+    "scan lines",
+    "old tv",
+    "curved tv",
+    "black and white"
+   ],
+   "default": "old tv"
+  },
+  {
+   "key": "lines",
+   "label": "Scan lines",
+   "choices": [
+    "light",
+    "medium",
+    "strong"
+   ],
+   "default": "medium"
+  }
+ ]
+}

@@ -12,20 +12,21 @@ ITS SETTINGS:    press fire on the mod's NAME. Its own page opens. Press fire on
 Most turn on or off at once. For Living Career, Big Matches, Derby Days and New Kits, and their settings, the game
 starts again by itself when you leave the MODS screen. (On Android, close it and open it again.)
 
-Every mod here starts ON. "Starts as" below is what each setting is before you change anything.
+Every mod here starts ON, except Screen FX. "Starts as" below is what each setting is before you change anything.
 "Only for show" means it never changes how a match is played or who wins.
 
 
 THE LIST, IN THE ORDER YOU SEE IT
- 1. Living Career         10. SuperSWOS Weather
- 2. Edit World            11. Night Matches
- 3. TV Menus              12. Derby Days
- 4. TV Graphics           13. Living Crowd
- 5. Big Matches           14. Pitch Invasion
- 6. Back Button           15. Angry Fans
- 7. Several Subs          16. New Kits
- 8. Bulging Nets          17. Star Players
- 9. SuperSWOS Pitches     18. Period Prices
+ 1. Living Career         11. SuperSWOS Weather
+ 2. Edit World            12. Night Matches
+ 3. TV Menus              13. Derby Days
+ 4. TV Graphics           14. Living Crowd
+ 5. Screen FX             15. Pitch Invasion
+ 6. Big Matches           16. Angry Fans
+ 7. Back Button           17. New Kits
+ 8. Several Subs          18. Star Players
+ 9. Bulging Nets          19. Period Prices
+10. SuperSWOS Pitches     20. SuperSWOS
 
 
 ============================================================
@@ -43,6 +44,7 @@ What is inside it, all on together:
 - Job offers and reputation, from UNKNOWN to LEGEND.
 - Honours: click your manager's name on the career screen, then HONOURS.
 - News: results, transfers, injuries, bans and what the chairman thinks.
+- Start with a club or a national team: CAREER, CHOOSE TEAM, then CLUB TEAMS or NATIONAL TEAMS.
 - National teams: a world ranking and qualifying for every confederation (World 2026-27).
 - Poland's second and third divisions (World 2026-27).
 - Age and appearances on the squad screens.
@@ -99,7 +101,20 @@ Its setting:
 
 
 ============================================================
-5. BIG MATCHES
+5. SCREEN FX
+============================================================
+The game as an old television showed it. Only for show, and nothing is blurred. Starts OFF.
+
+Its settings:
+- EFFECT       scan lines / old tv / curved tv / black and white.   Starts as OLD TV.
+    Scan lines is the lines alone. Old TV adds a soft glow and rounded corners. Curved TV bends the screen too.
+    Black and white is an old set with a little grain in the picture.
+- SCAN LINES   light / medium / strong.   Starts as MEDIUM.
+On a computer or phone that can't draw them all, you get the lines and dark corners only.
+
+
+============================================================
+6. BIG MATCHES
 ============================================================
 Makes the build-up and the big wins feel special. Only for show.
 
@@ -112,21 +127,21 @@ Its settings:
 
 
 ============================================================
-6. BACK BUTTON
+7. BACK BUTTON
 ============================================================
 Circle on PlayStation or B on Xbox goes back a screen in the menus. So do Escape and Backspace.
 On the bench it goes back a step too. In play that button is still fire. No settings.
 
 
 ============================================================
-7. SEVERAL SUBS
+8. SEVERAL SUBS
 ============================================================
 The bench stays open after a substitution, so you can make all of them in one visit.
 Off: it closes after each one, as in the original. No settings.
 
 
 ============================================================
-8. BULGING NETS
+9. BULGING NETS
 ============================================================
 The net bulges when the ball hits it, more for a harder shot. Only for show.
 
@@ -135,7 +150,7 @@ Its setting:
 
 
 ============================================================
-9. SUPERSWOS PITCHES
+10. SUPERSWOS PITCHES
 ============================================================
 New looks for all seven kinds of pitch, with each club's own mowing pattern. Only for show.
 
@@ -151,7 +166,7 @@ Its settings:
 
 
 ============================================================
-10. SUPERSWOS WEATHER
+11. SUPERSWOS WEATHER
 ============================================================
 Snow, storms, rain, drizzle, fog and cloud shadows. Only for show.
 
@@ -166,7 +181,7 @@ There is another mod called just WEATHER further down the list. That one is Open
 
 
 ============================================================
-11. NIGHT MATCHES
+12. NIGHT MATCHES
 ============================================================
 Matches under the floodlights. Only for show.
 
@@ -177,7 +192,7 @@ Its setting:
 
 
 ============================================================
-12. DERBY DAYS
+13. DERBY DAYS
 ============================================================
 Over 300 real rivalries feel like derbies, and a career keeps your record against each rival. Only for show.
 
@@ -190,21 +205,21 @@ You can add your own derbies: see GOOD TO KNOW in the Windows READ ME FIRST.
 
 
 ============================================================
-13. LIVING CROWD
+14. LIVING CROWD
 ============================================================
 The fans get up as an attack builds, react to a near miss, and leap when their team scores.
 Only for show. No settings.
 
 
 ============================================================
-14. PITCH INVASION
+15. PITCH INVASION
 ============================================================
 Win the title, a cup final or promotion on the pitch and your fans run on at the final whistle.
 Any button moves on. Only for show. No settings.
 
 
 ============================================================
-15. ANGRY FANS
+16. ANGRY FANS
 ============================================================
 Careers only. Once the board has warned you about the league, losing at home brings boos and rubbish on to the
 pitch. When you are on your last few matches, the fans come on with signs.
@@ -212,11 +227,11 @@ Only for show: it never changes your job. No settings.
 
 
 ============================================================
-16. NEW KITS
+17. NEW KITS
 ============================================================
-Ten more shirt designs, worn by the clubs and countries they belong to. Only for show.
-Chest band, centre stripe, sash, halves, checks, collar and cuffs, thin stripe, cross, diagonal halves, and
-top and bottom halves.
+Eleven more shirt designs, worn by the clubs and countries they belong to. Only for show.
+Chest band, centre stripe, sash, halves, checks, collar and cuffs, thin stripe, cross, diagonal halves,
+top and bottom halves, and a V. Press SASH again to turn the sash the other way.
 
 Its setting:
 - YOUR CAREER CLUB KEEPS ITS NEW KIT   off / on.   Starts as ON.
@@ -224,7 +239,7 @@ Its setting:
 
 
 ============================================================
-17. STAR PLAYERS
+18. STAR PLAYERS
 ============================================================
 A gold star over the world's ten best players. Only for show.
 
@@ -233,7 +248,7 @@ Its setting:
 
 
 ============================================================
-18. PERIOD PRICES
+19. PERIOD PRICES
 ============================================================
 Money as it was at the time: hundreds of millions in 2026-27, far less in 1984-85. SWOS 96/97 keeps its own.
 Only the figures change, not what you can afford.
@@ -241,6 +256,18 @@ Only the figures change, not what you can afford.
 Its settings:
 - WORLD 2026-27    classic / period.   Starts as PERIOD.
 - EUROPE 1984-85   classic / period.   Starts as PERIOD.
+
+
+============================================================
+20. SUPERSWOS
+============================================================
+The logo, our advertising boards behind the goals, and the notice when a new version is out.
+
+Its setting:
+- NEW VERSION NOTICE   on / off.   Starts as ON.
+    When the game starts it looks at one small file on SuperSWOS's GitHub page. If there is a newer version, the
+    main menu says so, and pressing it opens the download page. It sends nothing about you, downloads nothing by
+    itself, and says nothing when you are offline.
 
 
 ============================================================

@@ -25,6 +25,7 @@
 
 #if SWOS_GPU
 #include "shaders/present.glsl.h"
+#include "shaders/screenfx.glsl.h"     /* (SuperSWOS: Screen FX) */
 #include "gpu_slang.h"      /* a slang preset's passes (the toOff == 2 frames) */
 
 extern int  SokolGl_Load(void);                          /* sokol_impl.c */
@@ -335,11 +336,13 @@ int32_t GpuPresent_Init(SDL_Window *window, int vsync)
     return 0;
 }
 
+static void fx_forget(void);
 void GpuPresent_Shutdown(void)
 {
     if (!G.up)
         return;
     sg_shutdown();
+    fx_forget();
 #if defined(GPU_NATIVE)
     GpuNative_Shutdown();
 #else
@@ -472,10 +475,78 @@ static void draw_picture(sg_pipeline pip, sg_view tex, const float src[4], float
     sg_draw(0, 4, 1);
 }
 
+/* ---- Screen FX (SuperSWOS, src/mod_screenfx.c): the finished window through an old television. While there is
+ * one, whatever is the screen's goes into an image the window's size instead (begin_screen_pass), and that onto the
+ * screen as the frame ends (fx_resolve: src/shaders/screenfx.glsl). */
+static struct {
+    GpuScreenFx want;
+    sg_image    img;
+    sg_view     tex, att;
+    int         w, h, in, failed;
+    sg_pipeline pip;
+} X;
+
+void GpuPresent_SetScreenFx(const GpuScreenFx *fx)
+{
+    if (fx)
+        X.want = *fx;
+    else
+        memset(&X.want, 0, sizeof X.want);
+}
+int32_t GpuPresent_ScreenFxWorks(void) { return G.up && !X.failed; }
+static void fx_forget(void) { X.img.id = X.pip.id = 0; X.in = 0; }
+
+static int fx_ready(void)
+{
+    if (!X.want.on || X.failed)
+        return 0;
+    if (!X.pip.id)
+        X.pip = make_pipeline(sg_make_shader(screenfx_shader_desc(sg_query_backend())), 1, GFX_BLEND_NONE, 0, 0, "screenfx");
+    if (!X.img.id || X.w != G.outW || X.h != G.outH) {
+        if (X.img.id) {
+            sg_destroy_view(X.tex);
+            sg_destroy_view(X.att);
+            sg_destroy_image(X.img);
+        }
+        sg_image_desc d;
+        sg_view_desc v;
+        memset(&d, 0, sizeof d);
+        d.usage.color_attachment = true;
+        d.width = X.w = G.outW;
+        d.height = X.h = G.outH;
+        d.pixel_format = SWAP_FORMAT;
+        d.sample_count = 1;
+        d.label = "screenfx";
+        X.img = sg_make_image(&d);
+        X.tex = make_view(X.img);
+        memset(&v, 0, sizeof v);
+        v.color_attachment.image = X.img;
+        X.att = sg_make_view(&v);
+    }
+    if (sg_query_pipeline_state(X.pip) != SG_RESOURCESTATE_VALID || sg_query_image_state(X.img) != SG_RESOURCESTATE_VALID ||
+        sg_query_view_state(X.att) != SG_RESOURCESTATE_VALID) {
+        fprintf(stderr, "[gpu] Screen FX does not work on this machine: scan lines at most\n");
+        X.failed = 1;
+        return 0;
+    }
+    return 1;
+}
+
 static void begin_screen_pass(const float clear[3])
 {
     sg_pass pass;
     memset(&pass, 0, sizeof pass);
+    if (!X.in && fx_ready()) {
+        pass.action.colors[0].load_action = SG_LOADACTION_CLEAR;
+        pass.action.colors[0].clear_value.r = clear[0];
+        pass.action.colors[0].clear_value.g = clear[1];
+        pass.action.colors[0].clear_value.b = clear[2];
+        pass.action.colors[0].clear_value.a = 1.0f;
+        pass.attachments.colors[0] = X.att;
+        sg_begin_pass(&pass);
+        X.in = 1;
+        return;
+    }
     pass.action.colors[0].load_action = SG_LOADACTION_CLEAR;
     pass.action.colors[0].clear_value.r = clear[0];
     pass.action.colors[0].clear_value.g = clear[1];
@@ -496,6 +567,35 @@ static void begin_screen_pass(const float clear[3])
 
 static float s_clear[3];
 static void batch_flush(void);
+
+static void fx_resolve(void)
+{
+    static const float kBlack[3] = { 0.0f, 0.0f, 0.0f };
+    fs_screenfx_params_t p;
+    sg_bindings b;
+    if (!X.in)
+        return;
+    sg_end_pass();
+    begin_screen_pass(kBlack);          /* (X.in still: the screen itself) */
+    X.in = 0;
+    memset(&p, 0, sizeof p);
+    p.pic[0] = G.picX; p.pic[1] = G.picY; p.pic[2] = G.picW; p.pic[3] = G.picH;
+    p.win[0] = (float)G.outW; p.win[1] = (float)G.outH; p.win[2] = (float)G.srcH;
+#if defined(SOKOL_GLCORE) || defined(SOKOL_GLES3)
+    p.win[3] = 1.0f;
+#endif
+    p.tube[0] = X.want.bend; p.tube[1] = X.want.corners; p.tube[2] = X.want.edges; p.tube[3] = X.want.lines;
+    p.look[0] = X.want.glow; p.look[1] = X.want.colour; p.look[2] = X.want.grain;
+    p.look[3] = (float)(SDL_GetTicks() / 80 % 97);
+    memset(&b, 0, sizeof b);
+    b.views[VIEW_win_tex] = X.tex;
+    b.samplers[SMP_win_smp] = G.linear;
+    sg_apply_viewport(0, 0, G.outW, G.outH, true);
+    sg_apply_pipeline(X.pip);
+    sg_apply_bindings(&b);
+    sg_apply_uniforms(UB_fs_screenfx_params, &(sg_range){ &p, sizeof p });
+    sg_draw(0, 4, 1);
+}
 
 /* The picture's space is done: through the slang chain onto the screen, and from here every draw
  * is the screen's. */
@@ -847,6 +947,8 @@ void GpuPresent_EndPass(void)
         return;
     batch_flush();
     crt_resolve();                      /* (nothing in the window's space this frame) */
+    batch_flush();
+    fx_resolve();
     sg_end_pass();
     G.inPass = 0;
 }
@@ -862,6 +964,7 @@ int32_t GpuPresent_ReadPixels(uint8_t *rgba, int w, int h)
     batch_flush();
     crt_resolve();
     batch_flush();
+    fx_resolve();
     {
         const int reading = GpuNative_ReadBeforeEndPass(w, h);
         sg_end_pass();
@@ -908,6 +1011,8 @@ int32_t GpuPresent_Begin(const GpuFrame *f, const uint8_t clear[3]) { (void)f; (
 void    GpuPresent_End(void) {}
 void    GpuPresent_EndPass(void) {}
 void    GpuPresent_SetShaderPreset(const char *path) { (void)path; }
+void    GpuPresent_SetScreenFx(const GpuScreenFx *fx) { (void)fx; }
+int32_t GpuPresent_ScreenFxWorks(void) { return 0; }
 void    GpuPresent_OutputSize(int *w, int *h) { *w = *h = 0; }
 void    GpuPresent_PictureRect(float *x, float *y, float *w, float *h) { *x = *y = *w = *h = 0; }
 int32_t GpuPresent_ReadPixels(uint8_t *rgba, int w, int h) { (void)rgba; (void)w; (void)h; return -1; }

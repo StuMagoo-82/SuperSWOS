@@ -18,6 +18,7 @@
 
 #define SOKOL_SHDC_IMPL
 #include "shaders/present.glsl.h"
+#include "shaders/screenfx.glsl.h"
 
 #ifdef SWOS_GPU_GL_LOADER
 #define X(name, req) __typeof__(swos_##name) swos_##name;

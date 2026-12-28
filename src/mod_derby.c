@@ -160,6 +160,7 @@ static const Record *record_of(uint16_t them)
     return NULL;
 }
 
+static const char kGrudge[] = "GRUDGE MATCH";
 /* Two teams (file << 8 | ordinal, and their names): BIG or LOCAL, with its name; 0 no derby. */
 static int32_t derby(uint16_t idA, const char *nameA, uint16_t idB, const char *nameB, const char **title)
 {
@@ -180,7 +181,7 @@ static int32_t derby(uint16_t idA, const char *nameA, uint16_t idB, const char *
         }
     }
     if (_gameType == CAREER && ((idA == _selTeamNumber && grudge(idB)) || (idB == _selTeamNumber && grudge(idA)))) {
-        *title = "GRUDGE MATCH";
+        *title = kGrudge;
         return LOCAL;
     }
     return 0;
@@ -199,7 +200,7 @@ static int32_t derby_teams(const TeamFileEx *a, const TeamFileEx *b, const char 
     return a && b ? derby(id_of(a), (const char *)a->team.teamName, id_of(b), (const char *)b->team.teamName, title) : 0;
 }
 
-/* The career's fixtures (menus.c): DERBY by the opponent's name, in the room there is. Kept till the menu
+/* The career's fixtures (menus.c): DERBY, or GRUDGE, by the opponent's name, in the room there is. Kept till the menu
  * is drawn: the next match's blue bar is painted after its row is made out. */
 static struct { int16_t x, y; const char *text; } s_mark[16];
 static int32_t s_marks;
@@ -208,11 +209,17 @@ void DerbyDays_FixtureMark(const TeamFileEx *a, const TeamFileEx *b, const char 
     const char *title;
     if (s_marks >= 16 || !derby_teams(a, b, &title))
         return;
-    /* (the picture's edge is at 346 here: closer to a long name, or the D alone) */
-    const int32_t end = nameX + ModApi_TextWidth(shown, 1) + 8, w = ModApi_TextWidth("DERBY", 1);
-    const int32_t whole = end + 3 + w <= 346;
-    s_mark[s_marks].text = whole ? "DERBY" : "D";
-    s_mark[s_marks].x = (int16_t)(!whole ? 346 - ModApi_TextWidth("D", 1) : end + 7 + w <= 346 ? end + 7 : 346 - w);
+    const int32_t again = !strcmp(title, kGrudge);
+    const char *const word = again ? "GRUDGE" : "DERBY", *const letter = again ? "G" : "D";
+    /* (inside the row, whose right edge is at 330 here: past it the word would stay behind when the list moves. Closer to
+     * a long name, or the letter alone, or nothing) */
+    enum { EDGE = 327 };
+    const int32_t end = nameX + ModApi_TextWidth(shown, 1), w = ModApi_TextWidth(word, 1), one = ModApi_TextWidth(letter, 1);
+    const int32_t whole = end + 5 + w <= EDGE;
+    if (end + 3 + one > EDGE)
+        return;
+    s_mark[s_marks].text = whole ? word : letter;
+    s_mark[s_marks].x = (int16_t)(!whole ? EDGE - one : end + 15 + w <= EDGE ? end + 15 : EDGE - w);
     s_mark[s_marks++].y = (int16_t)y;
 }
 
@@ -220,6 +227,14 @@ static void marks_drawn(void)
 {
     for (int32_t i = 0; i < s_marks; i++)
         ModApi_DrawText(s_mark[i].x, s_mark[i].y, 15, s_mark[i].text, 1);
+    s_marks = 0;
+}
+
+/* The list moves by itself (menus.c ContestMenuScrollUp): the marks of the old rows forgotten, the new ones drawn with them. */
+void DerbyDays_FixtureMarks(int32_t draw)
+{
+    if (draw && mod_on())
+        marks_drawn();
     s_marks = 0;
 }
 

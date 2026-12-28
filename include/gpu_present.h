@@ -81,4 +81,13 @@ void    GpuPresent_EndPass(void);                        /* (before a read of th
  * next frame; NULL / "" none. SWOS_SHADER=<preset> sets one for a run. */
 void    GpuPresent_SetShaderPreset(const char *path);
 
+/* Screen FX (SuperSWOS, src/mod_screenfx.c): the finished window through an old television. NULL none. */
+typedef struct {
+    int32_t on;
+    float   bend, corners, edges, lines;    /* the glass (0 flat), its corners' radius (of the height), the edges' darkness, the scan lines' */
+    float   glow, colour, grain;            /* round what is bright; 1 as it is, 0 grey; */
+} GpuScreenFx;
+void    GpuPresent_SetScreenFx(const GpuScreenFx *fx);
+int32_t GpuPresent_ScreenFxWorks(void);     /* the GPU presenter is up, and it can */
+
 #endif

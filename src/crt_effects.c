@@ -24,7 +24,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-static CrtEffectsConfig s_cfg;          /* current settings */
+static CrtEffectsConfig s_cfg;          /* what is shown: the settings', or a mod's (Override) */
+static CrtEffectsConfig s_own;          /* the settings' */
+static int              s_over;
 static CrtEffectsConfig s_builtCfg;     /* what s_tex was built from */
 static GfxTexture      *s_tex;
 static int              s_builtW, s_builtH;
@@ -34,7 +36,14 @@ static int              s_failed;       /* creation failed once — stop retryin
 
 void CrtEffects_Configure(const CrtEffectsConfig *cfg)
 {
-    if (cfg) s_cfg = *cfg;
+    if (cfg) s_own = *cfg;
+    if (!s_over) s_cfg = s_own;
+}
+
+void CrtEffects_Override(const CrtEffectsConfig *cfg)
+{
+    s_over = cfg != NULL;
+    s_cfg = cfg ? *cfg : s_own;
 }
 
 int CrtEffects_Active(void)

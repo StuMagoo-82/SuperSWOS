@@ -4,6 +4,7 @@
 #          halves (colour one is the half on the player's right, on your left when he faces you), checks.
 #          trim (colour two is the collar and cuffs), thin (colour two is the stripe), cross (colour two is the cross),
 #          diagonal (colour two is the half over his heart), tops (colour two is the bottom half).
+#          v (colour two is the V), sash-back (a sash from the other shoulder).
 # The old ones too: plain, sleeves (colour two), stripes, hoops.
 # Colours: grey white black orange red blue burgundy light-blue green yellow, and their shades (silver, dark-red,
 #          navy, royal-blue, sky-blue, dark-green, emerald, gold, purple, pink ...). - leaves the shorts or socks alone.
@@ -15,7 +16,9 @@
 43|NEWELLS OLD BOYS|1|halves|red|black|black|black
 43|COLON SANTA FE|1|halves|red|black|black|black
 43|PLATENSE|1|band|white|brown|brown|white
+43|VELEZ SARSFIELD|1|v|white|blue|white|white
 8|BLACKBURN ROVERS|1|halves|blue|white|white|blue
+8|BRISTOL ROVERS|1|halves|blue|white|white|-
 33|MOTHERWELL|1|halves|burgundy|orange|-|-
 13|PARIS ST-GERMAIN|1|centre|red|blue|blue|blue
 13|MONACO|1|diagonal|white|red|red|red
@@ -24,6 +27,7 @@
 20|GENOA|1|halves|red|navy|navy|navy
 20|CAGLIARI|1|halves|red|navy|navy|navy
 20|SAMPDORIA|1|band|blue|white|white|blue
+20|BRESCIA|1|v|blue|white|white|blue
 6|SLAVIA PRAGUE|1|halves|red|white|white|red
 29|BOAVISTA|1|checks|black|white|black|white
 31|SPARTAK MOSCOW|1|band|red|white|white|red

@@ -805,6 +805,21 @@ normal_path:
 __attribute__((used, externally_visible))
 void InitPlayerValueDisplayStruct(uint8_t *playerEntry, uint8_t *dst)
 {
+#if defined(SWOS_SDL_BUILD)
+    {   /* (SuperSWOS: Living Career's overall, a number) */
+        extern const char *LivingCareer_Overall(const PlayerFile *p);
+        const char *t = LivingCareer_Overall((const PlayerFile *)(playerEntry + 76));
+        MenuEntry *v = (MenuEntry *)dst;
+        if (t) {
+            if (v->content != ENTRY_STRING) {
+                v->content = ENTRY_STRING;
+                v->stringFlags = 0;
+            }
+            v->fg = (uintptr_t)t;
+            return;
+        }
+    }
+#endif
     uint16_t val = GetDisplayedPlayerValue(playerEntry);   /* bsr GetDisplayedPlayerValue */
     val -= 1;                                               /* subq.w #1,d0 */
     val >>= 3;                                              /* lsr.w #3,d0 */
@@ -2374,6 +2389,41 @@ static uint16_t s_friendlyTop;
 static uint32_t s_friendlyList = 0xFFFFFFFFu;
 enum { kFriendlyCells = 48, kFriendlyArrowUp = 59, kFriendlyArrowDown = 60 };
 
+#ifdef SWOS_SDL_BUILD
+/* SuperSWOS: a national team the game keeps no nationality for (96/97 has 63 of its 143) has nobody to call up, so a
+ * career can't start there (GetNationalityAndTeamFile stops the game): grey in the career's list. */
+#include "menu_dialog.h"
+#include <SDL.h>
+#include <stdio.h>
+int32_t g_careerPicking;                /* (menus.c SelectTeamToManage) */
+static uint16_t s_nation[256][2];       /* each nationality's goalkeepers and others at the world's clubs */
+
+static void nation_count(const TeamFileEx *t)
+{
+    for (int32_t p = 0; p < 16; p++)
+        if ((uint8_t)t->players[p].playerName[0] != 0xFF)
+            s_nation[(uint8_t)t->players[p].nationality][((t->players[p].positionAndFace & PF_POSITION_MASK) >> 5) != 0]++;
+}
+
+/* Before the career's list of national teams (menus.c ChooseTeamsDialog): who has the players for a squad here. */
+void Career_CountNations(void)
+{
+    extern int32_t Career_ForEachClubFile(void (*each)(const TeamFileEx *club));
+    const uint32_t from = SDL_GetTicks();
+    memset(s_nation, 0, sizeof s_nation);
+    const int32_t clubs = Career_ForEachClubFile(nation_count);
+    fprintf(stderr, "[career] national teams: the players of %d clubs counted, %u ms\n", (int)clubs, (unsigned)(SDL_GetTicks() - from));
+}
+uint8_t *GetNationalityRecordPtr(uint16_t teamFileAndOrdinal);
+static int32_t not_for_a_career(const TeamFileEx *t)
+{
+    if (!g_careerPicking || t->team.countryNumber < 80 || t->team.countryNumber > 85)
+        return 0;
+    const NationalTeamRecord *r = (const NationalTeamRecord *)GetNationalityRecordPtr(PACK_BE_U16(t->team.countryNumber, t->team.teamOrdinal));
+    return !r || s_nation[r->nationalityCode][0] < 3 || s_nation[r->nationalityCode][1] < 25;     /* (as for a job offer: living_career.c) */
+}
+#endif
+
 __attribute__((used, externally_visible))
 void ChooseTeamsFriendlyCommon2(MenuEntry *entry)
 {
@@ -2393,6 +2443,15 @@ void ChooseTeamsFriendlyCommon2(MenuEntry *entry)
     int8_t idx = (int8_t)_teamsIndex[d0];
     int16_t idx16 = (int16_t)idx;
     TeamFileEx *team = (TeamFileEx *)_teamsPtrTable[(uint16_t)idx16];
+#ifdef SWOS_SDL_BUILD
+    if (not_for_a_career(team)) {
+        static const char *const ok[] = { "OK" };
+        char text[200];
+        snprintf(text, sizeof text, "%.16s cannot be managed in this world.|The game has no full squad of players for it.", (const char *)team->team.teamName);
+        MenuDialog_Show("National teams", text, ok, 1, 0);
+        return;
+    }
+#endif
     _selectedTeamPtr = team;
     _selectedTeamCountryNumber = BE_READ_U16(team);
 
@@ -2917,6 +2976,12 @@ outer:
     }
     e->bgColor = color;
     if (color == 5)
+#ifdef SWOS_SDL_BUILD
+        if (not_for_a_career(team)) {
+            e->bgColor = (uint16_t)((e->bgColor & 0xFFF0) | PINK_TO_BROWN_7);
+            MenuLook_Plain(e);
+        } else
+#endif
         MenuLook_Club(e, &team->team, 0);
 
     /* Advance: mark remaining entries invisible, increment d5 if more teams */
@@ -3257,7 +3322,9 @@ void ChooseTeamsInit(void)
 #else
         const int32_t worlds = 0;
 #endif
-        const int32_t packs = (TeamPacks_Count() > 0 || worlds) && !WorldEdit_Choosing();
+        extern uint8_t _aSelectTeamToMa[];
+        const int32_t career = _chooseTeamsHeader1stPart == (uintptr_t)_aSelectTeamToMa;      /* (its own world's teams only) */
+        const int32_t packs = (TeamPacks_Count() > 0 || worlds) && !WorldEdit_Choosing() && !career;
         extern char _aTeamPacks[];
         if (packs)
             _menuEntries[5].fg = (uintptr_t)(TeamPacks_Count() > 0 ? _aTeamPacks : "OTHER WORLDS");
@@ -3267,6 +3334,12 @@ void ChooseTeamsInit(void)
         _menuEntries[5].isInvisible = !packs;
         _menuEntries[3].downEntry = (int8_t)(packs ? 5 : 4);
         _menuEntries[4].upEntry = (int8_t)(packs ? 5 : 3);
+#ifdef SWOS_SDL_BUILD
+        if (career) {               /* (SuperSWOS: clubs or national teams, menus.c SelectTeamToManage) */
+            _menuEntries[1].downEntry = 4;
+            _menuEntries[4].upEntry = 1;
+        }
+#endif
     }
 
     /* the title: entry 6 since OpenSWOS added TEAM PACKS as entry 5 (it was the 0x118/56 = 5) */

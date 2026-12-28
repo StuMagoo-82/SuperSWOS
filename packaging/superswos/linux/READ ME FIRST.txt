@@ -1,4 +1,4 @@
-SuperSWOS 1.0 for Linux and Steam Deck - TEST VERSION
+SuperSWOS 1.1 for Linux and Steam Deck - TEST VERSION
 An unofficial career mode expansion of OpenSWOS, by Stu Magoo Games
 
 This is the same game as the Windows version, but it has not been played on a real Steam Deck yet.
@@ -34,6 +34,7 @@ Don't unzip the world or drag its files in yourself. If you have to, they go her
 For Europe 1984-85 it is the same, with 8485 in place of 2627.
 
 GOOD TO KNOW
+- Start with a club or a national team: CAREER, CHOOSE TEAM, NATIONAL TEAMS. PLAYER POOL picks your squad.
 - HONOURS, on your management record: every trophy you have won and when, the clubs you have managed and
   your records. It works for careers you have already started.
 - You can have two players of the same name, as long as they are two different men.
@@ -110,10 +111,13 @@ GOOD TO KNOW
 - Period Prices: each world's money as it was in its own time. In 2026-27 the best players are worth
   over 200 million euros; in 1984-85 a top player is a million or two. Only the figures change, not
   what you can afford. Switch it at any time: OPTIONS, MODS, Period Prices.
+- Screen FX: scan lines, an old TV, a curved TV or black and white. It is off until you turn it on in OPTIONS, MODS.
 - Star Players: a gold star over the world's ten best players when they have the ball.
 - It has its own saves and settings. The first time it starts, it copies in what you have in
   OpenSWOS. The originals are never changed.
 - To turn any part off, or change it: OPTIONS, then MODS. MODS GUIDE.txt lists every mod and its settings.
+- When a new version is out, the main menu says so. The game looks at one small file on SuperSWOS's GitHub page
+  when it starts, and nothing is sent about you. To turn it off: OPTIONS, MODS, SuperSWOS.
 - There is no online play. Use OpenSWOS for that.
 - You can bring a career over from Windows: copy the files from save-superswos in Documents\SWOS to
   .swos/save-superswos in your home folder.

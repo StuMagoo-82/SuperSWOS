@@ -1375,8 +1375,10 @@ int Platform_MouseToPicture(int wx, int wy, int *x, int *y)
         GpuPresent_PictureRect(&px, &py, &pw, &ph);
         if (ww <= 0 || wh <= 0 || pw <= 0.0f || ph <= 0.0f)
             return -1;
-        const float fx = ((float)wx * dw / ww - px) / pw * _screen_width;
-        const float fy = ((float)wy * dh / wh - py) / ph * _screen_height;
+        extern void ScreenFx_Point(float *x, float *y);
+        float gx = ((float)wx * dw / ww - px) / pw, gy = ((float)wy * dh / wh - py) / ph;
+        ScreenFx_Point(&gx, &gy);       /* (SuperSWOS: what is there on a bent screen) */
+        const float fx = gx * _screen_width, fy = gy * _screen_height;
         *x = (int)SDL_floorf(fx);
         *y = (int)SDL_floorf(fy);
         return fx >= 0.0f && fy >= 0.0f && *x < _screen_width && *y < _screen_height ? 0 : -1;
@@ -2872,6 +2874,7 @@ static void render_frame_gpu(int pump_full)
         f.backdropSerial = s_bdSerial;
     }
 
+    { extern void ScreenFx_Frame(void); ScreenFx_Frame(); }
     if ((f.index || f.argb) && GpuPresent_Begin(&f, NULL)) {
         Gfx_BeginFrame();
         draw_overlays();
@@ -3037,6 +3040,7 @@ static void render_frame_impl(int pump_full)
     }
     /* The built-in mods' drawing over the frame (src/mod_hooks.c: the weather), before the
      * CRT effects so the grille and the glass sit on top of it too. */
+    { extern void ScreenFx_Frame(void); ScreenFx_Frame(); }
     Gfx_BeginFrame();
     draw_overlays();
     Gfx_EndFrame();

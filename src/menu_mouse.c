@@ -288,6 +288,7 @@ static void test_step(void)
 void MenuMouse_Back(void)
 {
     extern void SquadOnSelect11(void), ReturnFromViewOpponent(void), ContestMenuInit(void), JobOffersExit(void);
+    extern int32_t LivingCareer_Fixtures(void);     /* (the calendar's page: the main screen's menu, left as any other) */
     extern int32_t ShirtEdit_Lit(void);
     const Menu *menu = (const Menu *)_currentMenu;
     const MenuEntry *cur = menu->selectedEntry;
@@ -306,7 +307,7 @@ void MenuMouse_Back(void)
             }
             const MenuEntry *e = CalcMenuEntryAddress((uint16_t)to);
             const char *local = tr("_aAbort"), *t = (const char *)e->fg;
-            careful = label_is(t, "ABORT") || (local && label_is(t, local)) || (uintptr_t)menu->onInit == (uintptr_t)ContestMenuInit ||
+            careful = label_is(t, "ABORT") || (local && label_is(t, local)) || ((uintptr_t)menu->onInit == (uintptr_t)ContestMenuInit && !LivingCareer_Fixtures()) ||
                       (uintptr_t)e->onSelect == (uintptr_t)JobOffersExit;
         } else {
             for (int32_t i = 0; i < menu->numEntries; i++) {

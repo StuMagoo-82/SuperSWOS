@@ -4199,6 +4199,20 @@ static void name_fit(char *out, size_t cap, const PlayerFile *p, int32_t width)
 
 /* (the squad screen's columns: LivingCareer_SquadMenuInit) */
 enum { SQ_NAME_W = 104, SQ_AGE = 138, SQ_NAT = 192, SQ_APPS = 220, SQ_GOALS = 248, SQ_VALUE = 257, SQ_OVR = 300, SQ_END = 308 };
+static int32_t s_sqWide;                /* a club's squad: all of its columns are ours (LivingCareer_SquadMenuInit) */
+
+/* A national team's man on the screens where the original has stars (InitPlayerValueDisplayStruct): his overall. NULL: the stars. */
+const char *LivingCareer_Overall(const PlayerFile *p)
+{
+    static char text[32][8];
+    static int32_t next;
+    if (!on() || !here(p))
+        return NULL;
+    char *t = text[next++ & 31];
+    snprintf(t, sizeof text[0], "%d", (int)(uint8_t)p->price);
+    return t;
+}
+
 static void row_drawn(const ModPlayerRow *row)
 {
     static char text[64][40];
@@ -4213,6 +4227,16 @@ static void row_drawn(const ModPlayerRow *row)
     const int32_t age = own ? own_at(row->slot)->age : l ? l->age : 0;
     if (kept)
         s_row[row->row] = (LcRow){ *row->player, row->team, row->slot, (uint8_t)own };
+    if (squad && !s_sqWide && !ModApi_SquadGoalsView()) {
+        /* (a national squad's: the overall, not the stars: squad_drawn; and of his goals, the original's four numbers with one
+         * heading, the last under the stars, only their sum) */
+        _menuEntries[57].isInvisible = 1;
+        if (!_menuEntries[63].isInvisible) {
+            _menuEntries[55].isInvisible = _menuEntries[59].isInvisible = _menuEntries[60].isInvisible = 1;
+            _menuEntries[61].isInvisible = _menuEntries[62].isInvisible = 1;
+            _menuEntries[63].x = _menuEntries[13].x + _menuEntries[13].dwWidth / 2 - _menuEntries[63].dwWidth / 2;
+        }
+    }
     if (!age)
         return;
     char *t = text[next++ & 63];
@@ -5548,7 +5572,6 @@ void LivingCareerSquadButton(void)
 /* The squad's columns (menu x): NAME | AGE | POS and skills | NAT | APPS | GOALS | value | OVR. The name's bar is cut short for
  * his age; a club's other columns move with it, to make room for the matches played and the overall (squad_drawn). A national
  * team's squad has its own columns: only the name's and the age's change there. (SQ_*: by row_drawn) */
-static int32_t s_sqWide;                /* a club's: all of them */
 int32_t LivingCareer_SquadEnd(int32_t end) { return s_sqWide && on() ? _menuEntries[46].x + SQ_END : end; }      /* (where a row's strip ends) */
 void LivingCareer_SquadMenuInit(void)
 {
@@ -5576,6 +5599,8 @@ void LivingCareer_SquadMenuInit(void)
         _menuEntries[13].fg = (uintptr_t)"GLS";
         _menuEntries[57].x = left + SQ_VALUE;
     }
+    if (on() && _isNationalSelector && !_isSquadViewMode && _squadTeamFilePtr == (uintptr_t)&_careerTeam && _careerNumPlayers > 16)
+        _menuEntries[24].isInvisible = _menuEntries[25].isInvisible = 1;    /* (OWN GOALS: as below) */
     const int32_t shown = on() && !_isNationalSelector && !_isSquadViewMode &&
                           _squadTeamFilePtr == (uintptr_t)&_careerTeam && club_of(_selTeamNumber) != NULL;
     _menuEntries[SQ_YOUTH].isInvisible = _menuEntries[SQ_ALL].isInvisible = !shown;
@@ -6366,9 +6391,10 @@ enum { H_FIXTURES = 44, H_SQUAD, H_YOUTH, H_NEWS, H_STATUS, H_WORLD, H_LOANS };
 
 static int32_t s_fixtures;              /* the calendar's page is up */
 
+int32_t LivingCareer_Fixtures(void) { return s_fixtures; }
 int32_t LivingCareer_Hub(void)
 {
-    return on() && !_isNationalSelector && !s_fixtures && club_of(_selTeamNumber) != NULL;
+    return on() && !s_fixtures && (_isNationalSelector || club_of(_selTeamNumber) != NULL);
 }
 
 __attribute__((used, externally_visible))
@@ -6861,7 +6887,7 @@ static void status_draw(MenuEntry *e)
         e->stringFlags = (uint16_t)((e->stringFlags & 0xFFF0) | 15);
         return;
     }
-    e->fg = (uintptr_t)(!TransferWindow_On() ? "" : TransferWindow_Status());
+    e->fg = (uintptr_t)(!TransferWindow_On() || _isNationalSelector ? "" : TransferWindow_Status());
     e->stringFlags = (uint16_t)((e->stringFlags & 0xFFF0) | (open ? 14 : 10));
 }
 
@@ -6936,6 +6962,41 @@ static int32_t nat_injured(uint16_t team, int32_t place)        /* (hurt on inte
         if (_careerUnavailablePlayerList[2 * i] == t->team.globalTeamNumber && _careerUnavailablePlayerList[2 * i + 1] == place)
             return 1;
     return 0;
+}
+
+/* Till 1.1 a club's players 17 on were called up as whatever lay past its sixteen: a place with nobody in it, or somebody
+ * else's player. Each is made the man he was to be, or his place is free again. */
+static void nat_repair(void)
+{
+    const uint16_t *look = (const uint16_t *)_careerUnavailablePlayerLookupTable;
+    int32_t n = 0;
+    for (int32_t i = 0; i < 20; i++) {
+        PlayerFile *p = own_player(i);
+        const uint16_t team = look[2 * i], at = look[2 * i + 1];
+        if (team != 0xFFFF && at >= 16) {
+            const PlayerFile *b = SquadExtras_BenchRecord(team, at);
+            const int32_t right = b && here(b) && (uint8_t)b->nationality == _nationalTeamNationality;
+            const int32_t is = here(p) && (uint8_t)p->nationality == _nationalTeamNationality;
+            if (!is) {
+                const int32_t there = right ? nat_slot(team, b) : -1;
+                if (right && there < 0 && (position(b) == 0) == (i == 0 || i == 11)) {
+                    const uint8_t shirt = (uint8_t)p->shirtNumber;
+                    *p = *b;
+                    p->shirtNumber = shirt;
+                    memset(p->goalStats, 0, sizeof p->goalStats);
+                } else
+                    Career_RemoveInternationalPlayersByMask(1u << i);
+                fprintf(stderr, "[living] national squad: place %d put right\n", (int)i);
+            }
+        } else if (team != 0xFFFF && !here(p))
+            Career_RemoveInternationalPlayersByMask(1u << i);
+        if (!here(own_player(i)) && (position(own_player(i)) == 0) != (i == 0 || i == 11))     /* (a free place says whose it is) */
+            own_player(i)->positionAndFace = (uint8_t)((own_player(i)->positionAndFace & 0x1F) | (i == 0 || i == 11 ? 0 : 0x60));
+        n += here(own_player(i)) != 0;
+    }
+    if (_careerNumPlayers != n)
+        fprintf(stderr, "[living] national squad: %d players, not %d\n", (int)n, (int)_careerNumPlayers);
+    _careerNumPlayers = (uint16_t)n;
 }
 
 /* The squad's clubs again: players move during a season. */
@@ -7187,7 +7248,11 @@ static int32_t nat_pick(uint16_t team, const PlayerFile *p)
     }
     if (out >= 0)
         Career_RemoveInternationalPlayersByMask(1u << out);
-    return nat_add(team, p);
+    if (nat_add(team, p))
+        return 1;
+    snprintf(t, sizeof t, "%s CANNOT BE CALLED UP NOW.", name);
+    say_ok("NATIONAL SQUAD", t);
+    return out >= 0;
 }
 
 /* The best twenty, the first eleven's places in the order a line-up has them. */
@@ -7321,14 +7386,23 @@ static void pool_auto(void)
     pool_again();
 }
 
+/* The career's screen opens (menus.c ContestMenuInit): before it says whether there are twenty. */
+void LivingCareer_NationRepair(void)
+{
+    if (on() && _isNationalSelector)
+        nat_repair();
+}
+
 static void pool_open(void)
 {
     if (getenv("SWOS_LIVING_TEST_NATION")) {     /* (a test: another nation's men) */
         _nationalTeamNationality = (uint8_t)atoi(getenv("SWOS_LIVING_TEST_NATION"));
     }
     const uint16_t lent = green_lent();
-    if (lists_make())
+    if (lists_make()) {
+        nat_repair();
         nat_clubs();
+    }
     s_poolAt = 0;
     ModApi_ShowMenu(SLUG "/poolMenu");
     green_back(lent);
@@ -8012,40 +8086,39 @@ static void card_short(void)
     DrawMenu();
 }
 
-/* The main screen of a national team manager: PLAYER POOL where CLUB BUSINESS is a club's. */
+static void nations_open(void);
+/* The main screen's buttons. */
+typedef struct { int8_t i, col, row, colour, left, right, up, down; } HubButton;
+static void hub_lay(const HubButton *k, int32_t n)
+{
+    for (; n > 0; n--, k++) {
+        hub_put(k->i, k->col, k->row, k->colour);
+        ModApi_MenuNav4(k->i, k->left, k->right, k->up, k->down);
+    }
+}
+
+/* A national team manager's: the same three columns, with PLAYER POOL and NATIONS (where the world has them). */
 static void hub_national(void)
 {
-    MenuEntry *e = &_menuEntries[H_LOANS];
-    const MenuEntry *at = &_menuEntries[6];
-    e->x = at->x;
-    e->y = at->y;
-    e->dwWidth = at->dwWidth;
-    e->dwHeight = at->dwHeight;
-    e->bgColor = (uint16_t)((e->bgColor & 0xFFF0) | 11);
-    e->fg = (uintptr_t)"PLAYER POOL";
-    e->isInvisible = e->isDisabled = 0;
-    e->onSelect = pool_open;
-    ModApi_MenuNav4(5, -1, 8, 4, H_LOANS);
-    if (!Nations_On()) {
-        ModApi_MenuNav4(H_LOANS, -1, 9, 5, -1);
-        ModApi_MenuNav4(9, H_LOANS, 12, 8, -1);
-        return;
-    }
-    MenuEntry *n = &_menuEntries[H_NEWS], *x = &_menuEntries[9];    /* (NATIONS in EXIT's place, EXIT below it) */
-    n->x = x->x;
-    n->y = x->y;
-    n->dwWidth = x->dwWidth;
-    n->dwHeight = x->dwHeight;
-    n->bgColor = (uint16_t)((n->bgColor & 0xFFF0) | 13);
-    n->fg = (uintptr_t)"NATIONS";
-    n->isInvisible = n->isDisabled = 0;
-    n->onSelect = nations_open;
-    x->y = (uint16_t)(at->y + 13);
-    ModApi_MenuNav4(8, 5, 11, 7, H_NEWS);
-    ModApi_MenuNav4(H_LOANS, -1, H_NEWS, 5, 9);
-    ModApi_MenuNav4(H_NEWS, H_LOANS, 12, 8, 9);
-    ModApi_MenuNav4(12, H_NEWS, -1, 11, 9);
-    ModApi_MenuNav4(9, -1, -1, H_NEWS, -1);
+    static const HubButton with[] = {
+        { 7, 0, 0, -1, -1, 10, 0, 8 },       { 10, 1, 0, -1, 7, H_FIXTURES, -1, 4 },     { H_FIXTURES, 2, 0, 5, 10, -1, -1, H_LOANS },
+        { 8, 0, 1, 14, -1, 4, 7, H_WORLD },  { 4, 1, 1, -1, 8, H_LOANS, 10, 12 },        { H_LOANS, 2, 1, 14, 4, -1, H_FIXTURES, H_NEWS },
+        { H_WORLD, 0, 2, 8, -1, 12, 8, 11 }, { 12, 1, 2, 4, H_WORLD, H_NEWS, 4, 5 },     { H_NEWS, 2, 2, 13, 12, -1, H_LOANS, 9 },
+        { 11, 0, 3, 5, -1, 5, H_WORLD, -1 }, { 5, 1, 3, -1, 11, 9, 12, -1 },             { 9, 2, 3, 10, 5, -1, H_NEWS, -1 },
+    }, without[] = {
+        { 7, 0, 0, -1, -1, 10, 0, 8 },       { 10, 1, 0, -1, 7, H_FIXTURES, -1, 4 },     { H_FIXTURES, 2, 0, 5, 10, -1, -1, H_LOANS },
+        { 8, 0, 1, 14, -1, 4, 7, 11 },       { 4, 1, 1, -1, 8, H_LOANS, 10, 12 },        { H_LOANS, 2, 1, 14, 4, -1, H_FIXTURES, H_NEWS },
+        { 11, 0, 2, 5, -1, 12, 8, 5 },       { 12, 1, 2, 4, 11, H_NEWS, 4, 5 },          { H_NEWS, 2, 2, 13, 12, -1, H_LOANS, 9 },
+        { 5, 0, 3, -1, -1, 9, 11, -1 },      { 9, 2, 3, 10, 5, -1, H_NEWS, -1 },
+    };
+    _menuEntries[H_LOANS].fg = (uintptr_t)"PLAYER POOL";
+    _menuEntries[H_LOANS].onSelect = pool_open;
+    if (Nations_On()) {
+        _menuEntries[H_WORLD].fg = (uintptr_t)"NATIONS";
+        _menuEntries[H_WORLD].onSelect = nations_open;
+        hub_lay(with, (int32_t)(sizeof with / sizeof with[0]));
+    } else
+        hub_lay(without, (int32_t)(sizeof without / sizeof without[0]));
 }
 
 static void name_button(int32_t below);
@@ -8072,8 +8145,6 @@ void LivingCareer_HubInit(void)
     }
     if (on())
         name_button(7);
-    if (on() && _isNationalSelector && !s_fixtures)
-        hub_national();
     if (!LivingCareer_Hub())
         return;
     list->y = (uint16_t)(top + 28);
@@ -8081,7 +8152,7 @@ void LivingCareer_HubInit(void)
     _gameListY = (uint16_t)(list->y + 2);
     _contestEntryHeight = (uint16_t)(list->dwHeight - 2);
     _menuEntries[16].isInvisible = _menuEntries[17].isInvisible = 1;
-    static const struct { int8_t i, col, row, colour, left, right, up, down; } k[] = {
+    static const HubButton k[] = {
         { 7, 0, 0, -1, -1, 10, 0, 8 },           { 10, 1, 0, -1, 7, H_FIXTURES, -1, H_SQUAD },
         { H_FIXTURES, 2, 0, 5, 10, -1, -1, H_YOUTH },
         { 8, 0, 1, 14, -1, H_SQUAD, 7, 4 },       { H_SQUAD, 1, 1, 14, 8, H_YOUTH, 10, H_WORLD },
@@ -8093,16 +8164,17 @@ void LivingCareer_HubInit(void)
         { 5, 0, 4, -1, -1, H_LOANS, 11, 9 },      { H_LOANS, 1, 4, 11, 5, 9, 12, -1 },
         { 9, 2, 4, 10, H_LOANS, -1, 6, -1 },
     };
-    for (uint32_t i = 0; i < sizeof k / sizeof k[0]; i++) {
-        hub_put(k[i].i, k[i].col, k[i].row, k[i].colour);
-        ModApi_MenuNav4(k[i].i, k[i].left, k[i].right, k[i].up, k[i].down);
-    }
     _menuEntries[H_FIXTURES].fg = (uintptr_t)"FIXTURES";
-    _menuEntries[H_SQUAD].fg = (uintptr_t)"FULL SQUAD";
-    _menuEntries[H_YOUTH].fg = (uintptr_t)"YOUTH TEAM";
+    if (_isNationalSelector)
+        hub_national();
+    else {
+        hub_lay(k, (int32_t)(sizeof k / sizeof k[0]));
+        _menuEntries[H_SQUAD].fg = (uintptr_t)"FULL SQUAD";
+        _menuEntries[H_YOUTH].fg = (uintptr_t)"YOUTH TEAM";
+        _menuEntries[H_WORLD].fg = (uintptr_t)"WORLD TRANSFERS";
+        _menuEntries[H_LOANS].fg = (uintptr_t)"LOANS";
+    }
     news_button();
-    _menuEntries[H_WORLD].fg = (uintptr_t)"WORLD TRANSFERS";
-    _menuEntries[H_LOANS].fg = (uintptr_t)"LOANS";
     MenuEntry *st = &_menuEntries[H_STATUS];
     st->x = list->x;
     st->y = (uint16_t)(top + 18);
@@ -9284,7 +9356,8 @@ static void squad_drawn(void)
     extern void SquadInit(void);
     if ((uintptr_t)((const Menu *)_currentMenu)->onInit != (uintptr_t)SquadInit)
         return;
-    const int32_t left = _menuEntries[46].x, all = s_sqWide && !ModApi_SquadGoalsView() && !_menuEntries[14].isInvisible, y0 = _menuEntries[14].y;
+    const int32_t left = _menuEntries[46].x, all = s_sqWide && !ModApi_SquadGoalsView() && !_menuEntries[14].isInvisible,
+                  nation = !s_sqWide && !ModApi_SquadGoalsView(), y0 = _menuEntries[14].y;
     int32_t ages = 0, ours = 0;
 #define MIDDLE(at_, y_, text_) ModApi_DrawText(left + (at_) - ModApi_TextWidth(text_, 1) / 2, y_, WHITE, text_, 1)
     for (int32_t i = 0; i < ROWS; i++) {
@@ -9301,10 +9374,12 @@ static void squad_drawn(void)
             MIDDLE(SQ_AGE, y, t);
             ages = 1;
         }
-        if (!all)
+        if (!all && !nation)
             continue;
         snprintf(t, sizeof t, "%d", (int)(uint8_t)r->p.price);
         MIDDLE(SQ_OVR, y, t);
+        if (!all)
+            continue;
         if (o) {                                /* (starts, and from the bench) */
             ours = 1;
             snprintf(t, sizeof t, o->subs ? "%d (%d)" : "%d", (int)o->starts, (int)o->subs);
@@ -9313,7 +9388,7 @@ static void squad_drawn(void)
     }
     if (ages)
         MIDDLE(SQ_AGE, y0, "AGE");
-    if (all)
+    if (all || nation)
         MIDDLE(SQ_OVR, y0, "OVR");
     if (ours)
         MIDDLE(SQ_APPS, y0, "APPS");

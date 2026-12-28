@@ -42,6 +42,7 @@
 
 #define SOKOL_SHDC_IMPL
 #include "shaders/present.glsl.h"
+#include "shaders/screenfx.glsl.h"
 
 #include "gpu_native.h"
 

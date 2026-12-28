@@ -4,12 +4,14 @@
 #          halves (colour one is the half on the player's right, on your left when he faces you), checks.
 #          trim (colour two is the collar and cuffs), thin (colour two is the stripe), cross (colour two is the cross),
 #          diagonal (colour two is the half over his heart), tops (colour two is the bottom half).
+#          v (colour two is the V), sash-back (a sash from the other shoulder).
 # The old ones too: plain, sleeves (colour two), stripes, hoops.
 # Colours: grey white black orange red blue burgundy light-blue green yellow, and their shades (silver, dark-red,
 #          navy, royal-blue, sky-blue, dark-green, emerald, gold, purple, pink ...). - leaves the shorts or socks alone.
 25|AJAX|1|centre|red|white|white|white
 25|FEYENOORD|1|halves|red|white|black|black
 8|BLACKBURN ROVERS|1|halves|blue|white|white|blue
+8|BRISTOL ROVERS|1|halves|blue|white|white|-
 33|MOTHERWELL|1|band|yellow|burgundy|burgundy|yellow
 13|MONACO|1|diagonal|white|red|red|red
 14|VFB STUTTGART|1|band|white|red|white|white

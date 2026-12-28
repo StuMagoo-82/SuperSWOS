@@ -188,7 +188,7 @@ static const ZoneTable *own_zones(uint16_t clubs)
     const int32_t d = division_shown(_currentCompetitionPtr), old = World_Current() == WORLD_8485;
     int32_t up, upPo, down, downPo, n, champions = 0, uefa = 0;
     ZoneTable *z = &s_own;
-    if (d < 0 || c->hasGroups || clubs < 4)
+    if (d < 0 || c->hasGroups || clubs < 4 || id >= 80)      /* (national teams' groups have no country) */
         return NULL;
     memset(z, 0, sizeof *z);
     memset(s_eu, 0, sizeof s_eu);

@@ -3280,6 +3280,9 @@ void CommonMenuExit(void)
      * in a build that has the netplay library (make NETPLAY=1, docs/NETPLAY.md): never
      * on the Amiga, and never on the web, where a browser has no UDP to play over. */
     _menuEntries[14].isInvisible = 1;
+#ifdef SWOS_SDL_BUILD
+    { extern void UpdateNotice_Row(void); UpdateNotice_Row(); }     /* (SuperSWOS: a new version's notice there) */
+#endif
 #endif
     if (_gameType == GAME_TYPE_DIY_COMPETITION) {
         nameStr = (uint8_t *)_primaryCompetitionBuf.tourn.header.competitionName;
@@ -3486,13 +3489,44 @@ void ViewSelectedTeams(void)
     SetExitMenuFlag();
 }
 
+/* (SuperSWOS, TV Menus: the list is about to move, its rows of other heights: the colours of the rows as they were go) */
+static void game_list_moves(void)
+{
+#ifdef SWOS_SDL_BUILD
+    extern void DerbyDays_FixtureMarks(int32_t draw);
+    DerbyDays_FixtureMarks(0);
+#endif
+    extern uint16_t _columnMarker;          /* (where the last row ended) */
+    const MenuEntry *a = &_menuEntries[18];
+    MenuLook_Erased(a->x - 24, a->y - 12, a->dwWidth + 48, (int16_t)_columnMarker + 24 - a->y);
+}
+
+/* (CallDrawMultipleItemsRect of the list's 15 entries, with the derbies' marks before it is shown) */
+static void game_list_shown(void)
+{
+#ifdef SWOS_SDL_BUILD
+    extern void DerbyDays_FixtureMarks(int32_t draw);
+    extern void WaitForVSync(void);
+    extern void BlitMaskedRectAltToFront(uint16_t x, uint16_t y, uint16_t w, uint16_t h);
+    MenuEntry *first = &_menuEntries[18];
+    DrawMultipleItems(15, first);
+    DerbyDays_FixtureMarks(1);
+    WaitForVSync();
+    BlitMaskedRectAltToFront(first->x, first->y, first->dwWidth, first->dwHeight);
+    WaitForVSync();
+#else
+    CallDrawMultipleItemsRect(15, &_menuEntries[18]);
+#endif
+}
+
 /* ContestMenuScrollUp — scroll up, rebuild, redraw 15 entries (SWOS2.s line 60082) */
 __attribute__((used, externally_visible))
 void ContestMenuScrollUp(void)
 {
     ScrollUpInGameList();
     BuildGameListArrayFromTeamSelectionKeyCache();
-    CallDrawMultipleItemsRect(15, &_menuEntries[18]);
+    game_list_moves();
+    game_list_shown();
 }
 
 /* ContestMenuScrollDown — scroll down, rebuild, redraw 15 entries (SWOS2.s line 60114) */
@@ -3501,7 +3535,8 @@ void ContestMenuScrollDown(void)
 {
     ScrollDownInGameList();
     BuildGameListArrayFromTeamSelectionKeyCache();
-    CallDrawMultipleItemsRect(15, &_menuEntries[18]);
+    game_list_moves();
+    game_list_shown();
 }
 
 /* ================================================================
@@ -4114,6 +4149,9 @@ void ContestMenuInit(void)
         return;
     }
 
+#ifdef SWOS_SDL_BUILD
+    { extern void LivingCareer_NationRepair(void); LivingCareer_NationRepair(); }
+#endif
     ContestSetButtons();
     ContestMenuOnReturn();
 
@@ -7032,6 +7070,14 @@ void ChooseTeamsDialog(uint16_t showClub, uint16_t showNational, uint16_t showOr
     _selectedTeamCountryNumber = 0xFFFF;
     _selectedTeamPtr = (TeamFileEx *)0;
     ShowMenu(_chooseTeamsMenu);
+#ifdef SWOS_SDL_BUILD
+    {
+        extern int32_t g_careerPicking;
+        extern void Career_CountNations(void);
+        if (g_careerPicking && _teamsType == 0 && !_abortSelectTeams && !_exitSelectTeams)
+            Career_CountNations();
+    }
+#endif
     if ((int16_t)_teamsType >= 0) {
         _loadTeam = 1;
         _showCupsAndOther = 0;
@@ -7089,7 +7135,19 @@ extern uint8_t _aSelectTeamToMa[];
 __attribute__((used, externally_visible))
 void SelectTeamToManage(void)
 {
-    ChooseTeamsDialog(1, 0, 0, _aSelectTeamToMa, (void *)0);
+    uint16_t nations = 0;
+#ifdef SWOS_SDL_BUILD
+    {   /* (SuperSWOS: a career can start in charge of a national team, NATIONAL TEAMS among the countries) */
+        nations = Mods_IsOn("livingcareer") != 0;
+    }
+#endif
+#ifdef SWOS_SDL_BUILD
+    { extern int32_t g_careerPicking; g_careerPicking = 1; }
+#endif
+    ChooseTeamsDialog(1, nations, 0, _aSelectTeamToMa, (void *)0);
+#ifdef SWOS_SDL_BUILD
+    { extern int32_t g_careerPicking; g_careerPicking = 0; }
+#endif
 }
 
 
@@ -7342,6 +7400,20 @@ void Career_AddInternationalPlayerPicked(uint16_t team, uint16_t slot)
 {
     _careerAddIntlPlayerSelectedTeamNumber = team;
     _careerAddIntlPlayerResult = 0xFFFF;
+#ifdef SWOS_SDL_BUILD
+    if (slot >= 16) {       /* (SuperSWOS: past the club's record -- one of its players 17..30, squad_extras.c: he is put in his place) */
+        extern PlayerFile *SquadExtras_BenchRecord(uint16_t club, uint16_t index);
+        static union { TeamFileEx t; uint8_t room[sizeof(TeamFileEx) + 16 * sizeof(PlayerFile)]; } wide;
+        const PlayerFile *p = SquadExtras_BenchRecord(team, slot);
+        if (!p || slot >= 32)
+            return;
+        memset(&wide, 0, sizeof wide);
+        memcpy(&wide.t, GetTeamPointer(team), sizeof wide.t);
+        memcpy(wide.room + offsetof(TeamFileEx, players) + slot * sizeof *p, p, sizeof *p);
+        addInternationalPlayerChosen(&wide.t, slot);
+        return;
+    }
+#endif
     addInternationalPlayerChosen(GetTeamPointer(team), slot);
 }
 
@@ -7753,7 +7825,7 @@ void SelectNationalTeamAfterDrawCommon(void *entryPtr)
         d5 = 0;
         PlayerFile *pf = (PlayerFile *)(careerPlayer + sizeof(TeamFile));
         uint16_t posType = (pf->positionAndFace & PF_POSITION_MASK) >> 5;
-        if (posType == 0)
+        if (posType == 0 && !MenuLook_On())     /* (TV Menus: a keeper's own gold, as everywhere) */
             d5 = 0x0E;  /* goalkeeper color */
 
         /* Disable entry if wrong position type.

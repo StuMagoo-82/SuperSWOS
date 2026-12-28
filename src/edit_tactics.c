@@ -2473,7 +2473,7 @@ static void SecondaryKitColorConversionC(void)
 }
 
 #ifdef SWOS_SDL_BUILD
-/* Fourteen designs a kit (kit_patterns.h) where the original has four: its four buttons made smaller, ten more added
+/* Fifteen designs a kit (kit_patterns.h) where the original has four: its four buttons made smaller, eleven more added
  * behind the menu's own entries, three columns of five. */
 enum { kEditMore = KIT_DESIGNS - 4 };
 static int32_t s_editOwn;              /* the menu's own entries: ours come after them */
@@ -2486,8 +2486,11 @@ static int32_t design_entry(int32_t kit, int32_t design)
 static void design_draw(MenuEntry *e)
 {
     for (int32_t k = 0; k < 2 * KIT_DESIGNS; k++)
-        if (design_entry(k / KIT_DESIGNS, k % KIT_DESIGNS) == e->ordinal)
-            KitArt_Design(KitDesign_Type(k % KIT_DESIGNS), e->x, e->y, e->dwWidth, e->dwHeight);
+        if (design_entry(k / KIT_DESIGNS, k % KIT_DESIGNS) == e->ordinal) {
+            const TeamFile *tf = &_selectedTeams->team;
+            const uint8_t worn = k / KIT_DESIGNS ? tf->secShirtType : tf->prShirtType;     /* (its own way round) */
+            KitArt_Design(KitDesign_Of(worn) == k % KIT_DESIGNS ? worn : KitDesign_Type(k % KIT_DESIGNS), e->x, e->y, e->dwWidth, e->dwHeight);
+        }
 }
 
 static void shirt_draw(MenuEntry *e)    /* (a shirt of ours over the original's, which is drawn as its sleeves) */
@@ -3015,7 +3018,7 @@ void EditTeamsSelectPrimaryShirtType(MenuEntry *entry)
 {
     TeamFile *tf = &_selectedTeams->team;
 #ifdef SWOS_SDL_BUILD
-    tf->prShirtType = KitDesign_Type(entry->ordinal < s_editOwn ? entry->ordinal - 12 : entry->ordinal - s_editOwn + 4);
+    tf->prShirtType = KitDesign_Pressed(tf->prShirtType, entry->ordinal < s_editOwn ? entry->ordinal - 12 : entry->ordinal - s_editOwn + 4);
 #else
     tf->prShirtType = (uint8_t)(entry->ordinal - 12);
 #endif
@@ -3035,7 +3038,7 @@ void EditTeamsSelectSecondaryShirtType(MenuEntry *entry)
 {
     TeamFile *tf = &_selectedTeams->team;
 #ifdef SWOS_SDL_BUILD
-    tf->secShirtType = KitDesign_Type(entry->ordinal < s_editOwn ? entry->ordinal - 16 : entry->ordinal - s_editOwn - kEditMore + 4);
+    tf->secShirtType = KitDesign_Pressed(tf->secShirtType, entry->ordinal < s_editOwn ? entry->ordinal - 16 : entry->ordinal - s_editOwn - kEditMore + 4);
 #else
     tf->secShirtType = (uint8_t)(entry->ordinal - 16);
 #endif

@@ -43,6 +43,9 @@ typedef struct {
  * next CrtEffects_Apply so several setters cost nothing extra. */
 void CrtEffects_Configure(const CrtEffectsConfig *cfg);
 
+/* A mod's (SuperSWOS's Screen FX) in place of the player's settings; NULL: the settings again. */
+void CrtEffects_Override(const CrtEffectsConfig *cfg);
+
 /* True when anything is enabled — lets the caller skip the draw entirely. */
 int  CrtEffects_Active(void);
 

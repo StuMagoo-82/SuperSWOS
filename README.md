@@ -38,9 +38,11 @@ It installs in a folder of its own with its own saves and settings. Your OpenSWO
 - World 2026-27: transfer windows, a world ranking, and qualifying for every confederation
 - Europe 1984-85: an optional Iron Curtain transfer rule
 - Edit World: your own names, kits, skin and hair for the world's teams and players, in every new game
-- Ten new shirt designs, and kits that stay yours in a career
+- Eleven new shirt designs, and kits that stay yours in a career
 - Computer teams that bring on a substitute for an injured player
 - Living Crowd: the fans get up as an attack builds and leap when their team scores
+- Start a career with a club or a national team
+- Screen FX: scan lines, an old TV, a curved TV or black and white
 - Pitch Invasion: win the title, a cup final or promotion and your fans run on to the pitch
 - Angry Fans: boos and rubbish after a home defeat when the board has warned you, and a protest when your job is on the line
 - Derby Days: over 300 real rivalries with flares, coloured smoke and a louder crowd

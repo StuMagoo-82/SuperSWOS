@@ -404,7 +404,8 @@ static void draw_icon(MenuEntry *e)
 {
     const int32_t i = e->ordinal >= kMoreFirst ? (e->ordinal - kMoreFirst) % kMore + 4
                                                : (e->ordinal - SelectUniformMenu_LeftShirtType0) % kSideEntries;
-    KitArt_Design(KitDesign_Type(i), e->x, e->y, e->dwWidth, e->dwHeight);
+    const uint8_t worn = s_menu.shown[side_of(e)].type;
+    KitArt_Design(KitDesign_Of(worn) == i ? worn : KitDesign_Type(i), e->x, e->y, e->dwWidth, e->dwHeight);
 }
 
 static void box(MenuEntry *e, MenuEntryFn draw)
@@ -624,7 +625,8 @@ static void shirt_type(int32_t type)
     int32_t side = selected_side();
     if (side < 0)
         return;
-    choose(side)->type = KitDesign_Type(type);
+    KitLook *look = choose(side);
+    look->type = KitDesign_Pressed(look->type, type);
     keep(side);
     refresh();
 }
@@ -643,6 +645,7 @@ static void type10(void) { shirt_type(10); }
 static void type11(void) { shirt_type(11); }
 static void type12(void) { shirt_type(12); }
 static void type13(void) { shirt_type(13); }
+static void type14(void) { shirt_type(14); }
 static void stripesDec(void) { change(kStripes, -1); }
 static void stripesInc(void) { change(kStripes, 1); }
 static void basicDec(void)   { change(kBasic, -1); }
@@ -739,6 +742,7 @@ static const MenuSymbol k_handlers[] = {
     BOTH("ShirtType11_onSelect", type11),
     BOTH("ShirtType12_onSelect", type12),
     BOTH("ShirtType13_onSelect", type13),
+    BOTH("ShirtType14_onSelect", type14),
     BOTH("StripesColor_Dec_onSelect", stripesDec),
     BOTH("StripesColor_Inc_onSelect", stripesInc),
     BOTH("BasicColor_Dec_onSelect", basicDec),

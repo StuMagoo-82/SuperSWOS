@@ -15,6 +15,7 @@
 #include "platform_sdl.h"
 #include "display.h"
 #include "gfx.h"
+#include "update_notice.h"
 #include "../third_party/stb_image/stb_image.h"
 
 #include <stdio.h>
@@ -88,6 +89,7 @@ static void draw_begin(void)
     const uint8_t *picture = NULL;
     int32_t w = 0, h = 0;
     const int32_t main = Menu_IsMainMenu();
+    UpdateNotice_Frame();
     if (!Platform_MenuBackdropOn()) {   /* (none, or another screen's own: the next picture comes without the logo) */
         shown = 0;
         return;
@@ -323,6 +325,7 @@ static void board_make(void)
 
 const ModDef ModDef_superswos = {
     .slug = SLUG,
+    .init = UpdateNotice_Start,
     .matchStart = board_start,
     .matchFrame = board_make,
     .menuDrawBegin = draw_begin,

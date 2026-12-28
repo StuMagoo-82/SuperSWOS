@@ -343,6 +343,27 @@ int32_t Career_ForEachClub(int32_t (*each)(const TeamFileEx *club, void *ctx), v
     return visited;
 }
 
+/* Every club file there is, as shipped, a world's further ones too (99: 1984-85's East Germany), each read once: for the
+ * new career's list of national teams (teams.c). The clubs visited. */
+int32_t Career_ForEachClubFile(void (*each)(const TeamFileEx *club))
+{
+    int32_t visited = 0;
+    void *aside = TeamFile_PutAside();
+    if (!aside)
+        return 0;
+    for (int32_t file = 0; file < 100; file++) {
+        if (file == CN_CUSTOM || (file >= CN_EUROPE && file <= CN_OCEANIA) || !teamFileExists((uint8_t)file) ||
+            LoadTeamFile((uint16_t)file) != 0)
+            continue;
+        const uint16_t count = *(const uint16_t *)&_teamFileBuffer;
+        const TeamFileEx *club = (const TeamFileEx *)(&_teamFileBuffer + 2);
+        for (uint16_t i = 0; i < count && i < TEAM_FILE_MAX_TEAMS; i++, visited++)
+            each(&club[i]);
+    }
+    TeamFile_PutBack(aside);
+    return visited;
+}
+
 /* ================================================================
  * CopySelectedTeamNumbers — copy first word of each team record.
  * Asm: CopySelectedTeamNumbers (d0=count, a0=dest)

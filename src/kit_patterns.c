@@ -1,7 +1,7 @@
 /* kit_patterns.c -- SPDX-License-Identifier: GPL-3.0-or-later
  *
  * The shirts beyond the original's four: chest band, centre stripe, sash, halves, checks, collar and cuffs, thin
- * stripe, cross, diagonal halves, top and bottom (a shirt type byte's upper nibble, include/kit_variants.h). There is no art of theirs: each is painted on the sprites the game has loaded, in
+ * stripe, cross, diagonal halves, top and bottom, a V (a shirt type byte's upper nibble, include/kit_variants.h). There is no art of theirs: each is painted on the sprites the game has loaded, in
  * whichever graphics are played. All of them are kept with the original's coloured sleeves as their base, whose
  * sprites say what is sleeve (kit slot 10) and what is body (11); here every shirt pixel is given its slot again:
  * 11 the shirt's first colour, 10 its second.
@@ -30,20 +30,26 @@ static const uint8_t kSeen[FRAMES] = {
     N, S, E, W, SW, SE, NW, NE, N, S, E, W, SW, SE, NW, NE, N, S, E, W, SW, SE, NW, NE, NE,
 };
 
-static const uint8_t kDesign[KIT_DESIGNS] = { 0, 1, 2, 3, 0x11, 0x21, 0x41, 0x51, 0x61, 0x71, 0x81, 0x91, 0xA1, 0xB1 };
+static const uint8_t kDesign[KIT_DESIGNS] = { 0, 1, 2, 3, 0x11, 0x21, 0x41, 0x51, 0x61, 0x71, 0x81, 0x91, 0xA1, 0xB1, 0xC1 };
 
 uint8_t KitDesign_Type(int32_t i) { return i >= 0 && i < KIT_DESIGNS ? kDesign[i] : 0; }
 
 int32_t KitDesign_Of(uint8_t type)
 {
-    const uint8_t ext = KitPattern_Ext(type);
+    const uint8_t ext = KitPattern_Ext(type) == KIT_SASH_BACK ? KIT_SASH : KitPattern_Ext(type);
     for (int32_t i = 4; ext && i < KIT_DESIGNS; i++)
         if (KitPattern_Ext(kDesign[i]) == ext)
             return i;
     return KitPattern_Base(type);
 }
 
-static int32_t painted(uint8_t ext) { return ext >= KIT_BAND && ext <= KIT_TOPS && ext != 3; }
+uint8_t KitDesign_Pressed(uint8_t worn, int32_t i)
+{
+    const uint8_t type = KitDesign_Type(i);
+    return KitPattern_Ext(type) == KIT_SASH && KitPattern_Ext(worn) == KIT_SASH ? KIT_SASH_BACK << 4 | 1 : type;
+}
+
+static int32_t painted(uint8_t ext) { return ext >= KIT_BAND && ext <= KIT_SASH_BACK && ext != 3; }
 
 /* 1: the pixel takes the shirt's second colour. c, r from the torso's left and top (viewer's), bw its width; side -1
  * a sleeve left of it, 1 right of it, 0 the torso. In quarters of a pixel where he is not upright. */
@@ -59,10 +65,11 @@ static int32_t second(uint8_t ext, int32_t seen, int32_t c, int32_t r, int32_t b
         if (bw >= 5)
             return c < 1 || c > bw - 2;
         return bw >= 3 ? (seen == SW || seen == NE ? c == bw - 1 : c == 0) : 0;
-    case KIT_SASH: {
+    case KIT_SASH:
+    case KIT_SASH_BACK: {
         if (side || profile)
             return 0;
-        const int32_t x = back ? bw - 1 - c : c, d = x * 3 - r * (bw - 1);      /* (thirds) */
+        const int32_t x = back == (ext == KIT_SASH) ? bw - 1 - c : c, d = x * 3 - r * (bw - 1);      /* (thirds) */
         return 3 * abs(d) <= (bw >= 5 ? 7 : 5);
     }
     case KIT_HALVES: {                  /* his right half the first colour */
@@ -91,6 +98,8 @@ static int32_t second(uint8_t ext, int32_t seen, int32_t c, int32_t r, int32_t b
     }
     case KIT_TOPS:
         return !side && r >= 2;
+    case KIT_V:                         /* (from his shoulders to the middle of his chest, and his back) */
+        return !side && !profile && (c < bw - 1 - c ? c : bw - 1 - c) == r;
     }
     return side != 0;
 }
@@ -189,6 +198,7 @@ static void paint(SpriteGraphics *g, uint8_t ext, int32_t seen)
             case KIT_BAND:   two = !sleeve && down >= 5 && down < 13; break;
             case KIT_CENTRE: two = sleeve || abs(across) > 8; break;
             case KIT_SASH:   two = !sleeve && abs(across - (down - 10)) <= 5; break;
+            case KIT_SASH_BACK: two = !sleeve && abs(across + (down - 10)) <= 5; break;
             case KIT_HALVES: two = across > 0; break;
             case KIT_CHECKS: two = (x + y) & 1; break;
             case KIT_TRIM:   two = down < 5; break;
@@ -196,6 +206,7 @@ static void paint(SpriteGraphics *g, uint8_t ext, int32_t seen)
             case KIT_CROSS:  two = (down >= 5 && down < 13) || (!sleeve && abs(across) <= 4); break;
             case KIT_DIAGONAL: two = !sleeve && across > down - 10; break;
             case KIT_TOPS:   two = !sleeve && down >= 13; break;
+            case KIT_V:      two = !sleeve && abs(down - 18 + abs(across)) <= 5; break;
             }
             *p = two ? 10 : 11;
         }
@@ -250,6 +261,7 @@ int32_t KitDesign_Second(uint8_t type, int32_t x, int32_t y, int32_t w, int32_t 
     case KIT_BAND:   return y * 10 >= h * 3 && y * 10 < h * 5;
     case KIT_CENTRE: return sleeve || x * 10 < w * 3 || x * 10 >= w * 7;
     case KIT_SASH:   return !sleeve && abs(x * h - y * w) * 100 <= w * h * 16;
+    case KIT_SASH_BACK: return !sleeve && abs((w - 1 - x) * h - y * w) * 100 <= w * h * 16;
     case KIT_HALVES: return x * 2 >= w;
     case KIT_CHECKS: return sleeve ? ((x + w * 4) * 5 / w + y * 6 / h) & 1 : (x * 5 / w + y * 6 / h) & 1;
     case KIT_TRIM:
@@ -260,6 +272,10 @@ int32_t KitDesign_Second(uint8_t type, int32_t x, int32_t y, int32_t w, int32_t 
     case KIT_CROSS:  return (!sleeve && (w >= 12 ? x * 5 >= w * 2 && x * 5 < w * 3 : x == w / 2)) || (w >= 12 ? y >= 9 && y < 13 : w > 5 ? y == 3 || y == 4 : y == 3);
     case KIT_DIAGONAL: return !sleeve && x * h >= y * w;
     case KIT_TOPS:   return !sleeve && y * 2 >= h - 1;
+    case KIT_V: {
+        const int32_t in = x < w - 1 - x ? x : w - 1 - x;       /* (how far in from the nearer side) */
+        return !sleeve && in >= 0 && (w >= 12 ? y >= in && y < in + 6 : w > 5 ? y == in || y == in + 1 : y == in);
+    }
     }
     switch (KitPattern_Base(type)) {
     case 1: return sleeve;
@@ -332,7 +348,7 @@ static int32_t colour_named(const char *t)
 static int32_t design_named(const char *t)
 {
     static const char *const k[KIT_DESIGNS] = { "plain", "sleeves", "stripes", "hoops", "band", "centre", "sash", "halves", "checks",
-                                               "trim", "thin", "cross", "diagonal", "tops" };
+                                               "trim", "thin", "cross", "diagonal", "tops", "v" };
     for (int32_t i = 0; i < KIT_DESIGNS; i++)
         if (!strcmp(k[i], t))
             return i;
@@ -365,7 +381,8 @@ static void lines_read(int32_t of)
         KitLine *k = &s_line[s_lines];
         memset(k, 0, sizeof *k);
         const int32_t d = design_named(design);
-        int32_t ok = d >= 0 && (which == 1 || which == 2);
+        const int32_t back = !strcmp(design, "sash-back");
+        int32_t ok = (d >= 0 || back) && (which == 1 || which == 2);
         for (int32_t i = 0; i < 4 && ok; i++) {
             const int32_t b = colour_named(c[i]);
             if (b < 0 && (i < 2 || strcmp(c[i], "-") != 0))
@@ -381,7 +398,7 @@ static void lines_read(int32_t of)
         }
         k->country = (uint8_t)country;
         k->second = which == 2;
-        k->kit[0] = KitDesign_Type(d);
+        k->kit[0] = back ? KIT_SASH_BACK << 4 | 1 : KitDesign_Type(d);
         snprintf(k->name, sizeof k->name, "%.16s", name);
         s_lines++;
     }

@@ -9,5 +9,16 @@
   "sdl"
  ],
  "changes": "cosmetic",
- "default": true
+ "default": true,
+ "settings": [
+  {
+   "key": "updates",
+   "label": "New version notice",
+   "choices": [
+    "on",
+    "off"
+   ],
+   "default": "on"
+  }
+ ]
 }

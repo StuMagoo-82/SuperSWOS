@@ -1,4 +1,4 @@
-SuperSWOS 1.0 for Windows
+SuperSWOS 1.1 for Windows
 An unofficial career mode expansion of OpenSWOS, by Stu Magoo Games
 
 WHAT YOU NEED (Windows 10 or 11)
@@ -25,6 +25,7 @@ For Europe 1984-85 it is the same, with 8485 in place of 2627.
 
 WHAT IT ADDS TO CAREER MODE (in SWOS 96/97, World 2026-27 and Europe 1984-85)
 - Players age, improve, decline and retire. Young ones have to play to get better.
+- Start with a club or a national team: CAREER, CHOOSE TEAM, NATIONAL TEAMS. PLAYER POOL picks your squad.
 - Every club has a youth team. Promote your youngsters, loan them out or release them. A red age means it is
   his last youth season: PROMOTE AND LOAN sends him out for a season, and he comes back to your first-team squad.
   A youngster you have just promoted can be loaned, but not sold, in his first season.
@@ -48,7 +49,7 @@ WHAT IT ADDS TO CAREER MODE (in SWOS 96/97, World 2026-27 and Europe 1984-85)
 
 AND FOR EVERY MATCH
 - Computer teams bring on a substitute for an injured player.
-- Ten new shirt designs, cross, diagonal halves and collar and cuffs among them. In a career, the kit you design for your club stays.
+- Eleven new shirt designs, a V, cross, diagonal halves and collar and cuffs among them. In a career, the kit you design for your club stays.
 - Living Crowd: the fans get to their feet as an attack builds, start up at a near miss, and leap and
   bounce when their team scores. Derbies and cup finals get more of it. It is only for show.
 - Pitch Invasion: win the title, a cup final or promotion on the pitch and your fans run on at the final
@@ -123,6 +124,7 @@ AND FOR EVERY MATCH
   over 200 million euros; in 1984-85 a top player is a million or two. 1996-97 keeps the original
   prices. Only the figures change, not what you can afford, so you can switch it at any time:
   OPTIONS, MODS, Period Prices (each world has its own switch).
+- Screen FX: scan lines, an old TV, a curved TV or black and white. It is off until you turn it on in OPTIONS, MODS.
 - Star Players: a gold star over the world's ten best players when they have the ball (and anyone level
   with the tenth). It goes by their overall now, so a player who fades loses his star and another earns
   it. In a career the news tells you who. It is only for show.
@@ -142,6 +144,8 @@ GOOD TO KNOW
   and what happened, and attach SuperSWOS.log from Documents\SWOS.
 - It has its own saves and settings. The first time it starts, it copies in what you have in
   OpenSWOS. The originals are never changed.
+- When a new version is out, the main menu says so. The game looks at one small file on SuperSWOS's GitHub page
+  when it starts, and nothing is sent about you. To turn it off: OPTIONS, MODS, SuperSWOS.
 - There is no online play. Use OpenSWOS for that.
 - If OpenSWOS updates its extra worlds, SuperSWOS may need an update to match. It will tell you.
 - The mod "Champions League (36 clubs)" puts today's European cups into 96/97. It is off unless you

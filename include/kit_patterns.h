@@ -7,12 +7,14 @@
 #include "game_types.h"
 
 enum { KIT_BAND = 1, KIT_CENTRE = 2, KIT_SASH = 4, KIT_HALVES = 5, KIT_CHECKS = 6,      /* (kit_variants.json's numbers) */
-       KIT_TRIM = 7, KIT_THIN = 8, KIT_CROSS = 9, KIT_DIAGONAL = 10, KIT_TOPS = 11 };   /* (ours: collar and cuffs ... top and bottom) */
-#define KIT_DESIGNS 14                  /* the original's 4, then these 10 */
+       KIT_TRIM = 7, KIT_THIN = 8, KIT_CROSS = 9, KIT_DIAGONAL = 10, KIT_TOPS = 11,      /* (ours: collar and cuffs ... top and bottom) */
+       KIT_V = 12, KIT_SASH_BACK = 13 };                                             /* (the sash from his other shoulder: SASH pressed again) */
+#define KIT_DESIGNS 15                  /* the original's 4, then these 11 (the two sashes are one) */
 enum { KIT_SLEEVE = 1, KIT_CUFF = 2 };  /* KitDesign_Second's `sleeve` */
 
 uint8_t KitDesign_Type(int32_t i);      /* a design's shirt type byte */
 int32_t KitDesign_Of(uint8_t type);     /* and the other way */
+uint8_t KitDesign_Pressed(uint8_t worn, int32_t i);     /* its button pressed: the design's type; SASH on a sash turns it round */
 
 void    KitPattern_PaintSets(uint16_t first, uint8_t shirtType);
 void    KitPattern_PaintLittle(uint16_t sprite, uint8_t shirtType);
