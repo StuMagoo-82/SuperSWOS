@@ -3,6 +3,7 @@
  * SWOS Amiga C/68000 Reversed by Ben Baker (https://github.com/benbaker76)
  * SWOS DOS Reversed by Zlatko Karakaš (https://github.com/zlatkok)
  */
+#include "mods.h"
 #include "player_face3.h"
 #include "player_sprites.h"
 #include "long_bench.h"
@@ -119,6 +120,26 @@ uint8_t *ExtractSurname(uint8_t *name, uint16_t maxLenAndFlags)
 found_multiword:
     restLen = (uint16_t)(uint32_t)(lastNonSpace - strEnd);
     strEnd++;   /* point past first-word-end to start of rest */
+#ifdef SWOS_SDL_BUILD
+    if (mode && Mods_IsOn("superswos")) {
+        /* (SuperSWOS: a man of three names or more, too long for his place, by his last ones whole -- J. MORENO, not
+         * J. MANUEL MO.) */
+        uint8_t *from = strEnd;
+        const int32_t room = (int32_t)maxLen - (mode > 0 ? 3 : 0);
+        while (lastNonSpace - from + 1 > room) {
+            uint8_t *next = from;
+            while (next <= lastNonSpace && *next != ' ')
+                next++;
+            while (next <= lastNonSpace && *next == ' ')
+                next++;
+            if (next > lastNonSpace)
+                break;
+            from = next;
+        }
+        strEnd = from;
+        restLen = (uint16_t)(lastNonSpace - strEnd + 1);
+    }
+#endif
 
     if (mode < 0)
         goto copy_remainder;    /* skip first name */

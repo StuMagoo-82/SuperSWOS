@@ -7,9 +7,11 @@
  * began with -- never a whole team, so a world that is brought up to date keeps its new skills under the player's names.
  *
  * One line a team or player, its fields between '|':
- *   T|file|ordinal|its name in the file|name|coach|first kit|second kit        ("-": as it was; a kit: five bytes, hex)
+ *   T|file|ordinal|its name in the file|name|coach|first kit|second kit        ("-": as it was; a kit: five bytes, hex, and
+ *                                                                              four more, its shorts' and socks' designs)
  *   P|place|nation|position|his name in the file|name|looks                    (the T line's; looks: face, byte 25, hex)
  */
+#include "icons.h"
 #include "world_edit.h"
 
 #ifdef SWOS_SDL_BUILD
@@ -17,6 +19,8 @@
 #include "mod_api.h"
 #include "mod_hooks.h"
 #include "custom_team.h"
+#include "kit_parts.h"
+#include "kit_patterns.h"
 #include "menu_system.h"
 #include "mjson.h"
 #include "player_hair.h"
@@ -35,7 +39,7 @@
 enum { CAREER = 4, KIT = 5, NATIONAL_FIRST = 80, NATIONAL_LAST = 85, NAME = 21, TEAM_NAME = 16, COACH = 22, FACE_ROW = 23, NAME_ROW = 39 };
 
 typedef struct { uint8_t place, nat, pos, renamed, looks, face, byte25; char was[24], name[24]; } WePlayer;
-typedef struct { uint8_t file, ordinal, kits, renamed, coached; uint8_t kit[2][KIT]; char was[18], name[18], coach[24]; int32_t n; WePlayer *p; } WeTeam;
+typedef struct { uint8_t file, ordinal, kits, renamed, coached; uint8_t kit[2][KIT]; KitParts parts[2]; char was[18], name[18], coach[24]; int32_t n; WePlayer *p; } WeTeam;
 typedef struct { WeTeam *t; int32_t n; uint32_t key; } WeSet;
 
 static WeSet    s_live, s_career;       /* the world's now; those the career in memory began with */
@@ -138,6 +142,11 @@ static char *set_text(const WeSet *s)   /* (malloc'd) */
             const uint8_t *b = e->kit[k];
             snprintf(w, sizeof w, e->kits >> k & 1 ? "|%02x%02x%02x%02x%02x" : "|-", b[0], b[1], b[2], b[3], b[4]);
             put(&t, w);
+            const KitParts *d = &e->parts[k];
+            if ((e->kits >> k & 1) && KitParts_Any(d)) {
+                snprintf(w, sizeof w, "%02x%02x%02x%02x", d->shorts, d->shorts2, d->socks, d->socks2);
+                put(&t, w);
+            }
         }
         put(&t, ";");
         for (int32_t k = 0; k < e->n; k++) {
@@ -200,6 +209,10 @@ static void set_read(WeSet *s, const char *text, size_t len)
                 for (int32_t i = 0; i < KIT; i++)
                     team->kit[k][i] = (uint8_t)b[i];
                 team->kits |= (uint8_t)(1 << k);
+                if (strlen(f[6 + k]) >= 18 && sscanf(f[6 + k] + 10, "%2x%2x%2x%2x", &b[0], &b[1], &b[2], &b[3]) == 4) {
+                    team->parts[k] = (KitParts){ (uint8_t)b[0], (uint8_t)b[1], (uint8_t)b[2], (uint8_t)b[3] };
+                    KitParts_Tidy(&team->parts[k]);
+                }
             }
         } else if (fields == 7 && !strcmp(f[0], "P") && team) {
             WePlayer *q = player_add(team);
@@ -341,6 +354,27 @@ static void kits_put(const WeTeam *e, TeamFile *t)
         memcpy(&t->secShirtType, e->kit[1], KIT);
 }
 
+/* A kit's shorts and socks (kit_parts.c), by its team's name. */
+int32_t WorldEdit_Parts(const char *name, const uint8_t key[5], KitParts *out)
+{
+    const WeSet *s = active();
+    for (int32_t i = 0; s && i < s->n; i++) {
+        const WeTeam *e = &s->t[i];
+        if (!e->kits || strcmp(e->renamed ? e->name : e->was, name) != 0)
+            continue;
+        for (int32_t k = 0; k < 2; k++) {
+            uint8_t its[KIT_KEY];
+            const uint8_t *b = e->kit[k];
+            KitParts_Key(b[0], b[1], b[2], b[3], b[4], its);
+            if ((e->kits >> k & 1) && memcmp(its, key, KIT_KEY) == 0) {
+                *out = e->parts[k];
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
 void WorldEdit_Teams(TeamFileEx *t, int32_t n)
 {
     const WeSet *s = active();
@@ -349,6 +383,7 @@ void WorldEdit_Teams(TeamFileEx *t, int32_t n)
         const WeTeam *e = team_of(s, file, t[i].team.teamOrdinal);
         if (e) {
             if (e->renamed) {
+                NewKits_Renamed(&t[i].team, e->name);
                 memset(t[i].team.teamName, 0, sizeof t[i].team.teamName);
                 memcpy(t[i].team.teamName, e->name, strlen(e->name));
             }
@@ -489,14 +524,22 @@ static void put_back(const TeamFileEx *team, const PlayerFile *more)
     shown_again();
 }
 
-static void on_restore(MenuEntry *e) { (void)e; put_back(&s_ed.orig, s_ed.origMore); }
+static void on_restore(MenuEntry *e)
+{
+    KitParts own[2];
+    (void)e;
+    KitParts_Default(&s_ed.orig.team, 0, &own[0]);
+    KitParts_Default(&s_ed.orig.team, 1, &own[1]);
+    KitParts_EditSet(own);
+    put_back(&s_ed.orig, s_ed.origMore);
+}
 static void on_more(MenuEntry *e)
 {
     more_swap();
     shown_again();
     (void)e;
 }
-void WorldEdit_Undo(void) { put_back(&s_ed.was, s_ed.wasMore); }
+void WorldEdit_Undo(void) { KitParts_EditUndo(); put_back(&s_ed.was, s_ed.wasMore); }
 void WorldEdit_BeforeOK(void)
 {
     if (s_ed.page)
@@ -634,6 +677,14 @@ static void keep_changes(const TeamFileEx *real, const PlayerFile *realMore)
     memcpy(t.kit[0], &now->prShirtType, KIT);
     memcpy(t.kit[1], &now->secShirtType, KIT);
     t.kits = (uint8_t)((memcmp(t.kit[0], &orig->prShirtType, KIT) != 0) | (memcmp(t.kit[1], &orig->secShirtType, KIT) != 0) << 1);
+    for (int32_t k = 0; k < 2; k++) {
+        KitParts_Of(now, k, &t.parts[k]);
+        KitParts own;
+        KitParts_Default(orig, k, &own);
+        if (memcmp(&own, &t.parts[k], sizeof own) != 0)
+            t.kits |= (uint8_t)(1 << k);
+    }
+    KitParts_Forget(now);               /* (these are the world's: a career begun before has its own) */
     players_differ(&t, s_ed.team.players, real->players, s_ed.orig.players, 0);
     players_differ(&t, s_ed.more, realMore, s_ed.origMore, 16);
 
@@ -738,6 +789,8 @@ static const char *world_shown(void)
     static char t[40];
     if (TeamDb_SeasonYear())
         snprintf(t, sizeof t, "SEASON %d-%02d", (int)TeamDb_SeasonYear(), (int)((TeamDb_SeasonYear() + 1) % 100));
+    else if (World_Icons())
+        snprintf(t, sizeof t, "ICONS");
     else
         snprintf(t, sizeof t, "%s", w == WORLD_2627 ? "WORLD 2026-27" : w == WORLD_8485 ? "EUROPE 1984-85" : "WORLD 1996-97");
     return t;

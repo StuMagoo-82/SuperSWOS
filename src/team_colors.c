@@ -356,6 +356,10 @@ GetTeamKitsSimilarityFactor(
 restart:
     st1 = KitPattern_Base((uint8_t)d0_shirtType1);     /* (a pattern of ours counts as its original's) */
     st2 = KitPattern_Base((uint8_t)d4_shirtType2);
+    if (KitPattern_Ext((uint8_t)d0_shirtType1) == 7)   /* (KIT_TRIM: a collar and cuffs make no clash: a plain shirt) */
+        st1 = SHIRT_ORDINARY;
+    if (KitPattern_Ext((uint8_t)d4_shirtType2) == 7)
+        st2 = SHIRT_ORDINARY;
     d1 = d1_stripes1;
     d2 = d2_basic1;
     d3 = d3_shorts1;
@@ -864,7 +868,7 @@ SetInGameTeamsPrimaryColors(TeamFile *team1File, TeamFile *team2File)
     }
 
     /* Try bottom team's primary basic color (only if stripes != 0, i.e. not already tried) */
-    if (team2File->prStripesColor != 0) {
+    if (team2File->prStripesColor != 0 && KitPattern_Ext(team2File->prShirtType) != 7) {
         if (isSingleColorKitSimilar(team2File->prBasicColor, team1File)) {
             convertTeamKitColorsWithFixedColors(
                 SHIRT_ORDINARY,
@@ -899,7 +903,7 @@ SetInGameTeamsPrimaryColors(TeamFile *team1File, TeamFile *team2File)
     }
 
     /* Try bottom team's secondary basic color (only if sec stripes != 0) */
-    if (team2File->secStripesColor != 0) {
+    if (team2File->secStripesColor != 0 && KitPattern_Ext(team2File->secShirtType) != 7) {
         if (isSingleColorKitSimilar(team2File->secBasicColor, team1File)) {
             convertTeamKitColorsWithFixedColors(
                 SHIRT_ORDINARY,

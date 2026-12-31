@@ -10,6 +10,8 @@ static const char *const kTags[WORLD_COUNT] = {
 };
 
 static WorldId s_world = WORLD_9697;
+static int32_t s_icons;                 /* (SuperSWOS: 96/97 with ICONS' squads, icons.h) */
+int32_t World_Icons(void) { return s_icons; }
 /* OPTIONS -> WORLD (menus.c ChangeWorld): the world SWOS.ini names -- its WorldId: 0 96/97,
  * 1 2026-27, 2 Europe 1984-85 --, which the game plays from its next start; the row draws it. */
 uint16_t _worldOption;
@@ -41,12 +43,12 @@ WorldId (World_Current)(void)       /* (parenthesised: SWOS_WORLDS=0 makes it a 
 
 const char *World_TagOf(WorldId w)
 {
-    return (uint32_t)w < WORLD_COUNT ? kTags[w] : NULL;
+    return (uint32_t)w < WORLD_COUNT ? kTags[w] : w == WORLD_ICONS ? "icons" : NULL;
 }
 
 const char *World_Tag(void)
 {
-    return kTags[s_world];
+    return s_icons ? "icons" : kTags[s_world];
 }
 
 /* By hand: the Amiga build has no C library (-nostdlib). */
@@ -63,7 +65,7 @@ int32_t World_FromTag(const char *tag)
         for (int32_t i = 0; i < WORLD_COUNT; i++)
             if (same(tag, kTags[i]))
                 return i;
-    return -1;
+    return tag && same(tag, "icons") ? WORLD_ICONS : -1;
 }
 
 #ifndef SWOS_SDL_BUILD
@@ -86,7 +88,8 @@ int32_t World_Set(const char *tag)
     const int32_t w = World_FromTag(tag);
     if (w < 0 || (!SWOS_WORLDS && w != WORLD_9697))    /* (SWOS_WORLDS=0: 96/97 alone) */
         return -1;
-    s_world = (WorldId)w;
+    s_icons = w == WORLD_ICONS;
+    s_world = s_icons ? WORLD_9697 : (WorldId)w;
     {
         extern void Currency_Apply(void);
         Currency_Apply();               /* (a euro world's money sign: string_utils.c) */

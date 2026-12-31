@@ -8,8 +8,9 @@
  *
  * Multi-touch: the stick and FIRE are held at once, each by its own finger. The stick is 8-way, 45
  * degrees each, nothing inside its dead zone (SWOS's stick is digital). They go when a game
- * controller's button is pressed (it is player 1's then), and come back with the next touch -- not
- * on a controller merely being there: a phone can report one nobody holds (the iOS simulator's).
+ * controller is found or played (it is player 1's then), and come back with the next touch, or when
+ * the last controller has gone. A phone can report one nobody holds (the iOS simulator's): the touch
+ * that would steer brings them back.
  *
  * That is AUTO, the default; [input] touch_controls (OPTIONS -> CONTROLS, ON-SCREEN) can say ALWAYS
  * (never hidden) or NEVER (never drawn): a handheld with its own controls, the Retroid / AYN kind,
@@ -140,12 +141,33 @@ void TouchControls_ReleaseAll(void)
         release_all();
 }
 
+/* A controller connected (Bluetooth, or there from the start), or any of it used: its buttons, D-pad and stick -- one SDL has
+ * no layout for too, as a handheld's own may be. */
+static int pad_event(const SDL_Event *e)
+{
+    switch (e->type) {
+    case SDL_CONTROLLERBUTTONDOWN:
+    case SDL_JOYBUTTONDOWN:
+        return 1;
+    case SDL_JOYHATMOTION:
+        return e->jhat.value != SDL_HAT_CENTERED;
+    case SDL_JOYAXISMOTION:                     /* (its first two are the stick; a trigger may rest at one end) */
+        return e->jaxis.axis < 2 && (e->jaxis.value > 16000 || e->jaxis.value < -16000);
+    case SDL_JOYDEVICEADDED:                    /* (a remote or a keyboard can be a bare joystick: those when used) */
+        return SDL_IsGameController(e->jdevice.which);
+    default:
+        return 0;
+    }
+}
+
 /* An event; w, h the renderer's output size (platform_sdl.c). */
 void TouchControls_HandleEvent(const SDL_Event *e, int w, int h)
 {
     Circle stick, fire;
     Box pause, esc, chat;
-    if (e->type == SDL_CONTROLLERBUTTONDOWN) {
+    if (e->type == SDL_JOYDEVICEREMOVED && SDL_NumJoysticks() == 0)
+        s_hidden = 0;                           /* (its battery gone, or switched off) */
+    if (pad_event(e)) {
         if (!s_hidden && s_mode == TOUCH_CONTROLS_AUTO) { s_hidden = 1; release_all(); }
         return;
     }

@@ -524,6 +524,12 @@ int32_t SuperPitches_BallAt(const uint8_t *frame, int32_t x, int32_t y, uint8_t 
     return 1;
 }
 
+/* On snow the ball is orange (mod_hdsprites.c draws its own). */
+int32_t SuperPitches_OrangeBall(void)
+{
+    return Mods_IsOn(SLUG) && (s_ground == GROUND_WINTER || s_ground == GROUND_FROSTY) && ModApi_SettingInt(SLUG, "orange", 1);
+}
+
 /* The shown frame given its colours (platform_sdl.c, an ARGB pixel each): the ground's put in. NULL asks whether there is any to do. */
 static int32_t picture_colours(uint32_t *argb, int32_t pitch)
 {

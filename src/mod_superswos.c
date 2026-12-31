@@ -15,6 +15,9 @@
 #include "platform_sdl.h"
 #include "display.h"
 #include "gfx.h"
+#include "hd_sprites.h"
+#include "icons.h"
+#include "look_preview.h"
 #include "update_notice.h"
 #include "../third_party/stb_image/stb_image.h"
 
@@ -33,7 +36,7 @@ enum { LOGO_TOP = 8, LOGO_H = 66, SCREEN_H = 272 };
 
 static uint8_t *s_with;                 /* the picture with the logo in it */
 static const uint8_t *s_of;             /* made from */
-static int32_t s_ofW, s_ofH;
+static int32_t s_ofW, s_ofH, s_ofHd;
 
 /* `logo` (lw x lh) into `out` (w x h) at x, y, dw x dh: each pixel the mean of those it covers, blended by its alpha. */
 static void set_in(uint8_t *out, int32_t w, int32_t h, const uint8_t *logo, int32_t lw, int32_t lh, int32_t x, int32_t y,
@@ -60,9 +63,83 @@ static void set_in(uint8_t *out, int32_t w, int32_t h, const uint8_t *logo, int3
         }
 }
 
+/* ICONS' own: its name under the logo, and six of its great players beside it, as the game draws them, in their countries'
+ * strips (Stuart's six). */
+extern int DataJson_LoadTeamFileForCountry(int countryNum, unsigned char *teamFileBuf, int maxTeams);
+static void icons_in(uint8_t *made, int32_t w, int32_t h)
+{
+    enum { MEN = 6, BIG = 3, TOP = 24, TAG_TOP = 76, TAG_H = 15 };
+    static const int16_t kAt[MEN] = { -168, -131, -94, 94, 131, 168 };
+    static uint8_t man[MEN][LOOK_PICTURE_W * LOOK_PICTURE_H * 4];
+    static HdPicture fine[MEN];                 /* (and with HD Sprites on) */
+    static int32_t made_[2];
+    const int32_t hd = HdSprites_On() != 0;
+    int32_t men = made_[hd];
+    extern int32_t LookPreview_Hd(const TeamFileEx *team, int32_t player, HdPicture *out);
+    static const struct { const char *name, *nation; } kWho[MEN] = {
+        { "DIEGO MARADONA", "ARGENTINA" }, { "PELE", "BRAZIL" }, { "CARLOS VALDERRAMA", "COLOMBIA" },
+        { "ZINEDINE ZIDANE", "FRANCE" }, { "ALAN SHEARER", "ENGLAND" }, { "JIMMY JOHNSTONE", "SCOTLAND" },
+    };
+    if (!men) {
+        uint8_t *buf = (uint8_t *)malloc(2 + 256 * sizeof(TeamFileEx));
+        for (int32_t file = 80; buf && file <= 85; file++) {            /* (the national teams' files, for their kits) */
+            const int32_t n = DataJson_LoadTeamFileForCountry(file, buf, 256);
+            for (int32_t i = 0; i < n; i++) {
+                TeamFileEx *t = (TeamFileEx *)(buf + 2) + i;
+                for (int32_t k = 0; k < MEN; k++) {
+                    IconMan m;
+                    if (strncmp((const char *)t->team.teamName, kWho[k].nation, 17) != 0)
+                        continue;
+                    for (int32_t id = 0, all = Icons_All(); id < all; id++)
+                        if (Icons_Man(id, &m) && strncmp((const char *)m.p.playerName, kWho[k].name, 22) == 0) {
+                            t->players[0] = m.p;
+                            men += hd ? LookPreview_Hd(t, 0, &fine[k]) : LookPreview_Picture(t, 0, man[k]);
+                            break;
+                        }
+                }
+            }
+        }
+        free(buf);
+        made_[hd] = men;
+        for (int32_t k = 0; hd && k < MEN; k++)             /* (no shadow behind them) */
+            for (int32_t j = 0; fine[k].rgba && j < (fine[k].w * HD_FINER + 2) * (fine[k].h * HD_FINER + 2); j++)
+                if (fine[k].rgba[j * 4 + 3] != 255)
+                    fine[k].rgba[j * 4 + 3] = 0;
+        fprintf(stderr, "[icons] beside the logo: %d of %d\n", (int)men, (int)MEN);
+    }
+    for (int32_t i = 0; men && i < MEN; i++) {          /* (whole blocks, as the game's own pixels: no softening) */
+        const float one = (float)h * BIG / SCREEN_H;
+        const float x0 = (float)w / 2 + (float)h * kAt[i] / SCREEN_H - one * LOOK_PICTURE_W / 2, y0 = (float)h * TOP / SCREEN_H;
+        if (hd) {
+            const float cell = one / HD_FINER;
+            const int32_t aw = fine[i].w * HD_FINER + 2, ah = fine[i].h * HD_FINER + 2;
+            if (fine[i].rgba)
+                set_in(made, w, h, fine[i].rgba, aw, ah, (int32_t)(x0 - one * HD_ROOM_X - cell + 0.5f), (int32_t)(y0 - one * HD_ROOM_Y - cell + 0.5f),
+                       (int32_t)((float)aw * cell + 0.5f), (int32_t)((float)ah * cell + 0.5f));
+            continue;
+        }
+        for (int32_t y = 0; y < (int32_t)(one * LOOK_PICTURE_H); y++)
+            for (int32_t x = 0; x < (int32_t)(one * LOOK_PICTURE_W); x++) {
+                const int32_t px = (int32_t)x0 + x, py = (int32_t)y0 + y;
+                const uint8_t *p = man[i] + ((int32_t)((float)y / one) * LOOK_PICTURE_W + (int32_t)((float)x / one)) * 4;
+                if (p[3] && px >= 0 && px < w && py >= 0 && py < h)
+                    memcpy(made + ((size_t)py * w + px) * 4, p, 3);
+            }
+    }
+    char path[1200];
+    int lw = 0, lh = 0, n = 0;
+    snprintf(path, sizeof path, "%s/icons/tag.png", ModApi_ModDir(SLUG));
+    uint8_t *tag = stbi_load(path, &lw, &lh, &n, 4);
+    if (tag) {
+        const int32_t dh = h * TAG_H / SCREEN_H, dw = dh * lw / lh;
+        set_in(made, w, h, tag, lw, lh, (w - dw) / 2, h * TAG_TOP / SCREEN_H, dw, dh);
+    }
+    stbi_image_free(tag);
+}
+
 static const uint8_t *with_logo(const uint8_t *picture, int32_t w, int32_t h)
 {
-    if (s_with && s_of == picture && s_ofW == w && s_ofH == h)
+    if (s_with && s_of == picture && s_ofW == w && s_ofH == h && s_ofHd == HdSprites_On())
         return s_with;
     char path[1200];
     int lw = 0, lh = 0, n = 0;
@@ -73,6 +150,8 @@ static const uint8_t *with_logo(const uint8_t *picture, int32_t w, int32_t h)
         memcpy(made, picture, (size_t)w * h * 4);
         const int32_t dh = h * LOGO_H / SCREEN_H, dw = dh * lw / lh;
         set_in(made, w, h, logo, lw, lh, (w - dw) / 2, h * LOGO_TOP / SCREEN_H, dw, dh);
+        if (World_Icons())
+            icons_in(made, w, h);
     }
     stbi_image_free(logo);
     free(s_with);
@@ -80,6 +159,7 @@ static const uint8_t *with_logo(const uint8_t *picture, int32_t w, int32_t h)
     s_of = picture;
     s_ofW = w;
     s_ofH = h;
+    s_ofHd = HdSprites_On();
     return made;
 }
 

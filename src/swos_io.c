@@ -638,6 +638,52 @@ int swos_io_load_data_alloc(const char *name, uint8_t **out_buf, uint32_t *out_s
     return load_alloc_path(swos_data_path(name, path, sizeof(path)), out_buf, out_size);
 }
 
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+void swos_make_dir(const char *dir) { _mkdir(dir); }
+#else
+#include <unistd.h>
+void swos_make_dir(const char *dir) { mkdir(dir, 0755); }
+#endif
+
+int swos_file_write(const char *path, const uint8_t *buf, uint32_t size, const char *backup)
+{
+    char part[1320];
+    if (snprintf(part, sizeof part, "%s.part", path) >= (int)sizeof part)
+        return 1;
+    FILE *f = fopen(part, "wb");
+    if (!f)
+        return 1;
+    int ok = fwrite(buf, 1, size, f) == size;
+    ok = fflush(f) == 0 && ok;
+#if !defined(_WIN32) && !defined(SWOS_WASM_BUILD) && !defined(SWOS_SWITCH_BUILD)
+    fsync(fileno(f));
+#endif
+    ok = fclose(f) == 0 && ok;
+    if (!ok) {                          /* (a full disk: the old one stays) */
+        remove(part);
+        return 1;
+    }
+    if (backup) {
+        remove(backup);
+        rename(path, backup);
+    }
+#if defined(_WIN32)
+    ok = MoveFileExA(part, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != 0;
+#else
+#if defined(SWOS_SWITCH_BUILD)
+    remove(path);                       /* (its rename takes no name in use) */
+#endif
+    ok = rename(part, path) == 0;
+#endif
+    if (!ok && backup)
+        rename(backup, path);
+    if (!ok)
+        remove(part);
+    return !ok;
+}
+
 int swos_io_save(const uint8_t *name, const uint8_t *buf, uint32_t size)
 {
     char path[1280];

@@ -368,6 +368,10 @@ uint16_t GetTextWidth(uint8_t *text, uint8_t *charsTable)
     return width;
 }
 
+#ifdef SWOS_SDL_BUILD
+static int32_t s_align = -1;        /* how the words now being drawn were asked for: -1 from x, 0 round it, 1 up to it */
+#endif
+
 /* ================================================================
  * DrawMenuText
  *
@@ -388,6 +392,9 @@ uint16_t DrawMenuText(uint16_t x, uint16_t y, uint16_t color,
     int16_t curX = (int16_t)x;
     int16_t nextX = curX;
     uint8_t ch;
+#ifdef SWOS_SDL_BUILD
+    const uint8_t *const words = text;
+#endif
 
     while ((ch = *text++) != 0) {
         if (ch < ' ')               /* (as GetTextWidth) */
@@ -431,7 +438,9 @@ uint16_t DrawMenuText(uint16_t x, uint16_t y, uint16_t color,
 #ifdef SWOS_SDL_BUILD
     {   /* (SuperSWOS: TV Menus, dark letters on the charcoal) */
         extern void MenuLook_Text(int32_t x, int32_t y, int32_t w, int32_t h, int32_t colour);
+        extern void HdMenus_Word(int32_t x, int32_t y, int32_t w, int32_t colour, const uint8_t *text, const uint8_t *chars, int32_t align);
         MenuLook_Text((int16_t)x, (int16_t)y, nextX - (int16_t)x, 8, color);
+        HdMenus_Word((int16_t)x, (int16_t)y, nextX - (int16_t)x, color, words, charsTable, s_align);    /* (and in HD: hd_menus.c) */
     }
 #endif
     return (uint16_t)nextX;
@@ -448,7 +457,14 @@ uint16_t DrawMenuTextRightAligned(uint16_t x, uint16_t y, uint16_t color,
 {
     uint16_t textWidth = GetTextWidth(text, charsTable);
     uint16_t startX = x - textWidth + 1;
+#ifdef SWOS_SDL_BUILD
+    s_align = 1;
+    const uint16_t end = DrawMenuText(startX, y, color, text, charsTable);
+    s_align = -1;
+    return end;
+#else
     return DrawMenuText(startX, y, color, text, charsTable);
+#endif
 }
 
 /* ================================================================
@@ -463,5 +479,12 @@ uint16_t DrawMenuTextCentered(uint16_t x, uint16_t y, uint16_t color,
     uint16_t textWidth = GetTextWidth(text, charsTable);
     uint16_t halfWidth = (textWidth + 1) >> 1;
     uint16_t startX = x - halfWidth;
+#ifdef SWOS_SDL_BUILD
+    s_align = 0;
+    const uint16_t end = DrawMenuText(startX, y, color, text, charsTable);
+    s_align = -1;
+    return end;
+#else
     return DrawMenuText(startX, y, color, text, charsTable);
+#endif
 }

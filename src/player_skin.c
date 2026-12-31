@@ -7,6 +7,7 @@
  * The data's own face must be the one the line says, so a player whose looks were edited keeps his. With the mod off, or
  * online, everybody is as his record has him.
  */
+#include "icons.h"
 #include "player_skin.h"
 #include "player_hair.h"
 #include "game_types.h"
@@ -46,7 +47,7 @@ static uint32_t name_hash(const char *s)
 
 static void lines_read(int32_t world)
 {
-    const char *dir = ModApi_ModDir("livingcareer"), *of = world == WORLD_8485 ? "8485" : world == WORLD_9697 ? "9697" : "2627";
+    const char *dir = ModApi_ModDir("livingcareer"), *of = World_Icons() ? "icons" : world == WORLD_8485 ? "8485" : world == WORLD_9697 ? "9697" : "2627";
     char path[1024];
     uint32_t len = 0;
     free(s_line);

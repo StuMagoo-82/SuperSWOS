@@ -31,6 +31,7 @@ extern uint16_t _pitchNumberAndType;   /* low byte: the pitch condition 0-6 */
 #include "build_info.h"
 #include "display.h"
 #include "endian_helpers.h"
+#include "hd_sprites.h"
 #include "game_types.h"
 #include "sprites.h"            /* Sprite_WalkedOff */
 #include "miniz_swos.h"
@@ -555,7 +556,7 @@ void ReplayRec_CaptureSprites(void)
         if (Sprite_WalkedOff(s, g))
             continue;               /* (walked off into the tunnel: not drawn either) */
         p = s_rec.frms + s_rec.frmsLen;
-        BE_WRITE_U16(p, (uint16_t)image);
+        BE_WRITE_U16(p, PlayerLooks_ToReplay(image));
         BE_WRITE_U16(p + 2, (uint16_t)(s->x.s.i - g->centerX));
         BE_WRITE_U16(p + 4, (uint16_t)(s->y.s.i - g->centerY - s->z.s.i));
         s_rec.frmsLen += SPRITE_BYTES;
@@ -1885,7 +1886,7 @@ static void perspective_shifts(uint32_t f, int32_t who, const uint8_t *sp, uint1
             int32_t ball = o[0] == SRP_SEEN_BALL, best = -1, bestArea = 0;
             for (i = 0; i < sprites; i++) {
                 const uint8_t *q = sp + (size_t)i * SPRITE_BYTES;
-                uint16_t image = BE_READ_U16(q);
+                uint16_t image = PlayerLooks_FromReplay(BE_READ_U16(q));
                 const SpriteGraphics *g = graphics(image);
                 int32_t area;
                 if (used[i] || image == SPR_BALL_SHADOW_IMAGE || !g)
@@ -2338,6 +2339,7 @@ void ReplayV2_DrawFrame(void)
     s_frameMinute = BE_READ_U16(h + 16);
     DrawAnimatedPatterns();
     ModHooks_ReplayFrameBegin(modFirst, fresh);     /* (under the sprites: the weather mod's mud) */
+    HdSprites_Begin();
     s_modLastCursor = s_play.cursor;
 
     origin = Render_CameraX();
@@ -2352,7 +2354,7 @@ void ReplayV2_DrawFrame(void)
         perspective_shifts(s_play.cursor, s_perspective, sp, sprites, shift);
     for (i = 0; i < sprites; i++, sp += SPRITE_BYTES) {
         extern int _menu_draw_x_offset;
-        uint16_t image = BE_READ_U16(sp);
+        uint16_t image = PlayerLooks_FromReplay(BE_READ_U16(sp));
         ModHooks_ReplaySprite(image, (int16_t)BE_READ_U16(sp + 2), (int16_t)BE_READ_U16(sp + 4));
         /* Where it lands on screen: the world position through the playback camera, as
          * live drawing does -- moved to where a player's screen had it, when that is
@@ -2376,14 +2378,19 @@ void ReplayV2_DrawFrame(void)
             int16_t blitX = (int16_t)(sx - _menu_draw_x_offset);
             /* (a mod's own drawing of it in its place: the frame's column is sx) */
             extern int32_t ModHooks_ReplaySpriteDraw(uint16_t, int16_t, int16_t, int16_t, int16_t);
-            if (ModHooks_ReplaySpriteDraw(image, (int16_t)BE_READ_U16(sp + 2), (int16_t)BE_READ_U16(sp + 4), sx, sy))
+            HdSprites_GoalBegin(image, sx, sy);
+            const int32_t drawn = ModHooks_ReplaySpriteDraw(image, (int16_t)BE_READ_U16(sp + 2), (int16_t)BE_READ_U16(sp + 4), sx, sy);
+            if (!drawn && !HdSprites_Draw(g, sx, sy))
+                DarkenRectangle(image, blitX, sy);
+            HdSprites_GoalEnd();
+            if (drawn)
                 continue;
-            DarkenRectangle(image, blitX, sy);
             if (s_trace)
                 trace_sprite(g->ordinal, (int16_t)(blitX + _menu_draw_x_offset), sy);
         }
     }
 
+    HdSprites_End();
     { extern void ModHooks_SpritesEnd(void); ModHooks_SpritesEnd(); }   /* (a mod's: what is left among the sprites) */
     draw_prediction(s_play.cursor, origin, camY);
 

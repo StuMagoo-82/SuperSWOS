@@ -4809,6 +4809,9 @@ static uint32_t pickRandomTrialistOriginValue(uint8_t countryByte, uint16_t avoi
 {
     uint8_t nationality;
     uint8_t posFlags;
+#ifdef SWOS_SDL_BUILD
+    int32_t tries = 0;
+#endif
 
 restart:;
     uint8_t *nameDst = _trialistNameBuffer;
@@ -4909,6 +4912,20 @@ restart:;
     }
 
     *nameDst = 0;  /* null-terminate */
+
+#ifdef SWOS_SDL_BUILD
+    {   /* (SuperSWOS's ICONS: everybody is in a career once, so a trialist is never given a name of theirs, nor another's) */
+        extern int32_t LivingCareer_IconsHaveName(const char *name);
+        if (LivingCareer_IconsHaveName((const char *)_trialistNameBuffer)) {
+            if (++tries < 400)
+                goto restart;
+            char was[24];                       /* (a country of one-name men: with an initial) */
+            snprintf(was, sizeof was, "%s", (const char *)_trialistNameBuffer);
+            for (int32_t k = 0; k < 26 && LivingCareer_IconsHaveName((const char *)_trialistNameBuffer); k++)
+                snprintf((char *)_trialistNameBuffer, 23, "%c. %.19s", (char)('A' + (Rand2() + k) % 26), was);
+        }
+    }
+#endif
 
     /* Return packed result: nationality in low byte, posFlags in bits 8-12 */
     return ((uint32_t)posFlags << 8) | (uint32_t)nationality;

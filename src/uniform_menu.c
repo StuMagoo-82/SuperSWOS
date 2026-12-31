@@ -34,7 +34,11 @@
 #include "kit_variants.h"
 #include "uniform.h"
 #include "kit_art.h"
+#include "hd_art.h"
+#include "hd_menus.h"
+#include "kit_parts.h"
 #include "kit_patterns.h"
+#include "mod_api.h"
 #include "display.h"
 #include "menu_load_json.h"
 #include "menu_symbols.h"
@@ -125,6 +129,42 @@ void Uniform_OwnSet(const uint8_t in[UNIFORM_OWN_BYTES])
     s_own.set = 1;
 }
 
+int32_t Uniform_OwnPartsGet(uint8_t out[UNIFORM_OWN_PARTS])
+{
+    int32_t any = 0;
+    for (int32_t i = 0; i < 4; i++) {
+        const KitParts *p = i < 2 ? &s_own.kit[i].parts : &s_own.was[i - 2].parts;
+        any |= KitParts_Any(p);
+        out[i * 4] = p->shorts; out[i * 4 + 1] = p->shorts2; out[i * 4 + 2] = p->socks; out[i * 4 + 3] = p->socks2;
+    }
+    return s_own.set && any;
+}
+
+void Uniform_OwnPartsSet(const uint8_t in[UNIFORM_OWN_PARTS])
+{
+    for (int32_t i = 0; i < 4; i++) {
+        KitParts *p = i < 2 ? &s_own.kit[i].parts : &s_own.was[i - 2].parts;
+        *p = (KitParts){ in[i * 4], in[i * 4 + 1], in[i * 4 + 2], in[i * 4 + 3] };
+        KitParts_Tidy(p);
+    }
+}
+
+int32_t Uniform_OwnParts(const char *name, const uint8_t key[5], KitParts *out)
+{
+    if (!own_here() || strncmp((const char *)_careerTeam.team.teamName, name, 17) != 0)
+        return 0;
+    for (int32_t i = 0; i < 2; i++) {
+        const KitLook *k = &s_own.kit[i];
+        uint8_t its[KIT_KEY];
+        KitParts_Key(k->type, k->stripes, k->basic, k->shorts, k->socks, its);
+        if (memcmp(its, key, KIT_KEY) == 0) {
+            *out = k->parts;
+            return 1;
+        }
+    }
+    return 0;
+}
+
 void Uniform_Clear(void)
 {
     memset(s_choice, 0, sizeof s_choice);
@@ -154,6 +194,8 @@ int32_t Uniform_Kits(const TeamFile *team1, const TeamFile *team2, TeamFile *kit
 {
     int32_t chosen = choice_of(team1) || choice_of(team2);
 
+    KitParts_Match(0, team1, choice_of(team1) ? &choice_of(team1)->look : NULL);
+    KitParts_Match(1, team2, choice_of(team2) ? &choice_of(team2)->look : NULL);
     effective(team1, kit1);
     effective(team2, kit2);
     if (chosen)
@@ -200,6 +242,7 @@ static struct {
     int32_t     alike;              /* the two kits, kept as chosen, are too alike by that rule */
     int32_t     laidOut;            /* this unpack of the menu has been arranged */
     int32_t     second;             /* the career club's kit being looked at: 1 its second */
+    int32_t     tab[kSides];        /* what the designs shown are of: 0 the shirt, 1 the shorts, 2 the socks */
 } s_menu;
 
 static int32_t s_online = -1;       /* -1 offline; else whether the other side is known */
@@ -241,8 +284,9 @@ static void worn(const TeamGame *game, const TeamFile *kits, KitLook *out)
      * changing the type afterwards starts from the team's colours. */
     KitArt_FromTeam(kits, 0, &pr);
     KitArt_FromTeam(kits, 1, &sec);
-    if (same_look(out, &pr))       out->basic = pr.basic;
-    else if (same_look(out, &sec)) out->basic = sec.basic;
+    memset(&out->parts, 0, sizeof out->parts);
+    if (same_look(out, &pr))       out->basic = pr.basic, out->parts = pr.parts;
+    else if (same_look(out, &sec)) out->basic = sec.basic, out->parts = sec.parts;
 }
 
 /* Run SWOS's kit rule on the two sides as they stand, and put back what it wrote. */
@@ -377,7 +421,9 @@ static MenuEntry *entry_of(int32_t side, int32_t leftOrdinal)
 
 /* The designs past the original's four are entries behind the menu's own: ten a side. */
 enum { kMoreFirst = SelectUniformMenu_HelpMsg + 1, kMore = KIT_DESIGNS - 4 };
-static int32_t side_at(int32_t at) { return at >= kMoreFirst ? at >= kMoreFirst + kMore : at >= SelectUniformMenu_RightShirtType0; }
+/* Over them, each side: an arrow, what they are of, an arrow (SHIRTS, SHORTS, SOCKS: these two in HD only). */
+enum { kTabFirst = kMoreFirst + 2 * kMore, kTabs = 3 };
+static int32_t side_at(int32_t at) { return at >= kTabFirst ? (at - kTabFirst) / kTabs : at >= kMoreFirst ? at >= kMoreFirst + kMore : at >= SelectUniformMenu_RightShirtType0; }
 static int32_t side_of(const MenuEntry *e) { return side_at(e->ordinal); }
 static int32_t design_entry(int32_t side, int32_t i)
 {
@@ -400,11 +446,50 @@ static void draw_shirt(MenuEntry *e)
 static void draw_shorts(MenuEntry *e) { draw_part(e, KIT_ART_SHORTS); }
 static void draw_socks(MenuEntry *e)  { draw_part(e, KIT_ART_SOCKS); }
 
+/* The designs of the shorts or the socks are three of the shirts' boxes, the top ones, the plain one at the left; in the three
+ * under them a -, the second colour and a +. */
+static int32_t part_place(int32_t side, int32_t i, int32_t *row)        /* (from the left: 0..2) */
+{
+    *row = i % 5;
+    return side ? i / 5 : 2 - i / 5;
+}
+static int32_t part_entry(int32_t side, int32_t place, int32_t row) { return design_entry(side, (side ? place : 2 - place) * 5 + row); }
+static uint8_t *part_design(KitLook *k, int32_t tab) { return tab == 1 ? &k->parts.shorts : &k->parts.socks; }
+static uint8_t *part_colour(KitLook *k, int32_t tab) { return tab == 1 ? &k->parts.shorts2 : &k->parts.socks2; }
+
+static void draw_part_box(MenuEntry *e, int32_t side, int32_t i)
+{
+    int32_t row;
+    const int32_t place = part_place(side, i, &row), tab = s_menu.tab[side];
+    KitLook k = s_menu.shown[side];
+    if (row == 0)
+        KitArt_Part(tab == 1 ? HDART_SHORTS_ICON : HDART_SOCKS_ICON, place, e->x, e->y, e->dwWidth, e->dwHeight);
+    else if (place == 1)
+        KitArt_Box((uint8_t)TeamColors_MenuEntry(*part_colour(&k, tab)), e->x + 3, e->y + 3, e->dwWidth - 6, e->dwHeight - 6);
+    else
+        ModApi_DrawText(e->x + e->dwWidth / 2 - ModApi_TextWidth(place ? "+" : "-", 0) / 2, e->y + (e->dwHeight - 7) / 2, 2, place ? "+" : "-", 0);
+}
+
+static void draw_tab(MenuEntry *e)
+{
+    static const char *const kOf[3] = { "SHIRTS", "SHORTS", "SOCKS" };
+    const int32_t n = (e->ordinal - kTabFirst) % kTabs;
+    if (n == 1) {
+        const char *t = kOf[s_menu.tab[side_of(e)]];
+        ModApi_DrawText(e->x + (e->dwWidth - ModApi_TextWidth(t, 1)) / 2, e->y + (e->dwHeight - 5) / 2, 2, t, 1);
+    } else
+        KitArt_Arrow(n ? 1 : -1, e->x, e->y, e->dwWidth, e->dwHeight);
+}
+
 static void draw_icon(MenuEntry *e)
 {
     const int32_t i = e->ordinal >= kMoreFirst ? (e->ordinal - kMoreFirst) % kMore + 4
                                                : (e->ordinal - SelectUniformMenu_LeftShirtType0) % kSideEntries;
     const uint8_t worn = s_menu.shown[side_of(e)].type;
+    if (s_menu.tab[side_of(e)]) {
+        draw_part_box(e, side_of(e), i);
+        return;
+    }
     KitArt_Design(KitDesign_Of(worn) == i ? worn : KitDesign_Type(i), e->x, e->y, e->dwWidth, e->dwHeight);
 }
 
@@ -417,6 +502,9 @@ static void box(MenuEntry *e, MenuEntryFn draw)
 }
 
 /* ---- layout ---- */
+
+static void tab_next(MenuEntry *e);
+static void tab_back(MenuEntry *e);
 
 /* Rows of one side, as offsets from the .mnu's own (which suit the Amiga's art): the
  * Jaguar's shirt is 12 px taller than the Amiga's, its shorts 7 and its socks 10, and
@@ -458,6 +546,21 @@ static void lay_out(void)
             box(e, draw_icon);
         }
 
+        /* the bar over them */
+        for (i = 0; i < kTabs; i++) {
+            MenuEntry *e = CalcMenuEntryAddress((uint16_t)(kTabFirst + side * kTabs + i));
+            *e = *CalcMenuEntryAddress((uint16_t)design_entry(side, 0));
+            e->ordinal = (uint16_t)(kTabFirst + side * kTabs + i);
+            e->x = (int16_t)(left + (i == 0 ? 0 : i == 1 ? 11 : 46));
+            e->y = (int16_t)(top - 14);
+            e->dwWidth = (uint16_t)(i == 1 ? 34 : 10);
+            e->dwHeight = 12;
+            box(e, draw_tab);
+            e->onSelect = i ? tab_next : tab_back;
+            e->isDisabled = i == 1;
+            e->upEntry = -1;
+        }
+
         if (KitArt_Jaguar()) {
             shirt->y -= 12;     shirt->dwHeight += 12;
             shorts->y += 0;     shorts->dwHeight += 7;
@@ -496,6 +599,49 @@ static void lay_out(void)
     }
     if (!s_menu.editable[kLeft] || !s_menu.team[kLeft])
         CalcMenuEntryAddress(SelectUniformMenu_Ok)->upEntry = SelectUniformMenu_RightReset;
+    ((Menu *)_currentMenu)->numEntries = kTabFirst + 2 * kTabs;
+}
+
+/* Which boxes are up, and the ways between them: again each time the menu is drawn. */
+static void lay_tabs(void)
+{
+    const int32_t hd = HdMenus_On() && !KitArt_Jaguar();
+    for (int32_t side = 0; side < kSides; side++) {
+        const int32_t mine = s_menu.team[side] && s_menu.editable[side], first = kTabFirst + side * kTabs;
+        MenuEntry *back = CalcMenuEntryAddress((uint16_t)first), *next = CalcMenuEntryAddress((uint16_t)(first + 2));
+        const int32_t kit = SelectUniformMenu_LeftStripesColor_Dec + (side ? 4 : 0) + side * kSideEntries;      /* (the button level with the top row) */
+        if (!hd || !mine)
+            s_menu.tab[side] = 0;
+        const int32_t tab = s_menu.tab[side], more = tab && *part_design(&s_menu.shown[side], tab);
+        for (int32_t i = 0; i < kTabs; i++)
+            CalcMenuEntryAddress((uint16_t)(first + i))->isInvisible = !hd || !mine;
+        if (!mine)
+            continue;
+        for (int32_t i = 0; i < KIT_DESIGNS; i++) {
+            int32_t row;
+            const int32_t place = part_place(side, i, &row);
+            MenuEntry *e = CalcMenuEntryAddress((uint16_t)design_entry(side, i));
+            e->isInvisible = tab && row > more;
+            e->isDisabled = tab && row == 1 && place == 1;              /* (the colour itself) */
+            if (row == 0)
+                e->upEntry = (int8_t)(!hd ? -1 : first + (place == 0 ? 0 : 2));
+            if (row == 0)
+                e->downEntry = (int8_t)(!tab ? design_entry(side, i + 1) : more ? part_entry(side, place == 0 ? 0 : 2, 1) : SelectUniformMenu_Ok);
+            if (row == 1)
+                e->downEntry = (int8_t)(tab ? SelectUniformMenu_Ok : design_entry(side, i + 1));
+            if (row == 1 && place != 1) {               /* (past the colour, between - and +) */
+                const int32_t across = design_entry(side, 6);
+                int8_t *const in = place ? &e->leftEntry : &e->rightEntry;
+                *in = (int8_t)(tab ? part_entry(side, 2 - place, 1) : across);
+            }
+        }
+        back->rightEntry = (int8_t)(first + 2);
+        next->leftEntry = (int8_t)first;
+        back->leftEntry = (int8_t)(side ? kit : -1);
+        next->rightEntry = (int8_t)(side ? -1 : kit);
+        back->downEntry = (int8_t)part_entry(side, 0, 0);
+        next->downEntry = (int8_t)part_entry(side, 2, 0);
+    }
 }
 
 static uint16_t name_colour(const TeamFileEx *team)
@@ -516,6 +662,12 @@ static void selectUniformMenuOnInit(void)
     which_kit();
 }
 
+static int32_t on_design(int32_t at)     /* (one of the menu's own four a side) */
+{
+    const int32_t i = at - SelectUniformMenu_LeftShirtType0;
+    return i >= 0 && i < 2 * kSideEntries && i % kSideEntries < 4;
+}
+
 static void selectUniformMenuOnDraw(void)
 {
     static char help[72];
@@ -529,6 +681,7 @@ static void selectUniformMenuOnDraw(void)
         return;
     KitArt_Lend();
     lay_out();
+    lay_tabs();
     for (side = 0; side < kSides; side++) {
         MenuEntry *name = CalcMenuEntryAddress((uint16_t)(side ? SelectUniformMenu_RightTeamName
                                                                : SelectUniformMenu_LeftTeamName));
@@ -537,13 +690,21 @@ static void selectUniformMenuOnDraw(void)
         name->fg = (uintptr_t)s_menu.team[side]->team.teamName;
         name->bgColor = name_colour(s_menu.team[side]);
         MenuLook_Club(name, &s_menu.team[side]->team, 0);
-        for (i = 0; i < KIT_DESIGNS; i++)       /* the shirt type in use, picked out */
+        for (i = 0; i < KIT_DESIGNS; i++) {     /* the shirt type in use, picked out */
+            int32_t row;
+            const int32_t place = part_place(side, i, &row), tab = s_menu.tab[side];
             CalcMenuEntryAddress((uint16_t)design_entry(side, i))->bgColor =
-                KitDesign_Of(s_menu.shown[side].type) == i ? kPickedColour : kBoxColour;
+                (tab ? row == 0 && *part_design(&s_menu.shown[side], tab) == place : KitDesign_Of(s_menu.shown[side].type) == i) ? kPickedColour : kBoxColour;
+        }
     }
 
-    on = at >= kMoreFirst ? SelectUniformMenu_LeftShirtType0 : at >= SelectUniformMenu_RightShirtType0 ? at - kSideEntries : at;
-    if (on == SelectUniformMenu_LeftShirts)
+    const int32_t tab = at >= kTabFirst || (at >= kMoreFirst) || on_design(at) ? s_menu.tab[side_at(at)] : 0;
+    on = at >= kTabFirst ? -2 : at >= kMoreFirst ? SelectUniformMenu_LeftShirtType0 : at >= SelectUniformMenu_RightShirtType0 ? at - kSideEntries : at;
+    if (on == -2)
+        text = "DESIGNS OF THE SHIRT, THE SHORTS OR THE SOCKS";
+    else if (tab)
+        text = tab == 1 ? "THE SHORTS: PLAIN, A TRIM, OR A BAR DOWN THE SIDES" : "THE SOCKS: PLAIN, TOPS OF ANOTHER COLOUR, OR HOOPS";
+    else if (on == SelectUniformMenu_LeftShirts)
         text = "HOLD FIRE AND PRESS LEFT/RIGHT OR UP/DOWN TO CHANGE COLOUR";
     else if (on == SelectUniformMenu_LeftShorts || on == SelectUniformMenu_LeftSocks)
         text = "HOLD FIRE AND PRESS LEFT/RIGHT TO CHANGE COLOUR";
@@ -625,11 +786,36 @@ static void shirt_type(int32_t type)
     int32_t side = selected_side();
     if (side < 0)
         return;
+    const int32_t tab = s_menu.tab[side], other = 1 - side;
+    /* Shorts and socks settle no clash of shirts: the other side stays in what the game has it in. */
+    if (tab && s_online < 0 && s_menu.team[other] && !choice_of(&s_menu.team[side]->team) && !choice_of(&s_menu.team[other]->team))
+        Uniform_Choose(&s_menu.team[other]->team, &s_menu.shown[other]);
     KitLook *look = choose(side);
-    look->type = KitDesign_Pressed(look->type, type);
+    if (tab) {
+        int32_t row;
+        const int32_t place = part_place(side, type, &row);
+        uint8_t *design = part_design(look, tab), *colour = part_colour(look, tab);
+        if (row == 0) {
+            const uint8_t main = tab == 1 ? look->shorts : look->socks;
+            if (place && !*design && *colour == 0)      /* (the first time: the shirt's, or its second where that is the same) */
+                *colour = look->stripes != main ? look->stripes : look->basic != main ? look->basic : KitColour_FromLegacy(main == 1 ? 2 : 1);
+            *design = (uint8_t)place;
+        } else
+            step(colour, place ? 1 : -1);
+    } else
+        look->type = KitDesign_Pressed(look->type, type);
     keep(side);
     refresh();
 }
+
+static void tab_step(MenuEntry *e, int32_t by)
+{
+    const int32_t side = side_of(e);
+    s_menu.tab[side] = (s_menu.tab[side] + 3 + by) % 3;
+    DrawMenu();
+}
+static void tab_next(MenuEntry *e) { tab_step(e, 1); }
+static void tab_back(MenuEntry *e) { tab_step(e, -1); }
 
 static void type0(void) { shirt_type(0); }
 static void type1(void) { shirt_type(1); }

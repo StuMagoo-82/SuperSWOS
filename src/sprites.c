@@ -6,6 +6,7 @@
 #include "player_looks.h"
 #include "sprites.h"
 #include "math68k.h"
+#include "hd_sprites.h"
 #include "game_types.h"
 #include "display.h"
 #include "deterministic.h"
@@ -324,6 +325,7 @@ void ConvertSpriteColors(uint16_t spriteIndex, uint16_t *colorTable)
     uint16_t pitch  = (uint16_t)(wquads * 16);
     uint8_t *px     = (uint8_t *)spr->sprData;
     uint32_t total  = (uint32_t)pitch * nlines;
+    HdSprites_Raw(spriteIndex, px, wquads, nlines);     /* (the HD sprites mod: what each pixel is) */
     int skipTransparent = (colorTable[0] == 0);
 
     for (uint32_t i = 0; i < total; i++) {
@@ -2060,6 +2062,13 @@ void DrawSpriteHotspotInCameraView(uint16_t spriteIndex, int16_t x, int16_t y)
             return;
     }
 
+#ifdef SWOS_SDL_BUILD
+    {   /* (a bench's figures in HD: hd_ground.c) */
+        extern int32_t HdGround_Bench(int32_t image, int32_t x, int32_t y);
+        if (HdGround_Bench(spriteIndex, x + _menu_draw_x_offset, y))
+            return;
+    }
+#endif
     DrawSpriteClipped(spr, x, y);
 }
 
@@ -2101,9 +2110,13 @@ __attribute__((used, externally_visible))
 
 void DrawQueuedSprites(void)
 {
+#ifdef SWOS_SDL_BUILD
+    extern Sprite _ballSprite;
+#endif
     uint8_t *a2 = (uint8_t *)_renderStackPtr;
 #ifdef SWOS_SDL_BUILD
     { extern void ModHooks_SpritesBegin(void); ModHooks_SpritesBegin(); }   /* (a mod's: mod_hooks.h) */
+    HdSprites_Begin();
 #endif
 
     /* Stack entry on disk: [Sprite *a1][SpriteGraphics *a0][int16 d1][int16 d2]
@@ -2163,8 +2176,11 @@ void DrawQueuedSprites(void)
         {   /* a mod's drawing of it moved, or left out (mod_hooks.h ModHooks_SpriteDraw: the
              * drawing only -- the sprite, match state, is as it was) */
             extern int32_t ModHooks_SpriteDraw(const Sprite *, const SpriteGraphics *, int16_t *, int16_t *);
-            if (ModHooks_SpriteDraw(a4, a0, &d1, &d2))
+            HdSprites_GoalBegin(a0->ordinal, d1 + _menu_draw_x_offset, d2);
+            if (ModHooks_SpriteDraw(a4, a0, &d1, &d2)) {
+                HdSprites_GoalEnd();
                 continue;
+            }
         }
 #endif
 
@@ -2172,6 +2188,9 @@ void DrawQueuedSprites(void)
          * Original asm used address range check (goalie1Sprite..bottomCornerLeftPositions),
          * but sprites moved from asm to C data sections so addresses are no longer contiguous. */
         if (a4->teamNumber == 1 || a4->teamNumber == 2) {
+#ifdef SWOS_SDL_BUILD
+            if (!HdSprites_Draw(a0, d1 + _menu_draw_x_offset, d2))      /* (in HD: over the picture, mod_hdsprites.c) */
+#endif
             QueueMaskedSpriteBlitClipped(a0, d1, d2);
             { extern void ModHooks_PlayerDrawn(const Sprite *, const SpriteGraphics *, int16_t, int16_t);
               ModHooks_PlayerDrawn(a4, a0, (int16_t)(d1 + _menu_draw_x_offset), d2); }   /* (the hair mod; where it landed) */
@@ -2193,6 +2212,12 @@ void DrawQueuedSprites(void)
          * the world sprites at all. */
 #ifdef SWOS_SDL_BUILD
         uint8_t  *hudLayer = NULL;
+        /* (its shadow, the corner flags, the goals, the referee) */
+        if ((a4 == &_ballSprite || (a0->ordinal >= 1069 && a0->ordinal <= 1073) || a0->ordinal == 1091 || a0->ordinal == 1092 ||
+             (a0->ordinal >= 1159 && a0->ordinal <= 1169)) && a4->z.s.i < HUD_LAYER_Z_MIN && HdSprites_Draw(a0, d1 + _menu_draw_x_offset, d2)) {
+            HdSprites_GoalEnd();
+            continue;
+        }
         /* uintptr_t, NOT uint32_t: _frontbufferBasePtr is a volatile uintptr_t
          * and s_hud_layer is a 64-bit heap pointer — narrowing it here would
          * lose the top half and blit into nowhere. */
@@ -2218,10 +2243,12 @@ void DrawQueuedSprites(void)
 #ifdef SWOS_SDL_BUILD
         if (hudLayer)
             _frontbufferBasePtr = savedFbBase;
+        HdSprites_GoalEnd();
 #endif
     }
 #ifdef SWOS_SDL_BUILD
     { extern void ModHooks_SpritesEnd(void); ModHooks_SpritesEnd(); }   /* (a mod's: mod_hooks.h) */
+    HdSprites_End();
 #endif
 }
 

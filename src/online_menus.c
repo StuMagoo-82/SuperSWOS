@@ -3124,10 +3124,11 @@ int32_t OnlineMenus_SelfTest(void)
     }
     {   /* SWOS 2020's OPTIONS screens and CONTROLLER SETUP (src/settings_menus.c) */
         static const struct { const char *name; int entries; } k_settings[] = {
-            { "openswos/settingsMenu", 10 }, { "openswos/settingsPage", 27 }, { "openswos/joypadConfigMenu", 44 },
+            { "openswos/settingsMenu", 19 }, { "openswos/settingsPage", 27 }, { "openswos/modGroupsMenu", 17 }, { "openswos/saveMenu", 69 }, { "openswos/joypadConfigMenu", 44 },
         };
         extern void SettingsMenus_Init(void);
         SettingsMenus_Init();
+        { extern void SaveMenu_Init(void); SaveMenu_Init(); }
         for (size_t si = 0; si < sizeof k_settings / sizeof k_settings[0]; si++) {
             int bad = MenuJson_VerifyDynamic(k_settings[si].name, k_settings[si].entries);
             menus++;

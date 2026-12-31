@@ -23,6 +23,12 @@ static const char kView[] =
     "xfxxxxxxbxxxxxxxxxxx"              /*  54..73 falls, slides, headers */
     "ffbfrldeuv" "bfrldeuv" "BFRLDEUV" "v"; /* 74..100 up in the air */
 
+int32_t PlayerHair_View(int32_t f)
+{
+    const char v = f >= 0 && f < HAIR_FRAMES ? kView[f] : 'x';
+    return v >= 'A' && v <= 'Z' ? v + 32 : v;
+}
+
 static int32_t is_hair(uint8_t c) { return c == 13 || c == 9 || c == 12; }
 
 typedef struct { uint8_t *px; int32_t nl, bad; } Frame;
@@ -75,6 +81,15 @@ static void falling(Frame *o, int32_t style)
             const double d = (x - hx) * dx + (y - hy) * dy;
             if (is_hair(AT(x, y)) && d > best) { best = d; bx = x; by = y; }
         }
+    if (style == HAIR_BIG) {                    /* an afro: a block more all round, where there is only grass or his shadow */
+        for (int32_t y = 0; y < o->nl; y++)
+            for (int32_t x = 0; x < W; x++)
+                if (AT(x, y) == 0 || AT(x, y) == 8)
+                    if ((x > 0 && is_hair(AT(x - 1, y))) || (x < W - 1 && is_hair(AT(x + 1, y))) || (y > 0 && is_hair(AT(x, y - 1))) ||
+                        (y < o->nl - 1 && is_hair(AT(x, y + 1))))
+                        set(o, x, y, 9);
+        return;
+    }
     if (style == HAIR_TAIL) {
         const int32_t sx = dx > 0.38 ? 1 : dx < -0.38 ? -1 : 0, sy = dy > 0.38 ? 1 : dy < -0.38 ? -1 : 0;
         for (int32_t k = 1; k <= 2; k++) {
@@ -104,7 +119,7 @@ int32_t PlayerHair_Shape(uint8_t *px, int32_t nl, int32_t f, int32_t style, int3
 {
     int32_t top = 99, lo = 99, hi = -1;
     *shift = 0;
-    if (f < 0 || f >= HAIR_FRAMES || (style != HAIR_TAIL && style != HAIR_LONG))
+    if (f < 0 || f >= HAIR_FRAMES || (style != HAIR_TAIL && style != HAIR_LONG && style != HAIR_BIG))
         return 0;
     for (int32_t y = 0; y < nl; y++)
         for (int32_t x = 0; x < W; x++)
@@ -127,7 +142,7 @@ int32_t PlayerHair_Shape(uint8_t *px, int32_t nl, int32_t f, int32_t style, int3
     if (f >= 30 && f <= 53 && f % 3 != 2)       /* (the ball over his head hides the top row) */
         top--;
     /* room on the side the hair goes to: the frame moved right in its sixteen columns */
-    const int32_t need = style != HAIR_TAIL ? 0 : v == 'r' ? (run ? 2 : 1) : v == 'e' ? 1 : 0;
+    const int32_t need = style == HAIR_BIG ? 1 : style != HAIR_TAIL ? 0 : v == 'r' ? (run ? 2 : 1) : v == 'e' ? 1 : 0;
     if (lo < need) {
         const int32_t by = need - lo;
         for (int32_t y = 0; y < nl; y++) {
@@ -139,6 +154,19 @@ int32_t PlayerHair_Shape(uint8_t *px, int32_t nl, int32_t f, int32_t style, int3
         *shift = by;
         lo += by;
         hi += by;
+    }
+    if (style == HAIR_BIG) {                    /* an afro: seven wide, five high, down past his ears */
+        const int32_t face = v == 'r' || v == 'e' ? 1 : v == 'l' || v == 'd' ? -1 : 0, away = v == 'b' || v == 'u' || v == 'v';
+        for (int32_t y = 0; y < 5; y++)
+            for (int32_t x = lo - 1; x <= hi + 1; x++) {
+                const int32_t out = x < lo || x > hi, front = (face > 0 && x > hi) || (face < 0 && x < lo);
+                const uint8_t c = x >= 0 && x < W && top + y >= 0 && top + y < nl ? px[(top + y) * W + x] : 3;
+                if ((out && (y == 0 || (away && y == 4) || (front && y > 0))) || (y == 4 && !out && !away && x != lo && x != hi))
+                    continue;
+                if (c == 0 || c == 8 || is_hair(c) || ((c == 10 || c == 11) && (y == 4 || away)) || (away && c >= 4 && c <= 6))
+                    set(&o, x, top + y, y == 0 || (y < 3 && x <= lo) ? 13 : x > hi || y == 4 ? 12 : !away && (c == 13 || c == 12) ? c : 9);
+            }
+        return o.bad;
     }
     const int32_t mid = (lo + hi) / 2;
     if (style == HAIR_TAIL)

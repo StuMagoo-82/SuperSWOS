@@ -201,11 +201,21 @@ static uint32_t fs_save(const char *path, const uint8_t *src, uint32_t n)
         swos_mkdir(buf);
     }
 
-    FILE *f = fopen(path, "wb");
-    if (!f) return 0;
-    size_t put = fwrite(src, 1, n, f);
-    fclose(f);
-    return (uint32_t)put;
+    /* Whole or not at all; a career's (SuperSWOS) goes over a copy of the one it replaces: <saves>/backup (save_menu.c). */
+    char copy[600];
+    const char *backup = NULL, *file = slash ? path + (slash - buf) + 1 : path, *dot = strrchr(file, '.');
+    extern int32_t SaveMenu_On(void);
+    if (slash && dot && (strcmp(dot, ".CAR") == 0 || strcmp(dot, ".SEA") == 0) && strncmp(file, "AUTOSAVE ", 9) != 0 && SaveMenu_On()) {
+        FILE *was = fopen(path, "rb");
+        if (was) {
+            fclose(was);
+            snprintf(copy, sizeof copy, "%s/backup", buf);
+            swos_mkdir(copy);
+            snprintf(copy, sizeof copy, "%s/backup/%s", buf, file);
+            backup = copy;
+        }
+    }
+    return swos_file_write(path, src, n, backup) == 0 ? n : 0;
 }
 
 static uint32_t fs_delete(const char *path)

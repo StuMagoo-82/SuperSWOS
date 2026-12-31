@@ -89,10 +89,47 @@ static int32_t club_walk(const TeamFileEx *t, void *ctx)
     return 0;
 }
 
+/* The files' players, read once and kept: a world is 1,500 clubs and half a second's reading, and it was read twice, a
+ * second into a friendly (1.2 test 9: the match stood still). */
+typedef struct { PlayerFile p; char club[17]; } Kept;
+static Kept    *s_kept;
+static int32_t  s_keptN, s_keptRoom;
+static char     s_keptWorld[16];
+static uint32_t s_keptKey;                      /* (EDIT WORLD's changes) */
+static void keep(const PlayerFile *p, const char *club, void *ctx)
+{
+    (void)ctx;
+    if (s_keptN == s_keptRoom) {
+        Kept *more = (Kept *)realloc(s_kept, (size_t)(s_keptRoom + 8192) * sizeof *more);
+        if (!more)
+            return;
+        s_kept = more;
+        s_keptRoom += 8192;
+    }
+    Kept *k = &s_kept[s_keptN++];
+    k->p = *p;
+    memcpy(k->club, club, 16);
+    k->club[16] = 0;
+}
+static void each_filed(int32_t floor, void (*each)(const PlayerFile *, const char *, void *), void *ctx)
+{
+    if (!s_keptN || strcmp(s_keptWorld, World_Tag()) != 0 || s_keptKey != WorldEdit_Key()) {
+        const uint32_t from = ModApi_Ticks();
+        s_keptN = 0;
+        LivingCareer_EachFilePlayer(0, keep, NULL);
+        snprintf(s_keptWorld, sizeof s_keptWorld, "%s", World_Tag());
+        s_keptKey = WorldEdit_Key();
+        fprintf(stderr, "[stars] %d players read (%u ms)\n", (int)s_keptN, (unsigned)(ModApi_Ticks() - from));
+    }
+    for (int32_t i = 0; i < s_keptN; i++)
+        if ((uint8_t)s_kept[i].p.price >= floor)
+            each(&s_kept[i].p, s_kept[i].club, ctx);
+}
+
 static void each_player(int32_t floor, void (*each)(const PlayerFile *, const char *, void *), void *ctx)
 {
     if (_gameType != GAME_TYPE_CAREER)
-        LivingCareer_EachFilePlayer(floor, each, ctx);
+        each_filed(floor, each, ctx);
     else if (!LivingCareer_EachPlayer(floor, each, ctx)) {
         ClubWalk w = { floor, each, ctx };
         Career_ForEachClub(club_walk, &w);
@@ -170,6 +207,8 @@ static void match_start(void)
     s_known = 0;
     s_holder = NULL;
     s_ats = 0;
+    if (_gameType != GAME_TYPE_CAREER)
+        stars_find();                           /* (the files read before the match is shown, not a second into it) */
 }
 
 static int32_t star_of(const TeamGame *t, const PlayerFile *p)

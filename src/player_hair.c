@@ -3,8 +3,9 @@
  * (include/player_hair.h). The sets themselves are made and drawn with the looks' (player_looks.c).
  *
  * Whose: the mod's looks<world>.txt, a line each: name|nation|skin|hair[|his position] -- skin "brown" or "-"; hair "blond", "shaved",
- * "tail", "long", "blondtail", "blondlong", "white" or "-". What was chosen by hand in the team editor counts over it.
+ * "tail", "long", "blondtail", "blondlong", "white", "afro", "brownafro", "fairafro", "blondafro", those of famous_word or "-". What was chosen by hand in the team editor counts over it.
  */
+#include "icons.h"
 #include "player_hair.h"
 #include "game_types.h"
 
@@ -54,11 +55,23 @@ static uint32_t name_hash(const char *s)
 static const struct { const char *word; int8_t look; } kWord[] = {
     { "-", LOOK_NONE }, { "blond", LOOK_BLOND }, { "shaved", LOOK_SHAVED }, { "tail", LOOK_TAIL }, { "long", LOOK_LONG },
     { "blondtail", LOOK_BLOND_TAIL }, { "blondlong", LOOK_BLOND_LONG }, { "white", LOOK_WHITE },
+    { "afro", LOOK_AFRO }, { "brownafro", LOOK_AFRO_BROWN }, { "fairafro", LOOK_AFRO_FAIR }, { "blondafro", LOOK_AFRO_BLOND },
 };
+/* ... and "dreads", "curls", "loosecurls", "mullet", "curtains", with a colour before it or none (black). */
+static int32_t famous_word(const char *w)
+{
+    static const char *const kColour[HAIR_COLOURS] = { "", "brown", "fair", "blond", "white" }, *const kStyle[] = { "dreads", "curls", "loosecurls", "mullet", "curtains" };
+    for (int32_t i = 0; i < 25; i++) {
+        const size_t n = strlen(kColour[i % 5]);
+        if (strncmp(w, kColour[i % 5], n) == 0 && strcmp(w + n, kStyle[i / 5]) == 0)
+            return LOOK_FAMOUS + i;
+    }
+    return -1;
+}
 
 static void lines_read(int32_t world)
 {
-    const char *dir = ModApi_ModDir("livingcareer"), *of = world == WORLD_8485 ? "8485" : world == WORLD_9697 ? "9697" : "2627";
+    const char *dir = ModApi_ModDir("livingcareer"), *of = World_Icons() ? "icons" : world == WORLD_8485 ? "8485" : world == WORLD_9697 ? "9697" : "2627";
     char path[1024];
     uint32_t len = 0;
     int32_t room = 1;
@@ -76,7 +89,7 @@ static void lines_read(int32_t world)
         room += t[i] == '\n';
     s_line = (Line *)calloc((size_t)room, sizeof *s_line);
     for (uint32_t at = 0; s_line && at < len; at++) {
-        char line[96], skin[12], hair[12];
+        char line[96], skin[12], hair[16];
         uint32_t k = 0;
         int nation, position = -1;
         for (; at < len && t[at] != '\n'; at++)
@@ -84,9 +97,9 @@ static void lines_read(int32_t world)
                 line[k++] = t[at];
         line[k] = 0;
         Line *l = &s_line[s_count];
-        if (sscanf(line, "%22[^|]|%d|%11[^|]|%11[^|]|%d", l->name, &nation, skin, hair, &position) < 4)
+        if (sscanf(line, "%22[^|]|%d|%11[^|]|%15[^|]|%d", l->name, &nation, skin, hair, &position) < 4)
             continue;
-        l->hair = -1;
+        l->hair = (int8_t)famous_word(hair);
         for (size_t w = 0; w < sizeof kWord / sizeof kWord[0]; w++)
             if (strcmp(hair, kWord[w].word) == 0)
                 l->hair = kWord[w].look;
@@ -130,8 +143,13 @@ int32_t PlayerHair_Of(const PlayerFile *pf)
         return LOOK_NONE;
     if (PlayerHair_ByHand(pf)) {
         const int32_t h = ((uint8_t)pf->playerName[22] & HAIR_BITS) >> HAIR_SHIFT;
+        if (h == HAIR_AFROS && ((uint8_t)pf->playerName[22] & LOOKS_BITS) < HAIR_COLOURS)
+            return LOOK_AFRO + ((uint8_t)pf->playerName[22] & LOOKS_BITS);
         if (h == HAIR_MORE)
             return LOOK_BROWN + ((uint8_t)pf->playerName[22] & LOOKS_BITS);
+        const int32_t low = (uint8_t)pf->playerName[22] & LOOKS_BITS;
+        if (h && h < HAIR_MORE && low && (h - 1) * 7 + low - 1 < LOOK_ALL - LOOK_FAMOUS)
+            return LOOK_FAMOUS + (h - 1) * 7 + low - 1;      /* (the codes the five before have no use for) */
         if (h && LOOK_BLOND - 1 + h < LOOK_BROWN)
             return LOOK_BLOND - 1 + h;
     }
@@ -155,7 +173,11 @@ int32_t PlayerHair_Brown(const PlayerFile *pf)
 static void write_down(PlayerFile *pf, int32_t face, int32_t brown, int32_t look)
 {
     uint8_t b = HAIR_HAND_BIT;
-    if (look >= LOOK_BROWN)
+    if (look >= LOOK_FAMOUS)
+        b |= (uint8_t)(((look - LOOK_FAMOUS) / 7 + 1) << HAIR_SHIFT | ((look - LOOK_FAMOUS) % 7 + 1));
+    else if (look >= LOOK_AFRO)
+        b |= (uint8_t)(HAIR_AFROS << HAIR_SHIFT | (look - LOOK_AFRO));
+    else if (look >= LOOK_BROWN)
         b |= (uint8_t)(HAIR_MORE << HAIR_SHIFT | (look - LOOK_BROWN));
     else if (look >= LOOK_BLOND)
         b |= (uint8_t)((look - LOOK_BLOND + 1) << HAIR_SHIFT);
@@ -187,6 +209,10 @@ static const uint8_t kHalves[LOOK_ALL][2] = {
     { HAIR_SHORT, HAIR_BLOND }, { HAIR_PONYTAIL, HAIR_BLACK }, { HAIR_LONGER, HAIR_BLACK }, { HAIR_PONYTAIL, HAIR_BLOND }, { HAIR_LONGER, HAIR_BLOND },
     { HAIR_SHORT, HAIR_CBROWN }, { HAIR_PONYTAIL, HAIR_CBROWN }, { HAIR_LONGER, HAIR_CBROWN },
     { HAIR_SHORT, HAIR_FAIR }, { HAIR_PONYTAIL, HAIR_FAIR }, { HAIR_LONGER, HAIR_FAIR }, { HAIR_PONYTAIL, HAIR_WHITE }, { HAIR_LONGER, HAIR_WHITE },
+    { HAIR_AFRO, HAIR_BLACK }, { HAIR_AFRO, HAIR_CBROWN }, { HAIR_AFRO, HAIR_FAIR }, { HAIR_AFRO, HAIR_BLOND }, { HAIR_AFRO, HAIR_WHITE },
+#define FIVE(s) { s, HAIR_BLACK }, { s, HAIR_CBROWN }, { s, HAIR_FAIR }, { s, HAIR_BLOND }, { s, HAIR_WHITE }
+    FIVE(HAIR_DREADS), FIVE(HAIR_CURLS), FIVE(HAIR_CURLY), FIVE(HAIR_MULLET), FIVE(HAIR_CURTAINS),
+#undef FIVE
 };
 
 int32_t PlayerHair_Style(int32_t look) { return look > 0 && look < LOOK_ALL ? kHalves[look][0] : HAIR_SHORT; }
@@ -196,12 +222,31 @@ int32_t PlayerHair_Colour(int32_t look, int32_t face)
     return c == HAIR_BLACK && face == 1 ? HAIR_FAIR : c;
 }
 
+int32_t PlayerHair_Nearest(int32_t look)
+{
+    if (look < LOOK_FAMOUS || look >= LOOK_ALL)
+        return look;
+    const int32_t style = kHalves[look][0] == HAIR_CURLS || kHalves[look][0] == HAIR_CURTAINS ? HAIR_SHORT : HAIR_LONGER;
+    if (style == HAIR_SHORT && kHalves[look][1] == HAIR_BLACK)
+        return LOOK_NONE;
+    for (int32_t i = 1; i < LOOK_FAMOUS; i++)
+        if (kHalves[i][0] == style && kHalves[i][1] == kHalves[look][1])
+            return i;
+    return LOOK_NONE;
+}
+
+const char *PlayerHair_StyleName(int32_t style)
+{
+    static const char *const kStyle[HAIR_STYLES] = { "SHORT", "PONYTAIL", "LONG", "AFRO", "SHAVED", "RECEDING", "DREADLOCKS", "TIGHT CURLS", "LOOSE CURLS", "MULLET", "CURTAINS" };
+    return style >= 0 && style < HAIR_STYLES ? kStyle[style] : "";
+}
+
 /* skin: 0 light, 1 light brown, 2 dark. (Fair on a light one is his face 1, as the game has it.) */
 static void put_together(PlayerFile *pf, int32_t skin, int32_t style, int32_t colour)
 {
     const int32_t face = skin ? 2 : colour == HAIR_FAIR, want = face == 1 ? HAIR_BLACK : colour;
     for (int32_t i = 0; i < LOOK_ALL; i++)
-        if (kHalves[i][0] == style && (kHalves[i][1] == want || style >= HAIR_SHAVED)) {
+        if (kHalves[i][0] == style && (kHalves[i][1] == want || !HAIR_COLOURED(style))) {
             write_down(pf, face, skin == 1, i);
             return;
         }
@@ -224,25 +269,28 @@ void PlayerHair_NextSkin(PlayerFile *pf)
     put_together(pf, (p.skin + 1) % 3, p.style, p.colour);
 }
 
-/* Short, a ponytail, long, shaved. (Receding stays for who has it.) The colour comes back after the shaved one. */
+/* Short, a ponytail, long, an afro, the five of HD's, shaved. (Receding stays for who has it.) The colour comes back after the shaved one. */
 static const PlayerFile *s_shavedWho;
 static int32_t s_shavedColour;
 void PlayerHair_NextHair(PlayerFile *pf)
 {
     Parts p = parts_of(pf);
-    if (p.style == HAIR_LONGER) {
+    static const uint8_t kNext[HAIR_STYLES] = { [HAIR_SHORT] = HAIR_PONYTAIL, [HAIR_PONYTAIL] = HAIR_LONGER, [HAIR_LONGER] = HAIR_AFRO, [HAIR_AFRO] = HAIR_DREADS,
+        [HAIR_DREADS] = HAIR_CURLS, [HAIR_CURLS] = HAIR_CURLY, [HAIR_CURLY] = HAIR_MULLET, [HAIR_MULLET] = HAIR_CURTAINS, [HAIR_CURTAINS] = HAIR_SHAVED };
+    const int32_t next = kNext[p.style];                /* (shaved, receding: short) */
+    if (next == HAIR_SHAVED) {
         s_shavedWho = pf;
         s_shavedColour = p.colour;
     } else if (p.style == HAIR_SHAVED && s_shavedWho == pf)
         p.colour = s_shavedColour;
-    put_together(pf, p.skin, p.style >= HAIR_SHAVED ? HAIR_SHORT : p.style + 1, p.colour);
+    put_together(pf, p.skin, next, p.colour);
 }
 
 /* Black, brown, fair, blond, white. */
 void PlayerHair_NextColour(PlayerFile *pf)
 {
     const Parts p = parts_of(pf);
-    if (p.style < HAIR_SHAVED)
+    if (HAIR_COLOURED(p.style))
         put_together(pf, p.skin, p.style, (p.colour + 1) % HAIR_COLOURS);
 }
 
@@ -391,7 +439,7 @@ void PlayerHair_MenuColours(void)
 uint8_t PlayerHair_MenuHair(const PlayerFile *pf)
 {
     const Parts p = parts_of(pf);
-    return p.style >= HAIR_SHAVED ? 0 : (uint8_t)(HAIR_MENU_FIRST + p.colour);
+    return !HAIR_COLOURED(p.style) ? 0 : (uint8_t)(HAIR_MENU_FIRST + p.colour);
 }
 
 void PlayerHair_Icon(uint8_t *px, int32_t nl, int32_t style, int32_t skin)
@@ -426,9 +474,13 @@ void PlayerHair_Icon(uint8_t *px, int32_t nl, int32_t style, int32_t skin)
         } else if (skin == HAIR_BROWN)              /* (from the dark face: 5 its skin, 4 the shade) */
             px[i] = was[i] == 5 ? t0 : was[i] == 4 ? t1 : was[i] == 3 && i / W > 4 ? 4 : was[i];
     }
-    const int32_t tail = PlayerHair_Style(style) == HAIR_PONYTAIL, lng = PlayerHair_Style(style) == HAIR_LONGER;
-    if (tail || lng) {
+    const int32_t tail = PlayerHair_Style(style) == HAIR_PONYTAIL, lng = PlayerHair_Style(style) == HAIR_LONGER, afro = PlayerHair_Style(style) == HAIR_AFRO;
+    if (tail || lng || afro) {
         const uint8_t h = blond ? b1 : was[1 * W + 4];
+        for (int32_t y = 0; y < nl && afro; y++)
+            for (int32_t x = 0; x < 8; x++)      /* (the whole of the icon's width, down past his ears) */
+                if (y < 5 && ((y > 0 && (x == 0 || x == 7)) || ((x == 0 || x == 7 || x == 1 || x == 6) && y >= 1) || y < 2) && !(y == 0 && (x == 0 || x == 7)))
+                    px[y * W + x] = y < 2 && x < 5 && blond ? b0 : h;
         for (int32_t y = 2; y < nl; y++) {
             if (lng && y >= 3 && y <= 6)
                 px[y * W] = px[y * W + 6] = h;

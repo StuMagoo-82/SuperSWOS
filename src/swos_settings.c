@@ -700,7 +700,7 @@ static int settings_build(const PlatformInitOptions *opts, IniEntry *items, char
         opts->latch_presses ? "true" : "false" };
     SETTING(n) = (IniEntry){ "input", "touch_controls",
         "; touch_controls: auto | always | never -- a phone's on-screen stick and buttons.\n"
-        "; auto (the default): hidden while a game controller is played, back on a touch;\n"
+        "; auto (the default): hidden once a controller is found, back on a touch;\n"
         "; always: always on screen; never: never (a handheld with controls of its own).\n"
         "; OPTIONS -> CONTROLS sets it. The desktops have none.",
         opts->touch_controls == TOUCH_CONTROLS_NEVER ? "never"

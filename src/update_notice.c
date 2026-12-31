@@ -272,7 +272,7 @@ static void chosen(void)
     char text[400];
     snprintf(text, sizeof text, "SuperSWOS %s is out. You are playing %s.|"
              "Its page opens in your web browser. Download it, close the game, and install it as you did this one: "
-             "your saves and settings stay.|This notice can be turned off in OPTIONS, MODS, SuperSWOS.",
+             "your saves and settings stay.|This notice can be turned off in OPTIONS, MENUS.",
              s_version, PROJECT_SHOWN_VERSION);
     if (MenuDialog_Show("New version", text, kButtons, 2, 0) == 0)
         Platform_OpenUrl(s_page);

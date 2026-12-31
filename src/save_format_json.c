@@ -418,7 +418,7 @@ static int save_world_ok(const uint8_t *src, uint32_t size)
     char tag[16] = {0};
     const int32_t w = mjson_get_string((const char *)src, (int)size, "$.world", tag, sizeof tag) > 0
                     ? World_FromTag(tag) : (int32_t)WORLD_9697;
-    if (w == (int32_t)World_Current())
+    if (w == World_FromTag(World_Tag()))        /* (ICONS plays by 96/97's rules, but its saves are its own) */
         return 1;
     SWOS_DBG("[save] made in world %s, this is %s: refused\n",
              tag[0] ? tag : "9697", World_Tag());
@@ -3734,6 +3734,7 @@ int DataJson_LoadTeamArray(const char *json, int len, struct TeamFileEx *out, in
 }
 
 #ifdef SWOS_SDL_BUILD
+#include "icons.h"
 #include "team_db.h"        /* struct TeamDbIds: the ids a teams file states */
 #include "world_packs.h"    /* another world's country as a session pack */
 /* Read a whole file into a malloc'd NUL-terminated buffer (*out_len = byte len).
@@ -4335,6 +4336,8 @@ int DataJson_LoadTeamFileForCountry(int countryNum, unsigned char *teamFileBuf, 
     free(jj);
     if (n <= 0)
         return -1;
+    if (countryNum < 99)
+        Icons_Teams((struct TeamFileEx *)(teamFileBuf + 2), n);
 #if SWOS_WORLDS
     WorldPacks_Fix(countryNum, (struct TeamFileEx *)(teamFileBuf + 2), n);   /* (another world's: the pack's) */
 #endif
@@ -7268,6 +7271,12 @@ int16_t SaveJson_WriteCareer(uint8_t *filename)
             mjson_printf(json_out_emit, &out, i ? ",%d" : "\"own_kits\": [%d", (int)own[i]);
         if (n)
             mjson_printf(json_out_emit, &out, "],\n  ");
+        extern int32_t Uniform_OwnPartsGet(uint8_t out[16]);
+        const int32_t any = Uniform_OwnPartsGet(own);       /* (their shorts and socks) */
+        for (int32_t i = 0; any && i < 16; i++)
+            mjson_printf(json_out_emit, &out, i ? ",%d" : "\"own_kit_parts\": [%d", (int)own[i]);
+        if (any)
+            mjson_printf(json_out_emit, &out, "],\n  ");
     }
 #endif
 
@@ -8835,6 +8844,17 @@ static void apply_semantic_load(const char *src, int src_size)
             Uniform_OwnForget();
             if (got == 22) {
                 Uniform_OwnSet(own);
+                extern void Uniform_OwnPartsSet(const uint8_t in[16]);
+                for (got = 0; got < 16; got++) {
+                    char path[28];
+                    long v = 0;
+                    snprintf(path, sizeof path, "$.own_kit_parts[%d]", (int)got);
+                    if (mjson_get_long(src, (int)src_size, path, &v) <= 0)
+                        break;
+                    own[got] = (uint8_t)v;
+                }
+                if (got == 16)
+                    Uniform_OwnPartsSet(own);
                 Uniform_OwnApply();
             }
         }

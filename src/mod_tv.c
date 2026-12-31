@@ -21,7 +21,11 @@
 #include "sprite_data.h"
 #include "display.h"
 #include "gfx.h"
+#include "hd_sprites.h"
+#include "hd_tv.h"
+#include "team_colors.h"
 #include "platform_sdl.h"
+#include "long_bench.h"
 #include "match_step.h"
 #include "tv_graphics.h"
 #include "swos_settings.h"
@@ -47,10 +51,12 @@ static const Rgb kCharcoal = { 36, 37, 42 }, kDark = { 24, 25, 29 }, kGold = { 2
 
 typedef struct {
     uint8_t    *px;                     /* the screen's size, RGBA */
-    int32_t     w, h;
+    int32_t     w, h, pw, ph;           /* (pw, ph: px's) */
     uint64_t    ms;                     /* drawn last; 0 off */
     GfxTexture *tex;
     int32_t     tw, th, fresh;
+    int32_t     hd;                     /* (HD Sprites is on: a list for hd_tv.c, and no pixels) */
+    HdTvList    list;
 } Layer;
 static Layer s_pause;                   /* the pause menu */
 static Layer s_hud, s_stats, s_bench;   /* the score and the bar; the statistics; the bench's lists */
@@ -64,14 +70,25 @@ static int32_t layer_begin(Layer *l)
 {
     int32_t w, h;
     ModApi_ScreenSize(&w, &h);
-    if (!l->px || l->w != w || l->h != h) {
-        free(l->px);
-        l->px = (uint8_t *)malloc((size_t)w * (size_t)h * 4);
+    l->hd = HdSprites_On();
+    if (l->hd) {
         l->w = w;
         l->h = h;
+        l->list.n = 0;
+        l->ms = Platform_NowMs();
+        s_l = l;
+        return 1;
+    }
+    if (!l->px || l->pw != w || l->ph != h) {
+        free(l->px);
+        l->px = (uint8_t *)malloc((size_t)w * (size_t)h * 4);
+        l->pw = w;
+        l->ph = h;
         if (!l->px)
             return 0;
     }
+    l->w = w;
+    l->h = h;
     memset(l->px, 0, (size_t)w * (size_t)h * 4);
     l->ms = Platform_NowMs();
     l->fresh = 1;
@@ -90,8 +107,27 @@ static void put(int32_t x, int32_t y, Rgb c, uint8_t a)
     p[3] = a;
 }
 
+/* ---- in HD ---- */
+
+static HdTvRgb fine(Rgb c) { return (HdTvRgb){ c.r, c.g, c.b }; }
+static int32_t hd(void) { return s_l->hd; }
+static void hd_block(float x0, float y0, float x1, float y1, float lean, Rgb c, uint8_t a, int32_t how) { HdTv_Block(&s_l->list, x0, y0, x1, y1, lean, fine(c), fine(c), a, how); }
+/* What is tall enough to be a block has the light on it; lines, marks and the panel behind a menu are one colour. */
+static int32_t hd_how(int32_t h) { return h >= 9 && h <= 40 ? HDTV_GLOSS : HDTV_FLAT; }
+static float hd_size(int32_t big) { return big ? 11.2f : 9.2f; }
+/* A word in the room it has: as large as `size`, or as fits. */
+static void hd_fit(float x, float y, float size, const char *s, Rgb c, int32_t align, float room)
+{
+    const float w = HdTv_TextWidth(size, s);
+    HdTv_Text(&s_l->list, x, y, w > room ? size * room / w : size, s, fine(c), align);
+}
+
 static void box(int32_t x0, int32_t y0, int32_t x1, int32_t y1, Rgb c, uint8_t a)
 {
+    if (hd()) {
+        hd_block((float)x0, (float)y0, (float)x1, (float)y1, 0, c, a, x1 - x0 < 9 ? HDTV_FLAT : hd_how(y1 - y0));
+        return;
+    }
     for (int32_t y = y0; y < y1; y++)
         for (int32_t x = x0; x < x1; x++)
             put(x, y, c, a);
@@ -100,6 +136,10 @@ static void box(int32_t x0, int32_t y0, int32_t x1, int32_t y1, Rgb c, uint8_t a
 /* Leaning to the right: its foot from x0 to x1, a pixel over every two lines up. */
 static void slant(int32_t x0, int32_t y0, int32_t x1, int32_t y1, Rgb c, uint8_t a)
 {
+    if (hd()) {
+        hd_block((float)x0, (float)y0, (float)x1, (float)y1, (float)(y1 - y0) / 2, c, a, hd_how(y1 - y0));
+        return;
+    }
     for (int32_t y = y0; y < y1; y++)
         box(x0 + (y1 - y) / 2, y, x1 + (y1 - y) / 2, y + 1, c, a);
 }
@@ -133,6 +173,11 @@ static int32_t glyph(uint8_t ch, int32_t big)
 static int32_t text(int32_t x, int32_t y, const char *s, Rgb ink, int32_t big, int32_t align, int32_t draw)
 {
     extern int32_t ModApi_SpritePixels(int32_t index, const uint8_t **pix, int32_t *stride, int32_t *w, int32_t *h);
+    if (hd()) {
+        if (draw)
+            HdTv_Text(&s_l->list, (float)x, (float)y + (big ? 3.5f : 2.5f), hd_size(big), s, fine(ink), align);
+        return (int32_t)(HdTv_TextWidth(hd_size(big), s) + 0.99f);
+    }
     const CharsTableHeader *t = (const CharsTableHeader *)(big ? _bigCharsTable : _smallCharsTable);
     const int32_t shadow = ink.r + ink.g + ink.b > 300;
     int32_t w = 0;
@@ -165,9 +210,17 @@ static int32_t light(Rgb c) { return (c.r * 30 + c.g * 59 + c.b * 11) / 100; }
 static int32_t apart(Rgb a, Rgb b) { return abs(a.r - b.r) + abs(a.g - b.g) + abs(a.b - b.b); }
 static Rgb ink_on(Rgb c) { return light(c) > 140 ? kDark : kWhite; }
 
+/* A kit's colour as its players in HD wear it. */
+static Rgb worn(Rgb c)
+{
+    uint8_t v[3] = { c.r, c.g, c.b };
+    HdSprites_Cloth(v);
+    return (Rgb){ v[0], v[1], v[2] };
+}
+
 /* The colour a club is known by in this kit: the shirt's, or a white shirt's other one; the second side's another of its
  * own if the two would look alike. */
-static void side_colours(Rgb out[2])
+static void side_picked(Rgb out[2])
 {
     for (int32_t s = 0; s < 2; s++) {
         int32_t type = 0, k[3] = { 2, 2, 2 };
@@ -188,6 +241,13 @@ static void side_colours(Rgb out[2])
         if (light(out[s]) < 14)                      /* (black: told apart from the score's block) */
             out[s] = (Rgb){ 8, 8, 10 };
     }
+}
+
+static void side_colours(Rgb out[2])
+{
+    side_picked(out);
+    for (int32_t s = 0; s < 2 && hd(); s++)
+        out[s] = light(out[s]) < 14 ? (Rgb){ 16, 16, 19 } : worn(out[s]);
 }
 
 /* The three letters a scoreboard has. */
@@ -273,6 +333,11 @@ static void kit(int32_t s, int32_t x, int32_t y)
     int32_t type, k[3];
     if (!ModApi_MatchKit(s, &type, &k[0], &k[1], &k[2]))
         return;
+    if (hd()) {
+        const uint8_t *w = TeamColors_Worn(s ? &_bottomTeamInGame : &_topTeamInGame);
+        HdTv_Kit(&s_l->list, s, (float)x - 1.5f, (float)y - 2.5f, w ? w[0] : (uint8_t)type, fine(worn(pal(k[0]))), fine(worn(pal(k[1]))), fine(worn(pal(k[2]))));
+        return;
+    }
     for (int32_t j = 0; j < 5; j++)
         for (int32_t i = 0; i < 5; i++) {
             const char c = kKits[type & 3][j][i];
@@ -312,6 +377,8 @@ static void score_draw(int32_t left, int32_t right, const Rgb col[2])
     const int32_t all = TIME + 2 * TAG + gw + aw + 2 + H / 2;
     int32_t x = at == TOP_LEFT || at == BOTTOM_LEFT ? left + 8 : right - 8 - all;
     const int32_t y = at == TOP_LEFT || at == TOP_RIGHT ? 7 : s_l->h - 7 - H, ty = y + 4, mid = H / 4 + 1;
+    if (hd())
+        HdTv_Shadow(&s_l->list, (float)x, (float)y, (float)(x - H / 2 + all), (float)(y + H + 1), H / 2);
     slant(x, y, x + TIME, y + H, kDark, 245);
     text(x + TIME / 2 + mid - 1, ty, t, kWhite, 0, 0, 1);
     x += TIME;
@@ -341,13 +408,66 @@ static void score_draw(int32_t left, int32_t right, const Rgb col[2])
         }
     }
     if (Stoppage_ClockPlus()) {         /* (the added minutes, under the clock) */
-        const int32_t up = at == BOTTOM_LEFT || at == BOTTOM_RIGHT, py = up ? y - 11 : y + H + 2, px = x - all + (up ? 5 : -1);
+        const int32_t up = at == BOTTOM_LEFT || at == BOTTOM_RIGHT, py = up ? y - 11 : y + H + 2, px = x - all + (up ? 5 : -1) + (hd() ? 5 : 0);
         char p[8];
         snprintf(p, sizeof p, "+%d", (int)Stoppage_ClockPlus());
-        slant(px, py, px + TIME, py + 10, kGold, 245);
+        slant(px, py, px + TIME, py + (hd() ? 9 : 10), kGold, 245);
         text(px + TIME / 2 + 1, py + 2, p, kDark, 0, 0, 1);
     }
     box(x - all + H / 2 + 2, y + H, x + 2, y + H + 1, kGold, 255);     /* (a green club stands off the grass by it) */
+}
+
+/* ---- the man on the ball ---- */
+
+/* His number in a dark tab and his name in his team's colour, under the score: the game says who and where (game_hud.c
+ * SetCurrentPlayerName), its own sprite is not drawn (tv_sprite). */
+static struct { int32_t up, side, place, x, y; } s_name;
+
+/* Whose name a sprite is (player_sprites.c, long_bench.c). */
+static int32_t name_whose(int32_t image)
+{
+    enum { NAMES = 0x8D };
+    const int32_t extra = image - LB_NAME_SPRITE_BASE;
+    if (image >= NAMES && image < NAMES + 2 * LB_GAME_PLACES) {
+        s_name.side = (image - NAMES) / LB_GAME_PLACES;
+        s_name.place = (image - NAMES) % LB_GAME_PLACES;
+        return 1;
+    }
+    if (extra < 0 || extra >= LB_NAME_SPRITES)
+        return 0;
+    s_name.side = extra / LB_EXTRA_PLACES;
+    s_name.place = LB_GAME_PLACES + extra % LB_EXTRA_PLACES;
+    return 1;
+}
+
+static void name_draw(int32_t left, int32_t right, const Rgb col[2])
+{
+    enum { H = 11 };
+    extern uint8_t *ExtractSurname(uint8_t *name, uint16_t maxLenAndFlags);
+    const PlayerInfo *pi = LongBench_Player(s_name.side ? &_bottomTeamInGame : &_topTeamInGame, (uint16_t)s_name.place);
+    char n[8], name[24];
+    if (!pi)
+        return;
+    snprintf(n, sizeof n, "%d", (int)(uint8_t)pi->shirtNumber);
+    snprintf(name, sizeof name, "%.22s", (const char *)ExtractSurname((uint8_t *)pi->shortName, 0x400B));
+    const Rgb c = col[s_name.side];
+    const int32_t tab = text_w(n, 0) + 11, all = tab + 2 + text_w(name, 0) + 12, wide = all + (H + 1) / 2;
+    /* (from the left where the game has it at the left: a little in from the score's own foot; else up to the right) */
+    const int32_t at_right = s_name.x > (left + right) / 2, up = s_name.y - 6, y = up > s_l->h - H - 8 ? s_l->h - H - 8 : up;
+    const int32_t from = s_name.x - 9, x = at_right ? right - 10 - wide : from < left + 8 ? left + 8 : from;
+    if (hd()) {
+        HdTv_Shadow(&s_l->list, (float)x, (float)y, (float)(x + all), (float)(y + H), H / 2.0f);
+        slant(x + tab + 2, y, x + all, y + H, c, 250);
+    }
+    slant(x, y, x + tab, y + H, kDark, 245);
+    slant(x + tab, y, x + tab + 2, y + H, kGold, 255);
+    for (int32_t j = 0; j < H && !hd(); j++) {           /* (lighter at its top) */
+        const float k = 1.14f - 0.20f * (float)j / H;
+        const Rgb b = { (uint8_t)(c.r * k > 255 ? 255 : c.r * k), (uint8_t)(c.g * k > 255 ? 255 : c.g * k), (uint8_t)(c.b * k > 255 ? 255 : c.b * k) };
+        box(x + tab + 2 + (H - j) / 2, y + j, x + all + (H - j) / 2, y + j + 1, b, 250);
+    }
+    text(x + 8, y + 3, n, kGold, 0, -1, 1);
+    text(x + tab + 9, y + 3, name, ink_on(c), 0, -1, 1);
 }
 
 /* ---- the result bar ---- */
@@ -359,8 +479,52 @@ static int32_t bar_up(void) { return _team1NameSprite.visible && !ModMatch_Sprit
 
 static void name_fit(int32_t x, int32_t y, const char *n, Rgb ink, int32_t align, int32_t room)
 {
+    if (hd()) {
+        hd_fit((float)x, (float)y + 4, 14, n, ink, align, (float)room);
+        return;
+    }
     const int32_t big = text_w(n, 1) <= room;
     text(x, big ? y : y + 1, n, ink, big, align, 1);
+}
+
+/* A side's scorers in words, as goal_scored.c writes them into sprites: "LARSSON 23,45(PEN)", on as many lines as they take. */
+static int32_t scorer_lines(int32_t s, char out[8][56], int32_t room, int32_t *wide)
+{
+    extern ScorerInfo _team1Scorers[8], _team2Scorers[8];
+    static const char *const kHow[3] = { "", "(PEN)", "(OG)" };
+    int32_t n = 0;
+    for (const ScorerInfo *c = s ? _team2Scorers : _team1Scorers, *end = c + 8; c < end && c->shirtNum && n < 8; c++) {
+        TeamGame *team = (c->shirtNum > 100) == s ? &_topTeamInGame : &_bottomTeamInGame;      /* (over 100: an own goal, one of the others) */
+        const char *name = NULL;
+        for (int32_t i = 0; i < LB_GAME_PLACES + LB_EXTRA_PLACES && !name; i++) {
+            const PlayerInfo *p = LongBench_Player(team, (uint16_t)i);
+            if (p && (uint8_t)p->shirtNumber == c->shirtNum % 100)
+                name = (const char *)p->shortName;
+        }
+        if (!name)
+            continue;
+        if (name[0] && name[1] == '.' && name[2] == ' ')
+            name += 3;
+        snprintf(out[n], sizeof out[n], "%.16s ", name);
+        for (int32_t g = 0; g < c->numGoals && g < 10; g++) {
+            const GoalInfo *at = &c->goals[g];
+            char t[20], add[4] = "";
+            if (at->time[0] > 0 && at->time[0] <= 9)
+                snprintf(add, sizeof add, "+%d", at->time[0]);
+            snprintf(t, sizeof t, "%d%s%s%s", (at->time[1] - '0') * 100 + (at->time[2] - '0') * 10 + at->time[3] - '0', add,
+                     kHow[at->goalType >= 0 && at->goalType < 3 ? at->goalType : 0], g + 1 < c->numGoals ? ", " : "");
+            if (strlen(out[n]) + strlen(t) >= sizeof out[n] - 1 || text_w(out[n], 0) + text_w(t, 0) > room) {
+                if (n == 7)
+                    break;
+                out[++n][0] = 0;
+            }
+            strcat(out[n], t);
+        }
+        n++;
+    }
+    for (int32_t i = 0; i < n; i++)
+        *wide = text_w(out[i], 0) > *wide ? text_w(out[i], 0) : *wide;
+    return n;
 }
 
 static void bar_draw(int32_t left, int32_t right, const Rgb col[2])
@@ -371,14 +535,18 @@ static void bar_draw(int32_t left, int32_t right, const Rgb col[2])
     const int32_t cx = (left + right) / 2, half = right - left >= 372 ? 176 : (right - left) / 2 - 8;
     const int32_t MIDDLE = _team1GoalsDigit1Sprite.visible || _team2GoalsDigit1Sprite.visible ? 37 : 28;     /* (10 goals) */
     int32_t rows[2] = { 0, 0 }, wide[2] = { 0, 0 };
-    for (int32_t s = 0; s < 2; s++)
+    static char line[2][8][56];
+    for (int32_t s = 0; s < 2 && hd(); s++)
+        rows[s] = scorer[s][0].visible && width[s][0] ? scorer_lines(s, line[s], half - 60, &wide[s]) : 0;
+    for (int32_t s = 0; s < 2 && !hd(); s++)
         for (int32_t i = 0; i < 8 && scorer[s][i].visible && width[s][i]; i++) {
             rows[s]++;
             if (width[s][i] > wide[s])
                 wide[s] = width[s][i];
         }
     const int32_t most = rows[0] > rows[1] ? rows[0] : rows[1], totals = _team1TotalGoalsDigit2Sprite.visible;
-    int32_t below = most ? most * 7 + 5 : 0;
+    const int32_t ROW = hd() ? 9 : 7;
+    int32_t below = most ? most * ROW + 5 : 0;
     if (totals && below < 16)
         below = 16;
     int32_t y = _team1NameSprite.y.s.i - _cameraY.s.i - _team1NameSprite.z.s.i + Hud_PictureShiftY(&_team1NameSprite) - 8;
@@ -386,6 +554,8 @@ static void bar_draw(int32_t left, int32_t right, const Rgb col[2])
         y = s_l->h - 8 - H - below;
     const int32_t foot = y + H;
     /* the sides, a charcoal end with the kit, then the score over them */
+    if (hd())
+        HdTv_Shadow(&s_l->list, (float)(cx - half - 6), (float)y, (float)(cx + half), (float)(foot + 1), H / 2);
     slant(cx - half - 6, y, cx - half + KIT, foot, kCharcoal, 245);
     slant(cx - half + KIT - 2, y, cx - half + KIT, foot, kGold, 255);
     slant(cx - half + KIT, y, cx - MIDDLE, foot, col[0], 245);
@@ -398,29 +568,43 @@ static void bar_draw(int32_t left, int32_t right, const Rgb col[2])
     const int32_t room = half - KIT - MIDDLE - 14;
     name_fit(cx - MIDDLE - 8, y + 8, team_name(0), ink_on(col[0]), 1, room);
     name_fit(cx + MIDDLE + 11, y + 8, team_name(1), ink_on(col[1]), -1, room);
+    if (hd())
+        HdTv_Shadow(&s_l->list, (float)(cx - MIDDLE - 8), (float)(y - 4), (float)(cx + MIDDLE - 4), (float)(foot + 4), H / 2 + 4);
     slant(cx - MIDDLE - 6, y - 4, cx + MIDDLE - 6, foot + 4, kDark, 255);
     slant(cx - MIDDLE - 8, y - 4, cx - MIDDLE - 6, foot + 4, kGold, 255);
     slant(cx + MIDDLE - 6, y - 4, cx + MIDDLE - 4, foot + 4, kGold, 255);
     /* the goals, in the game's own large figures */
     const Sprite *const d[2][2] = { { &_team1GoalsDigit1Sprite, &_team1GoalsDigit2Sprite }, { &_team2GoalsDigit1Sprite, &_team2GoalsDigit2Sprite } };
     const int32_t wide10 = d[0][0]->visible || d[1][0]->visible;
+    if (hd()) {                         /* (the first side's figures from SPR_BIG_0, the second's from their own ten) */
+        for (int32_t s = 0; s < 2; s++) {
+            const int32_t two = d[s][0]->visible, from = s ? 183 : 173;      /* (the ten figures of each side: game_state.c) */
+            for (int32_t i = !two; i < 2; i++) {
+                const char g[2] = { (char)('0' + (d[s][i]->imageIndex - from) % 10), 0 };
+                HdTv_Text(&s_l->list, (float)cx + 1 + (s ? 1.0f : -1.0f) * (two ? 19.5f : wide10 ? 16 : 13.5f) + (two ? i ? 6.5f : -6.5f : 0), (float)y + 12, 25, g, fine(kWhite), 0);
+            }
+        }
+    } else {
     if (d[0][0]->visible)
         sprite_put(d[0][0]->imageIndex, cx - 30, y + 3, kWhite, 1);
     sprite_put(d[0][1]->imageIndex, cx - (wide10 ? 18 : 17), y + 3, kWhite, 1);
     if (d[1][0]->visible)
         sprite_put(d[1][0]->imageIndex, cx + 7, y + 3, kWhite, 1);
     sprite_put(d[1][1]->imageIndex, cx + (d[1][0]->visible ? 19 : wide10 ? 12 : 8), y + 3, kWhite, 1);
+    }
     box(cx - 2, y + 11, cx + 4, y + 13, kGold, 255);
     /* the scorers under their sides */
     for (int32_t s = 0; s < 2; s++) {
         if (!rows[s])
             continue;
-        const int32_t h = rows[s] * 7 + 5;
+        const int32_t h = rows[s] * ROW + 5;
         if (s)
             slant(cx + MIDDLE - 8 - h / 2, foot + 1, cx + MIDDLE + wide[1] + 12 - h / 2, foot + h, kDark, 235);
         else
             slant(cx - MIDDLE - wide[0] - 18 - h / 2, foot + 1, cx - MIDDLE - 10 - h / 2, foot + h, kDark, 235);
-        for (int32_t i = 0; i < rows[s]; i++)
+        for (int32_t i = 0; i < rows[s] && hd(); i++)
+            text(s ? cx + MIDDLE + 2 : cx - MIDDLE - 12, foot + 5 + i * ROW, line[s][i], kWhite, 0, s ? -1 : 1, 1);
+        for (int32_t i = 0; i < rows[s] && !hd(); i++)
             sprite_put(scorer[s][i].imageIndex, s ? cx + MIDDLE + 2 : cx - MIDDLE - 12 - width[0][i], foot + 3 + i * 7, kWhite, 1);
     }
     if (totals) {                       /* both legs', or the match's under a shoot-out's */
@@ -455,7 +639,33 @@ static void caption_draw(int32_t left, int32_t right, const Rgb col[2])
     text(cx, y + 6, s_caption, kWhite, 1, 0, 1);
 }
 
+/* ---- two lines of news (living_career.c) ---- */
+
+static char s_notice[2][64];
+int32_t TvGraphics_Notice(const char *what, const char *more)
+{
+    if (!TvGraphics_On() || !HdSprites_On())
+        return 0;
+    snprintf(s_notice[0], sizeof s_notice[0], "%s", what);
+    snprintf(s_notice[1], sizeof s_notice[1], "%s", more);
+    return 1;
+}
+
+static void notice_draw(int32_t left, int32_t right)
+{
+    const int32_t cx = (left + right) / 2, y = 32, w = text_w(s_notice[1], 0) / 2 + 14, tag = text_w(s_notice[0], 0) / 2 + 10;
+    HdTv_Shadow(&s_l->list, (float)(cx - w - 4), (float)(y + 12), (float)(cx + w - 4), (float)(y + 28), 8);
+    slant(cx - w - 4, y + 12, cx + w - 4, y + 28, kCharcoal, 250);
+    slant(cx - w - 6, y + 12, cx - w - 3, y + 28, kGold, 255);
+    slant(cx - tag - 3, y - 1, cx + tag - 3, y + 11, kGold, 255);
+    text(cx, y + 3, s_notice[0], kDark, 0, 0, 1);
+    text(cx, y + 18, s_notice[1], kWhite, 0, 0, 1);
+}
+
 /* ---- the statistics (statistics.c DrawStatistics: 1 drawn here) ---- */
+
+/* A side's colour as a line on the charcoal: a black one's grey. */
+static Rgb share_ink(Rgb c) { return light(c) < 45 ? (Rgb){ (uint8_t)(c.r + 74), (uint8_t)(c.g + 76), (uint8_t)(c.b + 84) } : c; }
 
 int32_t TvGraphics_Stats(void)
 {
@@ -477,6 +687,10 @@ int32_t TvGraphics_Stats(void)
     if (y < 2)
         y = 2;
     char t[24];
+    if (hd()) {                         /* (a panel behind it all: the pitch does not show between the rows) */
+        HdTv_Shadow(&s_l->list, (float)(cx - HALF - 2), (float)(y + 18), (float)(cx + HALF + 2), (float)(y + 39 + 7 * ROW), 0);
+        hd_block((float)(cx - HALF - 2), (float)(y + 36), (float)(cx + HALF + 2), (float)(y + 40 + 7 * ROW), 0, (Rgb){ 14, 15, 18 }, 235, HDTV_FLAT);
+    }
     slant(cx - 68, y, cx + 62, y + 14, kGold, 255);
     text(cx, y + 5, "MATCH STATS", kDark, 0, 0, 1);
     y += 16;
@@ -487,7 +701,10 @@ int32_t TvGraphics_Stats(void)
     name_fit(cx - HALF + 16, y + 6, team_name(0), ink_on(col[0]), -1, HALF - 50);
     name_fit(cx + HALF - 14, y + 6, team_name(1), ink_on(col[1]), 1, HALF - 50);
     snprintf(t, sizeof t, "%d-%d", (int)(pens ? _team1PenaltyGoals : _statsTeam1Goals), (int)(pens ? _team2PenaltyGoals : _statsTeam2Goals));
-    text(cx + 1, y + 6, t, kGold, 1, 0, 1);
+    if (hd())
+        HdTv_Text(&s_l->list, (float)cx + 1, (float)y + 10, 14, t, fine(kGold), 0);
+    else
+        text(cx + 1, y + 6, t, kGold, 1, 0, 1);
     y += 23;
     const int32_t poss = pens ? 0 : (uint16_t)p->ballPossession + (uint16_t)q->ballPossession;
     const int32_t mine = poss ? (int32_t)((uint32_t)(uint16_t)p->ballPossession * 100u / (uint32_t)poss) : 0;
@@ -506,7 +723,18 @@ int32_t TvGraphics_Stats(void)
         text(cx - HALF + 17, y + 5, t, l ? ink_on(col[0]) : kWhite, 1, 0, 1);
         snprintf(t, sizeof t, i ? "%d" : poss ? "%d%%" : "-", (int)row[i].r);
         text(cx + HALF - 17, y + 5, t, r ? ink_on(col[1]) : kWhite, 1, 0, 1);
-        text(cx, y + 5, (const char *)row[i].name, kWhite, 1, 0, 1);
+        if (hd()) {                     /* (and the two sides' shares under its name) */
+            const float x0 = (float)(cx - HALF + 42), x1 = (float)(cx + HALF - 42), by = (float)y + 13.3f, to = by + 1.6f;
+            const int32_t both = row[i].l + row[i].r;
+            HdTv_Text(&s_l->list, (float)cx, (float)y + 6.6f, 11.2f, (const char *)row[i].name, fine(kWhite), 0);
+            hd_block(x0, by, x1, to, 0, (Rgb){ 14, 15, 18 }, 255, HDTV_FLAT);
+            if (both > 0) {
+                const float at = x0 + (x1 - x0) * (float)row[i].l / (float)both;
+                hd_block(x0, by, at - 0.4f, to, 0, share_ink(col[0]), 255, HDTV_FLAT);
+                hd_block(at + 0.4f, by, x1, to, 0, share_ink(col[1]), 255, HDTV_FLAT);
+            }
+        } else
+            text(cx, y + 5, (const char *)row[i].name, kWhite, 1, 0, 1);
     }
     box(cx - HALF, y, cx + HALF, y + 1, kGold, 255);
     return 1;
@@ -536,14 +764,22 @@ static void bench_player(int32_t x, int32_t y, const PlayerInfo *p, const Sprite
     box(x, y, x + B_NUM, y + h, shown ? kGold : kDark, 250);
     snprintf(t, sizeof t, "%d", (int)(uint8_t)p->shirtNumber);
     text(x + B_NUM / 2, ty, t, shown ? kDark : kWhite, 0, 0, 1);
-    for (int32_t i = 0; i < B_NAME; i++)
+    if (hd())
+        HdTv_Block(&s_l->list, (float)(x + B_NUM), (float)y, (float)(x + B_NUM + B_NAME + 3), (float)(y + h), 0, fine(c), fine(far), 250, hd_how(h));
+    for (int32_t i = 0; i < B_NAME && !hd(); i++)
         box(x + B_NUM + i, y, x + B_NUM + i + 1, y + h, blend(c, far, i * 256 / B_NAME), 250);
     slant(x + B_NUM + B_NAME - 1, y, x + B_WIDE - 5, y + h, c, 250);
     snprintf(t, sizeof t, "%.15s", (const char *)p->shortName);
-    text(x + B_NUM + 4, ty, t, going ? (Rgb){ 150, 152, 162 } : kWhite, 0, -1, 1);
+    if (hd())
+        hd_fit((float)(x + B_NUM + 4), (float)ty + 2.5f, 9.2f, t, going ? (Rgb){ 150, 152, 162 } : kWhite, -1, B_NAME - (going ? 32 : 20));
+    else
+        text(x + B_NUM + 4, ty, t, going ? (Rgb){ 150, 152, 162 } : kWhite, 0, -1, 1);
     if (going)
         text(x + B_NUM + B_NAME - 6, ty, "OFF", (Rgb){ 255, 112, 112 }, 0, 1, 1);
-    text(x + B_WIDE - 9, ty, kPos[at], kWhite, 0, 0, 1);
+    if (hd())
+        hd_fit((float)(x + B_WIDE) - 9.5f, (float)ty + 2.5f, 9.2f, kPos[at], kWhite, 0, 9.4f);
+    else
+        text(x + B_WIDE - 9, ty, kPos[at], kWhite, 0, 0, 1);
     int32_t m = x + B_NUM + B_NAME - 9;                     /* his marks, from the right */
     const uint8_t hurt = (uint8_t)p->injuriesBitfield;
     if ((s && s->injuryLevel == (int16_t)0xFFFE) || (hurt && (hurt == 0x20 || (hurt >> 5) >= ((_frameCount >> 2) & 7)))) {
@@ -675,7 +911,15 @@ static int16_t s_box[8][4];             /* what the mouse can take, in the rows'
 
 static void plate(int32_t x, int32_t y, int32_t w, int32_t h, Rgb c, const char *t, int32_t chosen)
 {
-    for (int32_t j = 0; j < h; j++) {
+    if (hd()) {
+        const float o = (float)h / 3, fx = (float)x, fy = (float)y, to = (float)(x + w), foot = (float)(y + h);
+        HdTv_Shadow(&s_l->list, fx, fy, to, foot, o);
+        if (chosen)
+            hd_block(fx - 1.2f, fy - 1, to + 1.2f, foot + 1, o + 0.6f, kWhite, 255, HDTV_FLAT);
+        hd_block(fx, fy, to, foot, o, c, 255, HDTV_GLOSS);
+        hd_block(to - 3, fy, to, foot, o, kGold, 255, HDTV_GLOSS);
+    }
+    for (int32_t j = 0; j < h && !hd(); j++) {
         const int32_t k = 300 - 108 * (j / 4 * 4) / h, o = (h - 1 - j) / 3;
         const Rgb line = { (uint8_t)(c.r * k / 256 > 255 ? 255 : c.r * k / 256), (uint8_t)(c.g * k / 256), (uint8_t)(c.b * k / 256 > 255 ? 255 : c.b * k / 256) };
         const int32_t edge = chosen && (j == 0 || j == h - 1);
@@ -700,10 +944,16 @@ static void pause_panel(int32_t w, int32_t h, const char *title, int32_t *x, int
 {
     *x = (s_pause.w - w) / 2;
     *y = (s_pause.h - h) / 2;
+    if (hd())
+        HdTv_Shadow(&s_l->list, (float)*x, (float)*y, (float)(*x + w), (float)(*y + h), 0);
     box(*x, *y, *x + w, *y + h, kDark, 226);
     box(*x, *y, *x + w, *y + 1, kGold, 255);
     box(*x, *y + h - 1, *x + w, *y + h, kGold, 255);
-    for (int32_t j = 0; j < 15; j++) {
+    if (hd()) {
+        hd_block((float)(*x + 10), (float)(*y + 7), (float)(*x + w - 14), (float)(*y + 22), 5, (Rgb){ 46, 48, 57 }, 255, HDTV_GLOSS);
+        hd_block((float)(*x + w - 17), (float)(*y + 7), (float)(*x + w - 14), (float)(*y + 22), 5, kGold, 255, HDTV_GLOSS);
+    }
+    for (int32_t j = 0; j < 15 && !hd(); j++) {
         box(*x + 10 + (14 - j) / 3, *y + 7 + j, *x + w - 14 + (14 - j) / 3, *y + 8 + j, (Rgb){ 46, 48, 57 }, 255);
         box(*x + w - 17 + (14 - j) / 3, *y + 7 + j, *x + w - 14 + (14 - j) / 3, *y + 8 + j, kGold, 255);
     }
@@ -902,7 +1152,6 @@ int32_t TvPause_Run(void)
 static int32_t tv_sprite(const Sprite *s, const SpriteGraphics *gfx, int16_t *x, int16_t *y)
 {
     (void)gfx;
-    (void)x;
     if (!ModApi_InMatch() || ModApi_InReplay())
         return 0;
     const Sprite *const bar[] = {
@@ -925,6 +1174,12 @@ static int32_t tv_sprite(const Sprite *s, const SpriteGraphics *gfx, int16_t *x,
             extern int _gDosView;
             *y = (int16_t)(*y + 17 + (_gDosView ? 14 : 0) + (Stoppage_ClockPlus() > 0 ? 7 : 0));      /* (and its added time) */
         }
+    }
+    if (ModApi_SpriteKind(s) == MODSPRITE_PLAYER_NAME && name_whose(s->imageIndex)) {
+        s_name.up = 1;
+        s_name.x = *x;
+        s_name.y = *y;
+        return 1;
     }
     return 0;
 }
@@ -951,6 +1206,12 @@ static void tv_drawn(void)
     if (s_caption[0])
         caption_draw(left, right, col);
     s_caption[0] = 0;
+    if (s_notice[1][0])
+        notice_draw(left, right);
+    s_notice[1][0] = 0;
+    if (s_name.up)
+        name_draw(left, right, col);
+    s_name.up = 0;
     if (!ModApi_HudHidden(MODHUD_SCOREBOARD) && !(up && (corner() == BOTTOM_LEFT || corner() == BOTTOM_RIGHT)))
         score_draw(left, right, col);
 }
@@ -965,8 +1226,12 @@ static void tv_kept(void)
 
 static void layer_present(Layer *l)
 {
-    if (!l->ms || Platform_NowMs() - l->ms > 100 || !l->px)
+    if (!l->ms || Platform_NowMs() - l->ms > 100 || (!l->px && !l->hd))
         return;
+    if (l->hd) {
+        HdTv_Show(&l->list);
+        return;
+    }
     if (!l->tex || l->tw != l->w || l->th != l->h) {
         if (l->tex)
             Gfx_DestroyTexture(l->tex);

@@ -16,6 +16,7 @@
 #include "mod_hooks.h"
 #include "swos_settings.h"  /* Settings_Save: the volume keys' */
 #include "text_render.h"    /* DrawMenuText: their readout */      /* ModHooks_FrameDrawn: the built-in mods' drawing */
+#include "hd_sprites.h"
 #include "gfx.h"            /* the overlays' drawing, on either presenter */
 #include "gpu_present.h"    /* the GPU presenter ([video] renderer = gpu: docs/RENDERING.md) */
 #include "match_chat.h"     /* chatting in an online match: its keys first, its box over the picture */
@@ -1855,6 +1856,14 @@ static int backdrop_shown(void)
     return s_bd && !_gArcadeMode && (ModApi_InMenus() || ReplayExitMenu_Up()) && !s_cut_on;
 }
 
+const uint8_t *Platform_MenuBackdrop(int *w, int *h, uint32_t *serial)
+{
+    *w = s_bdW;
+    *h = s_bdH;
+    *serial = s_bdSerial;
+    return backdrop_shown() ? s_bd : NULL;
+}
+
 /* The backdrop at w x h, covering it (cropped to its aspect, centred): ARGB, for SDL's renderer. */
 static const uint32_t *backdrop_small(int w, int h)
 {
@@ -1956,6 +1965,9 @@ const uint8_t *Platform_FrameShown(void)
 {
     return frame_source();
 }
+
+/* The HUD layer this present puts over the picture, or NULL. */
+const uint8_t *Platform_HudShown(void) { return hud_layer_pending() ? s_hud_layer : NULL; }
 
 /* ---- 8bpp chunky → RGBA ------------------------------------------- */
 /* The frontbuffer is now 1 byte per pixel (palette index). Each frame
@@ -2409,12 +2421,14 @@ static void pump_events_any_thread(void)
         case SDL_JOYDEVICEADDED:
         case SDL_JOYDEVICEREMOVED:
 #ifdef SWOS_MOBILE_BUILD
-            if (ev.type == SDL_CONTROLLERBUTTONDOWN)
-                touch_event(&ev);           /* (a controller played: the on-screen controls go) */
+            touch_event(&ev);               /* (a controller found or played: the on-screen controls go) */
 #endif
             InputSDL_HandleEvent(&ev);
             break;
 #ifdef SWOS_MOBILE_BUILD
+        case SDL_JOYBUTTONDOWN:             /* (one SDL has no layout for: read by input_sdl.c, but it says he plays) */
+        case SDL_JOYHATMOTION:
+        case SDL_JOYAXISMOTION:
         case SDL_FINGERDOWN:
         case SDL_FINGERMOTION:
         case SDL_FINGERUP:
@@ -2731,12 +2745,16 @@ static void present_frame_copy(SDL_Texture *tex)
  * screenshot_frame_release. */
 static uint32_t *screenshot_frame_with_hud(uint32_t *fb)
 {
-    if (!hud_layer_pending()) return fb;
+    const int32_t men = HdSprites_Paste(NULL, 0);        /* (shown over the picture: put back in it) */
+    if (!hud_layer_pending() && !men) return fb;
     /* Only the visible frame, not the scratch strip below it. */
     size_t n = (size_t)_screen_width * _screen_height;
     uint32_t *tmp = (uint32_t *)SDL_malloc(n * 4);
     if (!tmp) return fb;                       /* capture without the HUD */
     SDL_memcpy(tmp, fb, n * 4);
+    if (men)
+        HdSprites_Paste(tmp, _screen_width);
+    if (!hud_layer_pending()) return tmp;
     for (int y = s_hud_y0; y < s_hud_y1; y++) {
         const uint8_t *src = s_hud_layer + (size_t)y * _screen_width;
         uint32_t      *dst = tmp + (size_t)y * _screen_width;
@@ -3317,6 +3335,7 @@ static void web_fit_canvas(void)
 
 int Platform_Present(void)
 {
+    { extern void FpsOverlay_PresentStart(void); FpsOverlay_PresentStart(); }
 #ifdef SWOS_WASM_BUILD
     web_fit_canvas();
 #endif

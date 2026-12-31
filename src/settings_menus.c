@@ -26,12 +26,14 @@
  */
 #ifdef SWOS_SDL_BUILD
 
+#include "touch_controls.h"
 #include "kit_variants.h"
 #include "menu_load_json.h"
 #include "menu_symbols.h"
 #include "menu_system.h"
 #include "platform_sdl.h"
 #include "swos_settings.h"
+#include "translations.h"
 #include "dos_mode.h"
 #include "dos_sound.h"
 #include "dos_music.h"
@@ -507,6 +509,25 @@ static void pointer_change(int32_t dir)
     save();
 }
 
+#ifdef SWOS_MOBILE_BUILD
+static void touch_show(char *o, int32_t c)
+{
+    static const char *const k[3] = { "AUTO", "ALWAYS", "NEVER" };
+    snprintf(o, (size_t)c, "%s", k[TouchControls_Mode()]);
+}
+static void touch_change(int32_t dir)
+{
+    const int32_t mode = step(TouchControls_Mode(), dir, 3);
+    TouchControls_SetMode(mode);
+    if (g_arcadeOpts)
+        g_arcadeOpts->touch_controls = mode;
+    note(mode == TOUCH_CONTROLS_NEVER  ? "OFF: FOR A HANDHELD WITH ITS OWN CONTROLS"
+       : mode == TOUCH_CONTROLS_ALWAYS ? "ON SCREEN WHATEVER CONTROLLER IS USED"
+                                       : "HIDDEN WHEN A CONTROLLER IS CONNECTED");
+    save();
+}
+#endif
+
 static const Row k_controlRows[] = {
     { "PLAYER 1",                 p1_show,         p1_change,     kLabelPlayer1 },
     { "P1 SELECT JOYPAD",         select_show,     p1_select,     kLabelPlayer1 },
@@ -516,7 +537,11 @@ static const Row k_controlRows[] = {
     { "P2 SELECT JOYPAD",         select_show,     p2_select,     kLabelPlayer2 },
     { "P2 CONTROLLER SETUP",      p2_setup_show,   p2_setup,      kLabelPlayer2 },
     { "P2 CALL BENCH",            bench2_show,     bench2_change, kLabelPlayer2 },
+#ifdef SWOS_MOBILE_BUILD                /* (a phone's: the keys are on DISPLAY, in the mouse pointer's place) */
+    { "ON-SCREEN CONTROLS",       touch_show,      touch_change },
+#else
     { "KEYBOARD KEYS",            keys_show,       keys_change },
+#endif
     { "AUTO-DETECT JOYPADS",      autodetect_show, autodetect_change },
     { "DISABLE SHOULDER BUTTONS", shoulders_show,  shoulders_change },
     { "STICK DEAD ZONE",          deadzone_show,   deadzone_change },
@@ -673,23 +698,6 @@ static void fps_change(int32_t dir)
     save();
 }
 
-static const Row k_videoRows[] = {
-    { "WINDOW MODE",        winmode_show,  winmode_change },
-    { "WINDOW SCALE",       scale_show,    scale_change },
-    { "VSYNC",              vsync_show,    vsync_change },
-    { "WIDESCREEN",         wide_show,     wide_change },
-    { "SMOOTH SCROLLING",   scroll_show,   scroll_change },
-    { "SCALING",            scaling_show,  scaling_change },
-    { "MONITOR",            monitor_show,  monitor_change },
-    { "RENDERER",           renderer_show, renderer_change },
-    { "MENU CURSOR",        cursor_show,   cursor_change },
-    /* (launcher options, agent A) */
-    { "RESOLUTION",         res_show,      res_change },
-    { "AUTO CENTERING",     centre_show,   centre_change },
-    { "SHOW FPS",           fps_show,      fps_change },
-};
-static const Page k_videoPage = { "VIDEO OPTIONS", k_videoRows, (int32_t)(sizeof k_videoRows / sizeof k_videoRows[0]) };
-_Static_assert(sizeof k_videoRows / sizeof k_videoRows[0] <= kRows, "a settings page holds kRows rows at most");
 
 /* ===================================================================== AUDIO */
 
@@ -825,7 +833,7 @@ static const Row k_audioRows[] = {
     { "COMMENTARY",             commentary_show, commentary_change },
     { "OUTPUT",                 mono_show,       mono_change },
 };
-static const Page k_audioPage = { "AUDIO OPTIONS", k_audioRows, (int32_t)(sizeof k_audioRows / sizeof k_audioRows[0]) };
+static const Page k_audioPage = { "SOUND", k_audioRows, (int32_t)(sizeof k_audioRows / sizeof k_audioRows[0]) };
 _Static_assert(sizeof k_audioRows / sizeof k_audioRows[0] <= kRows, "a settings page holds kRows rows at most");
 
 /* ===================================================================== GAMEPLAY */
@@ -976,20 +984,6 @@ static void loadpause_change(int32_t dir)
     save();
 }
 
-static const Row k_gameplayRows[] = {
-    { "GAME STYLE",              style_show,    style_change },
-    { "AUTO SAVE REPLAYS",       autosave_show, autosave_change },
-    { "HIGHLIGHT DEFAULT SPEED", hlspeed_show,  hlspeed_change },
-    { "FRAME INFO OVERLAY",      overlay_show,  overlay_change },
-    /* (launcher options, agent A) */
-    { "ARTWORK",                 art_show,      art_change },
-    { "MENU LOOK",               look_show,     look_change },
-    { "SKIP INTRO",              intro_show,    intro_change },
-    { "INTRO PICTURES",          reels_show,    reels_change },
-    { "PRE-MATCH PAUSE",         loadpause_show, loadpause_change },
-};
-static const Page k_gameplayPage = { "GAMEPLAY OPTIONS", k_gameplayRows, (int32_t)(sizeof k_gameplayRows / sizeof k_gameplayRows[0]) };
-_Static_assert(sizeof k_gameplayRows / sizeof k_gameplayRows[0] <= kRows, "a settings page holds kRows rows at most");
 
 /* ===================================================================== DISPLAY OPTIONS
  * (launcher options, agent B; docs/RENDERING.md "DISPLAY OPTIONS") The SWOS United Launcher's look
@@ -1089,19 +1083,6 @@ static void resband_change(int32_t d)         { mod_setting_change("display2020"
 static void board_show(char *o, int32_t c)    { mod_setting_show("scoreboard", "corner", "top-left", o, c); }
 static void board_change(int32_t d)           { mod_setting_change("scoreboard", "corner", "top-left", k_corners, 4, d); }
 
-static const Row k_displayRows[] = {
-    { "MENU OPACITY",       opacity_show,  opacity_change },
-    { "PIXEL FILTER",       filter_show,   filter_change },
-    { "KIT COLOURS",        kitcols_show,  kitcols_change },
-    { "GK/REF CLASH KITS",  clashkits_show, clashkits_change },
-    { "PITCH PALETTE",      pitchpal_show, pitchpal_change },
-    { "KITS ON THE RESULT", reskits_show,  reskits_change },
-    { "RESULT BAND",        resband_show,  resband_change },
-    { "SCOREBOARD",         board_show,    board_change },
-    { "MOUSE POINTER",      pointer_show,  pointer_change },     /* (from CONTROLS: it has CALL BENCH twice) */
-};
-static const Page k_displayPage = { "DISPLAY OPTIONS", k_displayRows, (int32_t)(sizeof k_displayRows / sizeof k_displayRows[0]) };
-_Static_assert(sizeof k_displayRows / sizeof k_displayRows[0] <= kRows, "a settings page holds kRows rows at most");
 
 /* ===================================================================== RULES
  * The tweaks that change the original's rules (include/tweaks.h): the contest fix and SWOS 2020's
@@ -1171,26 +1152,147 @@ static void exact_change(int32_t dir)
                                         : "THE ORIGINAL'S: A LOADED CAREER PLAYS ON DIFFERENTLY");
 }
 
-static const Row k_rulesRows[] = {
-#if SWOS_TWEAK_FIXES
-    { "BALL CONTEST",            contest_show,  contest_change },
-#endif
+
+/* ===================================================================== OPTIONS' own (menus.c, kept by options_keep) */
+
+extern uint16_t _gameLength, _pitchType, _autoReplays, _autoSaveHighlights, _allPlayerTeamsEqual;
+extern void Options_Keep(void);
+extern const char _aFriendlyDiyGam[], _aFixPitchType[], _aAutoReplays[], _aAllPlayerTeams[], _aAutoSaveHighli[];
+extern const char _a3Mins[], _a5Mins[], _a7Mins[], _a10Mins[];
+extern const char _aSeasonal[], _aRandom[], _aFrozen[], _aMuddy[], _aWet[], _aSoft[], _aNormal[], _aDry[], _aHard[];
+
+static void words(char *o, int32_t c, const char *own)      /* (the game's words, in the language chosen) */
+{
+    const char *t = tr_ptr(own);
+    snprintf(o, (size_t)c, "%s", t ? t : own);
+}
+
+static void length_show(char *o, int32_t c)
+{
+    static const char *const k[4] = { _a3Mins, _a5Mins, _a7Mins, _a10Mins };
+    words(o, c, k[_gameLength & 3]);
+}
+static void length_change(int32_t dir) { _gameLength = (uint16_t)step(_gameLength, dir, 4); note("CAREER MATCHES ARE ALWAYS 3 MINUTES"); Options_Keep(); }
+
+static void pitch_show(char *o, int32_t c)
+{
+    static const char *const k[9] = { _aSeasonal, _aRandom, _aFrozen, _aMuddy, _aWet, _aSoft, _aNormal, _aDry, _aHard };
+    words(o, c, k[step((int16_t)_pitchType + 2, 0, 9)]);
+}
+static void pitch_change(int32_t dir) { _pitchType = (uint16_t)(step((int16_t)_pitchType + 2, dir, 9) - 2); Options_Keep(); }
+
+static void equal_show(char *o, int32_t c) { snprintf(o, (size_t)c, "%s", on_off(_allPlayerTeamsEqual)); }
+static void equal_change(int32_t dir) { (void)dir; _allPlayerTeamsEqual ^= 1; Options_Keep(); }
+static void replays_show(char *o, int32_t c) { snprintf(o, (size_t)c, "%s", on_off(_autoReplays)); }
+static void replays_change(int32_t dir) { (void)dir; _autoReplays ^= 1; Options_Keep(); }
+static void keephl_show(char *o, int32_t c) { snprintf(o, (size_t)c, "%s", on_off(_autoSaveHighlights)); }
+static void keephl_change(int32_t dir) { (void)dir; _autoSaveHighlights ^= 1; Options_Keep(); }
+
+/* ===================================================================== the pages, by subject (SuperSWOS) */
+
+static const Row k_matchRows[] = {
+    { _aFriendlyDiyGam,          length_show,   length_change },
+    { _aFixPitchType,            pitch_show,    pitch_change },
+    { "GAME STYLE",              style_show,    style_change },
 #if SWOS_TWEAK_STRONGER_GK
     { "GOALKEEPERS",             keepers_show,  keepers_change },
 #endif
     { "CPU TACTICS",             tactics_show,  tactics_change },
 #if SWOS_TWEAK_FIXES
-    { "LEAGUE CRASH FIXES",      lfix_show,     lfix_change },
+    { "BALL CONTEST",            contest_show,  contest_change },
+    { "SUBSTITUTES",             subs_show,     subs_change },
+#endif
+    { _aAllPlayerTeams,          equal_show,    equal_change },
+    { "PRE-MATCH PAUSE",         loadpause_show, loadpause_change },
+};
+_Static_assert(sizeof k_matchRows / sizeof k_matchRows[0] <= kRows, "match: settingsPage.json's rows");
+static const Page k_matchPage = { "MATCH", k_matchRows, (int32_t)(sizeof k_matchRows / sizeof k_matchRows[0]) };
+
+static const Row k_replayRows[] = {
+    { _aAutoReplays,             replays_show,  replays_change },
+    { _aAutoSaveHighli,          keephl_show,   keephl_change },
+    { "AUTO SAVE REPLAYS",       autosave_show, autosave_change },
+    { "HIGHLIGHT DEFAULT SPEED", hlspeed_show,  hlspeed_change },
+};
+_Static_assert(sizeof k_replayRows / sizeof k_replayRows[0] <= kRows, "replay: settingsPage.json's rows");
+static const Page k_replayPage = { "REPLAYS", k_replayRows, (int32_t)(sizeof k_replayRows / sizeof k_replayRows[0]) };
+
+/* An autosave after every match of a career, one for each world (save_menu.c): the superswos mod's setting. */
+static void caresave_show(char *o, int32_t c) { snprintf(o, (size_t)c, "%s", ModApi_SettingInt("superswos", "autosave", 1) ? "AFTER EVERY MATCH" : "OFF"); }
+static void caresave_change(int32_t dir)
+{
+    (void)dir;
+    ModApi_SetSetting("superswos", "autosave", ModApi_SettingInt("superswos", "autosave", 1) ? "off" : "on");
+}
+
+static const Row k_leagueRows[] = {
+    { "CAREER AUTOSAVE",         caresave_show, caresave_change },
+#if SWOS_TWEAK_FIXES
     { "LEAGUE RULES",            lrules_show,   lrules_change },
     { "POINTS FOR A WIN",        points_show,   points_change },
-    { "SUBSTITUTES",             subs_show,     subs_change },
+    { "LEAGUE CRASH FIXES",      lfix_show,     lfix_change },
 #endif
     { "CAREER EXACT LOADS",      exact_show,    exact_change },
 };
-static const Page k_rulesPage = { "RULES OPTIONS", k_rulesRows, (int32_t)(sizeof k_rulesRows / sizeof k_rulesRows[0]) };
-_Static_assert(sizeof k_rulesRows / sizeof k_rulesRows[0] <= kRows, "a settings page holds kRows rows at most");
+_Static_assert(sizeof k_leagueRows / sizeof k_leagueRows[0] <= kRows, "league: settingsPage.json's rows");
+static const Page k_leaguePage = { "LEAGUES AND CAREERS", k_leagueRows, (int32_t)(sizeof k_leagueRows / sizeof k_leagueRows[0]) };
 
-/* ===================================================================== SETTINGS (the hub) */
+static const Row k_screenRows[] = {
+    { "WINDOW MODE",        winmode_show,  winmode_change },
+    { "WINDOW SCALE",       scale_show,    scale_change },
+    { "RESOLUTION",         res_show,      res_change },
+    { "WIDESCREEN",         wide_show,     wide_change },
+    { "MONITOR",            monitor_show,  monitor_change },
+    { "AUTO CENTERING",     centre_show,   centre_change },
+    { "SCALING",            scaling_show,  scaling_change },
+    { "SMOOTH SCROLLING",   scroll_show,   scroll_change },
+    { "VSYNC",              vsync_show,    vsync_change },
+    { "RENDERER",           renderer_show, renderer_change },
+    { "SHOW FPS",           fps_show,      fps_change },
+    { "FRAME INFO OVERLAY",      overlay_show,  overlay_change },
+};
+_Static_assert(sizeof k_screenRows / sizeof k_screenRows[0] <= kRows, "screen: settingsPage.json's rows");
+static const Page k_screenPage = { "SCREEN", k_screenRows, (int32_t)(sizeof k_screenRows / sizeof k_screenRows[0]) };
+
+static const Row k_graphicsRows[] = {
+    { "ARTWORK",                 art_show,      art_change },
+    { "KIT COLOURS",        kitcols_show,  kitcols_change },
+    { "GK/REF CLASH KITS",  clashkits_show, clashkits_change },
+    { "PITCH PALETTE",      pitchpal_show, pitchpal_change },
+    { "SCOREBOARD",         board_show,    board_change },
+    { "KITS ON THE RESULT", reskits_show,  reskits_change },
+    { "RESULT BAND",        resband_show,  resband_change },
+    { "PIXEL FILTER",       filter_show,   filter_change },
+};
+_Static_assert(sizeof k_graphicsRows / sizeof k_graphicsRows[0] <= kRows, "graphics: settingsPage.json's rows");
+static const Page k_graphicsPage = { "GRAPHICS", k_graphicsRows, (int32_t)(sizeof k_graphicsRows / sizeof k_graphicsRows[0]) };
+
+/* The line on the main menu when there is a newer SuperSWOS (update_notice.c): the superswos mod's setting, which has no page. */
+static void newer_show(char *o, int32_t c) { snprintf(o, (size_t)c, "%s", on_off(ModApi_SettingInt("superswos", "updates", 1))); }
+static void newer_change(int32_t dir)
+{
+    (void)dir;
+    ModApi_SetSetting("superswos", "updates", ModApi_SettingInt("superswos", "updates", 1) ? "off" : "on");
+    later();
+}
+
+static const Row k_menusRows[] = {
+    { "MENU LOOK",               look_show,     look_change },
+    { "MENU OPACITY",       opacity_show,  opacity_change },
+    { "MENU CURSOR",        cursor_show,   cursor_change },
+#ifdef SWOS_MOBILE_BUILD
+    { "KEYBOARD KEYS",            keys_show,       keys_change },
+#else
+    { "MOUSE POINTER",      pointer_show,  pointer_change },     /* (from CONTROLS: it has CALL BENCH twice) */
+#endif
+    { "SKIP INTRO",              intro_show,    intro_change },
+    { "INTRO PICTURES",          reels_show,    reels_change },
+    { "NEW VERSION NOTICE",     newer_show,    newer_change },
+};
+_Static_assert(sizeof k_menusRows / sizeof k_menusRows[0] <= kRows, "menus: settingsPage.json's rows");
+static const Page k_menusPage = { "MENUS", k_menusRows, (int32_t)(sizeof k_menusRows / sizeof k_menusRows[0]) };
+
+/* ===================================================================== OPTIONS (the hub) */
 
 static void page_show(const Page *page)
 {
@@ -1204,17 +1306,111 @@ static void page_show(const Page *page)
     ShowMenu(menu);
 }
 
-enum { Hub_header, Hub_subTitle, Hub_controls, Hub_video, Hub_audio, Hub_gameplay, Hub_note, Hub_exit };
-static char s_hubNote[64];
+enum { Hub_header, Hub_help, Hub_first, Hub_mods = Hub_first + 3, Hub_world, Hub_subjects, Hub_language = Hub_subjects + 8, Hub_restart, Hub_setup, Hub_exit };
 
-static void settingsMenu_OnInit(void) { entry_at(Hub_note)->fg = (uintptr_t)s_hubNote; }
-static void settingsMenu_OnDraw(void) { entry_at(Hub_note)->fg = (uintptr_t)s_hubNote; }
+enum { HUB_LIT = 5, HUB_DARK = 7 };
+static int32_t s_hubModsOn;
+static char s_hubMods[24], s_hubWorld[40], s_hubLanguage[40];
+
+/* What the button under the cursor holds. */
+static const char *hub_help(void)
+{
+    static const char *const k[] = {
+        "THE LOOK OF THE GAME: AS IT WAS IN THE NINETIES", "THE LOOK OF THE GAME: TV STYLE, ORIGINAL PLAYERS", "THE LOOK OF THE GAME: TV STYLE, ALL IN FINER DETAIL",
+        "NEW KITS, HAIR, WEATHER AND ALL THE OTHERS", "THE TEAMS AND PLAYERS YOU PLAY WITH",
+        "GAME LENGTH, PITCH TYPE, GOALKEEPERS, SUBSTITUTES", "REPLAYS AND HIGHLIGHTS", "LEAGUE RULES, POINTS FOR A WIN, CAREER AUTOSAVE",
+        "JOYPADS, KEYS, CALLING THE BENCH", "VOLUMES, MUSIC, COMMENTARY", "FULL SCREEN, WIDESCREEN, RESOLUTION",
+        "KITS, PITCH COLOURS, SCOREBOARD", "MENU LOOK, POINTER, SKIP INTRO",
+        "THE LANGUAGE OF THE MENUS", "START THE GAME AGAIN", "INSTALL WORLDS AND GAME DATA",
+    };
+    const Menu *menu = (const Menu *)_currentMenu;
+    for (int32_t i = 0; i < (int32_t)(sizeof k / sizeof k[0]); i++)
+        if (menu->selectedEntry == entry_at(Hub_first + i))
+            return k[i];
+    return "";
+}
+
+static void hub_up_down(int32_t ordinal, int32_t up, int32_t down)
+{
+    entry_at(ordinal)->upEntry = (int8_t)up;
+    entry_at(ordinal)->downEntry = (int8_t)down;
+}
+
+static void hub_refresh(void)
+{
+    extern uint16_t _languageOption;
+    extern const char _aOptions[], _aLanguageOption[], _aModsOption[];
+    extern const char *World_ButtonLabel(void);
+    static const char *const kLanguages[] = { "ENGLISH", "DEUTSCH", "FRANCAIS", "ESPANOL", "ITALIANO", "NEDERLANDS" };
+    char word[24];
+    entry_at(Hub_header)->fg = (uintptr_t)_aOptions;
+    words(word, sizeof word, _aModsOption);
+    if (s_hubModsOn)
+        snprintf(s_hubMods, sizeof s_hubMods, "%.10s: %d ON", word, (int)s_hubModsOn);
+    else
+        snprintf(s_hubMods, sizeof s_hubMods, "%s", word);
+    snprintf(s_hubWorld, sizeof s_hubWorld, "%s", World_ButtonLabel());
+    words(word, sizeof word, _aLanguageOption);
+    snprintf(s_hubLanguage, sizeof s_hubLanguage, "%.12s: %s", word, kLanguages[_languageOption < 6 ? _languageOption : 0]);
+    {   /* the look that is on is lit, the others dark (none: a mix of his own, made in MODS) */
+        extern int32_t ModsMenu_Look(void);
+        const int32_t look = ModsMenu_Look();
+        for (int32_t i = 0; i < 3; i++)
+            entry_at(Hub_first + i)->bgColor = i == look ? HUB_LIT : HUB_DARK;
+    }
+    entry_at(Hub_mods)->fg = (uintptr_t)s_hubMods;
+    entry_at(Hub_world)->fg = (uintptr_t)s_hubWorld;
+    entry_at(Hub_language)->fg = (uintptr_t)s_hubLanguage;
+    entry_at(Hub_help)->fg = (uintptr_t)hub_help();
+}
+
+static void settingsMenu_OnInit(void)
+{
+    extern int32_t Main_CanRelaunch(void), AssetsCheck_FindSetup(char *out, uint32_t cap);
+    char path[1024];
+    const int32_t setup = AssetsCheck_FindSetup(path, (uint32_t)sizeof path), again = Main_CanRelaunch();
+    entry_at(Hub_setup)->isInvisible = !setup;          /* (only when OpenSWOS Setup is beside the game) */
+    entry_at(Hub_restart)->isInvisible = !again;        /* (a phone or a browser cannot) */
+    if (!again) {
+        entry_at(Hub_language)->rightEntry = -1;
+        hub_up_down(Hub_language - 1, Hub_language - 3, setup ? Hub_setup : Hub_exit);
+    }
+    hub_up_down(Hub_language, Hub_language - 2, setup ? Hub_setup : Hub_exit);
+    if (again)
+        hub_up_down(Hub_restart, Hub_language - 1, setup ? Hub_setup : Hub_exit);
+    entry_at(Hub_exit)->upEntry = (int8_t)(setup ? Hub_setup : Hub_language);
+    extern int32_t ModsMenu_CountOn(void);
+    s_hubModsOn = ModsMenu_CountOn();
+#if !SWOS_WORLDS
+    entry_at(Hub_world)->isInvisible = 1;
+#endif
+    hub_refresh();
+}
+static void settingsMenu_OnDraw(void) { hub_refresh(); }
+static void hub_look(int32_t look)
+{
+    extern void ModsMenu_SetLook(int32_t look);
+    extern int32_t ModsMenu_CountOn(void);
+    ModsMenu_SetLook(look);
+    s_hubModsOn = ModsMenu_CountOn();
+    hub_refresh();
+}
+static void settingsMenu_lookOriginal_OnSelect(void) { hub_look(0); }
+static void settingsMenu_lookSuper_OnSelect(void)    { hub_look(1); }
+static void settingsMenu_lookHd_OnSelect(void)       { hub_look(2); }
+static void settingsMenu_match_OnSelect(void)    { page_show(&k_matchPage); }
+static void settingsMenu_replays_OnSelect(void)  { page_show(&k_replayPage); }
+static void settingsMenu_leagues_OnSelect(void)  { page_show(&k_leaguePage); }
 static void settingsMenu_controls_OnSelect(void) { page_show(&k_controlsPage); }
-static void settingsMenu_video_OnSelect(void)    { page_show(&k_videoPage); }
-static void settingsMenu_audio_OnSelect(void)    { page_show(&k_audioPage); }
-static void settingsMenu_gameplay_OnSelect(void) { page_show(&k_gameplayPage); }
-static void settingsMenu_display_OnSelect(void)  { page_show(&k_displayPage); }   /* (launcher options, agent B) */
-static void settingsMenu_rules_OnSelect(void)    { page_show(&k_rulesPage); }     /* (the tweaks on by default) */
+static void settingsMenu_sound_OnSelect(void)    { page_show(&k_audioPage); }
+static void settingsMenu_screen_OnSelect(void)   { page_show(&k_screenPage); }
+static void settingsMenu_graphics_OnSelect(void) { page_show(&k_graphicsPage); }
+static void settingsMenu_menus_OnSelect(void)    { page_show(&k_menusPage); }
+static void settingsMenu_mods_OnSelect(void)     { extern void ModsMenu_Show(void); ModsMenu_Show(); }
+static void settingsMenu_world_OnSelect(void)    { extern void ChangeWorld(MenuEntry *entry); ChangeWorld(entry_at(Hub_world)); }
+static void settingsMenu_language_OnSelect(void) { extern void ChangeLanguage(MenuEntry *entry); ChangeLanguage(entry_at(Hub_language)); }
+static void settingsMenu_restart_OnSelect(void)  { extern int32_t Options_Restart(const char *title, const char *why); Options_Restart("Restart game", NULL); }
+static void settingsMenu_setup_OnSelect(void)    { extern void LaunchSetupSelected(void); LaunchSetupSelected(); }
 static void settingsMenu_exit_OnSelect(void)     { SetExitMenuFlag(); }
 
 /* ===================================================================== CONTROLLER SETUP */
@@ -1482,12 +1678,22 @@ void SettingsMenus_MenuFrame(void)
 static const MenuSymbol k_handlers[] = {
     HANDLER(settingsMenu_OnInit),
     HANDLER(settingsMenu_OnDraw),
+    HANDLER(settingsMenu_lookOriginal_OnSelect),
+    HANDLER(settingsMenu_lookSuper_OnSelect),
+    HANDLER(settingsMenu_lookHd_OnSelect),
+    HANDLER(settingsMenu_match_OnSelect),
+    HANDLER(settingsMenu_replays_OnSelect),
+    HANDLER(settingsMenu_leagues_OnSelect),
     HANDLER(settingsMenu_controls_OnSelect),
-    HANDLER(settingsMenu_video_OnSelect),
-    HANDLER(settingsMenu_audio_OnSelect),
-    HANDLER(settingsMenu_gameplay_OnSelect),
-    HANDLER(settingsMenu_display_OnSelect),
-    HANDLER(settingsMenu_rules_OnSelect),
+    HANDLER(settingsMenu_sound_OnSelect),
+    HANDLER(settingsMenu_screen_OnSelect),
+    HANDLER(settingsMenu_graphics_OnSelect),
+    HANDLER(settingsMenu_menus_OnSelect),
+    HANDLER(settingsMenu_mods_OnSelect),
+    HANDLER(settingsMenu_world_OnSelect),
+    HANDLER(settingsMenu_language_OnSelect),
+    HANDLER(settingsMenu_restart_OnSelect),
+    HANDLER(settingsMenu_setup_OnSelect),
     HANDLER(settingsMenu_exit_OnSelect),
     HANDLER(settingsPage_OnInit),
     HANDLER(settingsPage_OnDraw),
@@ -1534,7 +1740,7 @@ void SettingsMenus_Init(void)
     MenuJson_RegisterSymbols(k_handlers, (int)(sizeof k_handlers / sizeof k_handlers[0]));
 }
 
-/* OPTIONS -> SETTINGS. */
+/* OPTIONS (menus.c OptionsMenuSelected). */
 void SettingsMenus_Show(void)
 {
     uint8_t *menu;
@@ -1544,7 +1750,6 @@ void SettingsMenus_Show(void)
         fprintf(stderr, "[settings] cannot show %s\n", SETTINGS_MENU_NAME);
         return;
     }
-    s_hubNote[0] = '\0';
     ShowMenu(menu);
 }
 
@@ -1577,8 +1782,8 @@ static int DisplayOptions_SelfTest(void)
  * window or device, and the three menus loaded. Returns the number of failures. */
 int SettingsMenus_SelfTest(void)
 {
-    static const Page *const pages[] = { &k_controlsPage, &k_videoPage, &k_audioPage, &k_gameplayPage,
-                                         &k_displayPage, &k_rulesPage };
+    static const Page *const pages[] = { &k_matchPage, &k_replayPage, &k_leaguePage, &k_controlsPage,
+                                         &k_audioPage, &k_screenPage, &k_graphicsPage, &k_menusPage };
     int fails = 0;
     SettingsMenus_Init();
     for (size_t p = 0; p < sizeof pages / sizeof pages[0]; p++) {
