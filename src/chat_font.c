@@ -10,6 +10,18 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* stb_truetype checks that a line leans the way its rounded ends say: on the 32-bit PC's own sums, or with a multiply and an add
+ * in one, it need not (eight sizes of two hundred), and the game stopped as its window was made larger (Stuart, 30 Dec 2026).
+ * So: plain float sums here on every machine, and what is wrong by a hair is drawn. */
+#if defined(__GNUC__) && !defined(__clang__)
+#if defined(__i386__)
+#pragma GCC target("sse2,fpmath=sse")
+#endif
+#pragma GCC optimize("fp-contract=off")
+#else
+#pragma STDC FP_CONTRACT OFF
+#endif
+#define STBTT_assert(x) ((void)(x))
 #define STBTT_STATIC
 #define STB_TRUETYPE_IMPLEMENTATION
 #include "../third_party/stb_truetype/stb_truetype.h"

@@ -4,6 +4,7 @@
  * SWOS Amiga C/68000 Reversed by Ben Baker (https://github.com/benbaker76)
  * SWOS DOS Reversed by Zlatko Karakaš (https://github.com/zlatkok)
  */
+#include "hd_lineup.h"
 #include "world_edit.h"
 #include "menu_look.h"
 #include "big_matches.h"
@@ -257,6 +258,7 @@ static void options_keep(void)
         Settings_Save(o, g_arcadeIniPath);
 }
 #define OPTIONS_KEEP() options_keep()
+void Options_Keep(void) { options_keep(); }         /* (OPTIONS' pages, settings_menus.c) */
 #else
 #define OPTIONS_KEEP() ((void)0)
 #endif
@@ -828,6 +830,9 @@ void Stadium_LongBenchPages(int32_t waitFrames)
 __attribute__((used, externally_visible))
 void ShowStadiumInit(void)
 {
+#ifdef SWOS_SDL_BUILD
+    HdLineUp_Files();
+#endif
     LoadOverlayToFrontbuffer(_aGrafsMenubg2Ra);
 
     /* Entry 0: game name */
@@ -946,6 +951,9 @@ void ShowStadiumInit(void)
     if (s_stadPage)
         stad_rows();
     BigMatches_LineUps();               /* (SuperSWOS: its own screen, over this one's little players) */
+#ifdef SWOS_SDL_BUILD
+    HdLineUp_Begin();                   /* (and they in HD) */
+#endif
     DrawMenu();
 #ifdef SWOS_SDL_BUILD
     if (getenv("SWOS_SHOT_STADIUM")) {  /* (test: a screenshot of this screen, its stadium name) */
@@ -2415,18 +2423,24 @@ void ChangePitchStyle(MenuEntry *entry)
  * main menu -- no WORLD button -- and 96/97 the world played. Never on the Amiga. */
 int32_t g_originalMainMenu;
 
-static const char *const kWorldLabels[WORLD_COUNT] = { "WORLD: 1996-97", "WORLD: 2026-27", "EUROPE 1984-85" };
-static const char *const kWorldNames[WORLD_COUNT] = { "96-97", "World 2026-27", "Europe 1984-85" };
+static const char *const kWorldLabels[WORLD_COUNT + 1] = { "WORLD: 1996-97", "WORLD: 2026-27", "EUROPE 1984-85", "WORLD: ICONS" };
+static const char *const kWorldNames[WORLD_COUNT + 1] = { "96-97", "World 2026-27", "Europe 1984-85", "ICONS" };
 
 int32_t World_Installed(int32_t w);
-static void main_menu_world_label(MenuEntry *e)
+const char *World_ButtonLabel(void)
 {
     extern uint16_t _worldOption;
-    const char *t = kWorldLabels[_worldOption < WORLD_COUNT ? _worldOption : 0];
+    const int32_t w = _worldOption <= WORLD_ICONS ? _worldOption : 0;
 #if defined(SWOS_SDL_BUILD) && SWOS_WORLDS
-    if (_worldOption != WORLD_9697 && !World_Installed(_worldOption))
-        t = kWorldLabels[0];   /* (not installed: 96/97 is what plays -- SuperSWOS beta 17) */
+    if (w != WORLD_9697 && !World_Installed(w))
+        return kWorldLabels[0];     /* (not installed: 96/97 is what plays -- SuperSWOS beta 17) */
 #endif
+    return kWorldLabels[w];
+}
+
+static void main_menu_world_label(MenuEntry *e)
+{
+    const char *t = World_ButtonLabel();
     uint8_t *d = (uint8_t *)e->fg;
     if (!d || e->fg == 0xFFFFFFFF)
         return;
@@ -2439,7 +2453,7 @@ static void main_menu_world_label(MenuEntry *e)
 int32_t World_Installed(int32_t w)
 {
     extern int32_t AssetsCheck_WorldFiles(const char *tag, const char **part);
-    if (w == WORLD_9697)
+    if (w == WORLD_9697 || w == WORLD_ICONS)
         return 1;
     /* (all of it: one there in part froze or stopped the game at a season's start -- SuperSWOS beta 19) */
     return World_TagOf((WorldId)w) && AssetsCheck_WorldFiles(World_TagOf((WorldId)w), NULL) == 1;
@@ -2471,6 +2485,44 @@ static int32_t world_mods_off(void)
 static int32_t world_mods_off(void) { return 0; }
 #endif
 
+#if defined(SWOS_SDL_BUILD) && SWOS_WORLDS
+/* `want` is the world from the next start: into the settings, and the game started again if it plays another.
+ * `why`: what to say (NULL: the world's name). With a title of its own (ICONS), nothing is kept unless he says yes. */
+int32_t World_Choose(int32_t want, const char *title, const char *why)
+{
+    extern uint16_t _worldOption;
+    extern PlatformInitOptions *g_arcadeOpts;
+    extern const char *g_arcadeIniPath;
+    extern int32_t Options_Restart(const char *title, const char *why);
+    char text[200], was[sizeof g_arcadeOpts->world] = "";
+    const uint16_t wasOption = _worldOption;
+    if (g_arcadeOpts)
+        snprintf(was, sizeof was, "%s", g_arcadeOpts->world);
+    _worldOption = (uint16_t)want;
+    if (g_arcadeOpts) {
+        snprintf(g_arcadeOpts->world, sizeof g_arcadeOpts->world, "%s", World_TagOf((WorldId)want));
+        if (g_arcadeIniPath)
+            Settings_Save(g_arcadeOpts, g_arcadeIniPath);
+    }
+    if (World_FromTag(World_Tag()) == want)
+        return 0;
+    if (!why)
+        snprintf(text, sizeof text, "The game has to restart to play %s.|"
+                 "Saves stay in the world they were made in.", kWorldNames[want]);
+    if (Options_Restart(title, why ? why : text))
+        return 1;
+    if (why) {
+        _worldOption = wasOption;
+        if (g_arcadeOpts) {
+            snprintf(g_arcadeOpts->world, sizeof g_arcadeOpts->world, "%s", was);
+            if (g_arcadeIniPath)
+                Settings_Save(g_arcadeOpts, g_arcadeIniPath);
+        }
+    }
+    return 0;
+}
+#endif
+
 __attribute__((used, externally_visible))
 void ChangeWorld(MenuEntry *entry)
 {
@@ -2479,9 +2531,10 @@ void ChangeWorld(MenuEntry *entry)
     extern PlatformInitOptions *g_arcadeOpts;
     extern const char *g_arcadeIniPath;
     int32_t want = WORLD_9697;
+    const int32_t icons = _worldOption == WORLD_ICONS;      /* (ICONS has its own button: from there, 96/97) */
     if (_worldOption != WORLD_9697 && _worldOption < WORLD_COUNT && !World_Installed(_worldOption))
         _worldOption = WORLD_9697;   /* (SWOS.ini's world, not installed: 96/97 is played and shown -- beta 17) */
-    for (int32_t i = 1; i < WORLD_COUNT; i++) {     /* the next installed world, 96/97 after the last */
+    for (int32_t i = 1; !icons && i < WORLD_COUNT; i++) {     /* the next installed world, 96/97 after the last */
         const int32_t w = (_worldOption + i) % WORLD_COUNT;
         if (World_Installed(w)) {
             want = w;
@@ -2530,22 +2583,10 @@ void ChangeWorld(MenuEntry *entry)
             AssetsCheck_LaunchSetup();
         return;
     }
-    _worldOption = (uint16_t)want;
+    World_Choose(want, "World", NULL);
     if (entry == &_menuEntries[17] && Menu_IsMainMenu())
         main_menu_world_label(entry);
-    if (g_arcadeOpts) {
-        snprintf(g_arcadeOpts->world, sizeof g_arcadeOpts->world, "%s", World_TagOf((WorldId)want));
-        if (g_arcadeIniPath)
-            Settings_Save(g_arcadeOpts, g_arcadeIniPath);
-    }
     CallDrawMenuItem(entry);
-    if ((int32_t)World_Current() != want) {
-        extern int32_t Options_Restart(const char *title, const char *why);
-        char text[200];
-        snprintf(text, sizeof text, "The game has to restart to play %s.|"
-                 "Saves stay in the world they were made in.", kWorldNames[want]);
-        Options_Restart("World", text);
-    }
 #else
     (void)entry;
 #endif
@@ -3281,6 +3322,7 @@ void CommonMenuExit(void)
      * on the Amiga, and never on the web, where a browser has no UDP to play over. */
     _menuEntries[14].isInvisible = 1;
 #ifdef SWOS_SDL_BUILD
+    { extern void Icons_MenuRow(void); Icons_MenuRow(); }           /* (SuperSWOS: ICONS where SEASON was) */
     { extern void UpdateNotice_Row(void); UpdateNotice_Row(); }     /* (SuperSWOS: a new version's notice there) */
 #endif
 #endif
@@ -3397,7 +3439,12 @@ void HighlightsMenu(void)
 __attribute__((used, externally_visible))
 void OptionsMenuSelected(void)
 {
+#ifdef SWOS_SDL_BUILD
+    extern void SettingsMenus_Show(void);       /* (SuperSWOS: by subject, src/settings_menus.c) */
+    SettingsMenus_Show();
+#else
     ShowMenu(_optionsMenu);
+#endif
     CommonMenuExit();
 }
 
@@ -4969,6 +5016,9 @@ void LoadOldCompetitionMenu(void)
         }
 
         StringCopy(_selectedFilename, _competitionFilename);
+#ifdef SWOS_SDL_BUILD
+        { extern void SaveMenu_Loaded(void); SaveMenu_Loaded(); }
+#endif
     }
 
     /* Success path: loc_14147C */

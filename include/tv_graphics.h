@@ -31,6 +31,8 @@ typedef struct {
 
 int32_t TvGraphics_On(void);
 void    TvGraphics_Caption(const char *title);              /* over the match, this frame */
+/* Two lines of news over the match, this frame, in HD. 0: not in HD, and the caller draws them. */
+int32_t TvGraphics_Notice(const char *what, const char *more);
 void    TvGraphics_Bench(const TvBench *b);
 
 #endif

@@ -121,6 +121,13 @@ static void find_shirt(int32_t b)
     }
 }
 
+/* Whether colour 8 at x, y of a keeper's frame is his shirt, not his shadow (mod_hdsprites.c). */
+int32_t ClashKits_KeeperShirt(int32_t image, int32_t x, int32_t y)
+{
+    return image >= kGkTeam1 && image < kGkTeam2Reserve + kGkFrames && x >= 0 && x < kCellW && y >= 0 && y < kCellH &&
+           !(kGkProtected[(image - kGkTeam1) % kGkFrames][y] & (1u << x));
+}
+
 static void paint_shirt(int32_t b, uint8_t to)
 {
     SpriteGraphics **table = (SpriteGraphics **)_spriteGraphicsPtr;

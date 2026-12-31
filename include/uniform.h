@@ -31,6 +31,10 @@ void    Uniform_OwnForget(void);                                    /* a new car
 void    Uniform_OwnApply(void);                                     /* the club's record wears them */
 int32_t Uniform_OwnGet(uint8_t out[UNIFORM_OWN_BYTES]);             /* for the save: 0 none */
 void    Uniform_OwnSet(const uint8_t in[UNIFORM_OWN_BYTES]);
+enum { UNIFORM_OWN_PARTS = 16 };                                    /* the same four kits' shorts and socks */
+int32_t Uniform_OwnPartsGet(uint8_t out[UNIFORM_OWN_PARTS]);        /* 0: all plain */
+void    Uniform_OwnPartsSet(const uint8_t in[UNIFORM_OWN_PARTS]);   /* after OwnSet */
+int32_t Uniform_OwnParts(const char *name, const uint8_t key[5], KitParts *out);        /* (kit_parts.c) 1: his club's, that kit */
 
 /* The UNIFORM screen for the two teams of the PLAY MATCH screen: `left` is the team
  * that screen is showing, `leftIsTop` says whether it is the match's first team (the

@@ -10,6 +10,7 @@
 
 #include "highlight.h"
 #include "goal_ring.h"
+#include "hd_sprites.h"
 #include "game_types.h"
 #include "deterministic.h"
 #include "panic.h"
@@ -913,6 +914,7 @@ void DrawReplayFrame(void)
     {   /* (under the sprites: the weather mod's mud; include/mod_hooks.h) */
         extern void ModHooks_ReplayFrameBegin(int32_t first, int32_t fresh);
         ModHooks_ReplayFrameBegin(s_modFirst, 1);
+        HdSprites_Begin();
         s_modFirst = 0;
     }
 #endif
@@ -1007,6 +1009,7 @@ sprite_decode:
             sy = worldY - (int32_t)Render_CameraY();
             {   /* (a mod's own drawing of it in its place: the blit adds _menu_draw_x_offset) */
                 extern int32_t ModHooks_ReplaySpriteDraw(uint16_t, int16_t, int16_t, int16_t, int16_t);
+                HdSprites_GoalBegin((int32_t)sprIdx, (int16_t)(sx + _menu_draw_x_offset), (int16_t)sy);
                 if (ModHooks_ReplaySpriteDraw((uint16_t)sprIdx, (int16_t)worldX, (int16_t)worldY,
                                               (int16_t)(sx + _menu_draw_x_offset), (int16_t)sy))
                     sprIdx = 0xFFFFFFFFu;
@@ -1022,9 +1025,16 @@ sprite_decode:
             }
         }
 #endif
+#ifdef SWOS_SDL_BUILD
+        if (sprIdx != 0xFFFFFFFFu && HdSprites_Draw(((SpriteGraphics **)_spriteGraphicsPtr)[sprIdx], (int16_t)sx + _menu_draw_x_offset, (int16_t)sy))
+            sprIdx = 0xFFFFFFFFu;               /* (in HD: over the picture) */
+#endif
         if (sprIdx != 0xFFFFFFFFu)
             DarkenRectangle((uint16_t)sprIdx, (uint16_t)(int16_t)sx,
                               (uint16_t)(int16_t)sy);
+#ifdef SWOS_SDL_BUILD
+        HdSprites_GoalEnd();
+#endif
     }
 
     /* Read next entry after sprite */
@@ -1041,6 +1051,7 @@ check_next:
 
     /* Next frame-start marker — back up, save pointer for next call */
 #ifdef SWOS_SDL_BUILD
+    HdSprites_End();
     { extern void ModHooks_SpritesEnd(void); ModHooks_SpritesEnd(); }   /* (a mod's: what is left among the sprites) */
 #endif
     a0 -= 4;

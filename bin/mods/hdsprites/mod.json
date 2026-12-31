@@ -1,0 +1,13 @@
+{
+ "uuid": "19669c1d-5967-56a7-8a3e-baaf52172557",
+ "id": "hdsprites",
+ "name": "HD Sprites",
+ "version": "1.0",
+ "author": "Stu Magoo Games",
+ "about": "The players, crowd, ground and menus in finer detail",
+ "targets": [
+  "sdl"
+ ],
+ "changes": "cosmetic",
+ "default": true
+}

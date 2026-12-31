@@ -21,6 +21,9 @@
 
 #include "kit_variants.h"
 #include "kit_art.h"
+#include "hd_art.h"
+#include "player_looks.h"
+#include "kit_parts.h"
 #include "kit_patterns.h"
 #include "display.h"
 #include "jag_graphics.h"
@@ -153,6 +156,7 @@ void KitArt_FromTeam(const TeamFile *team, int32_t second, KitLook *out)
     out->type = (uint8_t)(KitPattern_Base(out->type) | KitPattern_Ext(out->type) << 4);
     out->stripes = KitColour_Normal(out->stripes);  out->basic = KitColour_Normal(out->basic);
     out->shorts = KitColour_Normal(out->shorts);    out->socks = KitColour_Normal(out->socks);
+    KitParts_Of(team, second, &out->parts);
 }
 
 void KitArt_ToTeam(const KitLook *look, int32_t second, TeamFile *team)
@@ -262,7 +266,7 @@ void KitArt_Size(int32_t part, int32_t *w, int32_t *h)
     }
 }
 
-void KitArt_Draw(int32_t part, const KitLook *look, int32_t x, int32_t y, int32_t w, int32_t h)
+static void art_draw(int32_t part, const KitLook *look, int32_t x, int32_t y, int32_t w, int32_t h)
 {
     uint16_t table[16];
     int32_t jag = KitArt_Jaguar(), pw, ph, i;
@@ -350,6 +354,14 @@ void KitArt_Draw(int32_t part, const KitLook *look, int32_t x, int32_t y, int32_
     }
 }
 
+void KitArt_Draw(int32_t part, const KitLook *look, int32_t x, int32_t y, int32_t w, int32_t h)
+{
+    static const uint8_t kWhat[KIT_ART_PARTS] = { HDART_SHIRT, HDART_SHORTS, HDART_SOCKS, HDART_DESIGN, HDART_MAN };
+    art_draw(part, look, x, y, w, h);
+    if (!KitArt_Jaguar())
+        HdArt_Drawn(&(HdArt){ .what = kWhat[part], .x = x, .y = y, .w = w, .h = h, .kit = *look, .look = LOOK_NONE });
+}
+
 /* The small picture of a design, in the middle of a box. */
 void KitArt_Box(uint8_t colour, int32_t x, int32_t y, int32_t w, int32_t h)
 {
@@ -361,4 +373,26 @@ void KitArt_Box(uint8_t colour, int32_t x, int32_t y, int32_t w, int32_t h)
 void KitArt_Design(uint8_t type, int32_t x, int32_t y, int32_t w, int32_t h)
 {
     KitDesign_Icon(type, x + (w - 15) / 2, y + (h - 11) / 2, kIconGrey, 2, plot);
+    HdArt_Drawn(&(HdArt){ .what = HDART_DESIGN, .x = x, .y = y, .w = w, .h = h, .kit.type = type });
+}
+
+void KitArt_Part(int32_t what, int32_t design, int32_t x, int32_t y, int32_t w, int32_t h)
+{
+    KitLook k = { 0 };
+    k.parts.shorts = k.parts.socks = (uint8_t)design;
+    HdArt_Drawn(&(HdArt){ .what = what, .x = x, .y = y, .w = w, .h = h, .kit = k });
+}
+
+void KitArt_Arrow(int32_t way, int32_t x, int32_t y, int32_t w, int32_t h)
+{
+    for (int32_t i = 0; i < 4; i++)
+        KitArt_Box(15, x + w / 2 + (way < 0 ? i - 2 : 1 - i), y + h / 2 - i, 1, 2 * i + 1);
+    HdArt_Drawn(&(HdArt){ .what = way < 0 ? HDART_LEFT : HDART_RIGHT, .x = x, .y = y, .w = w, .h = h });
+}
+
+void KitArt_Rgb(uint8_t colour, uint8_t rgb[3])
+{
+    const uint16_t v = _menuPalette[TeamColors_MenuEntry(colour)];
+    for (int32_t k = 0; k < 3; k++)
+        rgb[k] = (uint8_t)((v >> (8 - 4 * k) & 15) * 17);
 }

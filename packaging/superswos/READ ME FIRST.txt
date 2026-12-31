@@ -1,4 +1,4 @@
-SuperSWOS 1.1 for Windows
+SuperSWOS 1.2 for Windows
 An unofficial career mode expansion of OpenSWOS, by Stu Magoo Games
 
 WHAT YOU NEED (Windows 10 or 11)
@@ -22,6 +22,11 @@ Don't unzip the world or drag its files in yourself. If you have to, they go her
    Documents\SWOS\mods\world2627\mod.json
    Documents\SWOS\mods\world2627\data_json\worlds\2627\  (WORLD.ini, and the teams and competitions folders)
 For Europe 1984-85 it is the same, with 8485 in place of 2627.
+
+ICONS: A WORLD OF BEST-EVER SQUADS
+Press the gold ICONS button on the main menu. Every club has its best squad of all time, and more of its great players come
+up through the youth team. It has the leagues and cups of 96/97, and saves of its own. Nothing extra to install.
+LEAVE ICONS, in the same place, takes you back.
 
 WHAT IT ADDS TO CAREER MODE (in SWOS 96/97, World 2026-27 and Europe 1984-85)
 - Players age, improve, decline and retire. Young ones have to play to get better.
@@ -48,6 +53,8 @@ WHAT IT ADDS TO CAREER MODE (in SWOS 96/97, World 2026-27 and Europe 1984-85)
 - SWOS 96/97 and Europe 1984-85: European cups as they were, with the UEFA Cup final over two legs.
 
 AND FOR EVERY MATCH
+- Three looks: OPTIONS, then ORIGINAL (the 1990s menus and match), SUPER (the TV style) or HD (the TV style in finer detail).
+  It starts in HD and changes at once. If a match is slow or jerky, choose SUPER.
 - Computer teams bring on a substitute for an injured player.
 - Eleven new shirt designs, a V, cross, diagonal halves and collar and cuffs among them. In a career, the kit you design for your club stays.
 - Living Crowd: the fans get to their feet as an attack builds, start up at a near miss, and leap and
@@ -72,7 +79,9 @@ AND FOR EVERY MATCH
 - The squad screens show each player's age and appearances: 12 (3) is 12 starts and 3 as a substitute.
 - Skin and hair colours are put right for hundreds of real players, mostly in 1984-85 and among the young
   stars. It works in a career you have already started too.
-- Hair of their own for about 170 real players: blond, shaved, a ponytail or long. There is a light brown skin tone
+- Hair of their own for about 170 real players: blond, shaved, a ponytail, long or an afro.
+  With HD Sprites on, some have dreadlocks, curls, a mullet or curtains.
+  There is a light brown skin tone
   too, between the light and the dark. Goalkeepers have the skin but not the hair. OPTIONS, MODS, Living Career
   turns both off. To add a player or change one, see the looks files in mods\livingcareer, in the folder below.
 - EDIT WORLD, on the main menu: give any club or national team its own names, home and away kits, and give players
@@ -81,6 +90,10 @@ AND FOR EVERY MATCH
   Put the cursor on a player's hair or skin and he is shown big, as he looks in a match.
 - In EDIT WORLD and EDIT CUSTOM TEAMS, the first square beside a player changes his skin, his face changes his
   hairstyle, and the next square changes his hair colour: black, brown, fair, blond or white.
+- Loading and saving: every career shows its club, world, season and date. A save from another world opens that world. It
+  asks before saving over another save, and keeps a backup.
+- Your career saves itself after every match, as AUTOSAVE (one for each world). It is only your spare copy: keep
+  saving under your own name too.
 - To delete a save, choose LOAD OLD COMPETITION, then DELETE. It asks before it deletes. SAVE DISK FILING has gone
   from the main menu, as there is no disk to format.
 - Leagues and cups have their country's flag, continental cups a trophy and each club's flag.
@@ -90,7 +103,7 @@ AND FOR EVERY MATCH
 - Pause menu: press P, or START (OPTIONS on a PlayStation controller), in a match. AUDIO has a master volume and
   switches for the crowd and the commentary, and CONTROLS lists the buttons. It comes with TV Graphics.
 - With TV Graphics, added time shows as a gold +2 under the clock (not in SWOS 96/97, which has none).
-- Goalkeepers: OPTIONS, SETTINGS, RULES has ORIGINAL, STRONG and STRONGER. ORIGINAL is SWOS as it always was.
+- Goalkeepers: OPTIONS, MATCH has ORIGINAL, STRONG and STRONGER. ORIGINAL is SWOS as it always was.
   STRONG is new, and sits between the two.
 - TV Menus: the menus in the same style. League tables show the clubs' colours, and players the colour of
   their position: keepers gold, defenders blue, midfielders green, attackers red. A darker name is on
@@ -112,7 +125,7 @@ AND FOR EVERY MATCH
   player 2). Press it at any time: if the ball is in play, BENCH shows beside the score and the bench opens
   when the ball next goes out. Press it again before then
   to change your mind. If there is a goal, you see the celebration and the replay before the bench. To use another button:
-  OPTIONS, SETTINGS, CONTROLS, P1 CONTROLLER SETUP. To stop the taps opening the bench too, set
+  OPTIONS, CONTROLS, P1 CONTROLLER SETUP. To stop the taps opening the bench too, set
   P1 CALL BENCH there to BUTTON ONLY.
 - Several Subs: the bench stays open after a substitution, so you can make them all in one visit. Choose
   the next man while the first walks off, and leave with left, right or the bench button. SUBS LEFT shows
@@ -125,6 +138,9 @@ AND FOR EVERY MATCH
   prices. Only the figures change, not what you can afford, so you can switch it at any time:
   OPTIONS, MODS, Period Prices (each world has its own switch).
 - Screen FX: scan lines, an old TV, a curved TV or black and white. It is off until you turn it on in OPTIONS, MODS.
+- HD Sprites: the players, the crowd, the goals and the benches in finer detail,
+  and the menus and TV graphics sharp to match. Shorts and socks get designs of their own, on the UNIFORM
+  screen and in the team editors. It starts on.
 - Star Players: a gold star over the world's ten best players when they have the ball (and anyone level
   with the tenth). It goes by their overall now, so a player who fades loses his star and another earns
   it. In a career the news tells you who. It is only for show.
@@ -139,13 +155,14 @@ GOOD TO KNOW
 - If you add World 2026-27 or Europe 1984-85 in OpenSWOS Setup after SuperSWOS first started,
   they are turned on by themselves. If you turned a world off yourself, OPTIONS, WORLD says so.
 - If a world's files are missing, SuperSWOS tells you when it starts and plays 96/97 until it is fixed.
-- Save often: there may still be a few bugs.
+- Save under your own name now and then: there may still be a few bugs.
 - Found one? Tell Stu Magoo Games on the SuperSWOS page, not the OpenSWOS team. Say what you did
   and what happened, and attach SuperSWOS.log from Documents\SWOS.
+- If the game ever closes by itself, attach "SuperSWOS crash.log" too. It is made the next time you start the game.
 - It has its own saves and settings. The first time it starts, it copies in what you have in
   OpenSWOS. The originals are never changed.
 - When a new version is out, the main menu says so. The game looks at one small file on SuperSWOS's GitHub page
-  when it starts, and nothing is sent about you. To turn it off: OPTIONS, MODS, SuperSWOS.
+  when it starts, and nothing is sent about you. To turn it off: OPTIONS, MENUS, NEW VERSION NOTICE.
 - There is no online play. Use OpenSWOS for that.
 - If OpenSWOS updates its extra worlds, SuperSWOS may need an update to match. It will tell you.
 - The mod "Champions League (36 clubs)" puts today's European cups into 96/97. It is off unless you
@@ -163,6 +180,7 @@ CREDITS
 SuperSWOS: Stu Magoo Games, with programming help from Claude (Anthropic).
 Logo and menu backgrounds: Stu Magoo Games, made with ChatGPT.
 Built on OpenSWOS by benbaker76 and its team: see CREDITS in the game.
+HD TV graphics' letters: Saira by Omnibus-Type, SIL Open Font License (see "FONT LICENCE.txt").
 2026-27 player ages: OpenSWOS Career+ by benefactorr. 96/97 and 1984-85 birth dates: Reep.
 Starting world ranking: FIFA, 25 November 2026.
 Polish squads: names from sport.tvp.pl and flashscore.pl, December 2026. Skills are our estimates.

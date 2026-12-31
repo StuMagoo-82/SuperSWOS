@@ -24,7 +24,8 @@ typedef enum {
     WORLD_8485,         /* the Mod's classic world Europe 1984-85 (DaniSwos's database; docs/
                          * WORLD_2026_27.md §6g): its 32 countries' clubs over 96/97's, its own
                          * countries alone (src/world_data_8485.c) */
-    WORLD_COUNT
+    WORLD_COUNT,
+    WORLD_ICONS = WORLD_COUNT   /* SuperSWOS's ICONS, for the choice and the tag alone: World_Current() says 96/97 (icons.h) */
 } WorldId;
 
 WorldId     World_Current(void);

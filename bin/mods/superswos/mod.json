@@ -19,6 +19,24 @@
     "off"
    ],
    "default": "on"
+  },
+  {
+   "key": "autosave",
+   "label": "Career autosave",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "default": "on"
+  },
+  {
+   "key": "save_order",
+   "label": "Order of saves",
+   "choices": [
+    "newest",
+    "name"
+   ],
+   "default": "newest"
   }
  ]
 }

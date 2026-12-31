@@ -251,6 +251,8 @@ int  Platform_OpenUrl(const char *url);
 void Platform_SetMenuBackdrop(const uint8_t *rgba, int w, int h);
 /* 1 while a true-colour backdrop is set: the menus' backdrop panel is MENU_BACKDROP_KEY. */
 int  Platform_MenuBackdropOn(void);
+/* It, as it shows now, and a number that changes with it. NULL: none shows. */
+const uint8_t *Platform_MenuBackdrop(int *w, int *h, uint32_t *serial);
 /* ---- launcher options (agent B) ---- */
 /* DISPLAY OPTIONS: the menus' opacity, the pixel filter and the improved pitch
  * palette, from the options (at Platform_Init, and when a row changes one). Drawing only. */
@@ -319,6 +321,7 @@ void Platform_ShowProgress(int permille);
  * empty), NULL when the HUD is drawn in the frame itself ([video] subpixel_scroll off). */
 const uint8_t *Platform_FrameShown(void);
 uint8_t       *Platform_HudLayerBuffer(void);
+const uint8_t *Platform_HudShown(void);         /* the HUD layer when this present shows it, else NULL */
 
 /* A cutscene over the whole picture (src/mod_api.c ModApi_Cutscene*, the PC cutscenes mod):
  * `pixels` (w x h palette indices) centred 1:1 on the screen, the rest its darkest colour, in its

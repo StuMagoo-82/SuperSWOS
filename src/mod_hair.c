@@ -23,6 +23,7 @@
  * Cosmetic: draws into the frame, which is not match state (src/sim_state.c), from the players'
  * names, faces and frames, never changing any of them.
  */
+#include "hd_sprites.h"
 #include "mod_hooks.h"
 
 #ifdef SWOS_SDL_BUILD
@@ -470,6 +471,8 @@ static void put(uint8_t *fb, int w, int h, int x, int y, uint8_t c)
 void ModHair_PlayerDrawn(const Sprite *sprite, const SpriteGraphics *gfx, int16_t dstX, int16_t dstY)
 {
     if (!s_haveRaw || !sprite || !gfx || !_team1SpritesTable || !_team2SpritesTable)
+        return;
+    if (HdSprites_On())                                 /* (SuperSWOS's HD men have hair of their own) */
         return;
     int t = -1, idx = -1;
     for (int i = 0; i < 11 && t < 0; i++) {

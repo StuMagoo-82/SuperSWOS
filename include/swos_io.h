@@ -41,6 +41,10 @@ int  swos_io_load_data_alloc(const char *name, uint8_t **out_buf, uint32_t *out_
 
 /* Save `size` bytes from `buf` to file `name`. Overwrites if it
  * exists. Returns 0 on success, non-zero on failure. */
+/* `path` written whole or not at all: beside it first, then in its place. `backup` (or NULL): where the one it replaces goes.
+ * 0 on success; else the old one is still there. */
+int  swos_file_write(const char *path, const uint8_t *buf, uint32_t size, const char *backup);
+void swos_make_dir(const char *dir);
 int  swos_io_save(const uint8_t *name, const uint8_t *buf, uint32_t _size);
 
 /* Base directory for all save files (careers, tactics, highlights, …). Usually

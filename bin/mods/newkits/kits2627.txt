@@ -48,3 +48,106 @@
 73|CHICAGO FIRE|1|band|red|white|red|red
 80|CROATIA|1|checks|red|white|white|blue
 82|PERU|1|sash|white|red|white|white
+# Every other plain shirt gets a collar and cuffs by itself, in a colour of its own kit. New Kits' setting turns it all off.
+# Every other plain shirt gets a collar and cuffs by itself, in a colour of its own kit. New Kits' setting turns it all off.
+# Every other plain shirt gets a collar and cuffs by itself, in a colour of its own kit. New Kits' setting turns it all off.
+# A line that begins with + : a plain shirt's collar and cuffs, then the shorts' and the socks' designs, seen in HD:
+#   +country|TEAM NAME|1 or 2|colour|trim or bars, and a colour|tops or hoops, and a colour       (- : nothing of it)
+# Every other plain shirt gets a collar and cuffs by itself, in a colour of its own kit. New Kits' setting turns it all off.
++8|ARSENAL|1|-|-|tops white
++8|ASTON VILLA|1|-|-|tops light-blue
++8|BIRMINGHAM CITY|1|white|-|tops white
++8|BLACKBURN ROVERS|1|-|-|tops white
++8|BLACKPOOL|1|white|-|tops white
++8|BURNLEY|1|-|bars burgundy|tops white
++8|CHELSEA|1|white|bars white|tops blue
++8|CREWE ALEXANDRA|1|white|-|tops white
++8|DERBY COUNTY|1|black|bars white|tops black
++8|EVERTON|1|white|bars blue|tops white
++8|IPSWICH TOWN|1|white|bars blue|tops white
++8|LEEDS UNITED|1|blue|-|tops yellow
++8|LEICESTER CITY|1|white|-|tops white
++8|LIVERPOOL|1|white|bars white|tops white
++8|MANCHESTER CITY|1|white|bars light-blue|tops light-blue
++8|MANCHESTER UTD|1|white|bars red|tops red
++8|MIDDLESBROUGH|1|white|-|tops white
++8|NEWCASTLE UNITED|1|-|-|tops white
++8|NORWICH CITY|1|green|bars yellow|tops green
++8|NOTT'M FOREST|1|white|-|tops white
++8|SHEFFIELD WED.|1|-|-|tops white
++8|SOUTHAMPTON|1|-|-|tops red
++8|STOKE CITY|1|-|-|tops white
++8|SUNDERLAND|1|-|-|tops white
++8|TOTTENHAM H.|1|blue|-|tops blue
++8|WEST HAM UNITED|1|-|bars burgundy|tops burgundy
++8|WIMBLEDON|1|yellow|bars yellow|tops yellow
++8|WOLVES|1|black|bars yellow|tops black
++33|ABERDEEN|1|white|bars white|tops white
++33|CELTIC|1|-|bars green|tops green
++33|DUNDEE UNITED|1|-|bars orange|tops black
++33|HEARTS|1|white|-|tops white
++33|HIBERNIAN|1|-|-|tops dark-green
++33|KILMARNOCK|1|-|-|tops white
++33|MOTHERWELL|1|-|-|tops burgundy
++33|RANGERS|1|white|-|tops red
++26|CLIFTONVILLE|1|white|-|tops white
++26|GLENTORAN|1|-|-|tops red
++26|LINFIELD|1|white|-|tops white
++20|AC MILAN|1|-|-|tops red
++20|FIORENTINA|1|white|bars white|tops white
++20|INTER MILAN|1|-|-|tops blue
++20|JUVENTUS|1|-|-|tops black
++20|LAZIO|1|white|-|tops light-blue
++20|NAPOLI|1|white|-|tops white
++20|PARMA|1|-|-|tops yellow
++20|ROMA|1|yellow|bars yellow|tops yellow
++20|SAMPDORIA|1|-|-|tops white
++35|ATHLETIC BILBAO|1|-|-|tops red
++35|ATLETICO MADRID|1|-|-|tops white
++35|BARCELONA|1|-|-|tops burgundy
++35|REAL MADRID|1|purple|bars purple|tops purple
++35|SEVILLA|1|red|-|tops red
++35|VALENCIA|1|black|-|tops black
++14|BAYER LEVERKUSEN|1|-|bars red|tops red
++14|BAYERN MUNICH|1|-|-|tops red
++14|BOR. DORTMUND|1|black|bars yellow|hoops black
++14|COLOGNE|1|-|-|tops red
++14|HAMBURG|1|blue|-|tops black
++14|MONCHENGLADBACH|1|green|-|tops green
++14|SCHALKE|1|white|-|tops white
++14|VFB STUTTGART|1|-|-|tops red
++14|WERDER BREMEN|1|-|-|tops white
++25|AJAX AMSTERDAM|1|-|-|tops red
++25|FEYENOORD|1|-|-|tops red
++25|PSV EINDHOVEN|1|-|-|tops red
++29|BENFICA|1|white|-|tops white
++29|FC PORTO|1|-|bars white|tops blue
++29|SPORTING|1|-|-|hoops dark-green
++13|LYON|1|-|-|tops blue
++13|MARSEILLE|1|light-blue|bars light-blue|tops light-blue
++13|MONACO|1|-|-|tops white
++13|PARIS-SG|1|-|-|tops red
++2|CLUB BRUGES|1|-|-|tops blue
++2|STANDARD LIEGE|1|white|-|tops white
++38|BESIKTAS|1|black|-|tops white
++38|FENERBAHCE|1|-|-|tops blue
++38|GALATASARAY|1|-|-|tops light-orange
++43|BOCA JUNIORS|1|-|-|tops yellow
++43|RIVER PLATE|1|-|-|tops red
++43|INDEPENDIENTE|1|white|-|tops red
++46|CORINTHIANS|1|black|-|tops black
++46|PALMEIRAS|1|white|-|tops white
++46|SANTOS|1|-|-|tops black
++46|SAO PAULO|1|-|-|tops red
++80|ENGLAND|1|blue|-|tops blue
++80|SCOTLAND|1|white|-|tops red
++80|WALES|1|white|bars white|tops white
++80|NORTHERN IRELAND|1|-|-|tops white
++80|REPUBLIC IRELAND|1|white|-|tops white
++80|FRANCE|1|white|-|tops white
++80|GERMANY|1|black|bars white|tops black
++80|HOLLAND|1|white|-|tops white
++80|ITALY|1|white|-|tops white
++80|SPAIN|1|-|bars red|tops yellow
++82|ARGENTINA|1|-|-|tops light-blue
++82|BRAZIL|1|green|bars white|tops green

@@ -23,7 +23,9 @@ struct SpriteGraphics;
 enum { LOOK_NONE = 0, LOOK_RECEDING = 1, LOOK_SHAVED = 2, LOOK_WHITE = 3, LOOK_COUNT = 4,
        LOOK_BLOND = 4, LOOK_TAIL, LOOK_LONG, LOOK_BLOND_TAIL, LOOK_BLOND_LONG,       /* (SuperSWOS's: player_hair.h) */
        LOOK_BROWN, LOOK_BROWN_TAIL, LOOK_BROWN_LONG, LOOK_FAIR, LOOK_FAIR_TAIL, LOOK_FAIR_LONG,        /* (fair: a dark face's) */
-       LOOK_WHITE_TAIL, LOOK_WHITE_LONG, LOOK_ALL };
+       LOOK_WHITE_TAIL, LOOK_WHITE_LONG, LOOK_AFRO, LOOK_AFRO_BROWN, LOOK_AFRO_FAIR, LOOK_AFRO_BLOND, LOOK_AFRO_WHITE,
+       LOOK_FAMOUS,        /* dreadlocks, tight curls, loose curls, a mullet, curtains: five colours (HAIR_BLACK ..) of each. In HD alone; */
+       LOOK_ALL = LOOK_FAMOUS + 25 };      /* elsewhere the nearest of those before (PlayerHair_Nearest) */
 
 #define LOOKS_BIT_BALD    1
 #define LOOKS_BIT_SHAVED  2
@@ -79,14 +81,44 @@ uint16_t PlayerLooks_LittlePlayer(int32_t look, uint16_t srcSprite, uint16_t *co
 #define LOOKS_LITTLE_SLOTS    8
 /* SuperSWOS's hair and skins (player_hair.h): every hair in the four skins, a team after the other; their icons */
 #define HAIR_SPRITE_FIRST     (LOOKS_LITTLE_FIRST + LOOKS_LITTLE_SLOTS)
-#define HAIR_VARIANTS         68                  /* LOOK_ALL * HAIR_SKINS */
+#define HAIR_VARIANTS         88                  /* LOOK_FAMOUS * HAIR_SKINS */
 #define HAIR_FIRST_VARIANTS   36                  /* (beta 26's and 27's: a replay holds their images, which stay; the rest come after) */
+#define HAIR_SECOND_VARIANTS  68                  /* (beta 28's to 1.1's; the afros after them) */
 #define HAIR_ICON_FIRST       (HAIR_SPRITE_FIRST + 2 * HAIR_FIRST_VARIANTS * 101)
-#define HAIR_MORE_FIRST       (HAIR_ICON_FIRST + HAIR_VARIANTS)
-#define LOOKS_SPRITES_END     (HAIR_MORE_FIRST + 2 * (HAIR_VARIANTS - HAIR_FIRST_VARIANTS) * 101)
-/* A variant's (hair * HAIR_SKINS + skin) first image, for a team (0, 1). */
+#define HAIR_MORE_FIRST       (HAIR_ICON_FIRST + HAIR_SECOND_VARIANTS)
+#define HAIR_THIRD_FIRST      (HAIR_MORE_FIRST + 2 * (HAIR_SECOND_VARIANTS - HAIR_FIRST_VARIANTS) * 101)
+#define HAIR_THIRD_ICONS      (HAIR_THIRD_FIRST + 2 * (HAIR_VARIANTS - HAIR_SECOND_VARIANTS) * 101)
+/* The styles from LOOK_FAMOUS on: a set of images for each one on the pitch, given out as it is first drawn. A replay holds
+ * neither these nor a slot, but whose it is: HAIR_REPLAY_FIRST + (team, look, skin, frame) -- PlayerLooks_ToReplay, _FromReplay. */
+#define HAIR_POOL_FIRST       (HAIR_THIRD_ICONS + HAIR_VARIANTS - HAIR_SECOND_VARIANTS)
+#define HAIR_POOL             20
+#define HAIR_REPLAY_FIRST     40000
+#define LOOKS_SPRITES_END     (HAIR_POOL_FIRST + 2 * HAIR_POOL * 101)
+/* A variant's (hair * HAIR_SKINS + skin) first image, for a team (0, 1), and its icon. */
 #define HAIR_IMAGE(t, v)      ((v) < HAIR_FIRST_VARIANTS ? HAIR_SPRITE_FIRST + ((t) * HAIR_FIRST_VARIANTS + (v)) * 101 \
-                               : HAIR_MORE_FIRST + ((t) * (HAIR_VARIANTS - HAIR_FIRST_VARIANTS) + (v) - HAIR_FIRST_VARIANTS) * 101)
+                               : (v) < HAIR_SECOND_VARIANTS \
+                               ? HAIR_MORE_FIRST + ((t) * (HAIR_SECOND_VARIANTS - HAIR_FIRST_VARIANTS) + (v) - HAIR_FIRST_VARIANTS) * 101 \
+                               : HAIR_THIRD_FIRST + ((t) * (HAIR_VARIANTS - HAIR_SECOND_VARIANTS) + (v) - HAIR_SECOND_VARIANTS) * 101)
+#define HAIR_ICON(v)          ((v) < HAIR_SECOND_VARIANTS ? HAIR_ICON_FIRST + (v) : HAIR_THIRD_ICONS + (v) - HAIR_SECOND_VARIANTS)
+int32_t HairPool_Variant(int32_t image, int32_t *frame);
+uint16_t PlayerLooks_ToReplay(int16_t image);
+uint16_t PlayerLooks_FromReplay(uint16_t image);
+/* The variant and the frame (0..100) an image of those is, -1 any other. */
+static inline int32_t HairImage_Variant(int32_t image, int32_t *frame)
+{
+    int32_t first, from, n;
+    if (image >= HAIR_SPRITE_FIRST && image < HAIR_ICON_FIRST)
+        first = HAIR_SPRITE_FIRST, from = 0, n = HAIR_FIRST_VARIANTS;
+    else if (image >= HAIR_MORE_FIRST && image < HAIR_THIRD_FIRST)
+        first = HAIR_MORE_FIRST, from = HAIR_FIRST_VARIANTS, n = HAIR_SECOND_VARIANTS - HAIR_FIRST_VARIANTS;
+    else if (image >= HAIR_THIRD_FIRST && image < HAIR_THIRD_ICONS)
+        first = HAIR_THIRD_FIRST, from = HAIR_SECOND_VARIANTS, n = HAIR_VARIANTS - HAIR_SECOND_VARIANTS;
+    else
+        return HairPool_Variant(image, frame);
+    if (frame)
+        *frame = (image - first) % 101;
+    return from + (image - first) / 101 % n;
+}
 
 #ifdef SWOS_SDL_BUILD
 #define LOOKS_ICON_FIRST      LOOKS_MENU_ICON_FIRST

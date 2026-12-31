@@ -27,3 +27,133 @@
 37|GRASSHOPPERS|1|halves|blue|white|white|white
 82|PERU|1|sash|white|red|white|white
 82|PERU|2|sash|red|white|red|red
+# Every other plain shirt gets a collar and cuffs by itself, in a colour of its own kit. New Kits' setting turns it all off.
+# Every other plain shirt gets a collar and cuffs by itself, in a colour of its own kit. New Kits' setting turns it all off.
+# Every other plain shirt gets a collar and cuffs by itself, in a colour of its own kit. New Kits' setting turns it all off.
+8|MANCHESTER UTD|1|plain|red|red|white|black
+8|MANCHESTER UTD|2|plain|white|white|black|white
+33|HEARTS|1|plain|burgundy|burgundy|white|burgundy
+33|HEARTS|2|plain|white|white|burgundy|white
+35|ATHLETIC BILBAO|1|stripes|red|white|black|black
+29|FC PORTO|1|stripes|blue|white|blue|white
+29|FC PORTO|2|plain|white|white|blue|white
+29|SPORTING LISBON|1|hoops|green|white|black|green
+2|STANDARD LIEGE|1|plain|red|red|white|red
+2|STANDARD LIEGE|2|plain|white|white|white|white
+8|QPR|1|hoops|blue|white|white|white
+8|NOTTINGHAM F.|1|plain|red|red|white|red
+8|NOTTINGHAM F.|2|plain|yellow|yellow|blue|yellow
+20|INTER|1|stripes|black|blue|black|black
+20|INTER|2|plain|white|white|white|white
+14|BAYERN MUNCHEN|1|plain|red|red|red|red
+14|BAYERN MUNCHEN|2|plain|white|white|white|white
+14|B. DORTMUND|1|plain|yellow|yellow|black|yellow
+14|B. DORTMUND|2|plain|white|white|white|white
+14|KOLN|1|plain|white|white|red|white
+14|KOLN|2|plain|red|red|red|red
+14|B. M'GLADBACH|1|plain|white|white|white|white
+14|B. M'GLADBACH|2|plain|green|green|white|green
+14|BAYER LEVERKUSEN|1|plain|red|red|red|red
+14|BAYER LEVERKUSEN|2|plain|white|white|white|white
+14|F. DUSSELDORF|1|plain|red|red|white|red
+14|F. DUSSELDORF|2|plain|white|white|red|white
+14|E. BRAUNSCHWEIG|1|plain|yellow|yellow|blue|yellow
+14|E. BRAUNSCHWEIG|2|plain|blue|blue|blue|blue
+2|CLUB BRUGGE|1|stripes|blue|black|black|black
+2|CLUB BRUGGE|2|plain|white|white|white|white
+13|PARIS SG|1|centre|red|blue|blue|blue
+33|DUNDEE|1|plain|navy|navy|white|navy
+35|R.C.D. ESPANOL|1|stripes|blue|white|blue|blue
+35|SPORTING GIJON|1|stripes|red|white|blue|red
+8|ASTON VILLA|1|sleeves|burgundy|light-blue|white|burgundy
+# A line that begins with + : a plain shirt's collar and cuffs, then the shorts' and the socks' designs, seen in HD:
+#   +country|TEAM NAME|1 or 2|colour|trim or bars, and a colour|tops or hoops, and a colour       (- : nothing of it)
+# Every other plain shirt gets a collar and cuffs by itself, in a colour of its own kit. New Kits' setting turns it all off.
++8|ARSENAL|1|-|-|tops white
++8|ASTON VILLA|1|-|-|tops light-blue
++8|BIRMINGHAM CITY|1|white|-|tops white
++8|BLACKBURN ROVERS|1|-|-|tops white
++8|BLACKPOOL|1|white|-|tops white
++8|BURNLEY|1|-|bars burgundy|tops burgundy
++8|CHELSEA|1|white|bars white|tops blue
++8|CREWE ALEXANDRA|1|white|-|tops white
++8|DERBY COUNTY|1|black|bars white|tops black
++8|EVERTON|1|white|bars blue|tops white
++8|IPSWICH TOWN|1|white|bars blue|tops white
++8|LEEDS UNITED|1|blue|-|tops yellow
++8|LEICESTER CITY|1|white|-|tops white
++8|LIVERPOOL|1|white|bars white|tops white
++8|MANCHESTER UTD|1|white|bars red|tops red
++8|MIDDLESBROUGH|1|white|-|tops red
++8|NEWCASTLE UNITED|1|-|-|tops white
++8|NORWICH CITY|1|green|bars yellow|tops green
++8|NOTTINGHAM F.|1|white|-|tops white
++8|SHEFFIELD WED.|1|-|-|tops white
++8|SOUTHAMPTON|1|-|-|tops red
++8|STOKE CITY|1|-|-|tops white
++8|SUNDERLAND|1|-|-|tops white
++8|TOTTENHAM H.|1|blue|-|tops blue
++8|WEST HAM UNITED|1|-|bars burgundy|tops burgundy
++8|WIMBLEDON|1|yellow|bars yellow|tops yellow
++8|WOLVERHAMPTON W.|1|black|bars yellow|tops black
++33|ABERDEEN|1|white|bars white|tops white
++33|CELTIC|1|-|bars green|tops green
++33|DUNDEE UNITED|1|black|bars orange|tops black
++33|HEARTS|1|white|-|tops white
++33|HIBERNIAN|1|-|-|tops white
++33|KILMARNOCK|1|-|-|tops blue
++33|MOTHERWELL|1|-|-|tops burgundy
++33|RANGERS|1|white|-|tops red
++26|CLIFTONVILLE|1|white|-|tops red
++26|GLENTORAN|1|-|-|tops red
++26|LINFIELD|1|white|-|tops white
++20|MILAN|1|-|-|tops red
++20|INTER|1|-|-|tops blue
++20|JUVENTUS|1|-|-|tops black
++20|LAZIO|1|white|-|tops light-blue
++20|NAPOLI|1|white|-|tops white
++20|PARMA|1|blue|-|tops yellow
++20|ROMA|1|yellow|bars yellow|tops yellow
++20|SAMPDORIA|1|-|-|tops white
++35|ATHLETIC BILBAO|1|-|-|tops red
++35|ATLETICO MADRID|1|-|-|tops white
++35|BARCELONA|1|-|-|tops burgundy
++35|REAL MADRID|1|purple|bars purple|tops purple
++35|SEVILLA|1|red|-|tops red
++35|VALENCIA|1|black|-|tops white
++14|BAYER LEVERKUSEN|1|black|bars black|tops black
++14|BAYERN MUNCHEN|1|-|-|tops white
++14|B. DORTMUND|1|black|bars yellow|hoops black
++14|KOLN|1|-|-|tops red
++14|HAMBURG|1|blue|-|tops black
++14|B. M'GLADBACH|1|green|-|tops green
++14|SCHALKE|1|white|-|tops white
++14|VFB STUTTGART|1|-|-|tops red
++14|WERDER BREMEN|1|green|-|tops green
++25|AJAX|1|-|-|tops red
++25|FEYENOORD|1|-|-|tops red
++25|PSV|1|-|-|tops white
++29|BENFICA|1|white|-|tops white
++29|FC PORTO|1|-|bars white|tops blue
++29|SPORTING LISBON|1|-|-|hoops white
++13|MARSEILLE|1|light-blue|bars light-blue|tops light-blue
++13|MONACO|1|-|-|tops white
++13|PARIS SG|1|-|-|tops red
++2|ANDERLECHT|1|purple|-|tops purple
++2|CLUB BRUGGE|1|-|-|tops blue
++2|STANDARD LIEGE|1|white|-|tops white
++38|BESIKTAS|1|black|-|tops black
++38|FENERBAHCE|1|-|-|tops blue
++38|GALATASARAY|1|-|-|tops red
++80|ENGLAND|1|blue|bars white|tops blue
++80|SCOTLAND|1|white|-|tops red
++80|WALES|1|white|bars white|tops white
++80|NORTHERN IRELAND|1|-|-|tops white
++80|REPUBLIC IRELAND|1|white|-|tops white
++80|FRANCE|1|white|-|tops white
++80|WEST GERMANY|1|black|bars white|tops black
++80|HOLLAND|1|white|-|tops white
++80|ITALY|1|white|-|tops white
++80|SPAIN|1|yellow|bars red|tops yellow
++82|ARGENTINA|1|-|-|tops light-blue
++82|BRAZIL|1|green|bars white|tops green

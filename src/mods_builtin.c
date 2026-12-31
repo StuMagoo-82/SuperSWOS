@@ -28,6 +28,7 @@ extern const ModDef ModDef_editworld;   /* src/world_edit.c (SuperSWOS: the play
 extern const ModDef ModDef_livingcrowd; /* src/mod_crowd.c (SuperSWOS: the supporters follow the match) */
 extern const ModDef ModDef_derbydays;   /* src/mod_derby.c (SuperSWOS: rivals' matches) */
 extern const ModDef ModDef_screenfx;    /* src/mod_screenfx.c (SuperSWOS: the game on an old television) */
+extern const ModDef ModDef_hdsprites;   /* src/mod_hdsprites.c (SuperSWOS: the players four times finer) */
 extern const ModDef ModDef_weather;     /* src/mod_weather.c */
 extern const ModDef ModDef_hair;        /* src/mod_hair.c */
 extern const ModDef ModDef_practice;    /* src/mod_practice.c */
@@ -96,6 +97,7 @@ const ModDef *const g_builtinMods[] = {
     MOD_SDL(ModDef_bulgingnets)
     MOD_SDL(ModDef_manysubs)
     MOD_SDL(ModDef_nightmatches)
+    MOD_SDL(ModDef_hdsprites)           /* (over the night's picture, in the weather) */
     MOD_SDL(ModDef_superweather)        /* (over the night's picture, under the television's score) */
     MOD_SDL(ModDef_screenfx)
     MOD_SDL(ModDef_starplayers)

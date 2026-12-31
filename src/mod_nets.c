@@ -14,6 +14,7 @@
 
 #ifdef SWOS_SDL_BUILD
 
+#include "hd_ground.h"
 #include "mod_api.h"
 #include "mods.h"
 #include "game_types.h"
@@ -56,8 +57,11 @@ static int32_t setting_big(void)
 
 /* ---- the hit ---- */
 
+static float swing(const Net *n);
 static void net_hit(int32_t goal, float size, float x, float high)
 {
+    if (fabsf(swing(&s_net[goal])) > size)      /* (the same ball rolling back into a net still full of it) */
+        return;
     s_net[goal] = (Net){ ModApi_Ticks() | 1, size, x, high };
 }
 
@@ -121,6 +125,22 @@ static float across(const Net *n, int32_t x, float wide)
     float e = (float)(x < WIDE / 2 ? x - 1 : WIDE - 2 - x) / 9.0f;
     e = e < 0 ? 0 : e > 1 ? 1 : e;
     return expf(-k * k) * e;
+}
+
+/* For the goals in HD (hd_ground.c), whose nets are finer and need more to be seen: a bigger pocket, held a moment, that shakes
+ * as it goes. */
+float Nets_Out(int32_t goal, float *x, float *high)
+{
+    const Net *n = &s_net[goal != 0];
+    *x = n->x;
+    *high = n->high;
+    if (!n->start || !Mods_IsOn(SLUG))
+        return 0;
+    const float t = (float)(ModApi_Ticks() - n->start) / 1000.0f, most = (1.2f + n->size * 1.5f) * (float)setting_big() / 100.0f;
+    if (t < 0.06f)
+        return most * t / 0.06f;
+    const float u = t < 0.18f ? 0 : t - 0.18f;
+    return u > 2.4f ? 0 : most * (expf(-u / 0.42f) * 0.6f + expf(-u / 0.5f) * 0.4f * cosf(u * 17));
 }
 
 static int32_t near_int(float v) { return (int32_t)floorf(v + 0.5f); }
@@ -192,7 +212,7 @@ static void pitch_moved(void)
     const int32_t NEAR_TOP = s_nearTop;
     const float out = swing(&s_net[0]);
     int16_t cx, cy;
-    if ((fabsf(out) < 0.4f && fabsf(swing(&s_net[1])) < 0.4f) || !frame_get())
+    if (HdGround_On() || (fabsf(out) < 0.4f && fabsf(swing(&s_net[1])) < 0.4f) || !frame_get())
         return;
     ModApi_Camera(&cx, &cy);
 #define AT(y_) s_px[((y_) - cy) * s_stride + sx]
@@ -237,7 +257,7 @@ static int32_t net_draw(int32_t image, int32_t x, int32_t y)
         s_nearTop = y + cy;
     }
     int32_t stride, w, h;
-    if (fabsf(swing(n)) < 0.4f || !ModApi_SpritePixels(image, &pix, &stride, &w, &h) || w != WIDE || !frame_get())
+    if (HdGround_On() || fabsf(swing(n)) < 0.4f || !ModApi_SpritePixels(image, &pix, &stride, &w, &h) || w != WIDE || !frame_get())
         return 0;
     (image == IMG_NEAR ? near_draw : far_draw)(x, y, pix, stride, w, h);
     return 1;

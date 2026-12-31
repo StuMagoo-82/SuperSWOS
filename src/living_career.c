@@ -22,11 +22,13 @@
  * Who he is: a player is looked up by name, nationality and position, so a move the engine makes
  * during a season needs no tracking here.
  */
+#include "icons.h"
 #include "menu_look.h"
 #include "living_career.h"
 #include "season_extra.h"
 #include "world_edit.h"
 #include "mod_api.h"
+#include "tv_graphics.h"
 
 #if defined(SWOS_SDL_BUILD) && SWOS_WORLDS
 
@@ -352,7 +354,7 @@ static void ages_read(void)
     }
     if (s_ages || !dir)
         return;
-    snprintf(path, sizeof path, "%s/%s", dir, europe84() ? "ages8485.bin" : classic_world() ? "ages9697.bin" : "ages2627.bin");
+    snprintf(path, sizeof path, "%s/%s", dir, europe84() ? "ages8485.bin" : World_Icons() ? "agesicons.bin" : classic_world() ? "ages9697.bin" : "ages2627.bin");
     s_ages = (uint8_t *)ModApi_ReadFile(path, &len);
     if (!s_ages || len < 8 || (memcmp(s_ages, "LCA1", 4) != 0 && memcmp(s_ages, "LCA2", 4) != 0)) {
         fprintf(stderr, "[living] no %s: ages are guessed\n", path);
@@ -611,20 +613,47 @@ static int32_t *s_natAll;
  * another draw. */
 static LcPlayer *find(const PlayerFile *p);
 static uint8_t s_made[1 << 13];
+static uint8_t s_iconIn[1 << 17];       /* (ICONS: who is in the world, wherever he has moved to since the index was made) */
+static uint32_t icon_bit(const PlayerFile *p) { return mix(name_hash(p) ^ 0x49434fu) & ((sizeof s_iconIn << 3) - 1); }
+/* He bears the name of a man of ICONS' lists, of whatever nation: nobody made up is given one. */
+static uint32_t name_alone(const PlayerFile *p) { return fnv(2166136261u, (const uint8_t *)p->playerName, (int32_t)strnlen((const char *)p->playerName, 23)); }
+static int hash_order(const void *a, const void *b)
+{
+    const uint32_t x = *(const uint32_t *)a, y = *(const uint32_t *)b;
+    return x < y ? -1 : x > y;
+}
+static int32_t icon_name(const PlayerFile *p)
+{
+    static uint32_t *all;
+    static int32_t n;
+    if (!all && (all = (uint32_t *)malloc(((size_t)Icons_All() + 1) * sizeof *all)) != NULL) {
+        for (int32_t id = 0; id < Icons_All(); id++) {
+            IconMan m;
+            if (Icons_Man(id, &m))
+                all[n++] = name_alone(&m.p);
+        }
+        qsort(all, (size_t)n, sizeof *all, hash_order);
+    }
+    const uint32_t h = name_alone(p);
+    return n && bsearch(&h, all, (size_t)n, sizeof h, hash_order) != NULL;
+}
 static int32_t name_taken(const PlayerFile *p)
 {
     const uint32_t h = name_hash(p) & ((sizeof s_made << 3) - 1);
-    return find(p) != NULL || (s_made[h >> 3] >> (h & 7) & 1);
+    return (World_Icons() && icon_name(p)) || find(p) != NULL || (s_made[h >> 3] >> (h & 7) & 1);
 }
 static void name_took(const PlayerFile *p)
 {
     const uint32_t h = name_hash(p) & ((sizeof s_made << 3) - 1);
     s_made[h >> 3] |= (uint8_t)(1 << (h & 7));
+    if (World_Icons())
+        s_iconIn[icon_bit(p) >> 3] |= (uint8_t)(1 << (icon_bit(p) & 7));
 }
 
 static int32_t index_make(void)
 {
     memset(s_made, 0, sizeof s_made);
+    memset(s_iconIn, 0, sizeof s_iconIn);
     const int32_t all = s_clubs * SQUAD;
     s_head = (int32_t *)calloc(HASHES, sizeof *s_head);
     s_next = (int32_t *)calloc((size_t)all + 1, sizeof *s_next);
@@ -649,6 +678,8 @@ static int32_t index_make(void)
                 const uint8_t nat = (uint8_t)p->nationality;
                 if (!here(p))
                     continue;
+                if (pass && World_Icons())
+                    s_iconIn[icon_bit(p) >> 3] |= (uint8_t)(1 << (icon_bit(p) & 7));
                 if (pass) {
                     const int32_t id = c * SQUAD + i;
                     const uint32_t h = name_hash(p) & (HASHES - 1);
@@ -967,6 +998,98 @@ static void name_make(PlayerFile *p)
     name_took(p);
 }
 
+/* ---- ICONS: the men of a club's own list (icons.h) ----
+ *
+ * Its youngsters are men who made their names there. Everybody is in a career once: the great sixteen from its start, the
+ * others when their year comes -- each has one, the best third and the rest spread over twenty, drawn anew for every career
+ * -- and nobody comes again. Made-up lads fill what is left. Who has come, and when, is in the save. */
+enum { ICON_SPAN = 20, ICON_LADS = 45 };       /* (years; in a hundred of a manager's lads) */
+static uint8_t *s_came;                 /* a man: the year he came, 0 not yet */
+static int32_t  s_cameN;
+
+static void icons_none(void)
+{
+    s_cameN = World_Icons() ? Icons_All() : 0;
+    free(s_came);
+    s_came = s_cameN ? (uint8_t *)calloc((size_t)s_cameN, 1) : NULL;
+}
+
+static uint32_t icon_luck(int32_t id, uint32_t of) { return mix(s_seed ^ (uint32_t)id * 2654435761u ^ of * 40503u); }
+
+/* The youths of a club's list (first .. first + n - 1, its sixteen before them): the rating its best third have. */
+static int32_t icon_third(int32_t first, int32_t n, int32_t starters)
+{
+    int32_t many[64] = { 0 }, left = (n - starters + 2) / 3, v = 63;
+    IconMan m;
+    for (int32_t i = starters; i < n; i++)
+        if (Icons_Man(first + i, &m))
+            many[(uint8_t)m.p.price & 63]++;
+    for (; v > 0 && left > many[v]; v--)
+        left -= many[v];
+    return v;
+}
+
+/* May he come this year? 3: it is his time, one of the best. 2: one of the others. 0: no. */
+static int32_t icon_due(int32_t id, const IconMan *m, int32_t first, int32_t n, int32_t starters, int32_t third)
+{
+    const int32_t best = (uint8_t)m->p.price >= third;
+    int32_t before = 0, all = 0;                        /* (his turn among them) */
+    if (s_came[id] || id < first + starters)
+        return 0;
+    const uint32_t his = icon_luck(id, 0);
+    for (int32_t i = starters; i < n; i++) {
+        IconMan o;
+        if (!Icons_Man(first + i, &o) || ((uint8_t)o.p.price >= third) != best)
+            continue;
+        all++;
+        before += icon_luck(first + i, 0) < his;
+    }
+    /* (of the others a fifth may come at once: a new manager's youth team, the clubs' first reserves) */
+    const int32_t now = best ? 0 : all / 5;
+    return before < now || s_year >= 1 + (before - now) * ICON_SPAN / (all - now) ? (best ? 3 : 2) : 0;
+}
+
+static int32_t icon_here(const PlayerFile *p);          /* (somewhere in the world, or in the manager's hands) */
+
+/* What he will be: this career's luck with him, kinder than star_best's -- these are who they are. Three in five get all of
+ * it, one in eight falls well short. (An age given: a wonderkid, who has it all to come.) */
+static int32_t icon_best(const IconMan *m)
+{
+    const uint32_t h = mix(name_hash(&m->p) ^ s_seed ^ (uint32_t)s_year * 7001u ^ 0x49434eu), k = h % 100;
+    return m->age ? m->pot : clamp(m->pot - (k < 60 ? 0 : k < 87 ? 1 + (int32_t)((h >> 8) % 2) : 3 + (int32_t)((h >> 8) % 5)), 1, 48);
+}
+
+/* One for club `c` and position `pos` (`any`: or for another) into `out`: his place in the list, -1 none. */
+static int32_t icon_pick(const LcClub *c, int32_t pos, int32_t any, IconMan *out)
+{
+    int32_t first = 0, starters = 0, best = -1, all = 0;
+    const int32_t n = s_came && !is_national(c->file) ? Icons_Men(c->file, c->ordinal, &first, &starters) : 0;
+    const int32_t third = icon_third(first, n, starters);
+    for (int32_t i = 0; i < n; i++) {
+        IconMan m;
+        const int32_t id = first + i;
+        if (!Icons_Man(id, &m))
+            continue;
+        const int32_t his = position(&m.p), other = his != pos;
+        if ((other && (!any || his == 0 || pos == 0)) || icon_here(&m.p))
+            continue;
+        const int32_t due = icon_due(id, &m, first, n, starters, third);
+        if (!due)
+            continue;
+        const int32_t w = (due == 3 ? 4 : 1) * (other ? 1 : 3);     /* (whose time it is soon comes) */
+        all += w;
+        if ((int32_t)rnd((uint32_t)all) < w) {
+            best = id;
+            *out = m;
+        }
+    }
+    if (best >= 0)
+        s_came[best] = s_year;
+    return best;
+}
+
+static const IconMan *s_iconThis;       /* (youngster_made's man, when he is chosen already) */
+
 /* A youngster (16 .. `oldest`) in `l`'s place: his position, the club's level (what it was, half what it is). */
 static void youngster_made(LcClub *c, int32_t place, int32_t oldest, int32_t asAge, int32_t asPot)
 {
@@ -980,8 +1103,25 @@ static void youngster_made(LcClub *c, int32_t place, int32_t oldest, int32_t asA
         if (here(&c->pl[i].p) && position(&c->pl[i].p) == pos && rnd((uint32_t)++seen) == 0)
             like = &c->pl[i];
     PlayerFile p = l->p;
+    IconMan icon;
+    LcPlayer his;
+    if (World_Icons())                  /* (a man gone this summer is not back the same one) */
+        name_took(&p);
+    if (s_iconThis)
+        icon = *s_iconThis;
+    /* (the manager's own lads, and the clubs' first reserves: icons among ordinary ones, so that they last, and nobody knows
+     * how many a summer brings) */
+    const int32_t mixed = asAge || (c->file << 8 | c->ordinal) == _selTeamNumber;
+    const int32_t real = s_iconThis || (World_Icons() && (!mixed || rnd(100) < ICON_LADS) && icon_pick(c, pos, place >= 16 || asAge, &icon) >= 0);
+    if (real) {                         /* (himself, as he will be) */
+        memset(&his, 0, sizeof his);
+        his.p = icon.p;
+        his.p.shirtNumber = p.shirtNumber;
+        p = his.p;
+        like = &his;
+    }
     player_clean(&p);
-    if (rnd(100) < 75) {                /* (the club's own country's, mostly) */
+    if (!real && rnd(100) < 75) {                /* (the club's own country's, mostly) */
         uint8_t nat[SQUAD], best = (uint8_t)p.nationality;
         int32_t n = 0, most = 0;
         for (int32_t i = 0; i < c->n; i++)
@@ -996,14 +1136,15 @@ static void youngster_made(LcClub *c, int32_t place, int32_t oldest, int32_t asA
         }
         p.nationality = (int8_t)best;
     }
-    const int32_t age = asAge ? asAge : 16 + (int32_t)rnd((uint32_t)(oldest - 15));
+    const int32_t age = real && icon.age ? icon.age : asAge ? asAge : 16 + (int32_t)rnd((uint32_t)(oldest - 15));
     /* (no more than good: who will be one of the best is talent_year's) */
-    const int32_t pot = asAge ? asPot : clamp(level + (s_basePos[pos] * (level < 20 ? level : 20) / 20 + (s_basePos[pos] < 0 ? -5 : 5)) / 10 + (europe84() ? -3 : classic_world() ? -2 : 0) + bell(54), 3, GEM - 1);
-    const int32_t price = clamp(pot * (42 + (age - 16) * 6 + (int32_t)rnd(14)) / 100, 1, pot);
+    const int32_t pot = real ? icon_best(&icon) : asAge ? asPot : clamp(level + (s_basePos[pos] * (level < 20 ? level : 20) / 20 + (s_basePos[pos] < 0 ? -5 : 5)) / 10 + (europe84() ? -3 : classic_world() ? -2 : 0) + bell(54), 3, GEM - 1);
+    const int32_t early = real && pot >= GEM && age >= 17 && rnd(100) < 22;     /* (a great one, ready as a teenager) */
+    const int32_t price = early ? clamp(pot * (74 + (age - 17) * 4 + (int32_t)rnd(10)) / 100, 1, pot) : clamp(pot * (42 + (age - 16) * 6 + (int32_t)rnd(14)) / 100, 1, pot);
     uint8_t s[7], t[7];
     skills_get(&like->p, s);
     const int32_t sum = (uint8_t)like->p.price ? (uint8_t)like->p.price : 1;
-    if (pos != 0) {
+    if (position(&p) != 0) {
         int32_t have = 0;
         for (int32_t k = 0; k < 7; k++) {
             t[k] = (uint8_t)clamp(((s[k] & 7) * price * 2 + sum) / (2 * sum), 0, 7);
@@ -1016,7 +1157,10 @@ static void youngster_made(LcClub *c, int32_t place, int32_t oldest, int32_t asA
     } else {
         p.price = (int8_t)price;
     }
-    name_make(&p);
+    if (real)
+        name_took(&p);
+    else
+        name_make(&p);
     l->p = p;
     l->age = (uint8_t)age;
     l->pot = (uint8_t)pot;
@@ -1028,6 +1172,50 @@ static void youngster_made(LcClub *c, int32_t place, int32_t oldest, int32_t asA
 static void youngster(LcClub *c, int32_t place, int32_t oldest) { youngster_made(c, place, oldest, 0, 0); }
 static void youngster_as(LcClub *c, int32_t place, int32_t age, int32_t pot);
 
+/* ICONS: the summer's great ones, at their own clubs. The big clubs have few places a year for a youngster, and theirs
+ * were the best: without this the world's stars were half as many after ten seasons. */
+#define ICON_YEARS 9                    /* (the years a star is one) */
+static int32_t icons_year(const LcClub *mine)       /* (how many stars short of a year's it leaves) */
+{
+    int32_t want = s_baseGemN / ICON_YEARS, made = 0;
+    for (int32_t c = 0; c < s_clubs; c++)               /* (those who have come already) */
+        for (int32_t i = 0; i < s_club[c].n && !is_national(s_club[c].file); i++) {
+            const LcPlayer *l = &s_club[c].pl[i];
+            int32_t old = l->bought | l->since;
+            for (int32_t k = 0; k < WAS; k++)
+                old |= l->was[k];
+            want -= here(&l->p) && !old && l->age <= 21 && l->pot >= GEM;
+        }
+    for (int32_t go = 0; s_came && made < want && go < 400 * want; go++) {
+        const int32_t id = (int32_t)rnd((uint32_t)s_cameN);
+        int32_t file = 0, ordinal = 0;
+        IconMan m;
+        int32_t first = 0, starters = 0;
+        if (!Icons_Man(id, &m) || (uint8_t)m.p.price < GEM || icon_here(&m.p) || !Icons_ClubOf(id, &file, &ordinal) || is_national(file))
+            continue;
+        const int32_t n = Icons_Men(file, ordinal, &first, &starters);
+        if (icon_due(id, &m, first, n, starters, icon_third(first, n, starters)) < 2)
+            continue;
+        LcClub *c = club_at(file, ordinal);
+        if (!c || c == mine || c->n <= 16)
+            continue;
+        int32_t at = 16;                                /* (the least promising reserve's place) */
+        for (int32_t k = 17; k < c->n; k++)
+            if (c->pl[k].pot < c->pl[at].pot)
+                at = k;
+        if (c->pl[at].pot >= (uint8_t)m.p.price)
+            continue;
+        s_iconThis = &m;
+        youngster_as(c, at, 17 + (int32_t)rnd(3), 0);
+        s_iconThis = NULL;
+        s_came[id] = s_year;
+        c->dirty = 1;
+        made++;
+    }
+    fprintf(stderr, "[living] icons: %d great ones come up besides\n", (int)made);
+    return want > made ? want - made : 0;
+}
+
 /* The summer's great talents, among the youngsters the clubs have just brought up: as many of each nation, and in the
  * places, as the world's best players were when it began (a fifth of them by its good players, so that a smaller nation
  * has its man now and then), wherever the nation's youngsters are -- the bigger clubs come for them. A few are ready as
@@ -1037,7 +1225,9 @@ static void talent_year(const LcClub *mine)
 {
     int32_t *list = (int32_t *)malloc((size_t)s_clubs * SQUAD * sizeof *list + 4), at[257] = { 0 }, most = 1, made = 0, early = 0;
     int32_t of[8] = { 0 };              /* a place's chance: its share of the best by its share of the youngsters */
-    if (!list || !s_baseGemN || !s_baseGoodN) {
+    /* (ICONS: its own great ones first; where a year has too few, the best of the made-up lads -- none quite an icon) */
+    const int32_t icons = World_Icons(), few = icons ? icons_year(mine) : 0;
+    if (!list || !s_baseGemN || !s_baseGoodN || (icons && !few)) {
         free(list);
         return;
     }
@@ -1048,7 +1238,7 @@ static void talent_year(const LcClub *mine)
                 int32_t old = 0;
                 for (int32_t k = 0; k < WAS; k++)
                     old |= l->was[k];
-                if (!here(&l->p) || old || l->bought || l->since || l->age > 21 || l->age < 16)
+                if (!here(&l->p) || old || l->bought || l->since || l->age > 21 || l->age < 16 || (icons && icon_name(&l->p)))
                     continue;
                 const int32_t nat = (uint8_t)l->p.nationality;
                 if (pass)
@@ -1066,7 +1256,8 @@ static void talent_year(const LcClub *mine)
     }
     for (int32_t nat = 0; nat < 256; nat++) {           /* (at[nat]: its end now; the one before's: its beginning) */
         const int32_t from = nat ? at[nat - 1] : 0, n = at[nat] - from;
-        const int32_t per1000 = (s_baseGems[nat] * 800 + (int32_t)((int64_t)s_baseGemN * 200 * s_baseGood[nat] / s_baseGoodN)) / GEM_YEARS;
+        const int32_t gems = s_baseGems[nat] * 800 + (int32_t)((int64_t)s_baseGemN * 200 * s_baseGood[nat] / s_baseGoodN);
+        const int32_t per1000 = icons ? (int32_t)((int64_t)gems * few / s_baseGemN) : gems / GEM_YEARS;
         int32_t want = per1000 / 1000 + ((int32_t)rnd(1000) < per1000 % 1000);
         for (int32_t go = 0; n > 0 && want > 0 && go < 400; go++) {
             const int32_t id = list[from + (int32_t)rnd((uint32_t)n)];
@@ -1076,7 +1267,7 @@ static void talent_year(const LcClub *mine)
                 continue;
             const int32_t like = s_baseGems[nat] && rnd(100) < 80 ? s_base[s_baseAt[nat] + (int32_t)rnd((uint32_t)s_baseGems[nat])].price
                                                                   : GEM + (int32_t)rnd(5);
-            l->pot = (uint8_t)clamp(like + (int32_t)rnd(3), GEM, 48);
+            l->pot = (uint8_t)clamp(like + (int32_t)rnd(3), GEM, icons ? 43 : 48);
             int32_t now = l->pot * (46 + (l->age - 16) * 6 + (int32_t)rnd(12)) / 100;
             if (l->age >= 17 && rnd(100) < 22)
                 now = l->pot * (74 + (l->age - 17) * 4 + (int32_t)rnd(10)) / 100, early++;
@@ -1126,6 +1317,32 @@ static void classic_doubles(void)
  * The first places go to the real ones of 1996 the game has not got (stars9697.txt: file|club|name|nation|position|
  * age|the best he becomes): their names, what they may become; the rest they earn. */
 #define CLASSIC_LADS 5
+static void icons_doubles(void)
+{
+    /* ICONS: the clubs that keep 96/97's men have some who are in it already, or are at two of them: somebody else. */
+    uint32_t *seen = (uint32_t *)malloc((size_t)s_clubs * 16 * sizeof *seen + 4);
+    int32_t n = 0, made = 0;
+    for (int32_t i = 0; seen && i < s_clubs; i++) {
+        LcClub *c = &s_club[i];
+        int32_t first, starters;
+        if (is_national(c->file) || Icons_Men(c->file, c->ordinal, &first, &starters))
+            continue;
+        for (int32_t k = 0; k < c->n && k < 16; k++) {
+            const uint32_t h = name_hash(&c->pl[k].p);
+            int32_t twice = icon_name(&c->pl[k].p);
+            for (int32_t j = 0; j < n && !twice; j++)
+                twice = seen[j] == h;
+            if (twice) {
+                youngster_as(c, k, 23, clamp(c->level + 3, 3, GEM - 1));
+                made++;
+            } else
+                seen[n++] = h;
+        }
+    }
+    free(seen);
+    fprintf(stderr, "[living] icons: %d men were at two clubs, somebody else instead\n", (int)made);
+}
+
 static LcPlayer *lad_like(LcClub *c, int32_t pos, int32_t age, int32_t pot)
 {
     int32_t like = -1, seen = 0;
@@ -1162,8 +1379,12 @@ static void classic_squads(void)
         return;
     }
     const int32_t clubs = s_clubs;
-    classic_doubles();
-    if (dir) {
+    icons_none();
+    if (World_Icons())
+        icons_doubles();
+    else
+        classic_doubles();
+    if (dir && !World_Icons()) {
         snprintf(path, sizeof path, "%s/%s", dir, europe84() ? "stars8485.txt" : "stars9697.txt");
         char *t = (char *)ModApi_ReadFile(path, &len);
         for (uint32_t at = 0; t && at < len; ) {
@@ -1836,10 +2057,14 @@ static void youth_year(void)
     }
     const int32_t from = s_youthN;
     youth_come(4 + (int32_t)rnd(2), 16, 16);
-    for (int32_t i = from; i < s_youthN; i++)
-        list_add(in, sizeof in, "%s", (const char *)s_youth[i].p.playerName);
+    char icons[300] = "";
+    for (int32_t i = from; i < s_youthN; i++) {
+        const int32_t icon = World_Icons() && icon_name(&s_youth[i].p);
+        list_add(icon ? icons : in, icon ? sizeof icons : sizeof in, "%s", (const char *)s_youth[i].p.playerName);
+    }
     s_rng = kept;
-    if (in[0])   news_youth("NEW IN THE YOUTH TEAM: %s.|", in);
+    if (icons[0]) news_youth("%s IN YOUR YOUTH TEAM: %s!|", strchr(icons, ',') ? "NEW ICONS" : "A NEW ICON", icons);
+    if (in[0])   news_youth("%s IN THE YOUTH TEAM: %s.|", icons[0] ? "ALSO NEW" : "NEW", in);
     if (out[0])  news_youth("LEFT THE YOUTH TEAM AT 19: %s.|", out);
     if (last[0]) news_youth("IN THEIR LAST YOUTH SEASON: %s. PROMOTE THEM OR THEY LEAVE NEXT SUMMER.|", last);
 }
@@ -2269,6 +2494,8 @@ static void deal(LcClub *b, LcClub *s, int32_t i, int32_t fee)
 {
     LcPlayer a = s->pl[i], w;
     const int32_t pos = position(&a.p);
+    if (World_Icons())                  /* (on the move, he is still somewhere: no lad comes up who is him) */
+        name_took(&a.p);
     int32_t out = b->n < b->size && b->n < SQUAD ? -1 : weakest(b, pos), at;
     memset(&w, 0, sizeof w);
     a.since = s_year;
@@ -2286,6 +2513,8 @@ static void deal(LcClub *b, LcClub *s, int32_t i, int32_t fee)
         w = b->pl[out];
         player_clean(&w.p);
         at = out;
+        if (World_Icons())
+            name_took(&w.p);
     }
     b->pl[at] = a;
     shirt_free(b, at);
@@ -2946,6 +3175,13 @@ static void transfers_in(void)
         LcClub *c = club_of((uint16_t)(id[0] << 8 | id[1]));
         const int32_t at = (uint8_t)m->playerOrdinal;
         if (!c || at >= c->n || !here(&m->player))
+            continue;
+        /* (a manager who left: the game writes his squad's 16 back into the club, in its own order -- they are all here since
+         * the season's end, and half of them were there twice) */
+        int32_t there = 0;
+        for (int32_t i = 0; i < c->n; i++)
+            there |= i != at && same_man(&c->pl[i].p, &m->player);
+        if (there)
             continue;
         LcPlayer l = { m->player, 0, 0, 0, { 0 } };
         for (int32_t i = 0; i < OWN && !l.age; i++)     /* yours, sold */
@@ -3647,6 +3883,69 @@ static void news_load(const char *json, int32_t len)
 }
 
 #define LOAN_BYTES (38 + 2 + WAS + HIST + 12)
+static int32_t icon_here(const PlayerFile *p)
+{
+    if (s_iconIn[icon_bit(p) >> 3] >> (icon_bit(p) & 7) & 1)
+        return 1;
+    for (int32_t i = 0; i < s_youthN; i++)
+        if (same_name(s_youth[i].p.playerName, p->playerName))
+            return 1;
+    for (int32_t i = 0; i < s_soldN; i++)
+        if (same_name(s_sold[i].l.p.playerName, p->playerName))
+            return 1;
+    for (int32_t i = 0; i < s_loans + s_borrows; i++)
+        if (same_name((i < s_loans ? &s_loan[i] : &s_borrow[i - s_loans])->l.p.playerName, p->playerName))
+            return 1;
+    for (int32_t i = 0; _gameType == GAME_TYPE_CAREER && i < OWN && i < _careerNumPlayers; i++)
+        if (same_name(own_player(i)->playerName, p->playerName))
+            return 1;
+    return 0;
+}
+
+/* The game's own new men (a trialist, transfer_market.c): is the name in ICONS' lists, or anybody's in the world? */
+int32_t LivingCareer_IconsHaveName(const char *name)
+{
+    PlayerFile p;
+    if (!World_Icons())
+        return 0;
+    memset(&p, 0, sizeof p);
+    snprintf((char *)p.playerName, sizeof p.playerName, "%.22s", name);
+    if (icon_name(&p))
+        return 1;
+    for (int32_t i = 0; on() && i < s_clubs; i++)
+        for (int32_t k = 0; k < s_club[i].n; k++)
+            if (same_name(s_club[i].pl[k].p.playerName, p.playerName))
+                return 1;
+    for (int32_t i = 0; on() && i < s_youthN; i++)
+        if (same_name(s_youth[i].p.playerName, p.playerName))
+            return 1;
+    return 0;
+}
+
+static void icons_load(const char *json, int32_t len)
+{
+    const char *t;
+    int n;
+    icons_none();
+    if (!s_came || mjson_find(json, len, "$.icons", &t, &n) != MJSON_TOK_STRING || n <= 2)
+        return;
+    double year = 1;
+    mjson_get_number(json, len, "$.year", &year);
+    const int32_t bytes = (n - 2) / 2;
+    uint8_t *z = (uint8_t *)malloc((size_t)bytes);
+    mz_ulong got = (mz_ulong)s_cameN;
+    if (!z)
+        return;
+    t++;
+    hex_get(&t, z, bytes);
+    if (bytes == s_cameN / 8 + 1)                       /* (1.2 test 1: a bit a man, no year) */
+        for (int32_t i = 0; i < s_cameN; i++)
+            s_came[i] = (z[i >> 3] >> (i & 7) & 1) ? (uint8_t)clamp((int32_t)year, 1, 250) : 0;
+    else if (mz_uncompress(s_came, &got, z, (mz_ulong)bytes) != MZ_OK || got != (mz_ulong)s_cameN)
+        memset(s_came, 0, (size_t)s_cameN);
+    free(z);
+}
+
 static void loans_load(const char *json, int32_t len, const char *key, LcLoan *list, int32_t most, int32_t *count)
 {
     const char *t;
@@ -3791,7 +4090,19 @@ static void career_save(ModJsonWriter *out)
                                h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], (int)s_own[i].fit);
                 any = 1;
             }
-        ModJson_Printf(out, "],\"promoted\":[0");       /* (places, 100 on the loans', and LcOwn's `up`) */
+        ModJson_Printf(out, "]");
+        mz_ulong cameLen = s_came ? mz_compressBound((mz_ulong)s_cameN) : 0;
+        uint8_t *cameZ = cameLen ? (uint8_t *)malloc(cameLen) : NULL;
+        if (cameZ && mz_compress2(cameZ, &cameLen, s_came, (mz_ulong)s_cameN, 6) == MZ_OK) {
+            char *t = (char *)malloc((size_t)cameLen * 2 + 1);
+            if (t) {
+                hex_put(t, 0, cameZ, (int32_t)cameLen);
+                ModJson_Printf(out, ",\"icons\":\"%s\"", t);
+            }
+            free(t);
+        }
+        free(cameZ);
+        ModJson_Printf(out, ",\"promoted\":[0");       /* (places, 100 on the loans', and LcOwn's `up`) */
         for (int32_t i = 0; i < OWN + s_loans; i++) {
             const int32_t up = i < OWN ? (s_own[i].age ? s_own[i].up : 0) : s_loan[i - OWN].up;
             if (up >= s_year)
@@ -3979,6 +4290,7 @@ static void career_load(const char *json, int32_t len)
                 if (p) p += 2;
             }
         youth_load(json, len);
+        icons_load(json, len);
         news_load(json, len);
         memset(&s_e, 0, sizeof s_e);    /* (a save before 0.8 has none: from its next summer) */
         s_board[0] = 0;
@@ -4580,6 +4892,12 @@ void LivingCareer_SeasonMoney(void)
         s_e.fix = s_e.w0 * 2;
         const int32_t tv = avg / 100 * (85 + place_pct(_expectedLeagueRankIndex, n));
         s_e.gates = s_e.w0 / 10 * (level ? 20 : 16);
+        if (World_Icons()) {            /* (its squads cost more than their gates bring, and a gate has a ceiling: more from the sponsors) */
+            const int32_t homes = n > 12 ? n - 1 : n > 1 ? 2 * (n - 1) : 15, full = 0xFFFF * 16 / 100 * ECON_GATE;
+            s_e.gates = s_e.w0 / 10 * (level ? 15 : 13);
+            if (s_e.gates > full / 100 * 95 * homes)
+                s_e.gates = full / 100 * 95 * homes;
+        }
         s_e.inst = league_money() + board_money();      /* (paid in summer; his first season's by the week) */
         s_e.com = ECON_ALL(s_e.w0) - tv - s_e.gates - s_e.inst;
         const int32_t least = s_e.w0 / 4;
@@ -5238,10 +5556,13 @@ static const char *money(char *out, size_t cap, int32_t thousands)
     return out;
 }
 
+/* A lad worth watching: better than the first team, or good for the whole game (GOOD_ANYWHERE) however strong the club is. */
+enum { GOOD_ANYWHERE = 33 };
+static int32_t promising(int32_t guess, int32_t level) { return guess >= level + 2 || guess >= GOOD_ANYWHERE; }
 static const char *youth_word(int32_t guess, int32_t level)
 {
     if (guess >= 40 || guess >= level + 10) return "STAR";
-    if (guess >= level + 2)  return "PROSPECT";
+    if (promising(guess, level)) return "PROSPECT";
     if (guess >= level - 4)  return "USEFUL";
     return "UNLIKELY";
 }
@@ -5251,6 +5572,7 @@ static const char *youth_coach(const LcYouth *y, int32_t level)
     if ((uint8_t)y->p.price >= level) return "GOOD ENOUGH FOR THE FIRST TEAM NOW";
     if (guess >= 40 || guess >= level + 10) return "HE COULD BE A STAR";
     if (guess >= level + 2)  return "A REAL PROSPECT FOR THE FIRST TEAM";
+    if (promising(guess, level)) return "A REAL PROSPECT";
     if (guess >= level - 4)  return "HE MAY BE USEFUL ONE DAY";
     return "I DOUBT HE WILL MAKE IT HERE";
 }
@@ -5421,7 +5743,7 @@ static void youth_draw(void)
         snprintf(t, sizeof t, "%d", now);
         ModApi_DrawText(x + kX[3], ry, now > before ? GREEN : now < before ? RED : WHITE, t, 1);
         ModApi_DrawText(x + kX[4], ry, WHITE, money(t, sizeof t, youth_worth(&l->p, l->age, l->pot)), 1);
-        ModApi_DrawText(x + kX[5], ry, guess >= level + 2 || guess >= 40 ? YELLOW : WHITE, youth_word(guess, level), 1);
+        ModApi_DrawText(x + kX[5], ry, promising(guess, level) ? YELLOW : WHITE, youth_word(guess, level), 1);
     }
     char t[96];
     snprintf(t, sizeof t, "FIRST TEAM AVERAGE %d - %s: LAST YOUTH SEASON", (int)level, MenuLook_On() ? "RED AGE" : "DARK BLUE");
@@ -9296,6 +9618,8 @@ static void subs_drawn(void)
         if (!s_subN)
             return;
     }
+    if (TvGraphics_Notice(s_subText[0][0], s_subText[0][1]))
+        return;
     ModApi_ScreenSize(&w, &h);
     for (int32_t i = 0; i < 2; i++)
         ModApi_DrawText((w - ModApi_TextWidth(s_subText[0][i], 1)) / 2, 34 + i * 9, WHITE, s_subText[0][i], 1);

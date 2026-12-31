@@ -875,6 +875,9 @@ void LoadSomeEuroCup(uint8_t *whichCup)
 
     uint16_t loadedCount = (uint16_t)(fileSize / sizeof(TeamFileEx));
     _careerFileBuffer += loadedCount;
+#ifdef SWOS_SDL_BUILD
+    { extern void Icons_Teams(TeamFileEx *t, int32_t n); Icons_Teams(dest, loadedCount); }
+#endif
 
     SetTeamGlobalNumbers(loadedCount, (uint8_t *)dest);
 }

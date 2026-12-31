@@ -17,6 +17,8 @@
 #include "dos_mode.h"
 #ifdef SWOS_SDL_BUILD
 #include "kit_patterns.h"
+#include "kit_parts.h"
+#include "hd_sprites.h"
 #include "dos_graphics.h"   /* DosGfx_DecodePlanarSprite, DOS_TO_AMIGA_OFFSET */
 #include "display.h"         /* GRAFS */
 #include "swos_io.h"        /* swos_data_path: is a pattern's sprite set there */
@@ -439,6 +441,14 @@ void ConvertColorsAndTextSprites(TeamGame *team1, TeamGame *team2)
 #ifdef SWOS_SDL_BUILD
     KitPattern_PaintSets(227, kitType1);        /* (a shirt of ours: painted on the sleeves' sprites, kit_patterns.c) */
     KitPattern_PaintSets(530, kitType2);
+    HdSprites_Shirts((uint8_t)kitType1, (uint8_t)kitType2);
+    {
+        KitParts parts[2];
+        KitParts_Worn(team1, &parts[0]);
+        KitParts_Worn(team2, &parts[1]);
+        HdSprites_Parts(0, &parts[0]);
+        HdSprites_Parts(1, &parts[1]);
+    }
 #endif
 
     /* Copy advertisement sprite data pointers */

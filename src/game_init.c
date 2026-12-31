@@ -6,6 +6,7 @@
 #ifdef SWOS_SDL_BUILD
 #include <stdlib.h>
 #endif
+#include "hd_lineup.h"
 #include "big_matches.h"
 #include "player_looks.h"
 #include "swos_fixed_team_name.h"   /* SWOS_CopyTeamName17 */
@@ -1368,6 +1369,9 @@ void InitializeInGameTeamsAndStartGame(int16_t randomizePitch, int16_t minSubs,
             extern void Stadium_LongBenchPages(int32_t waitFrames);
             Stadium_LongBenchPages(!ModMatch_SkipStadium() && !NoLoadPause() ? 0x95 : -1);
             BigMatches_Over();
+#ifdef SWOS_SDL_BUILD
+            HdLineUp_Over();
+#endif
         }
     }
 

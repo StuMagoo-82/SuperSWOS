@@ -19,6 +19,15 @@
     "on"
    ],
    "default": "on"
+  },
+  {
+   "key": "trim",
+   "label": "Collars, cuffs and trim",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "default": "on"
   }
  ]
 }

@@ -38,6 +38,8 @@ int32_t FpsOverlay_On(void) { return s_on; }
 static int32_t  s_mOn;
 static uint64_t s_mStart, s_mSec;
 static uint32_t s_mFrames, s_mSecFrames;
+static uint64_t s_hStart, s_hLast;
+static int32_t  s_hitches;
 static int32_t  s_mSlowest;
 
 void FpsOverlay_MatchStart(void)
@@ -45,6 +47,8 @@ void FpsOverlay_MatchStart(void)
     s_mOn = 1;
     s_mStart = s_mSec = SDL_GetPerformanceCounter();
     s_mFrames = s_mSecFrames = 0;
+    s_hLast = 0;
+    s_hitches = 0;
     s_mSlowest = -1;
 }
 
@@ -59,6 +63,23 @@ void FpsOverlay_MatchEnd(void)
         return;
     fprintf(stderr, "[match] frames shown: %.1f a second over %.0f s (slowest second %d); the game plays at %d\n",
             s_mFrames / secs, secs, (int)s_mSlowest, DosGameplay_TargetFps());
+}
+
+/* SuperSWOS: a frame that kept the match waiting, one line each in the log (SuperSWOS.log): how long, when, and whether the
+ * game was busy or the picture was on its way to the screen -- so "it froze" can be looked up. */
+void FpsOverlay_PresentStart(void) { s_hStart = SDL_GetPerformanceCounter(); }
+static void hitch(void)
+{
+    const uint64_t now = SDL_GetPerformanceCounter(), hz = SDL_GetPerformanceFrequency();
+    const uint32_t ms = s_hLast ? (uint32_t)((now - s_hLast) * 1000 / hz) : 0;
+    if (ms >= 80 && s_hitches < 60) {
+        extern int32_t ModApi_InReplay(void);
+        const uint32_t shown = s_hStart > s_hLast ? (uint32_t)((now - s_hStart) * 1000 / hz) : 0;
+        s_hitches++;
+        fprintf(stderr, "[hitch] %u ms, %.1f s into the match%s: %u the game, %u the picture\n", (unsigned)ms,
+                (double)(now - s_mStart) / (double)hz, ModApi_InReplay() ? " (a replay)" : "", (unsigned)(ms - shown), (unsigned)shown);
+    }
+    s_hLast = now;
 }
 
 static void match_count(void)
@@ -97,8 +118,10 @@ void FpsOverlay_Draw(void)
     const uint32_t now = SDL_GetTicks();
     char text[16];
     int ow = 0, oh = 0;
-    if (s_mOn)
+    if (s_mOn) {
         match_count();
+        hitch();
+    }
     if (!s_on)
         return;
     if (!s_since)

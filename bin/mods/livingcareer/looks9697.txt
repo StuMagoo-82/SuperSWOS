@@ -11,25 +11,25 @@ PAULO MONTERO|76|-|long
 MORENO TORRICELLI|18|-|long
 DARREN PEACOCK|8|-|long
 ALEXI LALAS|58|-|long
-CHRISTIAN KAREMBEU|12|brown|long
-HENRIK LARSSON|33|brown|long
+CHRISTIAN KAREMBEU|12|brown|browndreads
+HENRIK LARSSON|33|brown|dreads
 MARCELO BALBOA|58|-|long
 MARCEL BALBOA|58|-|long
 RUY RAMOS|118|-|long
 DANI|27|-|long
-REGI BLINKER|23|-|long
+REGI BLINKER|23|-|dreads
 TOMAS SKUHRAVY|6|-|long
-TARIBO WEST|107|-|long
+TARIBO WEST|107|-|dreads
 ROBERTO BAGGIO|18|-|tail
-EDGAR DAVIDS|23|-|tail
-RUUD GULLIT|23|brown|tail
+EDGAR DAVIDS|23|-|dreads
+RUUD GULLIT|23|brown|browndreads
 JASON LEE|8|-|tail
 RONALDINHO|70|brown|tail
 PAVEL NEDVED|6|-|blondlong
 ALAIN SUTTER|45|-|blondlong
-CARLOS VALDERRAMA|72|brown|blondlong
+CARLOS VALDERRAMA|72|brown|blondafro
 ROBBIE SAVAGE|36|-|blondlong
-BARRY VENISON|8|-|blondlong
+BARRY VENISON|8|-|blondmullet
 CANNIGIA|70|-|blondlong
 EMMANUEL PETIT|12|-|blondtail
 DENNIS BERGKAMP|23|-|blond
@@ -39,7 +39,7 @@ MARCO BODE|13|-|blond
 ANDREAS HERZOG|1|-|blond
 PAUL GASCOIGNE|8|-|blond
 ROBERT PROSINECKI|4|-|blond
-DAVID BECKHAM|8|-|blond
+DAVID BECKHAM|8|-|blondcurtains
 OLE GUNNAR SOLSKJAER|25|-|blond
 UWE ROSLER|13|-|blond
 STEFAN SCHWARZ|33|-|blond
@@ -95,3 +95,29 @@ DES LYTTLE|8|brown|-
 TREVOR SINCLAIR|8|brown|-
 JOHN SALAKO|8|brown|-
 ALI BENARBIA|12|brown|-
+RIGOBERT SONG|94|-|dreads
+RENE HIGUITA|72|brown|loosecurls
+DIEGO MARADONA|68|-|loosecurls
+KEVIN KEEGAN|8|-|loosecurls
+GRAEME SOUNESS|31|-|brownloosecurls
+HUGO SANCHEZ|56|-|loosecurls
+TONINHO CEREZO|70|-|loosecurls
+EMILIO BUTRAGUENO|40|-|browncurls
+STEVE MCMANAMAN|8|-|brownloosecurls
+RYAN GIGGS|36|-|curls
+GIANFRANCO ZOLA|18|-|brownloosecurls
+ALESSANDRO DEL PIERO|18|-|curls
+PHILIPPE ALBERT|2|-|brownmullet
+ANDREAS MOLLER|13|-|brownmullet
+JARI LITMANEN|11|-|brownmullet
+ALLY MCCOIST|31|-|brownmullet
+JAMIE REDKNAPP|8|-|browncurtains
+JASON MCATEER|46|-|curtains
+DARREN ANDERTON|8|-|browncurtains
+NICK BARMBY|8|-|browncurtains
+JUNINHO|70|-|curtains
+PATRIK BERGER|6|-|browncurtains
+MEHMET SCHOLL|13|-|browncurtains
+LARS RICKEN|13|-|browncurtains
+FIGO|27|-|curtains
+GEORGI KINKLADZE|44|-|curtains

@@ -21,6 +21,9 @@ void    KitPattern_PaintLittle(uint16_t sprite, uint8_t shirtType);
 void    KitPattern_PaintFrame(SpriteGraphics *g, uint8_t shirtType, int32_t frame);   /* a match's frame, a copy of it */
 int32_t KitDesign_Second(uint8_t type, int32_t x, int32_t y, int32_t w, int32_t h, int32_t sleeve);
 void    KitDesign_Icon(uint8_t type, int32_t x, int32_t y, uint8_t one, uint8_t two, void (*plot)(int32_t, int32_t, uint8_t));
+struct KitParts;
+int32_t NewKits_Parts(const char *name, const uint8_t key[5], struct KitParts *out);     /* a dressed team's shorts and socks: 0 none */
+void    NewKits_Renamed(const TeamFile *team, const char *name);
 void    NewKits_Dress(TeamFileEx *teams, int32_t n);     /* teams as read from their file: the mod newkits */
 
 #endif

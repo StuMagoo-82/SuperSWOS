@@ -35,6 +35,7 @@
 #include <dirent.h>
 #include <strings.h>
 
+#include "kit_parts.h"
 #include "kit_variants.h"
 #include "custom_team.h"
 #include "swos_types.h"           /* NATIONALITY_CODES */
@@ -441,6 +442,10 @@ int32_t CustomTeam_Resolve(const CustomTeam *custom, TeamFileEx *out)
         out->team.tactics = custom->tactics;
     KitArt_ToTeam(&custom->kit[0], 0, &out->team);
     KitArt_ToTeam(&custom->kit[1], 1, &out->team);
+    KitParts_Forget(&out->team);
+    for (i = 0; i < 2; i++)
+        if (KitParts_Any(&custom->kit[i].parts))
+            KitParts_Put(&out->team, i, &custom->kit[i].parts);
     if (is_permutation(custom->lineup))
         memcpy(out->team.playerNumbers, custom->lineup, sizeof out->team.playerNumbers);
     for (i = 0; i < kPlayers; i++) {
@@ -538,6 +543,8 @@ static void put_kit(Text *t, const char *which, const KitLook *kit)
     for (i = 0; i < 4; i++)
         if (KitColour_Var(colours[i]))
             put(t, "    \"%s_%s_variant\": %d,\n", which, k_names[i], KitColour_Var(colours[i]));
+    if (KitParts_Any(&kit->parts))              /* (SuperSWOS: the shorts' and the socks' designs) */
+        put(t, "    \"%s_parts\": [%d, %d, %d, %d],\n", which, kit->parts.shorts, kit->parts.shorts2, kit->parts.socks, kit->parts.socks2);
 }
 
 static int32_t write_json(const CustomTeam *custom, char *json, size_t size)
@@ -641,6 +648,12 @@ static void json_kit(const char *json, int32_t length, const char *which, KitLoo
             *value[i] = more ? KitColour_Make(KitColour_Base(KitColour_FromLegacy(base)), (uint8_t)more)
                              : KitColour_FromLegacy(base);
     }
+    uint8_t *const part[4] = { &kit->parts.shorts, &kit->parts.shorts2, &kit->parts.socks, &kit->parts.socks2 };
+    for (i = 0; i < 4; i++) {
+        snprintf(path, sizeof path, "$.team.%s_parts[%d]", which, (int)i);
+        *part[i] = (uint8_t)json_int(json, length, path, 0, 255, 0);
+    }
+    KitParts_Tidy(&kit->parts);
 }
 
 /* The file's text as a CustomTeam. Whatever the file leaves out is what the database
@@ -1025,6 +1038,8 @@ int32_t CustomTeam_SelfTest(void)
                 ((((team.players[5].positionAndFace & PF_FACE_MASK) >> PF_FACE_SHIFT) + 1) % kFaces) << PF_FACE_SHIFT);
             team.team.prShirtType = 3; team.team.prStripesColor = 9; team.team.secSocksColor = 4;
             team.team.tactics = 5;
+            KitParts_Forget(&team.team);
+            KitParts_Put(&team.team, 0, &(const KitParts){ 1, 4, 2, 1 });      /* (shorts and socks) */
             swap = team.team.playerNumbers[1];
             team.team.playerNumbers[1] = team.team.playerNumbers[12];
             team.team.playerNumbers[12] = swap;
@@ -1053,6 +1068,7 @@ int32_t CustomTeam_SelfTest(void)
                 /* It is the database's players under the owner's changes. */
                 if (!game_team(e, &base) ||
                     memcmp(want.team.teamName, "SELF TEST UNITED", 16) != 0 || want.team.tactics != 5 ||
+                    custom.kit[0].parts.shorts != 1 || custom.kit[0].parts.socks != 2 || KitParts_Any(&custom.kit[1].parts) ||
                     want.team.prShirtType != 3 || want.team.secSocksColor != 4 ||
                     want.team.playerNumbers[1] != team.team.playerNumbers[1] ||
                     want.players[4].nationality != 13 || want.players[4].shirtNumber != 77 ||

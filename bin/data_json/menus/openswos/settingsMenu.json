@@ -1,6 +1,6 @@
 {
   "name": "settingsMenu",
-  "comment": "OpenSWOS's SETTINGS: SWOS 2020's OPTIONS buttons -- CONTROLS, VIDEO, AUDIO, GAMEPLAY -- each a settingsPage -- and DISPLAY, the SWOS United Launcher's look options (last in the list, so the others keep their numbers). JSON-only (docs/MENUS.md section 10); handlers in src/settings_menus.c. Opened from OPTIONS (the SETTINGS row).",
+  "comment": "OPTIONS (SuperSWOS): the look (ORIGINAL, SUPER, HD), MODS and WORLD, a button a subject, each a settingsPage, then LANGUAGE and RESTART GAME; the line at the top says what the button under the cursor holds. JSON-only (docs/MENUS.md section 10); handlers in src/settings_menus.c. Opened from the main menu's OPTIONS.",
   "menu_flags": {
     "dos_redraw": true
   },
@@ -22,7 +22,7 @@
         {
           "op": "text",
           "flags": "0x10",
-          "literal": "SETTINGS"
+          "literal": "OPTIONS"
         },
         {
           "op": "colors",
@@ -33,18 +33,279 @@
     },
     {
       "kind": "entry",
-      "name": "subTitle",
+      "name": "help",
       "coords": {
         "x": 12,
-        "y": 22,
+        "y": 20,
         "w": 296,
         "h": 12
       },
       "commands": [
         {
+          "op": "text_no_ptr",
+          "flags": "0x0"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "lookOriginal",
+      "coords": {
+        "x": 20,
+        "y": 36,
+        "w": 90,
+        "h": 16
+      },
+      "commands": [
+        {
           "op": "text",
           "flags": "0x0",
-          "literal": "SWOS 2020'S OPTIONS SCREENS"
+          "literal": "ORIGINAL"
+        },
+        {
+          "op": "colors",
+          "frame_color": 0,
+          "background_color": 7
+        },
+        {
+          "op": "nav",
+          "left": -1,
+          "right": 3,
+          "up": -1,
+          "down": 5
+        },
+        {
+          "op": "onselect_fire",
+          "func": "settingsMenu_lookOriginal_OnSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "lookSuper",
+      "coords": {
+        "x": 115,
+        "y": 36,
+        "w": 90,
+        "h": 16
+      },
+      "commands": [
+        {
+          "op": "text",
+          "flags": "0x0",
+          "literal": "SUPER"
+        },
+        {
+          "op": "colors",
+          "frame_color": 0,
+          "background_color": 7
+        },
+        {
+          "op": "nav",
+          "left": 2,
+          "right": 4,
+          "up": -1,
+          "down": 5
+        },
+        {
+          "op": "onselect_fire",
+          "func": "settingsMenu_lookSuper_OnSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "lookHd",
+      "coords": {
+        "x": 210,
+        "y": 36,
+        "w": 90,
+        "h": 16
+      },
+      "commands": [
+        {
+          "op": "text",
+          "flags": "0x0",
+          "literal": "HD"
+        },
+        {
+          "op": "colors",
+          "frame_color": 0,
+          "background_color": 7
+        },
+        {
+          "op": "nav",
+          "left": 3,
+          "right": -1,
+          "up": -1,
+          "down": 6
+        },
+        {
+          "op": "onselect_fire",
+          "func": "settingsMenu_lookHd_OnSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "mods",
+      "coords": {
+        "x": 20,
+        "y": 60,
+        "w": 136,
+        "h": 15
+      },
+      "commands": [
+        {
+          "op": "text_no_ptr",
+          "flags": "0x0"
+        },
+        {
+          "op": "colors",
+          "frame_color": 0,
+          "background_color": 14
+        },
+        {
+          "op": "nav",
+          "left": -1,
+          "right": 6,
+          "up": 2,
+          "down": 7
+        },
+        {
+          "op": "onselect_fire",
+          "func": "settingsMenu_mods_OnSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "world",
+      "coords": {
+        "x": 164,
+        "y": 60,
+        "w": 136,
+        "h": 15
+      },
+      "commands": [
+        {
+          "op": "text_no_ptr",
+          "flags": "0x0"
+        },
+        {
+          "op": "colors",
+          "frame_color": 0,
+          "background_color": 14
+        },
+        {
+          "op": "nav",
+          "left": 5,
+          "right": -1,
+          "up": 4,
+          "down": 8
+        },
+        {
+          "op": "onselect_fire",
+          "func": "settingsMenu_world_OnSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "match",
+      "coords": {
+        "x": 20,
+        "y": 82,
+        "w": 136,
+        "h": 15
+      },
+      "commands": [
+        {
+          "op": "text",
+          "flags": "0x0",
+          "literal": "MATCH"
+        },
+        {
+          "op": "colors",
+          "frame_color": 0,
+          "background_color": 13
+        },
+        {
+          "op": "nav",
+          "left": -1,
+          "right": 8,
+          "up": 5,
+          "down": 9
+        },
+        {
+          "op": "onselect_fire",
+          "func": "settingsMenu_match_OnSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "replays",
+      "coords": {
+        "x": 164,
+        "y": 82,
+        "w": 136,
+        "h": 15
+      },
+      "commands": [
+        {
+          "op": "text",
+          "flags": "0x0",
+          "literal": "REPLAYS"
+        },
+        {
+          "op": "colors",
+          "frame_color": 0,
+          "background_color": 13
+        },
+        {
+          "op": "nav",
+          "left": 7,
+          "right": -1,
+          "up": 6,
+          "down": 10
+        },
+        {
+          "op": "onselect_fire",
+          "func": "settingsMenu_replays_OnSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "leagues",
+      "coords": {
+        "x": 20,
+        "y": 100,
+        "w": 136,
+        "h": 15
+      },
+      "commands": [
+        {
+          "op": "text",
+          "flags": "0x0",
+          "literal": "LEAGUES"
+        },
+        {
+          "op": "colors",
+          "frame_color": 0,
+          "background_color": 13
+        },
+        {
+          "op": "nav",
+          "left": -1,
+          "right": 10,
+          "up": 7,
+          "down": 11
+        },
+        {
+          "op": "onselect_fire",
+          "func": "settingsMenu_leagues_OnSelect"
         }
       ]
     },
@@ -52,10 +313,10 @@
       "kind": "entry",
       "name": "controls",
       "coords": {
-        "x": 92,
-        "y": 44,
+        "x": 164,
+        "y": 100,
         "w": 136,
-        "h": 16
+        "h": 15
       },
       "commands": [
         {
@@ -70,10 +331,10 @@
         },
         {
           "op": "nav",
-          "left": -1,
+          "left": 9,
           "right": -1,
-          "up": -1,
-          "down": 3
+          "up": 8,
+          "down": 12
         },
         {
           "op": "onselect_fire",
@@ -83,18 +344,18 @@
     },
     {
       "kind": "entry",
-      "name": "video",
+      "name": "sound",
       "coords": {
-        "x": 92,
-        "y": 66,
+        "x": 20,
+        "y": 118,
         "w": 136,
-        "h": 16
+        "h": 15
       },
       "commands": [
         {
           "op": "text",
           "flags": "0x0",
-          "literal": "VIDEO"
+          "literal": "SOUND"
         },
         {
           "op": "colors",
@@ -104,30 +365,63 @@
         {
           "op": "nav",
           "left": -1,
-          "right": -1,
-          "up": 2,
-          "down": 4
+          "right": 12,
+          "up": 9,
+          "down": 13
         },
         {
           "op": "onselect_fire",
-          "func": "settingsMenu_video_OnSelect"
+          "func": "settingsMenu_sound_OnSelect"
         }
       ]
     },
     {
       "kind": "entry",
-      "name": "audio",
+      "name": "screen",
       "coords": {
-        "x": 92,
-        "y": 88,
+        "x": 164,
+        "y": 118,
         "w": 136,
-        "h": 16
+        "h": 15
       },
       "commands": [
         {
           "op": "text",
           "flags": "0x0",
-          "literal": "AUDIO"
+          "literal": "SCREEN"
+        },
+        {
+          "op": "colors",
+          "frame_color": 0,
+          "background_color": 13
+        },
+        {
+          "op": "nav",
+          "left": 11,
+          "right": -1,
+          "up": 10,
+          "down": 14
+        },
+        {
+          "op": "onselect_fire",
+          "func": "settingsMenu_screen_OnSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "graphics",
+      "coords": {
+        "x": 20,
+        "y": 136,
+        "w": 136,
+        "h": 15
+      },
+      "commands": [
+        {
+          "op": "text",
+          "flags": "0x0",
+          "literal": "GRAPHICS"
         },
         {
           "op": "colors",
@@ -137,30 +431,30 @@
         {
           "op": "nav",
           "left": -1,
-          "right": -1,
-          "up": 3,
-          "down": 5
+          "right": 14,
+          "up": 11,
+          "down": 15
         },
         {
           "op": "onselect_fire",
-          "func": "settingsMenu_audio_OnSelect"
+          "func": "settingsMenu_graphics_OnSelect"
         }
       ]
     },
     {
       "kind": "entry",
-      "name": "gameplay",
+      "name": "menus",
       "coords": {
-        "x": 92,
-        "y": 110,
+        "x": 164,
+        "y": 136,
         "w": 136,
-        "h": 16
+        "h": 15
       },
       "commands": [
         {
           "op": "text",
           "flags": "0x0",
-          "literal": "GAMEPLAY"
+          "literal": "MENUS"
         },
         {
           "op": "colors",
@@ -169,30 +463,112 @@
         },
         {
           "op": "nav",
-          "left": -1,
+          "left": 13,
           "right": -1,
-          "up": 4,
-          "down": 8
+          "up": 12,
+          "down": 16
         },
         {
           "op": "onselect_fire",
-          "func": "settingsMenu_gameplay_OnSelect"
+          "func": "settingsMenu_menus_OnSelect"
         }
       ]
     },
     {
       "kind": "entry",
-      "name": "note",
+      "name": "language",
       "coords": {
-        "x": 12,
-        "y": 176,
-        "w": 296,
-        "h": 12
+        "x": 20,
+        "y": 158,
+        "w": 136,
+        "h": 15
       },
       "commands": [
         {
           "op": "text_no_ptr",
           "flags": "0x0"
+        },
+        {
+          "op": "colors",
+          "frame_color": 0,
+          "background_color": 7
+        },
+        {
+          "op": "nav",
+          "left": -1,
+          "right": 16,
+          "up": 13,
+          "down": 17
+        },
+        {
+          "op": "onselect_fire",
+          "func": "settingsMenu_language_OnSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "restart",
+      "coords": {
+        "x": 164,
+        "y": 158,
+        "w": 136,
+        "h": 15
+      },
+      "commands": [
+        {
+          "op": "text",
+          "flags": "0x0",
+          "literal": "RESTART GAME"
+        },
+        {
+          "op": "colors",
+          "frame_color": 0,
+          "background_color": 7
+        },
+        {
+          "op": "nav",
+          "left": 15,
+          "right": -1,
+          "up": 14,
+          "down": 17
+        },
+        {
+          "op": "onselect_fire",
+          "func": "settingsMenu_restart_OnSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "setup",
+      "coords": {
+        "x": 92,
+        "y": 176,
+        "w": 136,
+        "h": 14
+      },
+      "commands": [
+        {
+          "op": "text",
+          "flags": "0x0",
+          "literal": "LAUNCH SETUP"
+        },
+        {
+          "op": "colors",
+          "frame_color": 0,
+          "background_color": 7
+        },
+        {
+          "op": "nav",
+          "left": -1,
+          "right": -1,
+          "up": 15,
+          "down": 18
+        },
+        {
+          "op": "onselect_fire",
+          "func": "settingsMenu_setup_OnSelect"
         }
       ]
     },
@@ -220,78 +596,12 @@
           "op": "nav",
           "left": -1,
           "right": -1,
-          "up": 9,
+          "up": 17,
           "down": -1
         },
         {
           "op": "onselect_fire",
           "func": "settingsMenu_exit_OnSelect"
-        }
-      ]
-    },
-    {
-      "kind": "entry",
-      "name": "display",
-      "coords": {
-        "x": 92,
-        "y": 132,
-        "w": 136,
-        "h": 16
-      },
-      "commands": [
-        {
-          "op": "text",
-          "flags": "0x0",
-          "literal": "DISPLAY"
-        },
-        {
-          "op": "colors",
-          "frame_color": 0,
-          "background_color": 13
-        },
-        {
-          "op": "nav",
-          "left": -1,
-          "right": -1,
-          "up": 5,
-          "down": 9
-        },
-        {
-          "op": "onselect_fire",
-          "func": "settingsMenu_display_OnSelect"
-        }
-      ]
-    },
-    {
-      "kind": "entry",
-      "name": "rules",
-      "coords": {
-        "x": 92,
-        "y": 154,
-        "w": 136,
-        "h": 16
-      },
-      "commands": [
-        {
-          "op": "text",
-          "flags": "0x0",
-          "literal": "RULES"
-        },
-        {
-          "op": "colors",
-          "frame_color": 0,
-          "background_color": 13
-        },
-        {
-          "op": "nav",
-          "left": -1,
-          "right": -1,
-          "up": 8,
-          "down": 7
-        },
-        {
-          "op": "onselect_fire",
-          "func": "settingsMenu_rules_OnSelect"
         }
       ]
     }

@@ -9,6 +9,7 @@
 #define WORLD_EDIT_H
 
 #include "game_types.h"
+#include "kit_art.h"
 
 #ifdef SWOS_SDL_BUILD
 /* Teams as read from a file, and a club's players from the 17th on: the edits that count now laid over them. */
@@ -38,4 +39,6 @@ void     WorldEdit_BeforeOK(void);
 #define WorldEdit_NewGame() ((void)0)
 #define WorldEdit_Editing() 0
 #endif
+struct KitParts;
+int32_t WorldEdit_Parts(const char *name, const uint8_t key[5], struct KitParts *out);     /* (kit_parts.c) 1: there */
 #endif

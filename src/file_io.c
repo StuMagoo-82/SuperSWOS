@@ -395,6 +395,7 @@ void ShowFsErrorByCode(uint16_t errCode)
  * Returns: 0 = success, 1 = error
  * ================================================================ */
 #include "save_format_json.h"
+#include "save_menu.h"
 
 __attribute__((used, externally_visible))
 int16_t LoadCareerFile(uint8_t *filename)
@@ -1049,6 +1050,10 @@ int16_t SelectFileToSaveDialog(uint32_t filterExt, uint8_t *defaultFilename,
     uint32_t ext;
     uint16_t i;
 
+#ifdef SWOS_SDL_BUILD
+    if (SaveMenu_On())                  /* (SuperSWOS's own screen: save_menu.c) */
+        return SaveMenu_Save(filterExt, defaultFilename, menuTitleStr);
+#endif
     _extension = filterExt;
     _menuTitle = (uintptr_t)menuTitleStr;
     StringCopy(defaultFilename, _inputSaveFilename);
@@ -1255,6 +1260,8 @@ static void delete_button(void)
 /* A save to load: 0 and _selectedFilename, or 1. DELETE there picks one to delete, asks -- NO first -- and comes back. */
 int16_t LoadOrDelete(uint8_t *title)
 {
+    if (SaveMenu_On())
+        return SaveMenu_Load();
     for (;;) {
         s_deleteButton = Mods_IsOn("superswos");
         s_deleteChosen = 0;

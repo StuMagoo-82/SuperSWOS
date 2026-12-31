@@ -1,15 +1,15 @@
-CHRIS WADDLE|8|-|long
+CHRIS WADDLE|8|-|brownmullet
 DOMINIQUE ROCHETEAU|12|-|long
 PAUL MARINER|8|-|long
 PAULO FUTRE|27|-|long
-RUUD GULLIT|23|brown|long
+RUUD GULLIT|23|brown|browndreads
 BRIAN KILCLINE|8|-|long
 BILLY BONDS|8|-|long
 ROBERTO BAGGIO|18|-|long
 PAOLO MALDINI|18|-|long
 BERND SCHUSTER|155|-|blondlong
 GLENN STROMBERG|33|-|blondlong
-BARRY VENISON|8|-|blondlong
+BARRY VENISON|8|-|blondmullet
 KARL-HEINZ RUMMENIGGE|155|-|blond
 MICHAEL RUMMENIGGE|155|-|blond
 HORST HRUBESCH|155|-|blond
@@ -19,15 +19,34 @@ HANS-PETER BRIEGEL|155|-|blond
 JURGEN KLINSMANN|155|-|blond
 RONALD KOEMAN|23|-|blond
 JOHNNY REP|23|-|blond
-FRANK MCAVENNIE|31|-|blond
-FALCAO|70|-|blond
+FRANK MCAVENNIE|31|-|blondmullet
+FALCAO|70|-|blondloosecurls
 STEFAN EFFENBERG|155|-|blond
 DENNIS BERGKAMP|23|-|blond
 DAVID ARMSTRONG|8|-|shaved
 NOEL BROTHERSTON|24|-|shaved
-FRANK RIJKAARD|23|brown|-
-TONINHO CEREZO|70|brown|-
+FRANK RIJKAARD|23|brown|curls
+TONINHO CEREZO|70|brown|loosecurls
 JUNIOR|70|brown|-
 CHRIS HUGHTON|46|brown|-
 MARTIN DAHLIN|33|brown|-
 DES WALKER|8|brown|-
+JEAN TIGANA|12|-|afro
+VINCE HILAIRE|8|-|afro
+DIEGO MARADONA|68|-|loosecurls
+SOCRATES|70|-|loosecurls
+GRAEME SOUNESS|31|-|brownloosecurls
+TERRY MCDERMOTT|8|-|loosecurls
+BRYAN ROBSON|8|-|brownloosecurls
+CRAIG JOHNSTON|148|-|loosecurls
+HUGO SANCHEZ|56|-|loosecurls
+BRUNO CONTI|18|-|loosecurls
+CLAUDIO GENTILE|18|-|curls
+ALESSANDRO ALTOBELLI|18|-|browncurls
+MICHEL PLATINI|12|-|brownloosecurls
+LUIS FERNANDEZ|12|-|curls
+RUDI VOLLER|155|-|brownmullet
+GLENN HODDLE|8|-|brownmullet
+CHARLIE NICHOLAS|31|-|brownmullet
+MO JOHNSTON|31|-|fairmullet
+ALLY MCCOIST|31|-|brownmullet

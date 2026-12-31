@@ -11,6 +11,10 @@
 
 #ifdef SWOS_SDL_BUILD
 
+#include "hd_ground.h"
+#include "hd_menus.h"
+#include "hd_tv.h"
+#include "hd_sprites.h"
 #include "big_matches.h"
 #include "comp_identity.h"
 #include "diy_competition.h"
@@ -29,6 +33,7 @@
 #include "text_render.h"
 #include "world.h"
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -640,6 +645,139 @@ static void side_draw(const Side *s, int32_t left)
     }
 }
 
+/* The same in HD (hd_menus.h): the flags as they are, all else at the window's pixels. */
+#define FINE(c) ((HdTvRgb){ (c).r, (c).g, (c).b })
+static float hd_word(HdTvList *l, float x, float y, float size, const char *s, Rgb c, int32_t align, float most)
+{
+    const float wide = HdTv_TextWidth(size, s);
+    size = wide > most ? size * most / wide : size;
+    HdTv_Text(l, x, y, size, s, FINE(c), align);
+    return wide > most ? most : wide;
+}
+static void side_hd(HdTvList *l, const Side *s, int32_t left)
+{
+    const int32_t m = s_pre.mid, half = s_w - m < m ? s_w - m : m, wide = half - 14 < 190 ? half - 14 : 190;
+    const int32_t x0 = left ? m - wide : m + 26, x1 = left ? m - 26 : m + wide - 10, dir = left ? 1 : -1, edge = left ? x1 - 4 : x0 + 18;
+    const Rgb c = { s->rgb[0], s->rgb[1], s->rgb[2] };
+    HdTv_Shadow(l, (float)x0, 57, (float)x1, 79, 11);
+    HdTv_Block(l, (float)x0, 57, (float)x1, 79, 11, FINE(c), FINE(c), 255, HDTV_GLOSS);
+    HdTv_Block(l, (float)(left ? x0 - 9 : x1 + 3), 57, (float)(left ? x0 - 3 : x1 + 9), 79, 11, FINE(kGold), FINE(kGold), 255, HDTV_GLOSS);
+    const int32_t light = (c.r * 30 + c.g * 59 + c.b * 11) / 100 > 150;
+    hd_word(l, (float)edge, 68, 14, s->name, light ? kDark : kWhite, dir, (float)(x1 - x0 - (s->flagged ? 46 : 26)));
+    if (s->flagged)
+        picture(left ? x0 + 16 : x1 - 26, 61, s->flag, 20, 14);
+    int32_t n = 0;
+    while (n < 5 && (s->last >> (2 * n) & 3))
+        n++;
+    for (int32_t i = 0; i < n; i++) {           /* (the newest last) */
+        static const HdTvRgb k[4] = { { 0, 0, 0 }, { 28, 140, 64 }, { 100, 104, 116 }, { 180, 36, 44 } };
+        static const char *const ch[4] = { "", "W", "D", "L" };
+        const int32_t how = s->last >> (2 * (n - 1 - i)) & 3;
+        const float x = (float)((left ? edge - n * 13 + 2 : edge) + i * 13);
+        HdTv_Block(l, x, 84, x + 11, 94, 0, k[how], k[how], 255, HDTV_GLOSS);
+        hd_word(l, x + 5.5f, 89, 9.2f, ch[how], kWhite, 0, 11);
+    }
+    hd_word(l, (float)(edge - dir * (n ? n * 13 + 6 : 0)), 89, 9.2f, s->place, kGrey, dir, 120);
+    for (int32_t i = 0; i < ROWS; i++) {
+        const float x = (float)(left ? m - 24 : m + 24), y = (float)s->y[i] + 2.6f;
+        const float across = hd_word(l, x, y, i < 11 ? 10.2f : 9.2f, s->man[i], i < 11 ? kWhite : kBench, dir, 130);
+        if (s->goals[i][0])
+            hd_word(l, x - (float)dir * (across + 6), y, 9.2f, s->goals[i], kGold, dir, 60);
+    }
+}
+
+/* Our cup, its outline and its light smooth, once. */
+static void cup_smooth(int32_t cx, int32_t top, uint8_t white)
+{
+    enum { K = 8, W = 48, H = 40, N = 3 };
+    static const float wide[32] = { 17, 17, 16, 16, 16, 15.4f, 15, 14.7f, 14.3f, 14, 13.4f, 12.8f, 12, 11, 10, 8.6f, 7, 5, 3.2f, 2.3f, 2, 2.2f, 3.2f, 4, 3.2f, 2.2f, 2, 3, 5, 8, 10, 10.6f };
+    static const Rgb tone[7] = { { 236, 200, 104 }, { 255, 244, 196 }, { 250, 222, 130 }, { 232, 186, 70 }, { 210, 160, 50 }, { 176, 126, 34 }, { 150, 104, 26 } };
+    static GfxTexture *tex;
+    if (!tex) {
+        uint8_t *px = calloc(W * K * H * K, 4);
+        for (int32_t j = 0; px && j < H * K; j++)
+            for (int32_t i = 0; i < W * K; i++) {
+                float sum[4] = { 0 };
+                for (int32_t s = 0; s < N * N; s++) {
+                    const float x = ((float)i + ((float)(s % N) + 0.5f) / N) / K - W / 2.0f, y = ((float)j + ((float)(s / N) + 0.5f) / N) / K - 1;
+                    Rgb c;
+                    const float ex = (fabsf(x) - 13.5f) / 9, ey = (y - 7.5f) / 6.6f, ring = ex * ex + ey * ey;
+                    if (y >= 0 && y < 31 && fabsf(x) <= wide[(int32_t)y] + (wide[(int32_t)y + 1] - wide[(int32_t)y]) * (y - floorf(y)) + 0.5f) {
+                        const float t = (x / (wide[(int32_t)y] + 0.6f) + 1) / 2 * 5.99f, u = t < 0 ? 0 : t;
+                        const int32_t k = u > 5 ? 5 : (int32_t)u;
+                        c = mix(tone[k], tone[k + 1], (int32_t)((u - (float)k) * 256) > 256 ? 256 : (int32_t)((u - (float)k) * 256));
+                        if (y < 1.2f)
+                            c = mix(c, kWhite, 90);
+                        else if (y > 2.2f && y < 3.2f)
+                            c = mix(c, (Rgb){ 90, 60, 10 }, 90);
+                    } else if (y > 31 && y < 37 && fabsf(x) < 11.5f)
+                        c = y < 32 ? (Rgb){ 100, 82, 66 } : fabsf(x) < 6.5f && y > 33 && y < 35 ? kGold : mix((Rgb){ 66, 53, 46 }, (Rgb){ 36, 28, 26 }, (int32_t)((y - 32) * 50));
+                    else if (fabsf(x) > 13 && ring < 1 && ring > 0.62f)
+                        c = x < 0 ? tone[2] : tone[4];
+                    else
+                        continue;
+                    sum[0] += c.r, sum[1] += c.g, sum[2] += c.b, sum[3]++;
+                }
+                uint8_t *p = px + (j * W * K + i) * 4;
+                for (int32_t k = 0; k < 3 && sum[3] > 0; k++)
+                    p[k] = (uint8_t)(sum[k] / sum[3]);
+                p[3] = (uint8_t)(sum[3] * 255 / (N * N));
+            }
+        if (px && (tex = Gfx_CreateTexture(W * K, H * K, 1)))
+            Gfx_UpdateTexture(tex, px, W * K * 4);
+        free(px);
+    }
+    if (!tex)
+        return;
+    static const uint8_t kOf[6][2] = { { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 0 }, { 1, 1 }, { 0, 1 } };
+    GfxVertex v[6];
+    for (int32_t i = 0; i < 6; i++) {
+        v[i].position.x = (float)(cx - W / 2 + kOf[i][0] * W) + 0.5f;
+        v[i].position.y = (float)(top - 1 + kOf[i][1] * H);
+        v[i].color = (SDL_Color){ white, white, white, 255 };
+        v[i].tex_coord.x = kOf[i][0];
+        v[i].tex_coord.y = kOf[i][1];
+    }
+    const GfxSpace space = Gfx_Space();
+    const GfxBlend blend = Gfx_Blend();
+    Gfx_SetSpace(GFX_SPACE_PICTURE);
+    Gfx_SetBlend(GFX_BLEND_ALPHA);
+    Gfx_Geometry(tex, v, 6, NULL, 0);
+    Gfx_SetBlend(blend);
+    Gfx_SetSpace(space);
+}
+
+static void pre_hd(uint8_t white)
+{
+    static HdTvList l;
+    const int32_t m = s_pre.mid;
+    float w = fminf(HdTv_TextWidth(14, s_pre.title), 300) / 2 + 22;
+    w = w < 122 ? 122 : w;
+    l.n = 0;
+    HdTv_Shadow(&l, (float)m - w, 11, (float)m + w - 9, 30, 9.5f);
+    HdTv_Block(&l, (float)m - w, 11, (float)m + w - 9, 30, 9.5f, (HdTvRgb){ 34, 36, 42 }, (HdTvRgb){ 34, 36, 42 }, 255, HDTV_GLOSS);
+    HdTv_Block(&l, (float)m - w - 8, 11, (float)m - w - 2, 30, 9.5f, FINE(kGold), FINE(kGold), 255, HDTV_GLOSS);
+    HdTv_Block(&l, (float)m + w - 7, 11, (float)m + w - 1, 30, 9.5f, FINE(kGold), FINE(kGold), 255, HDTV_GLOSS);
+    hd_word(&l, (float)m, 20.5f, 14, s_pre.title, kGold, 0, 300);
+    if (s_pre.big) {
+        const HdTvRgb c = s_pre.big == RED ? FINE(kRed) : FINE(kGold);
+        float at = fminf(HdTv_TextWidth(11.2f, s_pre.bar), 330) / 2 + 22;
+        at = at < 126 ? 126 : at;
+        HdTv_Block(&l, (float)m - at, 34, (float)m + at - 8, 50, 8, c, c, 255, HDTV_GLOSS);
+        hd_word(&l, (float)m, 42, 11.2f, s_pre.bar, s_pre.big == RED ? kWhite : kDark, 0, 330);
+    } else
+        hd_word(&l, (float)m, 40.6f, 10.2f, s_pre.sub, kWhite, 0, 300);
+    side_hd(&l, &s_pre.side[0], 1);
+    side_hd(&l, &s_pre.side[1], 0);
+    const int32_t final = s_pre.big && _diyCompetitionStart.base.competitionType == 1;
+    if (!final)
+        hd_word(&l, (float)m, 67.5f, 11.2f, "V", kWhite, 0, 20);
+    HdTv_ShowFaded(&l, (float)white / 255);
+    show(white);
+    if (final)
+        cup_smooth(m, 52, white);
+}
+
 static void pre_draw(void)
 {
     uint8_t white, g, b;
@@ -648,6 +786,10 @@ static void pre_draw(void)
     Platform_PaletteRgb(2, &white, &g, &b);
     if (ModApi_InMatch() || (s_pre.over && white < 12) || !begin()) {
         s_pre.up = 0;
+        return;
+    }
+    if (HdMenus_On()) {
+        pre_hd(white);
         return;
     }
     const int32_t m = s_pre.mid, big = text_w(s_pre.title, 1) < 300, w = text_w(s_pre.title, big) / 2 + 22, half = w < 122 ? 122 : w;
@@ -675,13 +817,13 @@ static void pre_draw(void)
 /* What the picture is made of, kept as the match ends: the pitch round the centre spot, and the team in the shirts it wore. */
 enum { CAST_W = 20, CAST_H = 24, POSES = 5, CAST = 17 };
 static const int16_t kPose[POSES] = { 27, 28, 29, 3, 33 };      /* (celebrating, three steps; standing; a throw-in's arms over his head) */
-typedef struct { uint8_t px[POSES][CAST_W * CAST_H * 4]; int8_t w, h[POSES]; } Man;
+typedef struct { uint8_t px[POSES][CAST_W * CAST_H * 4]; int8_t w, h[POSES]; HdPicture hd[POSES]; } Man;
 static struct {
     int32_t ready, w, h, cx, cy;
     uint32_t when;
     uint8_t *ground;
     Man man[CAST];
-    int32_t men;
+    int32_t men, hd;                            /* hd: the men are HD Sprites' */
     char captain[24], line[64], name[18];
     uint16_t team;
     uint8_t rgb[3], other[3];
@@ -691,8 +833,11 @@ static int32_t s_title;                         /* a league match played: is the
 static void man_ready(Man *o, int32_t first, const PlayerFile *pf)
 {
     const int32_t set = PlayerLooks_FirstImage(first != 227, pf);     /* (his own hair and skin) */
+    for (int32_t k = 0; k < POSES; k++)
+        HdSprites_Free(&o->hd[k]);
     memset(o, 0, sizeof *o);
     for (int32_t k = 0; k < POSES; k++) {
+        s_won.hd &= HdSprites_MakeImage(&o->hd[k], set + kPose[k], kPose[k] == 33);
         const uint8_t *pix;
         int32_t stride, w, h;
         if (!ModApi_SpritePixels(set + kPose[k], &pix, &stride, &w, &h))
@@ -786,6 +931,7 @@ static void keep(void)
     }
     const PlayerFile *lifts = LongBench_Man(g, &g->players[captain]);
     snprintf(s_won.captain, sizeof s_won.captain, "%.22s", lifts ? (const char *)lifts->playerName : "");
+    s_won.hd = HdSprites_On();
     man_ready(&s_won.man[0], first, lifts);
     s_won.men = 1;
     for (int32_t i = 1; i < 16 && s_won.men < CAST; i++)
@@ -841,6 +987,121 @@ static void man_draw(const Man *o, int32_t k, int32_t x, int32_t y)     /* (his 
         }
 }
 
+/* In HD they are drawn into the picture made bigger (SHARP), where it still shows the grass: its alpha is GRASS there, and what
+ * is drawn after them (the paper, the names) is over them. */
+enum { SHARP = HD_FINER, GRASS = 1 };
+static uint32_t *s_big;
+static void hd_draw(const uint8_t *px, int32_t w, int32_t h, int32_t x, int32_t y)     /* (all in the bigger picture's pixels) */
+{
+    for (int32_t j = 0; j < h; j++)
+        for (int32_t i = 0; i < w; i++) {
+            const uint8_t *p = px + (j * w + i) * 4;
+            const int32_t sx = x + i, sy = y + j;
+            if (!p[3] || sx < 0 || sy < 0 || sx >= s_w * SHARP || sy >= s_h * SHARP ||
+                s_px[((size_t)(sy / SHARP) * (size_t)s_w + (size_t)(sx / SHARP)) * 4 + 3] != GRASS)
+                continue;
+            uint8_t *q = (uint8_t *)&s_big[(size_t)sy * (size_t)(s_w * SHARP) + (size_t)sx];
+            for (int32_t c = 0; c < 3; c++)
+                q[c] = (uint8_t)((q[c] * (255 - p[3]) + p[c] * p[3]) / 255);
+        }
+}
+static void man_hd(const Man *o, int32_t k, int32_t x, int32_t y, float up)      /* (as man_draw; up: pixels of the game's) */
+{
+    const HdPicture *p = &o->hd[k];
+    hd_draw(p->rgba, p->w * SHARP + 2, p->h * SHARP + 2, (x - 6 - HD_ROOM_X) * SHARP - 1, (y - o->h[k] + 4 - HD_ROOM_Y) * SHARP - 1 - (int32_t)(up * SHARP));
+}
+
+/* Our cup as it is on the line-ups' screen, 48 x 40 with alpha: his, in HD. */
+enum { CUP_W = 48, CUP_H = 40 };
+static const uint8_t *cup_hd(void)
+{
+    static uint8_t px[CUP_W * CUP_H * 4];
+    uint8_t *const was = s_px;
+    const int32_t w = s_w, h = s_h;
+    s_px = px;
+    s_w = CUP_W;
+    s_h = CUP_H;
+    memset(px, 0, sizeof px);
+    cup(CUP_W / 2 - 1, 1);
+    s_px = was;
+    s_w = w;
+    s_h = h;
+    return px;
+}
+
+/* The men of the moment, `t` seconds into it: behind him, himself, in front. */
+/* The photographers before them (HD only), their flashes going off from the lift on. */
+static void flash_draw(int32_t x, int32_t y, float a)
+{
+    enum { R = 30 };
+    for (int32_t j = -R; j <= R; j++)
+        for (int32_t i = -R; i <= R; i++) {
+            const int32_t sx = x + i, sy = y + j;
+            const float dx = (float)(i < 0 ? -i : i), dy = (float)(j < 0 ? -j : j), d = SDL_sqrtf(dx * dx + dy * dy) / R;
+            const float ray = 0.55f * (dx < dy ? 1 - dx / 2.4f - dy / R : 1 - dy / 2.4f - dx / R), glow = d < 1 ? (1 - d) * (1 - d) * 0.8f + (d < 0.22f ? (0.22f - d) * 4 : 0) : 0;
+            float k = (ray > glow ? ray : glow) * a;
+            if (k <= 0 || sx < 0 || sy < 0 || sx >= s_w * SHARP || sy >= s_h * SHARP)
+                continue;
+            k = k > 1 ? 1 : k;
+            uint8_t *q = (uint8_t *)&s_big[(size_t)sy * (size_t)(s_w * SHARP) + (size_t)sx];
+            q[0] = (uint8_t)(q[0] + (255 - q[0]) * k);
+            q[1] = (uint8_t)(q[1] + (253 - q[1]) * k);
+            q[2] = (uint8_t)(q[2] + (238 - q[2]) * k);
+        }
+}
+static void press_draw(float t)
+{
+    static const struct { int16_t x, y; uint8_t left; float every, at; } kPress[5] = {
+        { -96, 47, 0, 1.15f, 0.10f }, { -62, 53, 0, 0.90f, 0.55f }, { -26, 57, 0, 1.40f, 0.30f }, { 32, 53, 1, 1.05f, 0.75f }, { 68, 48, 1, 0.95f, 0.20f } };
+    const int32_t m = s_w / 2, spot = 449 - s_won.cy;
+    for (int32_t pass = 0; pass < 2; pass++)
+        for (int32_t i = 0; i < 5; i++) {
+            const HdPicture *p = HdGround_Press(kPress[i].left);
+            const int32_t x = m + kPress[i].x, y = spot + kPress[i].y - 15;
+            if (!p)
+                continue;
+            if (!pass) {
+                hd_draw(p->rgba, p->w * SHARP + 2, p->h * SHARP + 2, x * SHARP - 1, y * SHARP - 1);
+                continue;
+            }
+            const float turn = (t - 1.2f) / kPress[i].every + kPress[i].at, u = (turn - (float)(int32_t)turn) * kPress[i].every;
+            if (t > 1.2f && u < 0.26f)
+                flash_draw((x + (kPress[i].left ? 6 : 11)) * SHARP, y * SHARP + 10, u < 0.04f ? u / 0.04f : 1 - (u - 0.04f) / 0.22f);
+        }
+}
+
+static void cast_draw(float t, int32_t hd)
+{
+    const int32_t m = s_w / 2, spot = 449 - s_won.cy, lifted = t > 1.2f;
+    for (int32_t row = 0; row < 3; row++) {
+        if (row == 1) {
+            const int32_t top = spot + 4 - s_won.man[0].h[4] + 4, rise = lifted ? top - 7 + (t < 1.35f ? 4 : 0) : spot - 5;
+            if (hd) {
+                man_hd(&s_won.man[0], lifted ? 4 : 3, m, spot + 4, 0);
+                hd_draw(cup_hd(), CUP_W, CUP_H, (m - 6) * SHARP - 5, (rise + 1) * SHARP);
+            } else {
+                man_draw(&s_won.man[0], lifted ? 4 : 3, m, spot + 4);
+                picture(m - 6, rise, MenuLook_Trophy(), 12, 12);
+            }
+            continue;
+        }
+        for (int32_t i = 1; i < s_won.men; i++) {
+            if ((i > 8) != (row == 2))
+                continue;
+            const int32_t k = row ? i - 9 : i - 1, side = k & 1 ? 1 : -1;
+            const int32_t x = m + side * ((row ? 17 : 26) + k / 2 * 20) + i * 7 % 5 - 2, y = spot + (row ? 21 : -3) + i * 5 % 7;
+            const float beat = t * 7.0f + (float)i * 1.7f;
+            const int32_t step = (int32_t)beat, up = lifted && step % 4 == 1, pose = lifted ? (const int8_t[4]){ 0, 1, 0, 2 }[step & 3] : 3;
+            if (hd)
+                man_hd(&s_won.man[i], pose, x, y, up ? 2.6f * SDL_sinf((beat - (float)step) * 3.14159f) : 0);
+            else
+                man_draw(&s_won.man[i], pose, x, y - (up ? 2 : 0));
+        }
+    }
+    if (hd)
+        press_draw(t);
+}
+
 /* The crowd as at a goal: the match's sounds are put back for it, then the menus' music. */
 static void cheer(int32_t start)
 {
@@ -867,7 +1128,7 @@ static void cheer(int32_t start)
 /* The moment itself: ten seconds or so, or until a press. */
 static void moment(const char *words, const char *under)
 {
-    enum { BITS = 1300, SHARP = 4 };
+    enum { BITS = 1300 };
     static struct { float x, y, to, v, sway, at; uint8_t kind, wide; } bit[BITS];
     const char *no = ModApi_CutsceneBlocked(testing() ? 2 : 1);
     if (!s_won.ready || no || !ModApi_SettingInt(SLUG, "trophy", 1)) {
@@ -894,7 +1155,10 @@ static void moment(const char *words, const char *under)
     fprintf(stderr, "[big match] %s (%s)\n", words, s_won.captain);
     const Rgb club = { s_won.rgb[0], s_won.rgb[1], s_won.rgb[2] };
     const Rgb paper[4] = { mix(club, kWhite, 40), { s_won.other[0], s_won.other[1], s_won.other[2] }, kGold, kWhite };
-    const int32_t m = s_w / 2, spot = 449 - s_won.cy;
+    const int32_t m = s_w / 2;
+    s_big = sharp;
+    for (size_t i = 3; i < (size_t)s_pxSize * 4; i += 4)
+        s_won.ground[i] = GRASS;
     for (int32_t i = 0; i < BITS; i++) {
         bit[i].x = rnd() * (float)s_w;
         bit[i].to = rnd() * (float)(s_h + 20);
@@ -914,23 +1178,8 @@ static void moment(const char *words, const char *under)
         if (t > 11.0f)
             break;
         memcpy(s_px, s_won.ground, (size_t)s_w * (size_t)s_h * 4);
-        const int32_t lifted = t > 1.2f;
-        for (int32_t row = 0; row < 3; row++) {         /* (behind him; himself; in front) */
-            if (row == 1) {
-                man_draw(&s_won.man[0], lifted ? 4 : 3, m, spot + 4);
-                const int32_t top = spot + 4 - s_won.man[0].h[4] + 4;
-                picture(m - 6, lifted ? top - 7 + (t < 1.35f ? 4 : 0) : spot - 5, MenuLook_Trophy(), 12, 12);
-                continue;
-            }
-            for (int32_t i = 1; i < s_won.men; i++) {
-                if ((i > 8) != (row == 2))
-                    continue;
-                const int32_t k = row ? i - 9 : i - 1, side = k & 1 ? 1 : -1;
-                const int32_t x = m + side * ((row ? 17 : 26) + k / 2 * 20) + i * 7 % 5 - 2, y = spot + (row ? 21 : -3) + i * 5 % 7;
-                const int32_t step = (int32_t)(t * 7.0f + (float)i * 1.7f), hop = lifted && step % 4 == 1 ? 2 : 0;
-                man_draw(&s_won.man[i], lifted ? (const int8_t[4]){ 0, 1, 0, 2 }[step & 3] : 3, x, y - hop);
-            }
-        }
+        if (!s_won.hd)
+            cast_draw(t, 0);
         for (int32_t i = 0; i < BITS; i++) {
             const float dt = t - bit[i].at;
             if (dt < 0)
@@ -945,7 +1194,7 @@ static void moment(const char *words, const char *under)
                 continue;
             box(x, y, x + (turn & 1 ? 1 : 2), y + 1 + (bit[i].wide == 2), c);
         }
-        if (t > 1.6f) {
+        if (t > 1.6f && !s_won.hd) {
             const int32_t wide = text_w(words, 1) / 2 + 26, half = wide < 150 ? 150 : wide, y = s_h - 50;
             const int32_t light = (club.r * 30 + club.g * 59 + club.b * 11) / 100 > 150;
             bar(m - half, y, m + half - 11, y + 22, club);
@@ -968,7 +1217,28 @@ static void moment(const char *words, const char *under)
             const uint32_t *in = (const uint32_t *)(const void *)s_px + (size_t)(y / SHARP) * (size_t)s_w;
             for (int32_t x = 0; x < s_w; x++)
                 for (int32_t k = 0; k < SHARP; k++)
-                    *o++ = in[x];
+                    *o++ = in[x] | 0xFF000000u;
+        }
+        if (s_won.hd)
+            cast_draw(t, 1);
+        if (t > 1.6f && s_won.hd) {             /* (his name and theirs, over all of it) */
+            static HdTvList l;
+            char line[120];
+            const HdTvRgb c = FINE(club), dark = { 34, 36, 42 };
+            const int32_t light = (club.r * 30 + club.g * 59 + club.b * 11) / 100 > 150;
+            const float in = fminf(1, (t - 1.6f) * 4), y = (float)s_h - 50 + 52 * (1 - in) * (1 - in);
+            float half = fminf(HdTv_TextWidth(14, words), 330) / 2 + 26;
+            half = half < 150 ? 150 : half;
+            l.n = 0;
+            HdTv_Block(&l, (float)m - half, y, (float)m + half - 11, y + 22, 11, c, c, 255, HDTV_GLOSS);
+            HdTv_Block(&l, (float)m - half - 10, y, (float)m - half - 3, y + 22, 11, FINE(kGold), FINE(kGold), 255, HDTV_GLOSS);
+            HdTv_Block(&l, (float)m + half - 8, y, (float)m + half - 1, y + 22, 11, FINE(kGold), FINE(kGold), 255, HDTV_GLOSS);
+            HdTv_Text(&l, (float)m, y + 11, HdTv_TextWidth(14, words) > 330 ? 11.2f : 14, words, light ? FINE(kDark) : FINE(kWhite), 0);
+            snprintf(line, sizeof line, "CAPTAIN: %s     %s", s_won.captain, under);
+            const float w2 = HdTv_TextWidth(9.2f, line) / 2 + 14;
+            HdTv_Block(&l, (float)m - w2, y + 23, (float)m + w2 - 6, y + 35, 6, dark, dark, 255, HDTV_GLOSS);
+            HdTv_Text(&l, (float)m, y + 29, 9.2f, line, FINE(kWhite), 0);
+            HdTv_Paint(&l, sharp, s_w * SHARP, s_h * SHARP, SHARP);
         }
         if (ModApi_CutsceneFrameHD((const uint8_t *)sharp, s_w * SHARP, s_h * SHARP, s_w, s_h, level >= 1 ? 256 : level > 0 ? (int32_t)(level * 256) : 0, 1) && t > 0.8f)
             break;

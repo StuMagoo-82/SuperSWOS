@@ -250,6 +250,8 @@ void ScrollToCurrent(void)
      * bank each call — matches swos-port-c's whole-screen chunky
      * pitch redraw shape. */
     extern void DrawChunkyPitch(void);
+    if (s_inCameraPan)      /* (a pan goes a pixel at a time, hundreds of them, and none of it is shown: the whole */
+        return;             /* pitch was drawn for each -- a quarter of a second at each end of a replay. pan_over draws it once) */
     DrawChunkyPitch();
     /* One publish site for the whole game: this is THE per-frame pitch scroll
      * (game_loop.c:693). Menus don't come through here, so they never get a
@@ -277,6 +279,16 @@ void ScrollToCurrent(void)
  * cameraXMod320 (wrapping at SCROLL_X_WRAP), and cameraY.s.i/cameraYMod320
  * (wrapping at 272).
  * ================================================================ */
+/* The outermost pan is over: the pitch, where it came to. */
+static void pan_over(uint8_t savedPan)
+{
+    s_inCameraPan = savedPan;
+#ifdef SWOS_SDL_BUILD
+    if (!savedPan)
+        ScrollToCurrent();
+#endif
+}
+
 __attribute__((used, externally_visible))
 void MoveView(int16_t newScreenX, int16_t newScreenY)
 {
@@ -358,7 +370,7 @@ void MoveView(int16_t newScreenX, int16_t newScreenY)
                 _cameraYMod320 = 271;
         }
     }
-    s_inCameraPan = savedPan;
+    pan_over(savedPan);
 }
 
 /* ================================================================
@@ -388,5 +400,5 @@ void InitCameraMoveView(int16_t targetX, int16_t targetY)
     /* Final: iteratively move to (cameraX.s.i, targetY) */
     MoveView(_cameraX.s.i, targetY);
 
-    s_inCameraPan = savedPan;
+    pan_over(savedPan);
 }

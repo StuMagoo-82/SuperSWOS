@@ -34,6 +34,7 @@
 #endif
 
 #include "test_rules.h"
+#include "crash_note.h"
 #include "platform_sdl.h"
 #include "swos_settings.h"
 #include "assets_check.h"
@@ -1788,9 +1789,11 @@ int main(int argc, char **argv)
     if (getenv("SWOS_NO_LOG") == NULL) {
         char log_path[1088];
         snprintf(log_path, sizeof log_path, "%s/" PROJECT_LOG ".log", swos_user_dir());
+        CrashNote_KeepLast(log_path);
         FILE *log = freopen(log_path, "w", stderr);
         if (log) {
             setvbuf(log, NULL, _IONBF, 0);
+            CrashNote_Begin(log);
         }
     }
 #endif
@@ -1800,6 +1803,8 @@ int main(int argc, char **argv)
      * does not have, and the log they actually send us is the thing that has to
      * answer "which build is this?" on its own. */
     fprintf(stderr, "[build] %s\n", Build_Version());
+    if (getenv("SWOS_TEST_CRASH"))
+        CrashNote_Test(atoi(getenv("SWOS_TEST_CRASH")));
 
     /* The mods (include/mods.h): --mods, else SWOS_MODS_ENABLED, else SWOS.ini's [mods] enabled.
      * Before anything reads the game's data -- translations included, which a mod may carry. */
@@ -1917,6 +1922,12 @@ int main(int argc, char **argv)
     }
     { extern int32_t g_originalMainMenu;
       g_originalMainMenu = opts.original_main_menu; }
+    {   /* a save of another world was chosen: that world, and it is loaded there (save_menu.c) */
+        extern const char *SaveMenu_PendingWorld(void);
+        const char *w = SaveMenu_PendingWorld();
+        if (w)
+            playWorld = w;
+    }
     if (playWorld[0] && World_Set(playWorld) != 0)
         fprintf(stderr, "[world] unknown world '%s' in SWOS.ini: playing %s\n", opts.world, World_Tag());
     if (World_Current() != WORLD_9697) {

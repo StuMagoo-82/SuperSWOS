@@ -346,6 +346,56 @@ static const uint8_t *crowd_tile(int32_t cell, const uint8_t *tile)
     return who * 0.85f + 0.15f * (float)(mood & 255) / 256 < up ? standing(cell, (int32_t)k, 0, 0) : seated;
 }
 
+/* ---- the crowd in HD (hd_crowd.c): the same moods, a man at a time ---- */
+
+void LivingCrowd_Tick(void)
+{
+    if (mod_on())
+        tick();
+}
+
+/* What a man does: 0 sits, 1 stands, 2 his arms are up; how high he is off the ground. -1: this mod is off. */
+int32_t LivingCrowd_Fan(int32_t bottomEnd, int32_t col, int32_t rows, uint32_t h, float *lift)
+{
+    if (!mod_on())
+        return -1;
+    const End *e = &(ModApi_InReplay() ? s_shown : s_live)[bottomEnd != 0];
+    const int32_t o = occasion(), party = s_party && !ModApi_InReplay();
+    const float who = (float)(h & 1023) / 1024, other = (float)(h >> 10 & 1023) / 1024;
+    if (e->glad) {
+        static const float kFor[3] = { 4, 5.5f, 7 }, kDown[3] = { 5, 7, 9 }, kHigh[3] = { 3.6f, 4.1f, 4.6f };
+        const float s = (float)(s_clock - e->glad) / 1000 - fabsf((float)(col - e->column)) * 0.022f - (float)rows * 0.03f - other * 0.12f;
+        if (s < 0)
+            return who < e->up;
+        if (s < 0.35f) {
+            *lift = 4.5f * sinf(s / 0.35f * 3.14159f);
+            return 2;
+        }
+        if (s < kFor[o] || party) {
+            const float left = kFor[o] - s, puff = left < 1.5f && !party ? left / 1.5f : 1, beat = 0.36f + 0.10f * other;
+            const float p = fmodf(s + who * 0.45f, beat) / beat;
+            *lift = ((h >> 20 & 7) == 0 ? 1.4f : kHigh[o]) * 4 * p * (1 - p) * puff;
+            return (h >> 23 & 3) == 0 ? 1 : 2;
+        }
+        const float left = 1 - (s - kFor[o]) / kDown[o];
+        if (left > 0)
+            return who < 0.75f * left + 0.03f ? 1 + (other < 0.3f * left) : 0;
+    }
+    if (e->sad && (party || s_clock - e->sad < 7000))
+        return 0;
+    float up = e->up;
+    if (e->gasp && s_clock - e->gasp < (uint32_t)e->gaspFor + 1400) {
+        const float over = (float)(int32_t)(s_clock - e->gasp - (uint32_t)e->gaspFor) / 1400;
+        const float g = e->gaspUp * (over > 0 ? 1 - over : 1);
+        up = g > up ? g : up;
+    }
+    /* (a few are up with a scarf or their arms in the air whatever happens; each for some seconds) */
+    const uint32_t song = mix(h + (s_clock + (h >> 18)) / 5200u * 577u), mood = mix(h + (s_clock + (h >> 20)) / 1500u * 131u);
+    if ((song & 1023) < 80u + (uint32_t)(up * 110))
+        return 2;
+    return who * 0.85f + 0.15f * (float)(mood & 255) / 256 < up;
+}
+
 static ModPitchTileFn pitch_tiles(void)
 {
     extern int32_t PitchMap_Drawn(void);

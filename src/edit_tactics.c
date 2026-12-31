@@ -42,6 +42,15 @@
  */
 
 #ifdef SWOS_SDL_BUILD
+#ifdef SWOS_SDL_BUILD
+#include "hd_art.h"
+#include "hd_menus.h"
+#include "kit_parts.h"
+#include "mod_api.h"
+extern void InitEditTeamsMenu(void);
+#include "player_looks.h"
+extern void *_spriteGraphicsPtr;
+#endif
 #include "world_edit.h"
 #include "player_skin.h"
 #include "menu_look.h"
@@ -1450,6 +1459,28 @@ void InitLittlePlayerSprites(void)
 #define SPR_SMALL_PL_WHITE          124  /* SPR_EDIT_TACTICS_SMALL_PL_WHITE_GUY */
 #define SPR_SMALL_GK_WHITE          127  /* goalie version */
 #define SPR_SHIRT_NUMBER_BASE       161  /* SPR_NOT_PLAYING_WHOLE_SEASON */
+#ifdef SWOS_SDL_BUILD
+/* A little player, his number or the ball, as the menus draw it; and what it is, for HD (hd_art.h). */
+static void art_centered(uint16_t sprite, int16_t x, int16_t y, int32_t what, const PlayerFile *pf, int32_t value)
+{
+    const SpriteGraphics *g = ((SpriteGraphics **)_spriteGraphicsPtr)[sprite];
+    extern int32_t LookPreview_LookOf(const PlayerFile *pf), LookPreview_SkinOf(const PlayerFile *pf);
+    HdArt a = { .what = what, .x = x - g->centerX, .y = y - g->centerY, .w = g->pixWidth, .h = g->nlines, .look = LOOK_NONE, .value = value };
+    if (pf) {
+        KitArt_FromTeam(&_chooseTacticsTeamPtr->team, 0, &a.kit);
+        a.look = LookPreview_LookOf(pf);
+        a.skin = LookPreview_SkinOf(pf);
+        if (what == HDART_BALL)         /* (the goalkeeper: his jersey plain) */
+            a.what = HDART_MAN, a.look = LOOK_NONE, a.kit.type = 0, a.kit.stripes = a.kit.basic = 5;
+    }
+    HdArt_Before(a.x, a.y, a.w, a.h);
+    DrawSpriteCentered(sprite, x, y);
+    HdArt_Drawn(&a);
+}
+#else
+#define art_centered(sprite, x, y, what, pf, value) DrawSpriteCentered(sprite, x, y)
+#endif
+
 __attribute__((used, externally_visible))
 void DrawLittlePlayersAndBall(void)
 {
@@ -1477,7 +1508,7 @@ void DrawLittlePlayersAndBall(void)
             int16_t gx, gy;
             GetBallXYPositionFromQuadrant((int16_t)_editTacticsBallRow,
                                            (int16_t)_editTacticsBallColumn, &gx, &gy);
-            DrawSpriteCentered(SPR_BALL_SMALL, gx, gy);
+            art_centered(SPR_BALL_SMALL, gx, gy, HDART_BALL, NULL, 0);
             goto nextIter;
         }
 
@@ -1493,7 +1524,7 @@ void DrawLittlePlayersAndBall(void)
             int16_t bx, by;
             GetBallXYPositionFromQuadrant((int16_t)_ballRow,
                                            (int16_t)_ballColumn, &bx, &by);
-            DrawSpriteCentered(SPR_BALL_SMALL, bx, by);
+            art_centered(SPR_BALL_SMALL, bx, by, HDART_BALL, NULL, 0);
             goto nextIter;
         }
 
@@ -1518,7 +1549,7 @@ void DrawLittlePlayersAndBall(void)
         uint16_t skinIdx = PlayerSkin_Face(&teamEx->players[playerNum]);   /* 0..3 */
         if (skinIdx > 2) skinIdx = 2;   /* (face 3's little player: the black one) */
         uint16_t playerSprite = SPR_SMALL_PL_WHITE + skinIdx;
-        DrawSpriteCentered(playerSprite, px, py);
+        art_centered(playerSprite, px, py, HDART_MAN, &teamEx->players[playerNum], 0);
 
         /* Check if we should skip shirt number (blinking) */
         if (_editTacticsPitchStatus == 4 && (uint16_t)idx == _markedPlayerNumber) {
@@ -1530,7 +1561,7 @@ void DrawLittlePlayersAndBall(void)
         int8_t shirtNum = teamEx->players[playerNum].shirtNumber;
         int16_t numSprite = ShirtNumber_MenuSprite(shirtNum);  /* (1..99: shirt_numbers.c) */
         if (numSprite >= 0)
-            DrawSpriteCentered((uint16_t)numSprite, px, py - 9);
+            art_centered((uint16_t)numSprite, px, py - 9, HDART_NUMBER, NULL, shirtNum);
 
 nextIter:
         ;
@@ -1541,7 +1572,7 @@ nextIter:
     uint16_t gkSkinIdx = PlayerSkin_Face(&teamEx->players[gkNum]);
     if (gkSkinIdx > 2) gkSkinIdx = 2;
     uint16_t gkSprite = SPR_SMALL_GK_WHITE + gkSkinIdx;
-    DrawSpriteCentered(gkSprite, 87, 234);
+    art_centered(gkSprite, 87, 234, HDART_BALL, &teamEx->players[gkNum], 0);
 }
 
 /* ================================================================
@@ -1588,7 +1619,7 @@ void DrawEditTacticsHighlightedPlayerRoute(void)
         GetPlayerXYPositionFromQuadrant(markedIdx, areaIdx, &px, &py);
 
         /* Draw player sprite */
-        DrawSpriteCentered(playerSprite, px, py);
+        art_centered(playerSprite, px, py, HDART_MAN, &teamEx->players[markedNum], 0);
 
         /* Check if we should skip the number (blinking in status 4) */
         if (_editTacticsPitchStatus == 4 &&
@@ -1599,7 +1630,7 @@ void DrawEditTacticsHighlightedPlayerRoute(void)
 
         /* Draw shirt number above player */
         if (numSprite >= 0)
-            DrawSpriteCentered((uint16_t)numSprite, px, py - 9);
+            art_centered((uint16_t)numSprite, px, py - 9, HDART_NUMBER, NULL, shirtNum);
     }
 }
 
@@ -1621,6 +1652,11 @@ void DrawEditTacticsPitchAndPlayers(void)
 
     /* Draw pitch sprite */
     DrawSprite16Pixels(SPR_TACTICS_PITCH, 22, 36);
+#ifdef SWOS_SDL_BUILD
+    const SpriteGraphics *grass = ((SpriteGraphics **)_spriteGraphicsPtr)[SPR_TACTICS_PITCH];
+    HdArt_Clear(10, 20, grass->pixWidth + 24, grass->nlines + 30);
+    HdArt_Drawn(&(HdArt){ .what = HDART_PITCH, .x = 22, .y = 36, .w = grass->pixWidth, .h = grass->nlines });
+#endif
 
     /* Draw overlays */
     DrawPlayerDirections();
@@ -2358,7 +2394,15 @@ void LoadTactics(void)
     if (Asset_PromptInsertSaveDiskDf0(_aLoadEditedTact) != 0)
         goto end;
 
+#ifdef SWOS_SDL_BUILD
+    extern void FileIo_ListOnly(uint32_t ext1, uint32_t ext2);
+    FileIo_ListOnly(0x2E544143u, 0x2E544143u);      /* (tactics alone: every save was listed, up to 45) */
+    const int16_t none = GetFilenameAndExtension(0, _aLoadEditedTact, _aLoadEditedTact);
+    FileIo_ListOnly(0, 0);
+    if (none != 0)
+#else
     if (GetFilenameAndExtension(0, _aLoadEditedTact, _aLoadEditedTact) != 0)
+#endif
         goto cleanup;
 
     if (_extension != 0x2E544143u) { /* '.TAC' */
@@ -2483,10 +2527,107 @@ static int32_t design_entry(int32_t kit, int32_t design)
     return design < 4 ? 12 + kit * 4 + design : s_editOwn + kit * kEditMore + design - 4;
 }
 
+/* What the designs shown are of: 0 the shirts, 1 the shorts, 2 the socks (HD only; uniform_menu.c has the same on SELECT
+ * UNIFORM). The shorts' and the socks' three are the top boxes; under them a -, their second colour and a +. */
+static int32_t s_editTab, s_editTabs;               /* s_editTabs: the first of the bar's three entries */
+
+static uint8_t *edit_part(int32_t kit, int32_t colour)
+{
+    KitParts *p = KitParts_Edit(kit);
+    return !p ? NULL : s_editTab == 1 ? colour ? &p->shorts2 : &p->shorts : colour ? &p->socks2 : &p->socks;
+}
+
+static int32_t part_draw(const MenuEntry *e, int32_t kit, int32_t i)
+{
+    const uint8_t *c = edit_part(kit, 1);
+    const int32_t place = i / 5, row = i % 5;
+    if (!s_editTab || !c)
+        return 0;
+    if (row == 0)
+        KitArt_Part(s_editTab == 1 ? HDART_SHORTS_ICON : HDART_SOCKS_ICON, place, e->x, e->y, e->dwWidth, e->dwHeight);
+    else if (place == 1)
+        KitArt_Box((uint8_t)TeamColors_MenuEntry(*c), e->x + 3, e->y + 2, e->dwWidth - 6, e->dwHeight - 4);
+    else
+        ModApi_DrawText(e->x + e->dwWidth / 2 - ModApi_TextWidth(place ? "+" : "-", 0) / 2, e->y + (e->dwHeight - 7) / 2, 2, place ? "+" : "-", 0);
+    return 1;
+}
+
+/* A box pressed while it is the shorts' or the socks'. */
+static int32_t part_pressed(int32_t kit, int32_t i)
+{
+    uint8_t *design = edit_part(kit, 0), *colour = edit_part(kit, 1);
+    const TeamFile *tf = &_selectedTeams->team;
+    if (!s_editTab || !design)
+        return 0;
+    if (i % 5 == 0) {
+        const uint8_t main = s_editTab == 1 ? kit ? tf->secShortsColor : tf->prShortsColor : kit ? tf->secSocksColor : tf->prSocksColor;
+        const uint8_t shirt = kit ? tf->secStripesColor : tf->prStripesColor, second = kit ? tf->secBasicColor : tf->prBasicColor;
+        if (i && !*design && !*colour)
+            *colour = shirt != main ? shirt : second != main ? second : KitColour_FromLegacy(main == 1 ? 2 : 1);
+        *design = (uint8_t)(i / 5);
+    } else {
+        const int32_t n = KitColour_StepCount();
+        *colour = KitColour_FromStepIndex((KitColour_StepIndex(*colour) + n + (i / 5 ? 1 : -1)) % n);
+    }
+    InitEditTeamsMenu();
+    DrawMenu();
+    return 1;
+}
+
+static void tabs_set(void)
+{
+    if (s_editTabs <= 0)
+        return;
+    const int32_t hd = HdMenus_On() && !KitArt_Jaguar(), away = _menuEntries[4].isInvisible;        /* (his looks are up) */
+    if (!hd)
+        s_editTab = 0;
+    for (int32_t i = 0; i < 3; i++)
+        _menuEntries[s_editTabs + i].isInvisible = !hd || away;
+    for (int32_t kit = 0; kit < 2; kit++) {
+        const uint8_t *d = edit_part(kit, 0);
+        const int32_t more = s_editTab && d && *d;
+        for (int32_t i = 0; i < KIT_DESIGNS; i++) {
+            MenuEntry *e = &_menuEntries[design_entry(kit, i)];
+            const int32_t place = i / 5, row = i % 5;
+            e->isInvisible = away || (s_editTab && row > more);
+            e->isDisabled = s_editTab && row == 1 && place == 1;
+            if (row == 0)
+                e->upEntry = (int8_t)(kit ? s_editTab ? design_entry(0, place == 1 ? 10 : i) : design_entry(0, place < 2 ? place * 5 + 4 : KIT_DESIGNS - 1) : hd ? s_editTabs + (place ? 2 : 0) : 0);
+            if (row <= 1)
+                e->downEntry = (int8_t)(!s_editTab ? design_entry(kit, i + 1) : row == 0 && more ? design_entry(kit, place ? 11 : 1) : kit ? 21 : design_entry(1, place * 5));
+            if (row == 1 && place != 1)
+                *(place ? &e->leftEntry : &e->rightEntry) = (int8_t)design_entry(kit, s_editTab ? place ? 1 : 11 : 6);
+            if (kit && row == 0 && s_editTab) {
+                const uint8_t *first = edit_part(0, 0);
+                if (first && *first)
+                    e->upEntry = (int8_t)design_entry(0, place ? 11 : 1);
+            }
+        }
+    }
+}
+
+static void tab_draw(MenuEntry *e)
+{
+    static const char *const kOf[3] = { "SHIRTS", "SHORTS", "SOCKS" };
+    const int32_t n = e->ordinal - s_editTabs;
+    if (n == 1)
+        ModApi_DrawText(e->x + (e->dwWidth - ModApi_TextWidth(kOf[s_editTab], 1)) / 2, e->y + (e->dwHeight - 5) / 2, 2, kOf[s_editTab], 1);
+    else
+        KitArt_Arrow(n ? 1 : -1, e->x, e->y, e->dwWidth, e->dwHeight);
+}
+static void tab_pressed(MenuEntry *e)
+{
+    s_editTab = (s_editTab + (e->ordinal == s_editTabs ? 2 : 1)) % 3;
+    InitEditTeamsMenu();
+    DrawMenu();
+}
+
 static void design_draw(MenuEntry *e)
 {
     for (int32_t k = 0; k < 2 * KIT_DESIGNS; k++)
         if (design_entry(k / KIT_DESIGNS, k % KIT_DESIGNS) == e->ordinal) {
+            if (part_draw(e, k / KIT_DESIGNS, k % KIT_DESIGNS))
+                return;
             const TeamFile *tf = &_selectedTeams->team;
             const uint8_t worn = k / KIT_DESIGNS ? tf->secShirtType : tf->prShirtType;     /* (its own way round) */
             KitArt_Design(KitDesign_Of(worn) == k % KIT_DESIGNS ? worn : KitDesign_Type(k % KIT_DESIGNS), e->x, e->y, e->dwWidth, e->dwHeight);
@@ -2499,14 +2640,24 @@ static void shirt_draw(MenuEntry *e)    /* (a shirt of ours over the original's,
     KitArt_FromTeam(&_selectedTeams->team, e->ordinal == 9, &look);
     if (KitPattern_Ext(look.type))
         KitArt_Draw(KIT_ART_SHIRT, &look, e->x, e->y, e->dwWidth, e->dwHeight);
+    else
+        HdArt_Drawn(&(HdArt){ .what = HDART_SHIRT, .x = e->x, .y = e->y, .w = e->dwWidth, .h = e->dwHeight, .kit = look });
+}
+static void rest_draw(MenuEntry *e)     /* (its shorts and its socks: the menu's own, told of for HD) */
+{
+    KitLook look;
+    KitArt_FromTeam(&_selectedTeams->team, e->ordinal >= 9, &look);
+    HdArt_Drawn(&(HdArt){ .what = (e->ordinal - 5) % 4 == 1 ? HDART_SHORTS : HDART_SOCKS, .x = e->x, .y = e->y, .w = e->dwWidth, .h = e->dwHeight, .kit = look });
 }
 
 static void mark_designs(int32_t kit)
 {
     const TeamFile *tf = &_selectedTeams->team;
     const int32_t worn = KitDesign_Of(kit ? tf->secShirtType : tf->prShirtType);
+    const uint8_t *part = s_editTab ? edit_part(kit, 0) : NULL;
     for (int32_t i = 0; i < KIT_DESIGNS; i++)
-        _menuEntries[design_entry(kit, i)].bgColor = i == worn ? 10 : 9;
+        _menuEntries[design_entry(kit, i)].bgColor = (part ? i == *part * 5 : i == worn) ? 10 : 9;
+    tabs_set();
 }
 
 static PlayerFile *skin_player(const MenuEntry *e)
@@ -2585,6 +2736,32 @@ static void colour_next(MenuEntry *e)
     CallDrawMenuItem(e);
 }
 
+static void tabs_lay_out(void)         /* (the bar over the first kit's designs, for both kits') */
+{
+    extern uint8_t _currentMenu[];
+    Menu *menu = (Menu *)_currentMenu;
+    const MenuEntry *first = &_menuEntries[design_entry(0, 0)];
+    s_editTabs = menu->numEntries;
+    for (int32_t i = 0; i < 3; i++) {
+        MenuEntry *e = &_menuEntries[s_editTabs + i];
+        *e = *first;
+        e->ordinal = (uint16_t)(s_editTabs + i);
+        e->x = (uint16_t)(first->x + (i == 0 ? 0 : i == 1 ? 9 : 42));
+        e->y = (uint16_t)(first->y - 12);
+        e->dwWidth = (uint16_t)(i == 1 ? 32 : 8);
+        e->dwHeight = 11;
+        e->bgColor = 9;
+        e->afterDrawCb = tab_draw;
+        e->onSelect = tab_pressed;
+        e->isDisabled = i == 1;
+        e->upEntry = 0;
+        e->downEntry = (int8_t)design_entry(0, i ? 10 : 0);
+        e->leftEntry = (int8_t)(i ? s_editTabs : 5);
+        e->rightEntry = (int8_t)(i ? -1 : s_editTabs + 2);
+    }
+    menu->numEntries += 3;
+}
+
 static void designs_lay_out(void)
 {
     extern uint8_t _currentMenu[];
@@ -2613,13 +2790,19 @@ static void designs_lay_out(void)
             e->downEntry = (int8_t)(under >= 0 ? design_entry(kit, under) : kit ? 21 : design_entry(1, col * 5));
         }
         _menuEntries[5 + kit * 4].afterDrawCb = shirt_draw;
+        for (int32_t i = 6; i < 8; i++)
+            if (!_menuEntries[i + kit * 4].afterDrawCb)
+                _menuEntries[i + kit * 4].afterDrawCb = rest_draw;
         _menuEntries[6 + kit * 4].rightEntry = (int8_t)design_entry(kit, 2);
         _menuEntries[7 + kit * 4].rightEntry = (int8_t)design_entry(kit, 4);
     }
     _menuEntries[21].upEntry = (int8_t)design_entry(1, 4);
     menu->numEntries = s_editOwn + 2 * kEditMore;
-    if (!PlayerHair_On())
+    s_editTabs = 0;
+    if (!PlayerHair_On()) {
+        tabs_lay_out();
         return;
+    }
     /* SuperSWOS's hair and skins: a square of his skin, his face (the hair's style), a square of the hair's colour; his
      * number and name make room */
     for (int32_t i = 0; i < 16; i++) {
@@ -2681,6 +2864,7 @@ static void designs_lay_out(void)
     panel->afterDrawCb = panel_draw;
     panel->isInvisible = 1;
     s_lookShown = -1;
+    tabs_lay_out();
 }
 
 /* Every frame of a menu (menu_system.c): the panel comes, goes, or is drawn again. 1: the whole menu was. */
@@ -2703,6 +2887,8 @@ int32_t EditTeams_MenuFrame(void)
     if ((who >= 0) != (s_lookShown >= 0))
         for (int32_t i = 4; i < s_editOwn + 2 * kEditMore; i = i == 19 ? s_editOwn : i + 1)
             _menuEntries[i].isInvisible = who >= 0;
+    if ((who >= 0) != (s_lookShown >= 0))
+        tabs_set();
     _menuEntries[s_lookPanel].isInvisible = who < 0;
     s_lookShown = who;
     s_lookKey = key;
@@ -2758,6 +2944,10 @@ void EditTeamsInit(void)
     for (int16_t i = 341; i >= 0; i--)
         *dst++ = *src++;
     _teamIsImported = 0;
+#ifdef SWOS_SDL_BUILD
+    KitParts_EditBegin(&_selectedTeams->team);
+    s_editTab = 0;
+#endif
     EditTeamsFinish();
 }
 
@@ -2811,6 +3001,9 @@ void EditTeamsUndo(void)
     uint16_t *dst = (uint16_t *)&_selTeamsPtr;
     for (int16_t i = 341; i >= 0; i--)
         *dst++ = *src++;
+#ifdef SWOS_SDL_BUILD
+    KitParts_EditUndo();
+#endif
     InitEditTeamsMenu();
     DrawMenu();
 }
@@ -2822,6 +3015,9 @@ void EditTeamsOK(void)
 #ifdef SWOS_SDL_BUILD
     if (WorldEdit_Editing())
         WorldEdit_BeforeOK();
+    const int32_t file = !WorldEdit_Editing() && !CustomTeam_Editing();
+    if (KitParts_EditOK(file) && file)
+        _saveCustomTeams = 1;           /* (as any other change) */
 #endif
     uint16_t *src = (uint16_t *)_editTeamsSelectedTeam;
     uint16_t *cmp = (uint16_t *)&_selTeamsPtr;
@@ -3018,6 +3214,8 @@ void EditTeamsSelectPrimaryShirtType(MenuEntry *entry)
 {
     TeamFile *tf = &_selectedTeams->team;
 #ifdef SWOS_SDL_BUILD
+    if (part_pressed(0, entry->ordinal < s_editOwn ? entry->ordinal - 12 : entry->ordinal - s_editOwn + 4))
+        return;
     tf->prShirtType = KitDesign_Pressed(tf->prShirtType, entry->ordinal < s_editOwn ? entry->ordinal - 12 : entry->ordinal - s_editOwn + 4);
 #else
     tf->prShirtType = (uint8_t)(entry->ordinal - 12);
@@ -3038,6 +3236,8 @@ void EditTeamsSelectSecondaryShirtType(MenuEntry *entry)
 {
     TeamFile *tf = &_selectedTeams->team;
 #ifdef SWOS_SDL_BUILD
+    if (part_pressed(1, entry->ordinal < s_editOwn ? entry->ordinal - 16 : entry->ordinal - s_editOwn - kEditMore + 4))
+        return;
     tf->secShirtType = KitDesign_Pressed(tf->secShirtType, entry->ordinal < s_editOwn ? entry->ordinal - 16 : entry->ordinal - s_editOwn - kEditMore + 4);
 #else
     tf->secShirtType = (uint8_t)(entry->ordinal - 16);
@@ -3231,6 +3431,9 @@ void EditTeamsCallback(TeamFileEx *team)
 {
     _editTeamsSelectedTeam = (uint8_t *)team;
     ShowMenu(_editTeamsMenu);
+#ifdef SWOS_SDL_BUILD
+    KitParts_EditEnd();
+#endif
 }
 
 

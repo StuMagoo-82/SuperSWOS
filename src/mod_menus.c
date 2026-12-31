@@ -18,6 +18,8 @@
 #include "mod_api.h"
 #include "mods.h"
 #include "menu_look.h"
+#include "hd_lineup.h"
+#include "hd_menus.h"
 #include "team_colors.h"
 #include "text_render.h"
 #include "display.h"
@@ -47,7 +49,7 @@ extern uint8_t _currentMenu[];
 extern MenuEntry _menuEntries[];
 extern void DrawMenuItemBackgroundMasked(uint16_t x, uint16_t y, uint16_t w, uint16_t h);
 
-typedef struct { uint8_t r, g, b; } Rgb;
+typedef MenuRgb Rgb;
 static const Rgb kCell[2] = { { 54, 56, 64 }, { 36, 37, 42 } }, kDark = { 22, 23, 27 }, kGold = { 226, 178, 62 }, kWhite = { 250, 250, 250 },
                  kBlack = { 0, 0, 0 }, kInk = { 12, 12, 14 }, kPink = { 255, 150, 150 };
 /* the menus' sixteen colours */
@@ -58,16 +60,15 @@ static const Rgb kLook[16] = {
 static const Rgb kPlace[4] = { { 206, 134, 12 }, { 32, 92, 200 }, { 24, 138, 70 }, { 196, 40, 48 } };   /* G D M A */
 
 enum { NONE, CLUB, PLAYER, CELL, HEAD, GOLD, PLAIN, ROW, CHIP };          /* a tag's kind */
-enum { CUT_L = 1, CUT_R = 2, SLASH = 4, ACROSS = 8, LINES = 16, WHITES = 32, SLASHES = 64, PINK = 128, FLAT = 256, UNDER = 512, BARE = 1024, TIGHT = 2048, INK = 4096 };
 
 typedef struct { const MenuEntry *e, *to; uint16_t bg; uint8_t kind, flags; Rgb c; } Tag;
-typedef struct { int16_t x, y, w, h; uint16_t flags; uint8_t colour; Rgb a, b; } Shape;
+typedef MenuShape Shape;
 enum { TAGS = 160, SHAPES = 900 };
 static Tag   s_tag[TAGS];
 static Shape s_shape[SHAPES];
 static int32_t s_tags, s_shapes, s_ties;
 static struct { const MenuEntry *e; Rgb a, b; uint8_t both, mine; const TeamFile *club[2]; } s_tie[8];      /* a cup's ties (MenuLook_Tie) */
-static struct { const MenuEntry *e; int32_t country; MenuEntryFn menu; } s_contest;       /* a competition's title (MenuLook_Contest) */
+static struct { const MenuEntry *e; int32_t country; MenuEntryFn menu; uint32_t since; } s_contest;       /* a competition's title (MenuLook_Contest) */
 typedef struct { int16_t x, y, w, h; uint8_t colour; const uint8_t *px; } Pic;
 enum { PICS = 48 };
 static Pic s_pic[PICS];
@@ -82,6 +83,8 @@ static struct {
     Rgb px[PITCH_H][PITCH_W];
 } s_line;
 static struct { int32_t x, y, w, h, cutL, cutR, tight; uint64_t ms; } s_sel;
+static uint32_t s_draws;                /* the menus' drawings */
+static HdMenu *s_hd;                    /* being drawn in HD */
 
 int32_t MenuLook_On(void)
 {
@@ -112,8 +115,16 @@ static Rgb kit_rgb(uint8_t colour)
 }
 
 /* A club's colour, dark enough for the white names: the shirt's, or a white shirt's other one, or its shorts'. */
-static Rgb club_rgb(const TeamFile *t)
+static Rgb club_rgb(const TeamFile *club)
 {
+    TeamFile plain;
+    const TeamFile *t = club;
+    if (KitPattern_Ext(club->prShirtType) == KIT_TRIM) {        /* (its collar's colour is not the club's) */
+        plain = *club;
+        plain.prShirtType = 0;
+        plain.prBasicColor = club->prStripesColor;
+        t = &plain;
+    }
     Rgb c = kit_rgb(t->prBasicColor);
     if (light(c) > 200 && t->prShirtType)
         c = kit_rgb(t->prStripesColor);
@@ -163,7 +174,7 @@ static void sides(const uint8_t *kitA, const uint8_t *kitB, Rgb c[2])
         TeamFile t;
         memset(&t, 0, sizeof t);
         t.prShirtType = kit[i][0];
-        t.prStripesColor = kit[i][2];
+        t.prStripesColor = KitPattern_Ext(kit[i][0]) == KIT_TRIM ? kit[i][1] : kit[i][2];
         t.prBasicColor = kit[i][1];
         t.prShortsColor = kit[i][3];
         c[i] = club_rgb(&t);
@@ -326,6 +337,7 @@ void MenuLook_Contest(const MenuEntry *title, int32_t country)
 {
     s_contest.e = MenuLook_On() ? title : NULL;
     s_contest.menu = (MenuEntryFn)((const Menu *)_currentMenu)->onInit;
+    s_contest.since = s_draws;
     s_contest.country = country >= 80 && country <= 85 ? -1 : country;
 }
 int32_t MenuLook_Contested(void) { return MenuLook_On() && s_contest.e && s_contest.menu == (MenuEntryFn)((const Menu *)_currentMenu)->onInit && s_contest.country < 0; }
@@ -417,7 +429,7 @@ void MenuLook_ClubRow(const MenuEntry *from, const MenuEntry *to, const TeamFile
             s_tag[i].to = to;
 }
 
-static int32_t cut_of(int32_t h, int32_t flags) { return flags & TIGHT ? 2 : h * 2 / 5; }
+static int32_t cut_of(int32_t h, int32_t flags) { return MenuShape_Cut(h, flags); }
 
 /* A cup tie: its row's first entry (the V in the middle); a club NULL: one of two, still to be decided. */
 void MenuLook_Tie(const MenuEntry *v, const TeamFile *a, const TeamFile *b, int32_t mine)
@@ -518,17 +530,24 @@ uint32_t MenuLook_PlaceOf(int32_t position)
 }
 
 /* Text in one of the menus' darker colours (DrawMenuText): on the charcoal in a light one. */
-void MenuLook_Text(int32_t x, int32_t y, int32_t w, int32_t h, int32_t colour)
+int32_t MenuLook_Ink(int32_t colour, Rgb *c)
 {
     static const struct { uint8_t i; Rgb c; } kInks[] = {
         { 1, { 176, 180, 194 } }, { 10, { 255, 112, 112 } }, { 12, { 255, 112, 112 } }, { 14, { 84, 214, 120 } }, { 250, { 84, 214, 120 } }, { 15, { 236, 188, 74 } }, { 11, { 122, 166, 255 } }, { 13, { 150, 184, 255 } },
         { 3, { 122, 166, 255 } }, { 6, { 246, 160, 70 } }, { 5, { 246, 160, 70 } },
     };
-    if (colour == 2 || !MenuLook_On())
-        return;
     for (uint32_t i = 0; i < sizeof kInks / sizeof kInks[0]; i++)
-        if (kInks[i].i == colour)
-            add(x, y, w, h, colour, INK, kInks[i].c, kInks[i].c);
+        if (kInks[i].i == colour) {
+            *c = kInks[i].c;
+            return 1;
+        }
+    return 0;
+}
+void MenuLook_Text(int32_t x, int32_t y, int32_t w, int32_t h, int32_t colour)
+{
+    Rgb c;
+    if (colour != 2 && MenuLook_On() && MenuLook_Ink(colour, &c))
+        add(x, y, w, h, colour, INK, c, c);
 }
 
 
@@ -594,7 +613,7 @@ int32_t MenuLook_Box(const MenuEntry *e, int32_t colour)
         add(x, y, w, h, colour, CUT_L | CUT_R | (alone(e) ? SLASHES : 0), mix(k, kWhite, 22), mix(k, kBlack, 60));
         return 1;
     }
-    if (h < 10 || w < 24 || (e->content == NO_FOREGROUND || e->content == ENTRY_SPRITE2 || e->content == ENTRY_SPRITE_COPY || e->content == ENTRY_FUNC2) || w < h * 2 || h > 26) {      /* a row, a little button, or a panel */
+    if (h < 10 || w < 24 || ((e->content == NO_FOREGROUND && !(e->stringFlags & (1 << 13))) || e->content == ENTRY_SPRITE2 || e->content == ENTRY_SPRITE_COPY || e->content == ENTRY_FUNC2) || w < h * 2 || h > 26) {      /* a row, a little button, or a panel */
         if (h > 26)
             add(x, y, w, h, colour, 0, grey ? kCell[1] : mix(c, kDark, 60), grey ? kDark : mix(c, kDark, 160));
         else if (grey && h < 10)
@@ -605,7 +624,7 @@ int32_t MenuLook_Box(const MenuEntry *e, int32_t colour)
             add(x, y, w, h, colour, 0, mix(c, kWhite, 28), mix(c, kBlack, 80));
         return 1;
     }
-    /* a button. (Left- and right-aligned text begins at its edge: that side stays straight.) */
+    /* a button; one whose words blink (JOB OFFERS) stays a button without them. (Left- and right-aligned text begins at its edge: that side stays straight.) */
     int32_t tight = 0;
     if (e->content == ENTRY_STRING && e->fg && e->fg != 0xFFFFFFFF) {       /* (a name as long as the box) */
         uint8_t *chars = (uint8_t *)_charTables[(e->stringFlags & STR_FLAGS_MASK) >> 4];
@@ -945,6 +964,41 @@ static void line_draw(void)
         s_line.stale = 0;
     }
     const int32_t x0 = s_line.x + _menu_draw_x_offset, y0 = s_line.y;
+    if (s_hd) {                                 /* (in HD: where it shows is left to it, if most of it does) */
+        extern void Uniform_Shown(TeamFileEx *left, TeamFileEx *right, int32_t leftIsTop, int32_t side, KitLook *out);
+        int32_t shows = 0;
+        for (int32_t pass = 0; pass < 2; pass++) {
+            for (int32_t y = 0; y < h; y++)
+                for (int32_t x = 0; x < w; x++) {
+                    const uint8_t p = pix[y * stride + x];
+                    if (!(p ? at(x0 + x, y0 + y) == p : bare(x0 + x, y0 + y)))
+                        continue;
+                    if (!pass)
+                        shows++;
+                    else if (x0 + x >= 0 && x0 + x < s_w && y0 + y >= 0 && y0 + y < s_h)
+                        s_px[((size_t)(y0 + y) * (size_t)s_w + (size_t)(x0 + x)) * 4 + 3] = 0;
+                }
+            if (shows * 3 < w * h)
+                break;
+        }
+        if (shows * 3 >= w * h) {
+            KitLook kit;
+            const uint8_t (*spot)[2] = kSpot[s_line.formation >= 0 && s_line.formation < 12 ? s_line.formation : 0];
+            Uniform_Shown(s_line.left, s_line.right, s_line.leftIsTop, s_line.side, &kit);
+            s_hd->pitch.up = 1;
+            s_hd->pitch.x = x0, s_hd->pitch.y = y0, s_hd->pitch.w = w, s_hd->pitch.h = h;
+            for (int32_t i = 0; i < 11; i++) {
+                s_hd->pitch.man[i][0] = spot[i][0];
+                s_hd->pitch.man[i][1] = (int16_t)(spot[i][1] * h / 115);
+            }
+            s_hd->pitch.name = s_line.name;
+            s_hd->pitch.type = kit.type;
+            s_hd->pitch.one = kit_rgb(kit.stripes);
+            s_hd->pitch.two = kit_rgb(kit.basic);
+            s_hd->pitch.keeper = (Rgb){ 238, 196, 40 };
+            return;
+        }
+    }
     for (int32_t y = 0; y < full && y < h; y++)
         for (int32_t x = 0; x < w; x++) {
             const uint8_t p = pix[y * stride + x];
@@ -966,7 +1020,7 @@ static void contest_draw(void)
 {
     const MenuEntry *e = s_contest.e;
     extern void *_countriesTable[];
-    if (!e || s_contest.menu != (MenuEntryFn)((const Menu *)_currentMenu)->onInit || e->isInvisible || e->content != ENTRY_STRING || !e->fg || e->fg == 0xFFFFFFFF)
+    if (!e || s_contest.since == s_draws /* (its menu is not up yet) */ || s_contest.menu != (MenuEntryFn)((const Menu *)_currentMenu)->onInit || e->isInvisible || e->content != ENTRY_STRING || !e->fg || e->fg == 0xFFFFFFFF)
         return;
     uint8_t *chars = (uint8_t *)_charTables[(e->stringFlags & STR_FLAGS_MASK) >> 4];
     const Flag *f = NULL;
@@ -1003,11 +1057,17 @@ static void pics_draw(void)
     }
 }
 
+static void pictures(void)
+{
+    line_draw();
+    pics_draw();
+}
+
 static void menus_present(void)
 {
     uint8_t g, b, white;
     int32_t w, h;
-    if (!MenuLook_On() || (!s_shapes && !s_sel.ms) || !(s_fb = Platform_FrameShown()))
+    if (!MenuLook_On() || (!s_shapes && !s_sel.ms && !HdMenus_On()) || !(s_fb = Platform_FrameShown()))
         return;
     ModApi_ScreenSize(&w, &h);
     if (!s_px || s_w != w || s_h != h) {
@@ -1024,31 +1084,51 @@ static void menus_present(void)
     Platform_PaletteRgb(2, &white, &g, &b);             /* (white as it is now: the menus fade) */
     s_fade = white;
     memset(s_px, 0, (size_t)w * (size_t)h * 4);
-    for (int32_t pass = 0; pass < 4; pass++)            /* (the rows' strips, the names' on them, the boxes, the letters) */
-        for (int32_t i = 0; i < s_shapes; i++)
-            if ((s_shape[i].flags & INK ? 3 : !(s_shape[i].flags & BARE) ? 2 : s_shape[i].flags & FLAT ? 0 : 1) == pass)
-                shape_draw(&s_shape[i]);
-    line_draw();
-    pics_draw();
-    selected_draw();
+    const int32_t hd = HdMenus_On();
+    HdMenu m = { .shape = s_shape, .shapes = s_shapes, .px = s_px, .w = w, .h = h, .fade = s_fade, .frame = s_fb, .asBefore = shape_draw, .pictures = pictures };
+    if (hd) {
+        const uint64_t now = Platform_NowMs();
+        const int32_t t = (int32_t)(now % 900);
+        m.cursor.up = s_sel.ms && now - s_sel.ms <= 250 && s_sel.w >= 3 && s_sel.h >= 3;
+        m.cursor.x = s_sel.x, m.cursor.y = s_sel.y, m.cursor.w = s_sel.w, m.cursor.h = s_sel.h;
+        m.cursor.cutL = s_sel.cutL, m.cursor.cutR = s_sel.cutR, m.cursor.tight = s_sel.tight;
+        m.cursor.c = mix(kWhite, kGold, t < 450 ? t * 256 / 450 : (900 - t) * 256 / 450);
+        s_hd = &m;
+        HdMenus_Under(&m);
+        s_hd = NULL;
+    } else {
+        for (int32_t pass = 0; pass < 4; pass++)
+            for (int32_t i = 0; i < s_shapes; i++)
+                if (MenuShape_Pass(&s_shape[i]) == pass)
+                    shape_draw(&s_shape[i]);
+        pictures();
+        selected_draw();
+    }
     Gfx_UpdateTexture(s_tex, s_px, w * 4);
     const GfxSpace space = Gfx_Space();
     const GfxBlend blend = Gfx_Blend();
     Gfx_SetSpace(GFX_SPACE_PICTURE);
     Gfx_SetBlend(GFX_BLEND_ALPHA);
     Gfx_DrawTexture(s_tex, NULL, NULL);
+    if (hd) {
+        HdMenus_Over(&m);
+        HdLineUp_Draw();
+    }
     Gfx_SetBlend(blend);
     Gfx_SetSpace(space);
 }
 
 /* The whole menu is drawn again: from before its own drawing (onDraw), which comes ahead of its entries' (menuDrawBegin). */
 static int32_t s_begun;
-void MenuLook_Begin(void) { s_shapes = s_pics = 0; s_begun = 1; }
+void MenuLook_Begin(void) { s_shapes = s_pics = 0; s_begun = 1; HdMenus_Begin(); }
 
 static void draw_begin(void)
 {
-    if (!s_begun)
+    s_draws++;
+    if (!s_begun) {
         s_shapes = s_pics = 0;
+        HdMenus_Begin();
+    }
     s_begun = 0;
     if (s_line.going)
         s_line.e = NULL;

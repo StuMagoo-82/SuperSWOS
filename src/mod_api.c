@@ -199,7 +199,7 @@ int32_t ModApi_ReplayPlayerFeet(uint16_t image, int16_t left, int16_t top, int16
 {
     /* the outfield sets: each team's three faces of 101 frames (227..832), and face 3's */
     const int face3 = image >= FACE3_SPRITE_FIRST && image < FACE3_SPRITE_FIRST + 2 * 101;
-    const int looks = (image >= LOOKS_SPRITE_FIRST && image < LOOKS_MENU_ICON_FIRST) || (image >= HAIR_SPRITE_FIRST && image < HAIR_ICON_FIRST);
+    const int looks = (image >= LOOKS_SPRITE_FIRST && image < LOOKS_MENU_ICON_FIRST) || HairImage_Variant(image, NULL) >= 0;
     if (!(image >= 227 && image < 227 + 6 * 101) && !face3 && !looks)
         return 0;
     const SpriteGraphics *g = _spriteGraphicsPtr ? ((SpriteGraphics **)_spriteGraphicsPtr)[image] : NULL;

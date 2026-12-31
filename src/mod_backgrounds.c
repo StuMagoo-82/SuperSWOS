@@ -27,6 +27,7 @@
 #include <string.h>
 #include <SDL.h>
 
+#include "icons.h"
 #include "mod_api.h"
 #include "mods.h"          /* Mods_Count / Mods_Dir: a gallery mod's images/ */
 #include "swos_io.h"            /* swos_user_dir */
@@ -115,6 +116,12 @@ static void picture_path(char *out, size_t cap)
         return;
     snprintf(own, sizeof own, "%s/images", ModApi_ModDir(SLUG));
     if (!setting[0] || SDL_strcasecmp(setting, "auto") == 0) {
+        if (World_Icons()) {                        /* (SuperSWOS's ICONS has one of its own) */
+            snprintf(out, cap, "%s/icons/background.jpg", ModApi_ModDir("superswos") ? ModApi_ModDir("superswos") : "");
+            if (file_exists(out))
+                return;
+            out[0] = '\0';
+        }
         ModApi_ListFiles(own, first_image, name);
         if (name[0])
             snprintf(out, cap, "%s/%s", own, name);

@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #endif
 #include "menu_system.h"
+#include "hd_art.h"
 #include "menu_look.h"
 #include "display.h"
 #include "game_utils.h"
@@ -1181,6 +1182,9 @@ fg_sprite_draw:
         cy = (entry->dwHeight >> 1) + entry->y - ((uint16_t)sprEntry->nlines >> 1);
 
         DrawSprite16Pixels(sprIdx, cx, cy);
+#ifdef SWOS_SDL_BUILD
+        HdArt_Sprite(sprIdx, cx, cy, sprEntry->pixWidth, sprEntry->nlines);
+#endif
         goto post_draw_callback;
     }
 
@@ -2091,6 +2095,7 @@ void MenuProc(void)
     { extern void MenuMouse_Frame(void); MenuMouse_Frame(); }            /* the mouse (menu_mouse.c) */
     { extern void CareerAutopilot_Tick(void); CareerAutopilot_Tick(); }  /* --career-golden */
     { extern void ModMatch_TestFriendlyTick(void); ModMatch_TestFriendlyTick(); }  /* SWOS_TEST_FRIENDLY */
+    { extern void SaveMenu_MenuFrame(void); SaveMenu_MenuFrame(); }      /* SuperSWOS's autosave (save_menu.c) */
     { extern void SettingsMenus_MenuFrame(void); SettingsMenus_MenuFrame(); }  /* F6 quick save (settings_menus.c) */
 #endif
     {   /* a shirt number's box, while lit: the controls are its (shirt_edit.c: EDIT CUSTOM TEAMS,

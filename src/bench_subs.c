@@ -2505,6 +2505,14 @@ skip_coach:
         d0 = 0x4AC;
 
     sprite_chosen:
+#ifdef SWOS_SDL_BUILD
+        {   /* (HD Sprites: his own hair and skin) */
+            extern void HdGround_BenchMan(int32_t look, int32_t skin, int32_t shirtType);
+            extern int32_t PlayerHair_InMatchBrown(const TeamGame *, const PlayerInfo *);
+            const int32_t own = _useIndividualPlayerSkinColor != 0;
+            HdGround_BenchMan(own ? PlayerLooks_InMatch(teamGame, pi) : -1, !own ? -1 : PlayerHair_InMatchBrown(teamGame, pi) ? 3 : (int8_t)pi->face, teamGame->prShirtType);
+        }
+#endif
         if (_useIndividualPlayerSkinColor == 0) {
             /* asm uses lea (team2GoalkeeperReplaced),a1 then indexes by teamNumber*2.
              * Layout: [0]=team2GoalkeeperReplaced, [1]=team1MostFrequentFace, [2]=team2MostFrequentFace.

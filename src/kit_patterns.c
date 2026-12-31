@@ -319,9 +319,15 @@ void KitDesign_Icon(uint8_t type, int32_t x, int32_t y, uint8_t one, uint8_t two
 #include "mods.h"
 #include "world.h"
 
+#include "kit_parts.h"
+
 #define KITS_SLUG "newkits"
-enum { KITS_MAX = 512 };
+enum { KITS_MAX = 512, CUSTOM_COUNTRY = 72 };
 typedef struct { uint8_t country, second, kit[5], keep; char name[17]; } KitLine;       /* keep: bit 0 the shorts, 1 the socks */
+/* A line that begins with '+': a plain shirt's collar and cuffs, and the shorts' and socks' designs, whatever the shirt. */
+typedef struct { uint8_t country, second, collared, collar; KitParts parts; char name[17]; } TrimLine;
+static TrimLine s_trim[KITS_MAX];
+static int32_t  s_trims;
 static KitLine s_line[KITS_MAX];
 static int32_t s_lines, s_linesOf = -1;
 
@@ -355,12 +361,155 @@ static int32_t design_named(const char *t)
     return -1;
 }
 
+/* "tops white", "bars red", "-": a design and its colour. 0: not understood. */
+static int32_t part_named(const char *t, int32_t socks, uint8_t *design, uint8_t *colour)
+{
+    char d[12], c[20];
+    *design = *colour = 0;
+    if (!strcmp(t, "-"))
+        return 1;
+    if (sscanf(t, "%11s %19s", d, c) != 2 || colour_named(c) < 0)
+        return 0;
+    *colour = (uint8_t)colour_named(c);
+    *design = (uint8_t)(!strcmp(d, socks ? "tops" : "trim") ? 1 : !strcmp(d, socks ? "hoops" : "bars") ? 2 : 0);
+    return *design != 0;
+}
+
+static void trim_read(const char *line)
+{
+    char name[32], c[3][36];
+    int country, which;
+    if (s_trims == KITS_MAX || sscanf(line, "+%d|%31[^|]|%d|%35[^|]|%35[^|]|%35[^|]", &country, name, &which, c[0], c[1], c[2]) != 6 || which < 1 || which > 2)
+        return;
+    TrimLine *l = &s_trim[s_trims];
+    memset(l, 0, sizeof *l);
+    const int32_t collar = colour_named(c[0]);
+    if ((collar < 0 && strcmp(c[0], "-") != 0) || !part_named(c[1], 0, &l->parts.shorts, &l->parts.shorts2) || !part_named(c[2], 1, &l->parts.socks, &l->parts.socks2)) {
+        fprintf(stderr, "[kits] not understood: %s\n", line);
+        return;
+    }
+    l->country = (uint8_t)country;
+    l->second = which == 2;
+    l->collared = collar >= 0;
+    l->collar = (uint8_t)(collar >= 0 ? collar : 0);
+    snprintf(l->name, sizeof l->name, "%.16s", name);
+    s_trims++;
+}
+
+/* The shorts' and socks' designs the dressed teams came with, by a team's name and the kit (kit_parts.c asks last of all). */
+enum { DRESSED = 8192 };                /* (a power of two; a world has some 2,400) */
+static struct { char name[18]; uint8_t key[KIT_KEY]; KitParts parts; } *s_dressed;
+static int32_t s_dressedN;
+
+static int32_t dressed_at(const char *name, const uint8_t key[KIT_KEY])
+{
+    uint32_t h = 2166136261u;
+    for (const char *p = name; *p; p++)
+        h = (h ^ (uint8_t)*p) * 16777619u;
+    for (int32_t i = 0; i < KIT_KEY; i++)
+        h = (h ^ key[i]) * 16777619u;
+    int32_t at = (int32_t)(h & (DRESSED - 1));
+    while (s_dressed[at].name[0] && (strcmp(s_dressed[at].name, name) != 0 || memcmp(s_dressed[at].key, key, KIT_KEY) != 0))
+        at = (at + 1) & (DRESSED - 1);
+    return at;
+}
+
+static void dressed_put(const char *name, const uint8_t key[KIT_KEY], const KitParts *p)
+{
+    if (!name[0] || (!s_dressed && !(s_dressed = calloc(DRESSED, sizeof *s_dressed))))
+        return;
+    const int32_t at = dressed_at(name, key);
+    if (!s_dressed[at].name[0]) {
+        if (!KitParts_Any(p) || s_dressedN > DRESSED * 3 / 4)
+            return;
+        s_dressedN++;
+        snprintf(s_dressed[at].name, sizeof s_dressed[at].name, "%s", name);
+        memcpy(s_dressed[at].key, key, KIT_KEY);
+    }
+    s_dressed[at].parts = *p;
+}
+
+int32_t NewKits_Parts(const char *name, const uint8_t key[5], KitParts *out)
+{
+    const int32_t at = s_dressed && name[0] ? dressed_at(name, key) : -1;
+    if (at < 0 || !s_dressed[at].name[0])
+        return 0;
+    *out = s_dressed[at].parts;
+    return 1;
+}
+
+static void kit_key(const TeamFile *f, int32_t second, uint8_t key[KIT_KEY])
+{
+    const uint8_t *b = second ? &f->secShirtType : &f->prShirtType;
+    KitParts_Key(b[0], b[1], b[2], b[3], b[4], key);
+}
+
+/* A team is given another name (EDIT WORLD): its designs under that one too. */
+void NewKits_Renamed(const TeamFile *f, const char *name)
+{
+    char was[18];
+    snprintf(was, sizeof was, "%.16s", (const char *)f->teamName);
+    for (int32_t k = 0; k < 2; k++) {
+        uint8_t key[KIT_KEY];
+        KitParts p;
+        kit_key(f, k, key);
+        if (NewKits_Parts(was, key, &p))
+            dressed_put(name, key, &p);
+    }
+}
+
+/* Its colour as the eye takes it: white, silver and cream are one. */
+static int32_t family(uint8_t colour) { return (colour & 15) <= 1 ? 1 : colour & 15; }
+
+/* A kit's trim: a plain shirt gets a collar and cuffs -- the list's, or of the first of the kit's colours that is not the
+ * shirt's: its shorts', its socks', the other kit's shirt's; else white, black on white. All of one colour, its socks get tops
+ * of it too. And the designs of the shorts and the socks that the list has. `on` 0: as it was before we did that. */
+static void trimmed(TeamFile *f, int32_t second, const TrimLine *l, int32_t listed, int32_t on)
+{
+    uint8_t *b = second ? &f->secShirtType : &f->prShirtType, *o = second ? &f->prShirtType : &f->secShirtType;     /* (type, stripes, basic, shorts, socks) */
+    const uint8_t collar = KitDesign_Type(9);
+    KitParts p = { 0 };
+    if (!on) {
+        if (b[0] == collar && !listed) {
+            b[0] = 0;
+            b[2] = b[1];
+        }
+        return;
+    }
+    if (b[0] == 0) {
+        const uint8_t from[3] = { b[3], b[4], o[1] };
+        uint8_t c = family(b[1]) == 1 ? 0x02 : 0x01;
+        for (int32_t i = 2; i >= 0; i--)
+            if (family(from[i]) != family(b[1]))
+                c = from[i];
+        b[0] = collar;
+        b[2] = l && l->collared && l->collar != b[1] ? l->collar : c;
+    }
+    if (l) {
+        p = l->parts;
+        if (p.shorts2 == b[3])
+            p.shorts = p.shorts2 = 0;
+        if (p.socks2 == b[4])
+            p.socks = p.socks2 = 0;
+    } else if (b[0] == collar && family(b[3]) == family(b[1]) && family(b[4]) == family(b[1])) {
+        p.socks = SOCKS_TOPS;
+        p.socks2 = b[2];
+    }
+    char name[18];
+    uint8_t key[KIT_KEY];
+    snprintf(name, sizeof name, "%.16s", (const char *)f->teamName);
+    for (int32_t n = (int32_t)strlen(name); n > 0 && name[n - 1] == ' '; )
+        name[--n] = 0;
+    kit_key(f, second, key);
+    dressed_put(name, key, &p);
+}
+
 static void lines_read(int32_t of)
 {
     char path[1024];
     uint32_t len = 0;
     const char *dir = ModApi_ModDir(KITS_SLUG);
-    s_lines = 0;
+    s_lines = s_trims = 0;
     s_linesOf = of;
     if (!dir)
         return;
@@ -375,6 +524,10 @@ static void lines_read(int32_t of)
                 line[n++] = t[at];
         at++;
         line[n] = 0;
+        if (line[0] == '+') {
+            trim_read(line);
+            continue;
+        }
         if (line[0] == '#' || sscanf(line, "%d|%31[^|]|%d|%15[^|]|%19[^|]|%19[^|]|%19[^|]|%19[^| ]", &country, name, &which, design,
                                      c[0], c[1], c[2], c[3]) != 8)
             continue;
@@ -403,7 +556,7 @@ static void lines_read(int32_t of)
         s_lines++;
     }
     free(t);
-    fprintf(stderr, "[kits] %d kits of new designs\n", (int)s_lines);
+    fprintf(stderr, "[kits] %d kits of new designs, %d with their trim\n", (int)s_lines, (int)s_trims);
 }
 
 /* A team as its file has it: in its new shirt, when the list has one. */
@@ -414,18 +567,32 @@ void NewKits_Dress(TeamFileEx *t, int32_t n)
         return;
     if (s_linesOf != of)
         lines_read(of);
-    for (int32_t i = 0; i < n; i++)
+    const int32_t on = ModApi_SettingInt(KITS_SLUG, "trim", 1);
+    for (int32_t i = 0; i < n; i++) {
+        TeamFile *f = &t[i].team;
+        int32_t listed[2] = { 0, 0 };
         for (int32_t k = 0; k < s_lines; k++) {
-            TeamFile *f = &t[i].team;
             const KitLine *l = &s_line[k];
             if (l->country != f->countryNumber || strncmp(l->name, (const char *)f->teamName, 16) != 0)
                 continue;
+            listed[l->second] = 1;
             uint8_t *b = l->second ? &f->secShirtType : &f->prShirtType;        /* (type, stripes, basic, shorts, socks) */
             for (int32_t j = 0; j < 5; j++)
                 if (j < 3 || !((l->keep >> (j - 3)) & 1))
                     b[j] = l->kit[j];
         }
+        if (f->countryNumber == CUSTOM_COUNTRY)     /* (his own teams are as he made them) */
+            continue;
+        const TrimLine *l[2] = { NULL, NULL };
+        for (int32_t k = 0; k < s_trims; k++)
+            if (s_trim[k].country == f->countryNumber && strncmp(s_trim[k].name, (const char *)f->teamName, 16) == 0)
+                l[s_trim[k].second] = &s_trim[k];
+        trimmed(f, 0, l[0], listed[0], on);
+        trimmed(f, 1, l[1], listed[1], on);
+    }
 }
 #else
 void NewKits_Dress(TeamFileEx *t, int32_t n) { (void)t; (void)n; }
+int32_t NewKits_Parts(const char *name, const uint8_t key[5], KitParts *out) { (void)name; (void)key; (void)out; return 0; }
+void NewKits_Renamed(const TeamFile *f, const char *name) { (void)f; (void)name; }
 #endif

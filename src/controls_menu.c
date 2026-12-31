@@ -308,7 +308,7 @@ static void controlsMenu_touch_OnSelect(void)
     TouchControls_SetMode(mode);
     note(mode == TOUCH_CONTROLS_NEVER  ? "OFF: FOR A HANDHELD WITH ITS OWN CONTROLS"
        : mode == TOUCH_CONTROLS_ALWAYS ? "ON SCREEN WHATEVER CONTROLLER IS USED"
-                                       : "HIDDEN WHILE A CONTROLLER IS PLAYED");
+                                       : "HIDDEN WHEN A CONTROLLER IS CONNECTED");
     save();
 }
 

@@ -23,6 +23,8 @@
 #include "dos_mode.h"
 #include "dos_sound.h"
 #include "game_types.h"
+#include "hd_crowd.h"
+#include "player_looks.h"
 #include "mod_api.h"
 #include "sfx_ids.h"
 #include "team_colors.h"
@@ -49,7 +51,9 @@ extern void      LivingCrowd_Party(int32_t bottomEnd);
 extern void      AudioSDL_CrowdBoost(int32_t percent);
 extern void      PlaySample(uint16_t preset);
 
+typedef HdRgb Rgb3;
 typedef struct {
+    Rgb3    hd[5];                      /* (HD: his hair, shirt, its second colour, trousers, shoes) */
     float   x, y, toX, toY, speed, up, wait, phase, next;
     uint8_t dark, hair[3], leg[2], shoe, top[2], scarf, after, still, dir, sign;
 } Fan;
@@ -59,6 +63,8 @@ static int32_t  s_shots, s_on, s_asked, s_last, s_bottom, s_side, s_order[FANS],
 static float    s_time, s_lastTime;     /* since the whistle; of the last picture */
 static uint32_t s_ticks, s_rnd = 9;
 static uint8_t  s_colours[256][3];
+static Rgb3     s_hdKit[2];             /* (in HD: the club's colours) */
+static void     hd_clear(void);
 enum { PARTY, PROTEST };
 static int32_t  s_kind, s_level, s_angryAsked;      /* the mod whose they are; how far the board has gone, 1..3 */
 typedef struct { float x, y, fromX, fromY, when, flight; uint8_t kind, turn, c[3]; } Bit;
@@ -140,6 +146,11 @@ static void dress(Fan *o, int32_t i, const uint8_t kit[2])
         o->top[1] = nearest(c[0] * 7 / 10, c[1] * 7 / 10, c[2] * 7 / 10);
     }
     o->scarf = i % 4 == 1 || i % 5 == 3;
+    o->hd[0] = o->dark ? (Rgb3){ 30, 26, 28 } : (Rgb3){ h[0][0], h[0][1], h[0][2] };
+    for (int32_t k = 0; k < 2; k++)
+        o->hd[1 + k] = (Rgb3){ s_colours[o->top[k]][0], s_colours[o->top[k]][1], s_colours[o->top[k]][2] };
+    o->hd[3] = (Rgb3){ l[0][0], l[0][1], l[0][2] };
+    o->hd[4] = (Rgb3){ 34, 30, 36 };
 }
 
 static void roam(Fan *o);
@@ -205,6 +216,9 @@ static void begin(int32_t side)
     if (!s_rnd)
         s_rnd = 1;
     memset(s_fan, 0, sizeof s_fan);
+    hd_clear();
+    for (int32_t k = 0; k < 2; k++)
+        s_hdKit[k] = (Rgb3){ s_colours[kit[k]][0], s_colours[kit[k]][1], s_colours[kit[k]][2] };
     for (int32_t i = 0; i < FANS; i++) {
         Fan *o = &s_fan[i];
         dress(o, i, kit);
@@ -244,6 +258,9 @@ static void angry_begin(int32_t side, int32_t level)
     if (!s_rnd)
         s_rnd = 1;
     memset(s_fan, 0, sizeof s_fan);
+    hd_clear();
+    for (int32_t k = 0; k < 2; k++)
+        s_hdKit[k] = (Rgb3){ s_colours[kit[k]][0], s_colours[kit[k]][1], s_colours[kit[k]][2] };
     for (int32_t i = 0; i < FANS; i++) {
         Fan *o = &s_fan[i];
         o->wait = 1e9f;                         /* (nobody but at the last) */
@@ -407,6 +424,152 @@ static void sign(const Fan *o, int32_t left, int32_t top)
         put(left + 4 + (r < 10 ? shake : 0), y + r, s_wood);
 }
 
+/* ---- in HD (HD Sprites) ---- */
+
+/* The same men made finer, each in his own hair -- long, shaved, an afro, a ponytail -- as they are first wanted; their shadows,
+ * scarves and boards too. Put among the match's men in the order they are drawn (hd_sprites.h). */
+enum { WAVES = HD_WAVES };
+static HdPicture (*s_hd)[SHOTS], s_hdShadow[SHOTS], s_hdScarf[WAVES], s_hdSign[3];
+
+static void hd_clear(void)
+{
+    for (int32_t i = 0; i < SHOTS; i++)
+        HdSprites_Free(&s_hdShadow[i]);
+    for (int32_t i = 0; s_hd && i < FANS * SHOTS; i++)
+        HdSprites_Free(&s_hd[0][i]);
+    for (int32_t i = 0; i < WAVES; i++)
+        HdSprites_Free(&s_hdScarf[i]);
+    for (int32_t i = 0; i < 3; i++)
+        HdSprites_Free(&s_hdSign[i]);
+}
+
+static uint8_t *hd_new(HdPicture *p, int32_t w, int32_t h)
+{
+    p->w = (uint8_t)w;
+    p->h = (uint8_t)h;
+    p->rgba = calloc((size_t)(w * HD_FINER + 2) * (size_t)(h * HD_FINER + 2), 4);
+    return p->rgba;
+}
+static void hd_dot(HdPicture *p, int32_t x, int32_t y, Rgb3 c, float light, int32_t alpha)
+{
+    const int32_t W = p->w * HD_FINER, H = p->h * HD_FINER;
+    if (x < 0 || y < 0 || x >= W || y >= H)
+        return;
+    uint8_t *q = p->rgba + ((y + 1) * (W + 2) + x + 1) * 4;
+    q[0] = (uint8_t)fminf(255, c.r * light);
+    q[1] = (uint8_t)fminf(255, c.g * light);
+    q[2] = (uint8_t)fminf(255, c.b * light);
+    q[3] = (uint8_t)alpha;
+}
+
+static const HdPicture *hd_man(int32_t who, int32_t shot)
+{
+    if (!s_hd && !(s_hd = calloc(FANS, sizeof *s_hd)))
+        return NULL;
+    HdPicture *p = &s_hd[who][shot];
+    const Fan *o = &s_fan[who];
+    if (p->rgba)
+        return p;
+    static const int16_t kLook[10] = { LOOK_NONE, LOOK_NONE, LOOK_NONE, LOOK_NONE, LOOK_LONG, LOOK_SHAVED, LOOK_NONE, LOOK_TAIL, LOOK_NONE, LOOK_AFRO };
+    int32_t look = kLook[who * 7 % 10];
+    if (look == LOOK_AFRO && !o->dark && o->hd[0].r > 60)
+        look = LOOK_NONE;
+    const HdFan f = { .hair = o->hd[0], .shirt = o->hd[1], .second = o->hd[2], .legs = o->hd[3], .shoes = o->shoe == 1 ? (HdRgb){ 160, 160, 166 } : o->hd[4], .dark = o->dark };
+    return HdFan_Make(p, &s_shot[shot][0][0], WIDE, TALL, shot, look, &f) ? p : NULL;
+}
+
+/* His shadow stays on the grass as he jumps. */
+static const HdPicture *hd_shadow(int32_t shot)
+{
+    HdPicture *p = &s_hdShadow[shot];
+    if (p->rgba || !hd_new(p, WIDE, TALL))
+        return p->rgba ? p : NULL;
+    int32_t n = 0;
+    float mx = 0, my = 0, xx = 0, yy = 0, xy = 0;
+    for (int32_t y = 0; y < s_h[shot]; y++)
+        for (int32_t x = 0; x < s_w[shot]; x++)
+            if (s_shot[shot][y][x] == SHADOW) {
+                n++;
+                mx += (float)x;
+                my += (float)y;
+            }
+    if (!n)
+        return p;
+    mx /= (float)n;
+    my /= (float)n;
+    for (int32_t y = 0; y < s_h[shot]; y++)
+        for (int32_t x = 0; x < s_w[shot]; x++)
+            if (s_shot[shot][y][x] == SHADOW) {
+                xx += ((float)x - mx) * ((float)x - mx);
+                yy += ((float)y - my) * ((float)y - my);
+                xy += ((float)x - mx) * ((float)y - my);
+            }
+    /* (an oval of the same place, size and lean) */
+    xx = xx / (float)n + 0.2f;
+    yy = yy / (float)n + 0.2f;
+    xy /= (float)n;
+    const float det = xx * yy - xy * xy;
+    for (int32_t y = 0; y < TALL * HD_FINER; y++)
+        for (int32_t x = 0; x < WIDE * HD_FINER; x++) {
+            const float u = ((float)x + 0.5f) / HD_FINER - 0.5f - mx, v = ((float)y + 0.5f) / HD_FINER - 0.5f - my;
+            if ((yy * u * u - 2 * xy * u * v + xx * v * v) / det < 4.4f)
+                hd_dot(p, x, y, (Rgb3){ 8, 20, 6 }, 1, 150);
+        }
+    return p;
+}
+
+/* A scarf held up between his hands, waving: his club's colours in bars, a fringe at its ends. */
+static const HdPicture *hd_scarf(int32_t wave)
+{
+    HdPicture *p = &s_hdScarf[wave];
+    return p->rgba || HdFan_Scarf(p, wave, s_hdKit[0], s_hdKit[1]) ? p : NULL;
+}
+
+/* A board on a stick: scrawled on, no word to read. */
+static const HdPicture *hd_sign(int32_t kind)
+{
+    HdPicture *p = &s_hdSign[kind];
+    if (p->rgba || !hd_new(p, 13, 14))
+        return p->rgba ? p : NULL;
+    static const Rgb3 kPaper[3] = { { 248, 246, 238 }, { 248, 216, 74 }, { 248, 246, 238 } }, kInk[3] = { { 34, 30, 36 }, { 34, 30, 36 }, { 196, 34, 34 } };
+    for (int32_t y = 26; y < 56; y++)
+        for (int32_t x = 0; x < 4; x++)
+            hd_dot(p, 22 + x, y, (Rgb3){ 150, 108, 62 }, x == 0 ? 1.2f : x == 3 ? 0.7f : 1, 255);
+    for (int32_t y = 0; y < 30; y++)
+        for (int32_t x = 0; x < 48; x++) {
+            const int32_t corner = (x < 2 || x > 45) && (y < 2 || y > 27) && (x < 1 || x > 46 || y < 1 || y > 28);
+            if (!corner)
+                hd_dot(p, x + 1, y, kPaper[kind], y == 29 || x == 47 ? 0.66f : y == 0 ? 1.05f : 1 - (float)y * 0.003f, 255);
+        }
+    for (int32_t line = 0; line < 3; line++) {      /* (three lines in a thick pen) */
+        const int32_t from = 6 + (line * 5 + kind * 3) % 5, to = 42 - (line * 7 + kind * 4) % 9;
+        for (int32_t x = from; x < to; x++) {
+            const float a = (float)(x + line * 13 + kind * 29);
+            if ((x + line * 5 + kind * 7) % 15 < 3)
+                continue;                               /* (between two words) */
+            const int32_t y = 6 + line * 8 + (int32_t)lroundf(2.3f * sinf(a * 1.3f) + 0.8f * sinf(a * 2.9f));
+            for (int32_t k = 0; k < 6; k++)
+                hd_dot(p, x + 1 + k % 2, y + k / 2, kInk[kind], 1, 255);
+        }
+    }
+    return p;
+}
+
+static int32_t hd_draw(const Fan *o, int32_t shot, int32_t left, int32_t top, int32_t ground)
+{
+    const int32_t who = (int32_t)(o - s_fan);
+    const HdPicture *p;
+    if (!HdSprites_On() || !(p = hd_shadow(shot)) || !HdSprites_Put(p, left, ground))
+        return 0;
+    if (o->sign && (p = hd_sign(o->sign - 1)))
+        HdSprites_Put(p, left + (int32_t)lroundf(1.4f * sinf(s_time * 6 + o->phase)), top - 10 - (o->still && sinf(s_time * 6 + o->phase * 2) > 0));
+    if ((p = hd_man(who, shot)))
+        HdSprites_Put(p, left - HD_ROOM_X, top - HD_ROOM_Y);
+    if (o->scarf && o->still && (p = hd_scarf(((int32_t)(s_time * 9 + o->phase) % WAVES + WAVES) % WAVES)))
+        HdSprites_Put(p, left - 2, top - 3);
+    return 1;
+}
+
 static void draw(const Fan *o)
 {
     static const uint8_t kRun[8][4] = { { 229, 227, 228, 227 }, { 250, 249, 248, 249 }, { 235, 233, 234, 233 }, { 244, 243, 242, 243 },
@@ -418,6 +581,8 @@ static void draw(const Fan *o)
     const int32_t shot = (s_kind == PROTEST && o->still ? s_bottom ? fists ? 251 : 227 : fists ? STANDING : 230 : o->still ? o->up > 1.2f ? ARMS_UP : STANDING : kRun[o->dir][(int32_t)(s_time * 11 + o->phase) & 3]) - FIRST;
     const int32_t left = (int32_t)lroundf(o->x) - cx - 5, ground = (int32_t)lroundf(o->y) - cy - 12, top = ground - (int32_t)lroundf(o->up);
     int32_t shorts = 0;
+    if (hd_draw(o, shot, left, top, ground))
+        return;
     for (int32_t y = 0; y < s_h[shot]; y++)
         for (int32_t x = 0; x < s_w[shot]; x++)
             shorts = s_shot[shot][y][x] == R_SHORTS ? y : shorts;

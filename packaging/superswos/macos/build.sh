@@ -44,7 +44,7 @@ codesign --force --sign - "$APP"
 codesign --verify --deep --strict "$APP"
 
 ditto "$APP" "dist/$NAME/SuperSWOS.app"
-cp LICENSE "dist/$NAME/LICENSE.txt"; cp "packaging/superswos/macos/READ ME FIRST.txt" "packaging/superswos/MODS GUIDE.txt" "dist/$NAME/"
+cp LICENSE "dist/$NAME/LICENSE.txt"; cp "packaging/superswos/macos/READ ME FIRST.txt" "packaging/superswos/MODS GUIDE.txt" "packaging/superswos/FONT LICENCE.txt" "dist/$NAME/"
 printf 'The complete source of this version:\nhttps://github.com/%s/tree/%s\n' "${GITHUB_REPOSITORY:-StuMagoo-82/SuperSWOS}" "$(git rev-parse HEAD)" > "dist/$NAME/SOURCE CODE.txt"
 ditto -c -k --keepParent "dist/$NAME" "dist/$NAME.zip"       # (ditto keeps the framework's links)
 ls -l "dist/$NAME.zip"

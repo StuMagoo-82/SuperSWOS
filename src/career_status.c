@@ -1164,6 +1164,8 @@ static uint16_t calcLeagueMatchGateReceiptsFactor(TeamFileEx *team1, TeamFileEx 
     uint32_t quotient = d7 / (uint32_t)_teamValueDivisor;
     uint16_t remainder = (uint16_t)(d7 % (uint32_t)_teamValueDivisor);
     /* bvs checks if quotient > 0xFFFF (overflow in 16-bit result) */
+    if (quotient > 0xFFFF && LivingCareer_Econ())
+        return 0xFFFF;                  /* (two of the dearest clubs: a full house, where the original stopped the game) */
     if (quotient > 0xFFFF) {
         _panicReasonCode = 0x9232;
         PanicHaltLoop();
@@ -1204,6 +1206,8 @@ static uint16_t calcCupMatchGateReceiptsFactor(TeamFileEx *team1, TeamFileEx *te
         return 0;
     }
     uint32_t quotient = d7 / (uint32_t)_teamValueDivisor;
+    if (quotient > 0xFFFF && LivingCareer_Econ())
+        return 0xFFFF;                  /* (two of the dearest clubs: a full house, where the original stopped the game) */
     if (quotient > 0xFFFF) {
         _panicReasonCode = 0x9232;
         PanicHaltLoop();
@@ -1215,6 +1219,12 @@ static uint16_t calcCupMatchGateReceiptsFactor(TeamFileEx *team1, TeamFileEx *te
 /* UpdateCareerFinancesAfterMatch
  * Complex dispatcher that calculates gate receipts based on competition type.
  */
+static uint32_t round_gate(uint32_t gate, uint32_t percent)       /* (a cup round's share of the gate) */
+{
+    const uint32_t v = gate * percent / 100u;
+    return v > 0xFFFF && LivingCareer_Econ() ? 0xFFFF : (uint16_t)v;
+}
+
 static int32_t careerSaturatingAdd(int32_t a, int64_t b);   /* (below, with the season's finances) */
 
 __attribute__((used, externally_visible))
@@ -1329,10 +1339,15 @@ league_match:
         uint16_t priceRatio = (uint16_t)(product / (uint32_t)avgPrice);
         /* muls.w d1,d7 is a 32-bit product, divs.w #100 then divides it: the product must not
          * be cut to 16 bits first, as it was. */
+        const uint32_t factor = d7;
         int32_t gateProduct = (int32_t)(int16_t)d7 * (int32_t)(int16_t)priceRatio;
         int16_t gateFactorResult = (int16_t)(gateProduct / 100);
         _gateReceiptsFactor = gateFactorResult;
         d7 = (uint32_t)(uint16_t)gateFactorResult;
+        if (LivingCareer_Econ()) {      /* (the same without 16 bits' turning round) */
+            const uint32_t full = (uint32_t)((uint64_t)factor * priceRatio / 100u);
+            d7 = full > 0xFFFF ? 0xFFFF : full;
+        }
         leagueGate = 1;     /* (a league's home gate: league_gate_mult, final_update) */
         goto compute_receipts;
     }
@@ -1353,7 +1368,7 @@ cup_match_type1or2:
         int16_t totalRounds = comp->base.numRounds;          /* 0x5A */
         int16_t currentRound = comp->base.currentRoundIndex;  /* 0x58 */
         int16_t roundIndex = totalRounds - 1 - currentRound;
-        d7 = (uint16_t)((uint32_t)(d7 * leagueMatchReceiptsMultiplierTable[roundIndex]) / 100);
+        d7 = round_gate(d7, leagueMatchReceiptsMultiplierTable[roundIndex]);
 
         /* Check match result via roundLegs[currentRound] (0x66 + matchSlot) */
         if (comp->matchData.cup.roundLegs[currentRound] == 2)
@@ -1374,7 +1389,7 @@ diy_comp_match:
                 int16_t totalRounds = comp->base.numRounds;          /* 0x5A */
                 int16_t currentRound = comp->base.currentRoundIndex;  /* 0x58 */
                 int16_t roundIndex = totalRounds - 1 - currentRound;
-                d7 = (uint16_t)((uint32_t)(d7 * cupMatchReceiptsMultiplierTable[roundIndex]) / 100);
+                d7 = round_gate(d7, cupMatchReceiptsMultiplierTable[roundIndex]);
                 if (comp->matchData.cup.roundLegs[currentRound] == 2)
                     goto compute_receipts;
                 goto increment_count;
@@ -1392,7 +1407,7 @@ diy_comp_match:
             uint16_t totalRoundsField = (uint16_t)_diyFileBufferCopy.header.totalMatchesInRound;
             uint16_t curRoundField = (uint16_t)_diyFileBufferCopy.header.roundComplete;
             int16_t roundIndex = (int16_t)(totalRoundsField - 1 - curRoundField);
-            d7 = (uint16_t)((uint32_t)(d7 * cupMatchReceiptsMultiplierTable[roundIndex]) / 100);
+            d7 = round_gate(d7, cupMatchReceiptsMultiplierTable[roundIndex]);
 
             /* Use curRoundField as group index to check match state via file buffer stride */
             DIYTournamentSlot *slot = (DIYTournamentSlot *)((uint8_t *)comp + curRoundField * 0x76 + 0x15A);
@@ -3925,6 +3940,9 @@ __attribute__((used, externally_visible))
 void UpdateCareerPlayersFormAfterMatch(DIYCompetitionEx *comp, TeamFileEx *team1, TeamFileEx *team2,
                                          uint16_t team1Goals, uint16_t team2Goals)
 {
+#ifdef SWOS_SDL_BUILD
+    { extern void SaveMenu_MatchPlayed(void); SaveMenu_MatchPlayed(); }     /* (his team's match is over: an autosave) */
+#endif
     if (_isNationalSelector)
         return;
 

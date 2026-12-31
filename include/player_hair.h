@@ -18,7 +18,9 @@ struct TeamGame;
 
 /* ---- the shapes, frame by frame (player_hair_shapes.c) ---- */
 enum { HAIR_FRAME_W = 16, HAIR_FRAME_H = 24, HAIR_FRAMES = 101 };
-enum { HAIR_TAIL = 1, HAIR_LONG = 2 };
+enum { HAIR_TAIL = 1, HAIR_LONG = 2, HAIR_BIG = 3 };
+/* How a frame shows his head: b from behind, f, r, l, d e half left / right, u v away and half left / right, x falling. */
+int32_t PlayerHair_View(int32_t frame);
 enum { HAIR_RAW_SHINE = 16 };                           /* a raw colour of our own: a glint in the hair */
 /* A shape over a raw frame of nl rows. shift: the columns it was moved right by for room. 0, or how many pixels had no
  * room (a test's). */
@@ -28,6 +30,7 @@ int32_t PlayerHair_Shape(uint8_t *px, int32_t nl, int32_t frame, int32_t shape, 
 #define HAIR_SHIFT      3
 #define HAIR_BITS       (7 << HAIR_SHIFT)               /* LOOK_BLOND.. less LOOK_BLOND - 1; HAIR_MORE: LOOK_BROWN + the looks' three bits */
 #define HAIR_MORE       6
+#define HAIR_AFROS      7                               /* an afro: the looks' three bits its colour (HAIR_BLACK..) */
 #define HAIR_BROWN_BIT  0x40
 #define HAIR_HAND_BIT   0x80
 
@@ -39,7 +42,11 @@ int32_t PlayerHair_Of(const struct PlayerFile *pf);
 int32_t PlayerHair_Brown(const struct PlayerFile *pf);
 int32_t PlayerHair_ByHand(const struct PlayerFile *pf);
 /* A look's two halves. (A light face 1's black hair is fair; shaved and receding heads have no colour of their own.) */
-enum { HAIR_SHORT, HAIR_PONYTAIL, HAIR_LONGER, HAIR_SHAVED, HAIR_RECEDING };
+enum { HAIR_SHORT, HAIR_PONYTAIL, HAIR_LONGER, HAIR_AFRO, HAIR_SHAVED, HAIR_RECEDING, HAIR_DREADS, HAIR_CURLS, HAIR_CURLY, HAIR_MULLET, HAIR_CURTAINS, HAIR_STYLES };
+#define HAIR_COLOURED(style) ((style) != HAIR_SHAVED && (style) != HAIR_RECEDING)
+/* A look the game's own sprites have: itself, or for a style of HD's alone the nearest, in its colour. */
+int32_t PlayerHair_Nearest(int32_t look);
+const char *PlayerHair_StyleName(int32_t style);
 enum { HAIR_BLACK, HAIR_CBROWN, HAIR_FAIR, HAIR_BLOND, HAIR_WHITE, HAIR_COLOURS };
 int32_t PlayerHair_Style(int32_t look);
 int32_t PlayerHair_Colour(int32_t look, int32_t face);

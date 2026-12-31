@@ -2,10 +2,10 @@ ERLING HAALAND|25|-|blondtail
 MARC CUCURELLA|40|-|long
 LUKA MODRIC|4|-|long
 ADRIEN RABIOT|12|-|long
-MATTEO GUENDOUZI|12|-|long
+MATTEO GUENDOUZI|12|-|brownloosecurls
 DARWIN NUNEZ|76|-|tail
 VIRGIL VAN DIJK|23|brown|tail
-XAVI SIMONS|23|brown|tail
+XAVI SIMONS|23|brown|dreads
 NATHAN AKE|23|brown|tail
 JULES KOUNDE|12|-|tail
 RAFAEL LEAO|27|-|tail
@@ -15,7 +15,7 @@ MARTIN ODEGAARD|25|-|blond
 ANTHONY GORDON|8|-|blond
 WOUT WEGHORST|23|-|blond
 COLE PALMER|8|-|blond
-LAMINE YAMAL|40|brown|-
+LAMINE YAMAL|40|brown|curls
 JUDE BELLINGHAM|8|brown|-
 TRENT ALEXANDER-ARNOLD|8|brown|-
 REECE JAMES|8|brown|-
@@ -42,3 +42,4 @@ CODY GAKPO|23|brown|-
 THIAGO SILVA|70|brown|-
 CASEMIRO|70|brown|-
 BOUBACAR KAMARA|12|brown|-
+MOHAMED SALAH|105|brown|loosecurls

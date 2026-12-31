@@ -78,18 +78,20 @@ static int list_has(const char *list, const char *slug)
 
 static void list_set(char *list, uint32_t cap, const char *slug, int on)
 {
-    char out[256] = "", item[MODS_ID_MAX];
+    static char out[MODS_LIST_MAX];         /* (256 cut a long list, and wrote past it) */
+    char item[MODS_ID_MAX];
     uint32_t used = 0;
     const char *p = list;
+    out[0] = '\0';
     while (*p) {
         uint32_t k = 0;
         while (*p == ',' || *p == ' ') p++;
         while (*p && *p != ',' && *p != ' ' && k + 1 < sizeof item) item[k++] = *p++;
         item[k] = '\0';
-        if (k && strcmp(item, slug) != 0)
+        if (k && strcmp(item, slug) != 0 && used + k + 3 < sizeof out)
             used += (uint32_t)snprintf(out + used, sizeof out - used, "%s%s", used ? ", " : "", item);
     }
-    if (on)
+    if (on && used + strlen(slug) + 3 < sizeof out)
         used += (uint32_t)snprintf(out + used, sizeof out - used, "%s%s", used ? ", " : "", slug);
     snprintf(list, cap, "%s", out);
 }
@@ -108,24 +110,75 @@ static int set_on(const PlatformInitOptions *o, const ModInfo *m)
 /* (its place among them, from 1: the order they are listed in; 0 not one) */
 static int32_t ours(const char *slug)
 {
-    static const char *const kOurs[] = { "livingcareer", "editworld", "tvmenus", "tvgraphics", "screenfx", "bigmatches", "backbutton", "manysubs", "bulgingnets", "superpitches", "superweather", "nightmatches", "derbydays", "livingcrowd", "pitchinvasion", "angryfans", "newkits", "starplayers", "periodprices", "superswos" };
+    static const char *const kOurs[] = { "livingcareer", "editworld", "tvmenus", "tvgraphics", "screenfx", "hdsprites", "bigmatches", "backbutton", "manysubs", "bulgingnets", "superpitches", "superweather", "nightmatches", "derbydays", "livingcrowd", "pitchinvasion", "angryfans", "newkits", "starplayers", "periodprices", "superswos" };
     for (uint32_t i = 0; i < sizeof kOurs / sizeof kOurs[0]; i++)
         if (strcmp(slug, kOurs[i]) == 0)
             return (int32_t)i + 1;
     return 0;
 }
 
-/* SuperSWOS's own first, then the game's by name, then the downloaded ones. */
+/* The group's order, then the game's by name, then the downloaded ones. */
+static int32_t s_group;
+static int32_t place_in(int32_t group, const char *slug);
 static int mods_cmp(const void *a, const void *b)
 {
     const ModInfo *p = (const ModInfo *)a, *q = (const ModInfo *)b;
-    const int32_t x = p->canonical ? ours(p->slug) : 0, y = q->canonical ? ours(q->slug) : 0;
+    const int32_t x = p->canonical ? place_in(s_group, p->slug) : 0, y = q->canonical ? place_in(s_group, q->slug) : 0;
     if (x || y)
         return x && y ? x - y : x ? -1 : 1;
     if (!p->canonical != !q->canonical)
         return p->canonical ? -1 : 1;
     const int by = SDL_strcasecmp(p->name, q->name);
     return by ? by : strcmp(p->slug, q->slug);
+}
+
+/* The groups of OPTIONS -> MODS, their mods in the order they are listed; a mod none of them names is in OTHER. */
+enum { kGroups = 7, OTHER = kGroups - 1 };
+static const struct { const char *name, *help, *mods; } kGroup[kGroups] = {
+    { "LOOKS",               "HD SPRITES, TV GRAPHICS, NEW KITS, SCREEN FX", "hdsprites,tvmenus,tvgraphics,newkits,screenfx,backgrounds,superswos,flags" },
+    { "MATCH DAY",           "DERBIES, CROWDS, TROPHIES, NIGHT MATCHES",     "bigmatches,derbydays,livingcrowd,pitchinvasion,angryfans,nightmatches,bulgingnets,starplayers" },
+    { "CAREER AND PLAY",     "LIVING CAREER, EDIT WORLD, PRICES, SUBS",      "livingcareer,editworld,periodprices,manysubs,backbutton,euro36,netstats" },
+    { "PITCHES AND WEATHER", "NEW PITCHES, SNOW, RAIN AND FOG",             "superpitches,superweather,weather,pitchselect,pitchmaps" },
+    { "GAME MODES",          "HISTORIC TOURNAMENTS, PRACTICE, CHALLENGES",   "classics,practice,challenges,challenge-classics,challenge-collection,speedrun,arcade,autoplay" },
+    { "RETRO",               "OLD TV, OLD COLOURS, THE PC GAME'S LOOK",      "retrotv,paletteq,dosmenus,dosvideos,hair,scoreboard,display2020,balltrails" },
+    { "OTHER",               "THE MODS YOU HAVE ADDED",                      "" },
+};
+static int32_t s_group;                 /* the one modsMenu shows */
+
+static int32_t place_in(int32_t group, const char *slug)        /* from 1; 0: not there */
+{
+    const size_t n = strlen(slug);
+    int32_t at = 1;
+    for (const char *p = kGroup[group].mods; *p; at++) {
+        const size_t k = strcspn(p, ",");
+        if (k == n && strncmp(p, slug, n) == 0)
+            return at;
+        p += k + (p[k] == ',');
+    }
+    return 0;
+}
+
+static int32_t group_of(const ModInfo *m)
+{
+    for (int32_t g = 0; m->canonical && g < OTHER; g++)
+        if (place_in(g, m->slug))
+            return g;
+    return OTHER;
+}
+
+/* Every mod on disk, or a group's alone, in order. */
+static void mods_read(int32_t group)
+{
+    int32_t n = 0;
+    s_count = Mods_Scan(s_mods, kMaxMods);
+    for (int32_t i = 0; i < s_count; i++)
+        if (group < 0 || group_of(&s_mods[i]) == group) {
+            if (n != i)
+                s_mods[n] = s_mods[i];
+            n++;
+        }
+    s_count = n;
+    qsort(s_mods, (size_t)s_count, sizeof s_mods[0], mods_cmp);
 }
 
 static void modsMenu_OnInit(void);
@@ -198,8 +251,8 @@ static void nav_lr(int32_t ordinal, int32_t left, int32_t right)
 static void modsMenu_OnInit(void)
 {
     int32_t i;
-    s_count = Mods_Scan(s_mods, kMaxMods);
-    qsort(s_mods, (size_t)s_count, sizeof s_mods[0], mods_cmp);
+    mods_read(s_group);
+    entry_at(ModsMenu_header)->fg = (uintptr_t)kGroup[s_group].name;
     const int32_t rows = s_count < kRows ? s_count : kRows, scroll = s_count > kRows;
     if (s_top > s_count - rows)         /* (back from a mod's page: the same place) */
         s_top = s_count - rows;
@@ -221,8 +274,11 @@ static void modsMenu_OnInit(void)
         nav_lr(ModsMenu_scrollDown, ModsMenu_name0 + 2 * (kRows - 1) + 1, -1);
     }
     nav(ModsMenu_exit, rows ? ModsMenu_name0 + 2 * rows - 1 : -1, -1);
+    int32_t any = 0;
+    for (i = 0; i < s_count; i++)
+        any |= ours(s_mods[i].slug);
     if (s_count)
-        note("GOLD: SUPERSWOS MODS - TURNED ON OR OFF AT ONCE");
+        note(any ? "GOLD: SUPERSWOS MODS - TURNED ON OR OFF AT ONCE" : "TURNED ON OR OFF AT ONCE");
     else
         note("NONE: A MOD IS A FOLDER IN THE MODS FOLDER");
     refresh();
@@ -241,14 +297,8 @@ extern int32_t Main_CanRelaunch(void);
 extern int32_t Main_Relaunch(void);
 static int32_t s_restartPending;
 
-static int32_t apply_change(const ModInfo *m)
+static void reload_live(void)
 {
-    char why[80];
-    if (Mods_NeedsRestart(m, why, sizeof why)) {
-        s_restartPending = 1;
-        fprintf(stderr, "[mods] %s: needs the game started again (%s)\n", m->slug, why);
-        return 0;
-    }
     Mods_Reload();
     {   /* The menus' backdrop is chosen when it is loaded (ModDef menuBackdrop: the backgrounds
          * mod's picture, or the game's own): loaded again and the screen drawn on it, so a mod
@@ -259,7 +309,62 @@ static int32_t apply_change(const ModInfo *m)
         LoadOverlayToFrontbuffer(_aGrafsMenubgRaw);
         DrawMenu();
     }
+}
+
+static int32_t apply_change(const ModInfo *m)
+{
+    char why[80];
+    if (Mods_NeedsRestart(m, why, sizeof why)) {
+        s_restartPending = 1;
+        fprintf(stderr, "[mods] %s: needs the game started again (%s)\n", m->slug, why);
+        return 0;
+    }
+    reload_live();
     return 1;
+}
+
+static void set_mod(const ModInfo *m, int on)
+{
+    extern PlatformInitOptions *g_arcadeOpts;
+    if (m->canonical && m->byDefault) {
+        list_set(g_arcadeOpts->mods_disabled, sizeof g_arcadeOpts->mods_disabled, m->slug, !on);
+        list_set(g_arcadeOpts->mods, sizeof g_arcadeOpts->mods, m->slug, 0);
+    } else {
+        list_set(g_arcadeOpts->mods, sizeof g_arcadeOpts->mods, m->slug, on);
+    }
+}
+
+/* ---- OPTIONS' ORIGINAL, SUPER and HD: three mods at once, all of them live ---- */
+
+/* 0 the original's menus and match, 1 the TV style, 2 the TV style in HD; -1 a mix made in MODS. */
+int32_t ModsMenu_Look(void)
+{
+    const int menus = Mods_IsOn("tvmenus") != 0, match = Mods_IsOn("tvgraphics") != 0, hd = Mods_IsOn("hdsprites") != 0;
+    return menus != match || (hd && !menus) ? -1 : hd ? 2 : menus;
+}
+
+void ModsMenu_SetLook(int32_t look)
+{
+    extern PlatformInitOptions *g_arcadeOpts;
+    extern const char *g_arcadeIniPath;
+    static ModInfo all[MODS_MAX];
+    const int32_t was = ModsMenu_Look();
+    if (!g_arcadeOpts || look == was)
+        return;
+    const int32_t n = Mods_Scan(all, MODS_MAX);
+    for (int32_t i = 0; i < n; i++) {
+        const ModInfo *m = &all[i];
+        if (!strcmp(m->slug, "tvmenus") || !strcmp(m->slug, "tvgraphics"))
+            set_mod(m, look > 0);
+        else if (!strcmp(m->slug, "hdsprites"))
+            set_mod(m, look == 2);
+        else if (!strcmp(m->slug, "backgrounds") && (look == 0 || was == 0))    /* (his own choice between the other two) */
+            set_mod(m, look > 0);
+    }
+    if (g_arcadeIniPath)
+        Settings_Save(g_arcadeOpts, g_arcadeIniPath);
+    fprintf(stderr, "[mods] look %d ([mods] enabled = %s; disabled = %s)\n", (int)look, g_arcadeOpts->mods, g_arcadeOpts->mods_disabled);
+    reload_live();
 }
 
 static void toggle(int32_t i)
@@ -275,12 +380,7 @@ static void toggle(int32_t i)
         return;
     }
     const int on = !set_on(g_arcadeOpts, m);
-    if (m->canonical && m->byDefault) {
-        list_set(g_arcadeOpts->mods_disabled, sizeof g_arcadeOpts->mods_disabled, m->slug, !on);
-        list_set(g_arcadeOpts->mods, sizeof g_arcadeOpts->mods, m->slug, 0);
-    } else {
-        list_set(g_arcadeOpts->mods, sizeof g_arcadeOpts->mods, m->slug, on);
-    }
+    set_mod(m, on);
     if (g_arcadeIniPath)
         Settings_Save(g_arcadeOpts, g_arcadeIniPath);
     fprintf(stderr, "[mods] %s set %s ([mods] enabled = %s; disabled = %s)\n", m->slug,
@@ -302,7 +402,9 @@ static void modsMenu_row5_OnSelect(void) { toggle(5); }
 static void modsMenu_row6_OnSelect(void) { toggle(6); }
 static void modsMenu_row7_OnSelect(void) { toggle(7); }
 
-static void modsMenu_exit_OnSelect(void)
+static void modsMenu_exit_OnSelect(void) { SetExitMenuFlag(); }
+
+static void leave(void)                 /* (MODS itself left: one new start for all that was changed) */
 {
     if (s_restartPending && Main_CanRelaunch()) {
         extern int32_t Options_Restart(const char *title, const char *why);
@@ -838,6 +940,81 @@ static void modsMenu_page7_OnSelect(void) { open_page(7); }
 
 /* ---- the menu ---- */
 
+/* ---- MODS: the groups ---- */
+
+enum { Groups_header, Groups_help, Groups_group0, Groups_exit = Groups_group0 + 2 * kGroups };     /* group<i>, on<i> */
+static char    s_onText[kGroups][12];
+
+static void modGroupsMenu_OnDraw(void)
+{
+    const Menu *menu = (const Menu *)_currentMenu;
+    const char *help = "";
+    for (int32_t i = 0; i < kGroups; i++)
+        if (menu->selectedEntry == entry_at(Groups_group0 + 2 * i))
+            help = kGroup[i].help;
+    entry_at(Groups_help)->fg = (uintptr_t)help;
+}
+
+/* How many are on, as the groups count them. */
+int32_t ModsMenu_CountOn(void)
+{
+    extern PlatformInitOptions *g_arcadeOpts;
+    int32_t on = 0;
+    mods_read(-1);
+    for (int32_t i = 0; i < s_count; i++)
+        on += g_arcadeOpts && !s_mods[i].problem[0] && set_on(g_arcadeOpts, &s_mods[i]);
+    return on;
+}
+
+static void modGroupsMenu_OnInit(void)
+{
+    extern PlatformInitOptions *g_arcadeOpts;
+    int32_t have[kGroups] = { 0 }, on[kGroups] = { 0 };
+    mods_read(-1);
+    for (int32_t i = 0; i < s_count; i++) {
+        const int32_t g = group_of(&s_mods[i]);
+        have[g]++;
+        on[g] += g_arcadeOpts && !s_mods[i].problem[0] && set_on(g_arcadeOpts, &s_mods[i]);
+    }
+    int32_t above = -1;
+    for (int32_t i = 0; i < kGroups; i++) {
+        const int32_t at = Groups_group0 + 2 * i;
+        MenuEntry *e = entry_at(at), *n = entry_at(at + 1);
+        e->isInvisible = n->isInvisible = !have[i];
+        if (!have[i])
+            continue;
+        snprintf(s_onText[i], sizeof s_onText[i], "%d ON", (int)on[i]);
+        e->fg = (uintptr_t)kGroup[i].name;
+        n->fg = (uintptr_t)s_onText[i];
+        nav(at, above, Groups_exit);
+        if (above >= 0)
+            entry_at(above)->downEntry = (int8_t)at;
+        above = at;
+    }
+    nav(Groups_exit, above, -1);
+    modGroupsMenu_OnDraw();
+}
+
+static void group_show(int32_t g)
+{
+    uint8_t *menu = MenuJson_Load(MODS_MENU_NAME);
+    if (!menu) {
+        fprintf(stderr, "[mods-menu] cannot show %s\n", MODS_MENU_NAME);
+        return;
+    }
+    s_group = g;
+    s_top = 0;
+    ShowMenu(menu);
+}
+static void modGroupsMenu_group0_OnSelect(void) { group_show(0); }
+static void modGroupsMenu_group1_OnSelect(void) { group_show(1); }
+static void modGroupsMenu_group2_OnSelect(void) { group_show(2); }
+static void modGroupsMenu_group3_OnSelect(void) { group_show(3); }
+static void modGroupsMenu_group4_OnSelect(void) { group_show(4); }
+static void modGroupsMenu_group5_OnSelect(void) { group_show(5); }
+static void modGroupsMenu_group6_OnSelect(void) { group_show(6); }
+static void modGroupsMenu_exit_OnSelect(void) { leave(); }
+
 #define HANDLER(fn) { #fn, (void *)fn, SYM_FUNC }
 
 static const MenuSymbol k_handlers[] = {
@@ -852,6 +1029,16 @@ static const MenuSymbol k_handlers[] = {
     HANDLER(modsMenu_row6_OnSelect),
     HANDLER(modsMenu_row7_OnSelect),
     HANDLER(modsMenu_exit_OnSelect),
+    HANDLER(modGroupsMenu_OnInit),
+    HANDLER(modGroupsMenu_OnDraw),
+    HANDLER(modGroupsMenu_group0_OnSelect),
+    HANDLER(modGroupsMenu_group1_OnSelect),
+    HANDLER(modGroupsMenu_group2_OnSelect),
+    HANDLER(modGroupsMenu_group3_OnSelect),
+    HANDLER(modGroupsMenu_group4_OnSelect),
+    HANDLER(modGroupsMenu_group5_OnSelect),
+    HANDLER(modGroupsMenu_group6_OnSelect),
+    HANDLER(modGroupsMenu_exit_OnSelect),
     HANDLER(modsMenu_scrollUp_OnSelect),
     HANDLER(modsMenu_scrollDown_OnSelect),
     HANDLER(modsMenu_page0_OnSelect),
@@ -902,15 +1089,15 @@ void ModsMenu_Init(void)
     MenuJson_RegisterSymbols(k_handlers, (int)(sizeof k_handlers / sizeof k_handlers[0]));
 }
 
+/* OPTIONS -> MODS. */
 void ModsMenu_Show(void)
 {
     uint8_t *menu;
 
     ModsMenu_Init();
-    s_top = 0;
-    menu = MenuJson_Load(MODS_MENU_NAME);
+    menu = MenuJson_Load(MOD_GROUPS_NAME);
     if (!menu) {
-        fprintf(stderr, "[mods-menu] cannot show %s\n", MODS_MENU_NAME);
+        fprintf(stderr, "[mods-menu] cannot show %s\n", MOD_GROUPS_NAME);
         return;
     }
     ShowMenu(menu);

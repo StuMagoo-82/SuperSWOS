@@ -1,0 +1,455 @@
+{
+  "name": "modGroupsMenu",
+  "comment": "OPTIONS -> MODS (SuperSWOS): the mods by subject, how many of each are on; a group opens modsMenu with its own alone. The last, OTHER, only when there is a mod the list does not know. Handlers in src/mods_menu.c.",
+  "menu_flags": {
+    "dos_redraw": true
+  },
+  "onInit": "modGroupsMenu_OnInit",
+  "onReturn": "modGroupsMenu_OnInit",
+  "onDraw": "modGroupsMenu_OnDraw",
+  "defaultEntry": 2,
+  "items": [
+    {
+      "kind": "entry",
+      "name": "header",
+      "coords": {
+        "x": 72,
+        "y": 0,
+        "w": 176,
+        "h": 16
+      },
+      "commands": [
+        {
+          "op": "text",
+          "flags": "0x10",
+          "literal": "MODS"
+        },
+        {
+          "op": "colors",
+          "frame_color": 1,
+          "background_color": 7
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "help",
+      "coords": {
+        "x": 12,
+        "y": 20,
+        "w": 296,
+        "h": 12
+      },
+      "commands": [
+        {
+          "op": "text_no_ptr",
+          "flags": "0x0"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "group0",
+      "coords": {
+        "x": 32,
+        "y": 36,
+        "w": 200,
+        "h": 15
+      },
+      "commands": [
+        {
+          "op": "text_no_ptr",
+          "flags": "0x0"
+        },
+        {
+          "op": "colors",
+          "frame_color": 0,
+          "background_color": 13
+        },
+        {
+          "op": "nav",
+          "left": -1,
+          "right": -1,
+          "up": -1,
+          "down": 4
+        },
+        {
+          "op": "onselect_fire",
+          "func": "modGroupsMenu_group0_OnSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "on0",
+      "coords": {
+        "x": 238,
+        "y": 36,
+        "w": 50,
+        "h": 15
+      },
+      "commands": [
+        {
+          "op": "text_no_ptr",
+          "flags": "0x0"
+        },
+        {
+          "op": "colors",
+          "frame_color": 0,
+          "background_color": 7
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "group1",
+      "coords": {
+        "x": 32,
+        "y": 56,
+        "w": 200,
+        "h": 15
+      },
+      "commands": [
+        {
+          "op": "text_no_ptr",
+          "flags": "0x0"
+        },
+        {
+          "op": "colors",
+          "frame_color": 0,
+          "background_color": 13
+        },
+        {
+          "op": "nav",
+          "left": -1,
+          "right": -1,
+          "up": 2,
+          "down": 6
+        },
+        {
+          "op": "onselect_fire",
+          "func": "modGroupsMenu_group1_OnSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "on1",
+      "coords": {
+        "x": 238,
+        "y": 56,
+        "w": 50,
+        "h": 15
+      },
+      "commands": [
+        {
+          "op": "text_no_ptr",
+          "flags": "0x0"
+        },
+        {
+          "op": "colors",
+          "frame_color": 0,
+          "background_color": 7
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "group2",
+      "coords": {
+        "x": 32,
+        "y": 76,
+        "w": 200,
+        "h": 15
+      },
+      "commands": [
+        {
+          "op": "text_no_ptr",
+          "flags": "0x0"
+        },
+        {
+          "op": "colors",
+          "frame_color": 0,
+          "background_color": 13
+        },
+        {
+          "op": "nav",
+          "left": -1,
+          "right": -1,
+          "up": 4,
+          "down": 8
+        },
+        {
+          "op": "onselect_fire",
+          "func": "modGroupsMenu_group2_OnSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "on2",
+      "coords": {
+        "x": 238,
+        "y": 76,
+        "w": 50,
+        "h": 15
+      },
+      "commands": [
+        {
+          "op": "text_no_ptr",
+          "flags": "0x0"
+        },
+        {
+          "op": "colors",
+          "frame_color": 0,
+          "background_color": 7
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "group3",
+      "coords": {
+        "x": 32,
+        "y": 96,
+        "w": 200,
+        "h": 15
+      },
+      "commands": [
+        {
+          "op": "text_no_ptr",
+          "flags": "0x0"
+        },
+        {
+          "op": "colors",
+          "frame_color": 0,
+          "background_color": 13
+        },
+        {
+          "op": "nav",
+          "left": -1,
+          "right": -1,
+          "up": 6,
+          "down": 10
+        },
+        {
+          "op": "onselect_fire",
+          "func": "modGroupsMenu_group3_OnSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "on3",
+      "coords": {
+        "x": 238,
+        "y": 96,
+        "w": 50,
+        "h": 15
+      },
+      "commands": [
+        {
+          "op": "text_no_ptr",
+          "flags": "0x0"
+        },
+        {
+          "op": "colors",
+          "frame_color": 0,
+          "background_color": 7
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "group4",
+      "coords": {
+        "x": 32,
+        "y": 116,
+        "w": 200,
+        "h": 15
+      },
+      "commands": [
+        {
+          "op": "text_no_ptr",
+          "flags": "0x0"
+        },
+        {
+          "op": "colors",
+          "frame_color": 0,
+          "background_color": 13
+        },
+        {
+          "op": "nav",
+          "left": -1,
+          "right": -1,
+          "up": 8,
+          "down": 12
+        },
+        {
+          "op": "onselect_fire",
+          "func": "modGroupsMenu_group4_OnSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "on4",
+      "coords": {
+        "x": 238,
+        "y": 116,
+        "w": 50,
+        "h": 15
+      },
+      "commands": [
+        {
+          "op": "text_no_ptr",
+          "flags": "0x0"
+        },
+        {
+          "op": "colors",
+          "frame_color": 0,
+          "background_color": 7
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "group5",
+      "coords": {
+        "x": 32,
+        "y": 136,
+        "w": 200,
+        "h": 15
+      },
+      "commands": [
+        {
+          "op": "text_no_ptr",
+          "flags": "0x0"
+        },
+        {
+          "op": "colors",
+          "frame_color": 0,
+          "background_color": 13
+        },
+        {
+          "op": "nav",
+          "left": -1,
+          "right": -1,
+          "up": 10,
+          "down": 14
+        },
+        {
+          "op": "onselect_fire",
+          "func": "modGroupsMenu_group5_OnSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "on5",
+      "coords": {
+        "x": 238,
+        "y": 136,
+        "w": 50,
+        "h": 15
+      },
+      "commands": [
+        {
+          "op": "text_no_ptr",
+          "flags": "0x0"
+        },
+        {
+          "op": "colors",
+          "frame_color": 0,
+          "background_color": 7
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "group6",
+      "coords": {
+        "x": 32,
+        "y": 156,
+        "w": 200,
+        "h": 15
+      },
+      "commands": [
+        {
+          "op": "text_no_ptr",
+          "flags": "0x0"
+        },
+        {
+          "op": "colors",
+          "frame_color": 0,
+          "background_color": 13
+        },
+        {
+          "op": "nav",
+          "left": -1,
+          "right": -1,
+          "up": 12,
+          "down": 16
+        },
+        {
+          "op": "onselect_fire",
+          "func": "modGroupsMenu_group6_OnSelect"
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "on6",
+      "coords": {
+        "x": 238,
+        "y": 156,
+        "w": 50,
+        "h": 15
+      },
+      "commands": [
+        {
+          "op": "text_no_ptr",
+          "flags": "0x0"
+        },
+        {
+          "op": "colors",
+          "frame_color": 0,
+          "background_color": 7
+        }
+      ]
+    },
+    {
+      "kind": "entry",
+      "name": "exit",
+      "coords": {
+        "x": 110,
+        "y": 186,
+        "w": 100,
+        "h": 15
+      },
+      "commands": [
+        {
+          "op": "text",
+          "flags": "0x0",
+          "literal": "EXIT"
+        },
+        {
+          "op": "colors",
+          "frame_color": 0,
+          "background_color": 12
+        },
+        {
+          "op": "nav",
+          "left": -1,
+          "right": -1,
+          "up": 14,
+          "down": -1
+        },
+        {
+          "op": "onselect_fire",
+          "func": "modGroupsMenu_exit_OnSelect"
+        }
+      ]
+    }
+  ]
+}
