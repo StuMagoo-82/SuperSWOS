@@ -171,12 +171,18 @@ static int32_t version_of(const char *t, int32_t v[3])
 static int32_t newer(const char *a, const char *than)
 {
     int32_t x[3], y[3];
-    if (!version_of(a, x) || !version_of(than, y))
+    char own[16];
+    size_t n = strcspn(than, " ");              /* ("1.3 test 4": a test comes before its own version) */
+    if (n >= sizeof own)
+        return 0;
+    memcpy(own, than, n);
+    own[n] = 0;
+    if (!version_of(a, x) || !version_of(own, y))
         return 0;
     for (int32_t i = 0; i < 3; i++)
         if (x[i] != y[i])
             return x[i] > y[i];
-    return 0;
+    return than[n] != 0;
 }
 
 /* https://<name>.itch.io/<page>, small letters, digits, - and _ only. */

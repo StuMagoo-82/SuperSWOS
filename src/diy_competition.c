@@ -2329,6 +2329,8 @@ void DIY_ApplyPromotionRelegationWeightsToScratch(const uint8_t *weights)
             TeamFileEx *team = VerifyTeamLoaded(teamId);
             /* Add weight to scratch at country number index */
             uint16_t countryNum = team->team.globalTeamNumber;
+            SWOS_DBG("[play-offs] %s: %s%s\n", weight < 0 ? "up" : "down", (const char *)team->team.teamName,
+                     team == &_careerTeam ? " (the career club)" : "");
             scratch[countryNum] += (uint8_t)weight;
             /* Check if this is the career team */
             if (team == &_careerTeam) {
@@ -3588,8 +3590,18 @@ static void diy_ResetCompetitionStatsAndProgress(void)
 __attribute__((used, externally_visible))
 void DIY_RebuildCompetitionAndTeamSelectionCaches(void)
 {
+    if (_diyCompetitionPtr == 0) {      /* (an older save's: career_init.c RebuildPointersAfterLoad) */
+        extern void DIY_SelectCompetitionSlot4FromCurrentDivision(void);
+        DIY_SelectCompetitionSlot4FromCurrentDivision();
+    }
     if (_diyCompetitionPtr == 0)
         return;
+#ifdef SWOS_SDL_BUILD
+    {
+        extern int32_t WorldPlayoff_TestPlace9697(void);
+        WorldPlayoff_TestPlace9697();
+    }
+#endif
 
     /* competitionTeamIdScratchList4 is a separate small scratch buffer (asm data label). */
     extern uint16_t _competitionTeamIdScratchList4[];
@@ -3646,11 +3658,18 @@ void DIY_RebuildCompetitionAndTeamSelectionCaches(void)
             SaveSelectedTeams();
             Career_AutoAdvanceInternationalCompetitionFixtures((uint8_t *)league,
                                                                 (uint16_t)divIndex);
+            {
+                extern void WorldPlayoff_KeepEarly9697(uint16_t division);
+                WorldPlayoff_KeepEarly9697((uint16_t)divIndex);     /* (its table, for the season end) */
+            }
             RestoreSelectedTeams();
             _internationalAutoAdvanceFlag = 0;
 
             teamId = _diyCompetitionStart.qualifiedTeamsByDivision[teamLookupIdx];
         }
+        SWOS_DBG("[play-offs] league %u division %u: entrant %04X%s\n", (unsigned)comp_id(league),
+                 (unsigned)divIndex, (unsigned)BE_READ_U16(&teamId),
+                 BE_READ_U16(&teamId) == _selTeamNumber ? " (the career club)" : "");
         *a5++ = teamId;
     }
 
@@ -4598,13 +4617,17 @@ void DIY_LoadCurrentCompetitionSlot(void)
 
         /* Shuffle teams and build comp team list */
         DIY_ShuffleTeamsAndBuildCompTeamList(a2, a3, a4, a5);
-        States_KnockoutStart();         /* (a world's state championship: its fixed draw, states.c) */
+        const int32_t ties = States_KnockoutStart();    /* (a world's state championship: its fixed draw, states.c) */
 
         /* Start month */
         a4s->startMonth = (int8_t)s->progressionTable[0];
 
         /* Init cup bracket state */
         DIY_InitCupBracketState();
+        if (ties) {                     /* (its clubs waiting play no tie: not numTeams / 2) */
+            a4s->matchPairsPerRound = (int16_t)ties;
+            a4s->totalMatchesInRound = (int16_t)ties;
+        }
 
         /* Copy additional config fields */
         a4s->roundIterator = a2s->hasGroups;  /* 0x4C = 0x48 */

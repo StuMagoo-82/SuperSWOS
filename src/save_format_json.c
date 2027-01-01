@@ -7658,7 +7658,7 @@ int16_t SaveJson_WriteCareer(uint8_t *filename)
     /* A world's play-off the career club plays (world_playoff.c): which, its clubs (team
      * numbers), their places, points and the round under way, the other groups' tables
      * simulated early, the winner once decided. */
-    if (g_worldPlayoff.kind) {
+    if (g_worldPlayoff.kind || g_worldPlayoff.early) {  /* (early alone: 96/97's, KeepEarly9697) */
         const WorldPlayoffState *w = &g_worldPlayoff;
         uint16_t rows[WORLD_PLAYOFF_EARLY * WORLD_PLAYOFF_EARLY_ROWS * 8];
         int nr = 0;

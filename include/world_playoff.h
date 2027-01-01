@@ -145,6 +145,7 @@ void WorldPlayoff_RoundSize(void);
 /* The season end has simulated division d afresh: a group simulated early gets the early
  * results, place by place (dplay.c dp_restore), so the play-off's seeding stands. */
 void WorldPlayoff_RestoreEarlyTable(uint16_t division);
+void WorldPlayoff_KeepEarly9697(uint16_t division);     /* (96/97's play-offs between two divisions) */
 
 /* A game round's name of the contest (the pack's 'round_names': _cupRoundStringTable's index),
  * -1: not ours, or the game's own. */

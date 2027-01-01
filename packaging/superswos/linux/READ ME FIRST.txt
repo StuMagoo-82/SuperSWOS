@@ -1,4 +1,4 @@
-SuperSWOS 1.2 for Linux and Steam Deck - TEST VERSION
+SuperSWOS 1.2.1 for Linux and Steam Deck - TEST VERSION
 An unofficial career mode expansion of OpenSWOS, by Stu Magoo Games
 
 This is the same game as the Windows version, but it has not been played on a real Steam Deck yet.

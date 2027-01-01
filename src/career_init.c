@@ -551,6 +551,7 @@ void Career_ContinueToNextSeasonInitTeamAndFunds(uint16_t teamNumber, uint32_t b
 extern uint16_t _worldCupHostTeam;
 extern uint8_t  _diyLeagueSeasonStateTable[];
 extern uint8_t  _diyLeagueScratchBuffer[];
+extern uint8_t  _tmdFileBuffer[];
 extern uint16_t _sameNationalCallFlag;
 extern uint16_t _boardConfidenceHistory[4];
 extern uint16_t _boardConfidenceScore;
@@ -1137,8 +1138,17 @@ static int32_t slot4_link(uint8_t **diyCompOut, void **diyTableOut)
     CompetitionLeague *league = (CompetitionLeague *)comp;
     if (league->divisions[(uint16_t)_currentDivisionIndex].qualifierLinkOffset == 0)
         return 0;
-    if (comp_id(comp) != COMPID_englishLeague)
-        return 0;  /* only the English leagues carry these per-division links */
+    if (comp_id(comp) != COMPID_englishLeague) {
+        /* Scotland, the Netherlands, Spain, Uruguay: one play-off between the top division's last
+         * safe places and the second's runners-up, its link shared by the two divisions (the Amiga
+         * offsets 20/14, 8/2, 24/18, 8/2 all land on the league's own pair). OpenSWOS took these
+         * offsets for zero, so their play-offs were never played (GrezzleBezzle, 2026-12-31). */
+        if (!league->playoffLinkPtrs[0] || !league->playoffLinkPtrs[1])
+            return 0;
+        *diyCompOut  = (uint8_t *)league->playoffLinkPtrs[0];
+        *diyTableOut = league->playoffLinkPtrs[1];
+        return 1;
+    }
 
     switch ((uint16_t)_currentDivisionIndex) {
     case 1:
@@ -1218,6 +1228,18 @@ void InitializeNewSeason(void)
      * become one-level moves (src/league_groups.c). None in 96/97. */
     LeagueGroups_Apply((const int8_t *)_diyLeagueSeasonStateTable,
                        (int8_t *)_diyLeagueScratchBuffer);
+    /* The team pool's clubs move with the table. The season's end put them there with the ended
+     * season's divisions (LoadTeamFile adds the table's moves), and this season's teams come from
+     * the pool first: a club gone up or down played on under its old division, and a job offer
+     * from it halted, looking for it in that division's league (FindTeamInDIY, 0x6006). The
+     * original sets only the career club's right (below). */
+    {
+        TeamFileEx *pool = (TeamFileEx *)_tmdFileBuffer;
+        for (uint16_t i = 0; i < _careerFileBuffer; i++) {
+            uint16_t globalNo = pool[i].team.globalTeamNumber;
+            pool[i].team.league += (uint8_t)(_diyLeagueScratchBuffer[globalNo] - _diyLeagueSeasonStateTable[globalNo]);
+        }
+    }
     DIY_SaveLeagueScratchToTable();
 
     _boardConfidenceMod0 = 0;
@@ -1855,7 +1877,11 @@ static void Rebuild_CompetitionSlotPointers(void)
     {
         uint8_t *diyComp;
         void    *diyTable;
-        if (slot4_link(&diyComp, &diyTable)) {
+        /* (a career saved before Scotland's and the others' play-offs were: its slot 4 was never
+         *  made -- DIY_RebuildCompetitionAndTeamSelectionCaches makes it at the league's end) */
+        if (slot4_link(&diyComp, &diyTable) &&
+            (comp_id(_currentCompetitionPtr) == COMPID_englishLeague ||
+             (uint8_t)((DIYCompetition *)&_diyCompetitionContextBuf)->field_2E == comp_id(diyComp))) {
             _diyCompetitionPtr = diyComp;
             _diyCompetitionTablePtr = (uint32_t *)diyTable;
         }

@@ -222,6 +222,24 @@ static int32_t force_place(DIYCompetitionEx *ex, int32_t n)
 }
 #endif
 
+#ifdef SWOS_SDL_BUILD
+/* The same test for 96/97's play-offs (diy_competition.c DIY_RebuildCompetitionAndTeamSelectionCaches):
+ * the career league's table with the club put in its place, its play-off clubs worked out again. */
+int32_t WorldPlayoff_TestPlace9697(void)
+{
+    extern void DIY_UpdateLeagueQualifiers(void);
+    if (!getenv("SWOS_TEST_PLAYOFF_PLACE"))
+        return 0;
+    Career_LoadCompetitionSlotStateFromBuffer((uint8_t *)&_primaryCompetitionBuf);
+    DIYCompetitionEx *ex = &_diyCompetitionStart;
+    if (!force_place(ex, (uint16_t)ex->base.numTeams))
+        return 0;
+    DIY_UpdateLeagueQualifiers();
+    Career_StoreCompetitionSlotStateToBuffer((uint8_t *)&_primaryCompetitionBuf);
+    return 1;
+}
+#endif
+
 /* A round's rules, in the competition state (a Playoffs record carries two rounds'):
  * legs 0 single / 2 two; extra time, penalties 1 on. */
 static void round_rules(int32_t r, uint16_t legs, uint16_t et, uint16_t pens)
@@ -360,6 +378,28 @@ static int32_t simulate_early(uint16_t d, TableRow *out, int32_t cap)
     RestoreSelectedTeams();
     _internationalAutoAdvanceFlag = 0;
     return n;
+}
+
+/* 96/97's play-offs between two divisions (Scotland, the Netherlands, Spain, Uruguay): the other
+ * division's season was just played early for its entrants (diy_competition.c, the DIY league its
+ * table still). The season end plays it again with the same seed -- but clubs have bought and sold
+ * since, so another table could come, its runner-up now promoted outright and by the play-off too:
+ * a division of eleven, the game halted. Kept as a world's early groups are, no contest (kind 0). */
+void WorldPlayoff_KeepEarly9697(uint16_t division)
+{
+    TableRow t[WORLD_PLAYOFF_EARLY_ROWS];
+    WorldPlayoffState *v = &g_worldPlayoff;
+    if (v->kind || v->early >= WORLD_PLAYOFF_EARLY)
+        return;
+    for (int32_t e = 0; e < v->early; e++)
+        if (v->earlyDiv[e] == division)
+            return;
+    const int32_t n = read_table(t, WORLD_PLAYOFF_EARLY_ROWS);
+    v->earlyDiv[v->early] = (uint8_t)division;
+    v->earlyN[v->early] = (uint8_t)n;
+    for (int32_t k = 0; k < n; k++)
+        v->earlyRow[v->early][k] = t[k].r;
+    v->early++;
 }
 
 static uint32_t c_rng;
@@ -799,6 +839,20 @@ static int32_t k_build(const uint8_t *s, int32_t g, int32_t presim)
     return nt;
 }
 
+/* Whether the career club plays in spec round r, its members known. */
+static int32_t k_club_in(const uint8_t *s, int32_t r)
+{
+    extern uint16_t _selTeamNumber;
+    const int32_t ties = k_round(s, r)[0];
+    int32_t mem[2 * 16];
+    if (ties > 16 || k_members(s, r, mem) < 0)
+        return 1;                               /* (k_build says so) */
+    for (int32_t i = 0; i < 2 * ties; i++)
+        if (g_worldPlayoff.team[mem[i]] == _selTeamNumber)
+            return 1;
+    return 0;
+}
+
 /* The clubs a spec round after sr still needs (entrants yet to play, decided ties' clubs), not
  * in the game round's real ties: its byes. */
 static int32_t k_waiting(const uint8_t *s, int32_t sr, uint8_t *wait)
@@ -915,8 +969,14 @@ static int32_t k_make_ex(uint8_t country, int32_t ntab, const int32_t *divs, con
     if (presim)
         LeaguePlayoffs_ContestSeed(pidx, g_worldPlayoff.team, ne);
     int32_t g0 = 0, nt = ok ? k_build(s, 0, presim) : -1;
-    while (nt == 0 && g0 + 1 < ng && gno[g0 + 1] == 0)
-        nt = k_build(s, ++g0, 0);
+    /* (it may wait longer than round 1: the Scottish Premiership's 11th and Ligue 1's 16th come in at
+     *  the final, two rounds on -- the rounds before are all simulated, until the one it plays in.
+     *  Stopping at the second, its play-off was "not the club's to play": the season just ended,
+     *  GrezzleBezzle 2026-12-31) */
+    while (nt == 0 && g0 + 1 < ng && (presim || gno[g0 + 1] == 0)) {
+        g0++;
+        nt = k_build(s, g0, presim && !k_club_in(s, gsr[g0]));
+    }
     g_worldPlayoff.g0 = (uint8_t)g0;
     if (ng - g0 > 6)                            /* (more rounds than the engine's six: in parts, the */
         g_worldPlayoff.gend = (uint8_t)(ng - 6);    /*  first the rounds past six -- the MLS's wild card) */
@@ -2157,6 +2217,10 @@ void WorldPlayoff_RestoreEarlyTable(uint16_t division)
             }
         }
         SWOS_DBG("[world-playoff] division %u: the early season's table restored\n", (unsigned)division);
+        if (!g_worldPlayoff.kind) {         /* (96/97's: its champions and play-off clubs, read next) */
+            extern void DIY_UpdateLeagueQualifiers(void);
+            DIY_UpdateLeagueQualifiers();
+        }
     }
 }
 

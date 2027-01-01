@@ -1587,11 +1587,9 @@ extern Playoffs _div3Playoffs;
  * inside text[8] (a string pointer) instead of unk2[0] on 64-bit, returning
  * garbage as qualComp.
  *
- * In practice only the English block (EnglishLeaguesBlock) ever exercises
- * this walk — its divisions[1..3].qualifierLinkOffset are non-zero (46, 120,
- * 194) while every other country has all-zero division.qualifierLinkOffset and
- * exits at the early
- * `if (d0 == 0) return;` test. The typed dispatch below is English-specific.
+ * England's divisions[1..3].qualifierLinkOffset are 46, 120, 194; Scotland's, the
+ * Netherlands', Spain's and Uruguay's top two divisions share one pair, the league's
+ * own. Every other country has zero and exits at the early `if (d0 == 0) return;`.
  *
  * For each English division, by static data analysis:
  *   index=1: walk lands at englishLeague.unk2[0] = &div1Playoffs;
@@ -1627,16 +1625,17 @@ static void processDiyLeagueQualificationEntry(uint16_t index, uint8_t *competit
     /* Typed dispatch (see header comment for derivation). The walk via
      * `divisions[i].qualifierLinkOffset` is replaced with direct struct-member
      * access. */
-    if (comp_id(competition) != COMPID_englishLeague) {  /* non-NULL: deref'd above */
-        /* Non-English country reached the walk despite divisions[i].qualifierLinkOffset
-         * being expected zero — unexpected. Bail safely rather than
-         * re-introduce the broken byte walk. */
-        return;
-    }
-
     Playoffs *qualComp;
     uint8_t   *teamIdxList;
-    switch (index) {
+    if (comp_id(competition) != COMPID_englishLeague) {
+        /* Scotland, the Netherlands, Spain, Uruguay: the league's own pair, shared by its top two
+         * divisions (the gate above lets the second one through) -- see career_init.c slot4_link. */
+        CompetitionLeague *league = (CompetitionLeague *)competition;
+        qualComp    = (Playoffs *)league->playoffLinkPtrs[0];
+        teamIdxList = league->promotionLinkData;
+        if (!qualComp)
+            return;
+    } else switch (index) {
     case 1:
         qualComp    = (Playoffs *)_englishLeague.playoffLinkPtrs[0]; /* &div1Playoffs */
         teamIdxList = (uint8_t *)_englishLeague.promotionLinkData;

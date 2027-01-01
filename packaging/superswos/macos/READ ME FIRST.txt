@@ -1,4 +1,4 @@
-SuperSWOS 1.2 for the Mac - TEST VERSION
+SuperSWOS 1.2.1 for the Mac - TEST VERSION
 An unofficial career mode expansion of OpenSWOS, by Stu Magoo Games
 
 This is the same game as the Windows version. We have heard that it works on a Mac, but few people have
