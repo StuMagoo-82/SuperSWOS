@@ -3610,6 +3610,7 @@ static void log_world(const char *when)
                 (int)(ages / n), (int)(ages * 10LL / n % 10), (int)star, (int)young, (int)kid, (int)wonder);
 }
 
+extern int32_t g_saveProving;
 static int32_t s_wasYear, s_winWas;     /* (the news's: what it saw last) */
 void LivingCareer_Reset(void)
 {
@@ -3633,7 +3634,8 @@ void LivingCareer_Reset(void)
     s_uefaIn = s_sellDue = s_shorts = s_signeds = s_stars = 0;
     s_feeds = s_feedNew = 0;
     s_newsTeam = 0xFFFF;
-    s_wasYear = s_winWas = -1;
+    if (!g_saveProving)                 /* (a save read back at once: the same career, which has seen its news) */
+        s_wasYear = s_winWas = -1;
     changed();
 }
 
@@ -4042,6 +4044,23 @@ static void files_read(int32_t names)
     WorldEdit_Suspend(0);
 }
 
+/* Who the entry of a place is about, as his name will be read again: a save clears what is behind its end, all but his looks
+ * (jb_player). Somebody who has left the place: by the name he had, and nobody has it when it is read. */
+static uint32_t own_hash(int32_t i)
+{
+    int8_t n[23];
+    memcpy(n, own_is(&s_own[i], own_player(i)) ? own_player(i)->playerName : s_own[i].name, sizeof n);
+    for (int32_t k = 0, end = 0; k < 22; k++) {
+        end |= !n[k];
+        n[k] = end ? 0 : n[k];
+    }
+    if (n[21])
+        n[22] = 0;
+    else if (!((uint8_t)n[22] & 0x80))  /* (not chosen by hand: the Mod's three bits) */
+        n[22] &= 7;
+    return fnv(2166136261u, (const uint8_t *)n, 23);
+}
+
 static void career_save(ModJsonWriter *out)
 {
     if (!on())
@@ -4086,7 +4105,7 @@ static void career_save(ModJsonWriter *out)
                 /* (0.1 wrote the first six) */
                 ModJson_Printf(out, "%s[%d,%d,%d,%d,%d,%u,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d]", any ? "," : "", (int)i, (int)s_own[i].age, (int)s_own[i].pot,
                                (int)s_own[i].starts, (int)s_own[i].subs,
-                               (unsigned)fnv(2166136261u, (const uint8_t *)s_own[i].name, 23), a[0], a[1], a[2], a[3], a[4],
+                               (unsigned)own_hash(i), a[0], a[1], a[2], a[3], a[4],
                                h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], (int)s_own[i].fit);
                 any = 1;
             }
@@ -4152,7 +4171,7 @@ static void career_save(ModJsonWriter *out)
         ModJson_Printf(out, "],\"jobs\":[");
         for (uint32_t i = 0; i < sizeof s_j / sizeof(int32_t); i++)
             ModJson_Printf(out, "%s%d", i ? "," : "", (int)((const int32_t *)&s_j)[i]);
-        ModJson_Printf(out, "],\"uefa_in\":%d,\"shortlist\":[", (int)s_uefaIn);
+        ModJson_Printf(out, "],\"weeks_due\":%d,\"uefa_in\":%d,\"shortlist\":[", (int)s_weeksDue, (int)s_uefaIn);
         for (int32_t i = 0; i < s_shorts; i++)
             ModJson_Printf(out, "%s%u", i ? "," : "", (unsigned)s_short[i]);
         ModJson_Printf(out, "]");
@@ -4322,7 +4341,8 @@ static void career_load(const char *json, int32_t len)
             }
         }
         s_feeds = s_feedNew = s_signeds = s_stars = 0;
-        s_wasYear = s_winWas = -1;
+        if (!g_saveProving)
+            s_wasYear = s_winWas = -1;
         {
             const char *t;
             int n;
@@ -4368,6 +4388,13 @@ static void career_load(const char *json, int32_t len)
                 s_year = (uint8_t)v;
             if (mjson_get_number(json, len, "$.week", &v))
                 s_weekN = (uint16_t)v;
+            /* The weeks of the market still to be played. (A save before it had them: an autosave is read back to prove it,
+             * and lost the week each time, so its clubs had bought nobody. In the worlds with no windows, as many as the
+             * matches he has played.) */
+            if (mjson_get_number(json, len, "$.weeks_due", &v))
+                s_weeksDue = clamp((int32_t)v, 0, 60);
+            else if (classic_world() && !_isNationalSelector)
+                s_weeksDue = clamp((int32_t)s_matches - (int32_t)s_weekN, 0, 40);
             moves_load(json, len);
             files_read(0);
         } else {                        /* (a save from before the market) */

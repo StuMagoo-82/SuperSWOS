@@ -846,14 +846,18 @@ void SaveMenu_MenuFrame(void)
     if (((const Menu *)_currentMenu)->onInit != (MenuVoidFn)ContestMenuInit || LivingCareer_Fixtures())
         return;
     s_due = 0;
-    if (!SaveMenu_On() || CareerAutopilot_Active() || !ModApi_SettingInt("superswos", "autosave", 1))
+    if (!SaveMenu_On() || (CareerAutopilot_Active() && !getenv("SWOS_TEST_AUTOSAVE")) || !ModApi_SettingInt("superswos", "autosave", 1))
         return;
     static const char *const kOf[] = { "96-97", "2026-27", "1984-85", "ICONS" };
     const int32_t w = World_FromTag(World_Tag());
     char file[40];
     snprintf(file, sizeof file, "AUTOSAVE %s.CAR", kOf[w >= 0 && w < 4 ? w : 0]);
     const uint32_t from = SDL_GetTicks();
+    extern int32_t g_saveUnproved;
+    const char *test = getenv("SWOS_TEST_AUTOSAVE");
+    g_saveUnproved = !(test && *test == '2');
     const int16_t bad = SaveJson_WriteCareer((uint8_t *)file);
+    g_saveUnproved = 0;
     fprintf(stderr, "[saves] %s%s, %u ms\n", file, bad ? ": NOT SAVED" : "", (unsigned)(SDL_GetTicks() - from));
 }
 

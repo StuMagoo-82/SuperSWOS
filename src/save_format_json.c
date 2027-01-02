@@ -987,6 +987,7 @@ static uint32_t emitted_len(const FieldDesc *f, const uint8_t *p)
 static void verify_roundtrip_fields(const char *label, const FieldDesc *table,
                                     VerifyReloadFn reload, uint8_t *filename);
 #endif
+int32_t g_saveUnproved, g_saveProving;       /* an autosave: not read back; the career is being read back to prove its save */
 
 /* extern declarations for all overlay symbols referenced by the
  * tables below. The .equ aliases in swos_globals_career_overlay.c
@@ -8151,9 +8152,14 @@ int16_t SaveJson_WriteCareer(uint8_t *filename)
      * verify leaves the career RELOADED, and the test records a career nobody saves. */
 #ifdef SWOS_SDL_BUILD
     { extern int32_t CareerAutopilot_Active(void);
-      if (!CareerAutopilot_Active())
+      const char *test = getenv("SWOS_TEST_AUTOSAVE");
+      /* (an autosave is only written: what is read back is the career, and it goes on. SaveMenu_MatchPlayed) */
+      if (g_saveUnproved ? 0 : !CareerAutopilot_Active() || (test && *test == '2')) {
+          g_saveProving = 1;
           verify_roundtrip_fields("career", s_career_scalars,
-                                  verify_reload_career, filename); }
+                                  verify_reload_career, filename);
+          g_saveProving = 0;
+      } }
 #else
     verify_roundtrip_fields("career", s_career_scalars,
                             verify_reload_career, filename);

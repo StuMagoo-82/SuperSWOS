@@ -336,6 +336,8 @@ static void low_boards(const uint8_t colour[5])
         for (int32_t y = HEADS; y < LOW_Y + LOW_H; y++)
             for (int32_t x = kMove[k][0]; x < kMove[k][1]; x++) {
                 const uint8_t v = *low_at(was, x, y);
+                if (x - kMove[k][0] + kMove[k][2] >= LOW_X + LOW_W)
+                    continue;                   /* (past the last of our cells) */
                 if (y < FENCE || y > FENCE + 9 ? !grass(v) : v != *low_at(was, x + CLEAN, y))
                     *low_at(now, x - kMove[k][0] + kMove[k][2], y) = v;
             }

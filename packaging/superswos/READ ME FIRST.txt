@@ -1,4 +1,4 @@
-SuperSWOS 1.2.1 for Windows
+SuperSWOS 1.2.2 for Windows
 An unofficial career mode expansion of OpenSWOS, by Stu Magoo Games
 
 WHAT YOU NEED (Windows 10 or 11)
